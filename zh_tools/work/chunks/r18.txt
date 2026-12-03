@@ -1,0 +1,100 @@
+== Page: Radiometry,_Spectra,_and_Color/Color.html
+== Chunk r18: 18 units, ~732 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[color-u94] <h3>4.6.6 From RGB to Spectra</h3>
+
+[color-u95] <p>Although converting spectra to RGB for image output is a well-specified operation, the same is not true for converting RGB colors to spectral distributions. That is an important task, since much of the input to a renderer is often in the form of RGB colors. Scenes authored in current 3D modeling tools normally specify objects&rsquo; reflection properties and lights&rsquo; emission using RGB parameters and textures. In a spectral renderer, these RGB values must somehow be converted into equivalent color spectra, but unfortunately any such conversion is inherently ambiguous due to the existence of metamers. How we can expect to find a reasonable solution if the problem is so poorly defined? On the flip side, this ambiguity can also be seen positively: it leaves a large space of possible answers containing techniques that are simple and efficient. </p>
+
+[color-u96] <figcaption class="caption">Figure 4.28: <span class="legend"> Spectral reflectances of several color checker patches. Each curve is shaded with the associated RGB color.</span> </figcaption>
+
+[color-u97] <p>Further complicating this task, we must account for three fundamentally different types of spectral distributions: </p>
+
+[color-u98] <li> <em>Illuminant spectra</em>, which specify the spectral dependence of a light source&rsquo;s emission profile. These are nonnegative and unbounded; their shapes range from smooth (incandescent light sources, LEDs) to extremely spiky (stimulated emission in lasers or gas discharge in xenon arc and fluorescent lamps).
+
+[color-u99] <li> <em>Reflectance spectra</em>, which describe reflection from absorbing surfaces. Reflectance spectra conserve the amount of energy at each wavelength, meaning that values cannot be outside of the {0} range. They are typically smooth functions in the visible wavelength range.{1} (Figure&nbsp;<a href="#fig:smooth_reflectance_spectra">4.28</a> shows a few examples of reflectance spectra from a color checker.)
+      {0}: math: [ 0 , 1 ]
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[color-u100] <li> <em>Unbounded spectra</em>, which are nonnegative and unbounded but do not describe emission. Common examples include spectrally varying indices of refraction and coefficients used to describe medium scattering properties. </ul>
+
+[color-u101] <p>This section first presents an approach for converting an RGB color value with components between&nbsp;0 and&nbsp;1 into a corresponding reflectance spectrum, followed by a generalization to unbounded and illuminant spectra. The conversion exploits the ambiguity of the problem to achieve the following goals: </p>
+
+[color-u102] <li> <em>Identity</em>: If an RGB value is converted to a spectrum, converting that spectrum back to RGB should give the same RGB coefficients.
+
+[color-u103] <li> <em>Smoothness</em>: Motivated by the earlier observation about real-world reflectance spectra, the output spectrum should be as smooth as possible. Another kind of smoothness is also important: slight perturbations of the input RGB color should lead to a corresponding small change of the output spectrum. Discontinuities are undesirable, since they would cause visible seams on textured objects if observed under different illuminants.
+
+[color-u104] <li> <em>Energy conservation</em>: Given RGB values in {0}, the associated spectral distribution should also be within {1}. </ul>
+      {0}: math: [ 0 , 1 ]
+      {1}: math: [ 0 , 1 ]
+
+[color-u105] <p>Although real-world reflectance spectra exist in a wide variety of shapes, they are often well-approximated by constant (white, black), approximately linear, or peaked curves with one (green, yellow) or two modes (bluish-purple). </p>
+
+[color-u106] <p>The approach chosen here attempts to represent such spectra using a function family that is designed to be simple, smooth, and efficient to evaluate at runtime, while exposing a sufficient number of degrees of freedom to precisely reproduce arbitrary RGB color values. </p>
+
+[color-u107] <p>Polynomials are typically a standard building block in such constructions; indeed, a quadratic polynomial could represent constant and linear curves, as well as ones that peak in the middle or toward the endpoints of the wavelength range. However, their lack of energy conservation poses a problem that we address using a sigmoid function: </p>
+
+[color-u108] <p> This function, plotted in Figure&nbsp;<a href="#fig:sigmoid">4.29</a>, is strictly monotonic and smoothly approaches the endpoints {0} and {1} as {2}. </p>
+      {0}: math: 0
+      {1}: math: 1
+      {2}: math: x right-arrow minus-or-plus infinity
+
+[color-u109] <figcaption class="caption">Figure 4.29: Sigmoid curve. <span class="legend"> The term <em>sigmoid</em> refers to smooth S-shaped curves that map all inputs to a bounded output interval. The particular type of sigmoid used here is defined in terms of algebraic functions, enabling highly efficient evaluation at runtime.</span> </figcaption>
+
+[color-u110] <p>We apply this sigmoid to a quadratic polynomial defined by three coefficients {0}, squashing its domain to the interval {1} to ensure energy conservation. </p>
+      {0}: math: c Subscript i
+      {1}: math: [ 0 , 1 ]
+
+[color-u111] <p>Representing ideally absorptive and reflective spectra (i.e., {0} or {1}) is somewhat awkward using this representation, since the polynomial must evaluate to positive or negative infinity to reach these two limits. This in turn leads to a fraction of the form {2} in Equation&nbsp;(<a href="#eq:rgb-to-spectrum-polynomial">4.25</a>), which evaluates to a not-a-number value in IEEE-754 arithmetic. We will need to separately handle this limit case. </p>
+      {0}: math: upper S ( lamda ) equals 0
+      {1}: math: 1
+      {2}: math: plus-or-minus infinity slash infinity

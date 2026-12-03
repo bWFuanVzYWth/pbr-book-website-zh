@@ -1,0 +1,135 @@
+== Page: Radiometry,_Spectra,_and_Color/Color.html
+== Chunk r20: 25 units, ~1143 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[color-u130] <p>A 3D tabularization problem remains within each of the three partitions. We will use the partition where the red component {0} has the greatest magnitude to explain how the table is indexed. For a given {1}, the first step is to compute a renormalized coordinate </p>
+      {0}: math: r
+      {1}: math: ( r , g , b )
+
+[color-u131] <p> (By convention, the largest component is always mapped to {0}.) A similar remapping is applied if {1} or {2} is the maximum. With this mapping, all three coordinates span the range {3}, which makes it possible to make better use of samples in a fixed grid. </p>
+      {0}: math: z
+      {1}: math: g
+      {2}: math: b
+      {3}: math: [ 0 , 1 ]
+
+[color-u132] <p>The resolution of the tabularization, <tt>res</tt>, is the same in all three dimensions. Because it is set to be a compile time constant here, changing the size of the tables would require recompiling <tt>pbrt</tt>. </p>
+
+[color-u133] <p>An equally spaced discretization is used for the {0} and {1} coordinates in the coefficient tables, though {2} is remapped through a nonlinear function that allocates more samples near both&nbsp;0 and&nbsp;1. The {3} coefficients vary most rapidly in that region, so this remapping allocates samples more effectively. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: c Subscript i
+
+[color-u134] <p>The <tt>zNodes</tt> array (which is of <tt>res</tt> elements) stores the result of the remapping where if {0} is the remapping function then the {1}th element of <tt>zNodes</tt> stores {2}. </p>
+      {0}: math: f
+      {1}: math: i
+      {2}: math: f ( i slash monospace r monospace e monospace s )
+
+[color-u135] <p>Finding integer coordinates in the table is simple for {0} and {1} given the equally spaced discretization. For {2}, a binary search through <tt>zNodes</tt> is required. Given these coordinates, floating-point offsets from them are then found for use in interpolation. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[color-u136] <p>We can now implement the fragment that trilinearly interpolates between the eight coefficients around the {0} lookup point. The details of indexing into the coefficient tables are handled by the <tt>co</tt> lambda function, which we will define shortly, after describing the layout of the tables in memory. Note that although the {1} coordinate has a nonlinear mapping applied to it, we still linearly interpolate between coefficient samples in {2}. In practice, the error from doing so is minimal. </p>
+      {0}: math: ( x , y , z )
+      {1}: math: z
+      {2}: math: z
+
+[color-u137] <p>The coefficients are stored in a five-dimensional array. The first dimension corresponds to whether {0}, {1}, or {2} had the largest magnitude and the next three correspond to {3}, {4}, and {5}, respectively. The last dimension is over the three coefficients {6}. </p>
+      {0}: math: r
+      {1}: math: g
+      {2}: math: b
+      {3}: math: z
+      {4}: math: y
+      {5}: math: x
+      {6}: math: c Subscript i
+
+[color-u138] <p>The coefficient lookup lambda function is now just a matter of using the correct values for each dimension of the array. The provided integer deltas are applied in {0}, {1}, and {2} when doing so. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[color-u139] <p>With <tt>RGBSigmoidPolynomial</tt>&rsquo;s implementation complete, we can now add a method to <a href="#RGBColorSpace"><tt>RGBColorSpace</tt></a> to transform an RGB in its color space to an <a href="#RGBSigmoidPolynomial"><tt>RGBSigmoidPolynomial</tt></a>. </p>
+
+[color-u140] <p>With these capabilities, we can now define the <tt>RGBAlbedoSpectrum</tt> class, which implements the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> interface to return spectral samples according to the sigmoid-polynomial model. </p>
+
+[color-u141] <p>Runtime assertions in the constructor, not shown here, verify that the provided RGB value is between&nbsp;0 and&nbsp;1. </p>
+
+[color-u142] <p>The only member variable necessary is one to store the polynomial coefficients. </p>
+
+[color-u143] <p>Implementation of the required <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> methods is a matter of forwarding the requests on to the appropriate <a href="#RGBSigmoidPolynomial"><tt>RGBSigmoidPolynomial</tt></a> methods. As with most <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> implementations, we will not include the <tt>Sample()</tt> method here since it just loops over the wavelengths and evaluates Equation&nbsp;(<a href="#eq:rgb-to-spectrum-spd">4.26</a>) at each one. </p>
+
+[color-u144] <h4>Unbounded RGB</h4>
+
+[color-u145] <p>For unbounded (positive-valued) RGB values, the <a href="#RGBSigmoidPolynomial"><tt>RGBSigmoidPolynomial</tt></a> foundation can still be used&mdash;just with the addition of a scale factor that remaps its range to the necessary range for the given RGB. That approach is implemented in the <tt>RGBUnboundedSpectrum</tt> class. </p>
+
+[color-u146] <p>A natural choice for a scale factor would be one over the maximum of the red, green, and blue color components. We would then use that to normalize the RGB value before finding polynomial coefficients and then rescale values returned by <a href="#RGBSigmoidPolynomial"><tt>RGBSigmoidPolynomial</tt></a> accordingly. However, it is possible to get better results by instead normalizing RGB to have a maximum value of {0} rather than&nbsp;1. The reason is illustrated in Figure&nbsp;<a href="#fig:rgb-sigmoid-normalization">4.32</a>: because reflectance spectra must not exceed one, when highly saturated colors are provided, the resulting spectra may have unusual features, including large magnitudes in the unsaturated region of the spectrum. Rescaling to {1} gives the fit more room to work with, since the normalization constraint does not immediately affect it. </p>
+      {0}: math: 1 slash 2
+      {1}: math: 1 slash 2
+
+[color-u147] <figcaption class="caption">Figure 4.32: <span class="legend"> With the sigmoid polynomial representation, highly saturated colors may end up with unexpected features in their spectra. Here we have plotted the spectrum returned by <a href="#RGBAlbedoSpectrum"><tt>RGBAlbedoSpectrum</tt></a> for the RGB color {0} as well as that color with all components divided by two. With the original color, we see a wide range of the higher wavelengths are near&nbsp;1 and that the lower wavelengths have more energy than expected. If that color is divided by two, the resulting spectrum is better behaved, though note that its magnitude exceeds the original red value of {1} in the higher wavelengths.</span> </figcaption>
+      {0}: math: ( 0.95 , 0.05 , 0.025 )
+      {1}: math: 0.475
+
+[color-u148] <p>In comparison to the <a href="#RGBAlbedoSpectrum"><tt>RGBAlbedoSpectrum</tt></a> implementation, the wavelength evaluation and <tt>MaxValue()</tt> methods here are just augmented with a multiplication by the scale factor. The <tt>Sample()</tt><span class="anchor" id="RGBUnboundedSpectrum::Sample"></span> method has been updated similarly, but is not included here. </p>
+
+[color-u149] <h4>RGB Illuminants</h4>
+
+[color-u150] <p>As illustrated in the plots of illuminant spectra in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:standard-illuminants">4.4.2</a>, real-world illuminants often have complex spectral distributions. Given a light source specified using RGB color, we do not attempt to infer a complex spectral distribution but will stick with a smooth spectrum, scaled appropriately. The details are handled by the <tt>RGBIlluminantSpectrum</tt> class. </p>
+
+[color-u151] <p>Beyond a scale factor that is equivalent to the one used in <a href="#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> to allow an arbitrary maximum RGB value, the <tt>RGBIlluminantSpectrum</tt> also multiplies the value returned at the given wavelength by the value of the color space&rsquo;s standard illuminant at that wavelength. A non-intuitive aspect of spectral modeling of illuminants is that uniform spectra generally do not map to neutral white colors following conversion to RGB. Color spaces always assume that the viewer is adapted to some type of environmental illumination that influences color perception and the notion of a neutral color. For example, the commonly used D65 whitepoint averages typical daylight illumination conditions. To reproduce illuminants with a desired color, we therefore use a crude but effective solution, which is to multiply the whitepoint with a suitable reflectance spectra. Conceptually, this resembles viewing a white reference light source through a colored film. It also ensures that white objects lit by white lights lead to white pixel values in the rendered image. </p>
+
+[color-u152] <p>Thus, a pointer to the illuminant is held in a member variable. </p>
+
+[color-u153] <p>Implementations of the various <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> interface methods follow; here is the one that evaluates the spectral distribution at a single wavelength. One detail is that it must handle the case of a <tt>nullptr</tt> <tt>illuminant</tt>, as will happen if an <tt>RGBIlluminantSpectrum</tt> is default-initialized. In that case, a zero-valued spectrum should be the result. </p>
+
+[color-u154] <p>We will not include the implementations of the <tt>Sample()</tt><span class="anchor" id="RGBIlluminantSpectrum::Sample"></span> or <tt>MaxValue()</tt><span class="anchor" id="RGBIlluminantSpectrum::MaxValue"></span> methods here, as their implementations are as would be expected. </p>

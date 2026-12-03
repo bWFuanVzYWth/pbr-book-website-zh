@@ -1,0 +1,93 @@
+== Page: Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html
+== Chunk r13: 20 units, ~1059 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spectra-u47] <p>All the standard arithmetic operations on <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> objects are provided; each operates component-wise on the stored values. The implementation of <tt>operator+=</tt> is below. The others are analogous and are therefore not included in the text. </p>
+
+[spectra-u48] <p><tt>SafeDiv()</tt> divides two sampled spectra, but generates zero for any sample where the divisor is zero. </p>
+
+[spectra-u49] <p>In addition to the basic arithmetic operations, <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> also provides <tt>Lerp()</tt><span class="anchor" id="SampledSpectrum::Lerp"></span>, <tt>Sqrt()</tt><span class="anchor" id="SampledSpectrum::Sqrt"></span>, <tt>Clamp()</tt><span class="anchor" id="SampledSpectrum::Clamp"></span>, <tt>ClampZero()</tt><span class="anchor" id="SampledSpectrum::ClampZero"></span>, <tt>Pow()</tt><span class="anchor" id="SampledSpectrum::Pow"></span>, <tt>Exp()</tt><span class="anchor" id="SampledSpectrum::Exp"></span>, and <tt>FastExp()</tt><span class="anchor" id="SampledSpectrum::FastExp"></span> functions that operate (again, component-wise) on <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> objects; some of these operations are necessary for evaluating some of the reflection models in Chapter&nbsp;<a href="../Reflection_Models.html#chap:reflection-models">9</a> and for evaluating volume scattering models in Chapter&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>. Finally, <tt>MinComponentValue()</tt><span class="anchor" id="SampledSpectrum::MinComponentValue"></span> and <tt>MaxComponentValue()</tt><span class="anchor" id="SampledSpectrum::MaxComponentValue"></span> return the minimum and maximum of all the values, and <tt>Average()</tt><span class="anchor" id="SampledSpectrum::Average"></span> returns their average. These methods are all straightforward and are therefore not included in the text. </p>
+
+[spectra-u50] <h4>SampledWavelengths</h4>
+
+[spectra-u51] <p>A separate class, <tt>SampledWavelengths</tt>, stores the wavelengths for which a <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> stores samples. Thus, it is important not only to keep careful track of the <tt>SampledWavelengths</tt> that are represented by an individual <tt>SampledSpectrum</tt> but also to not perform any operations that combine <tt>SampledSpectrum</tt>s that have samples at different wavelengths. </p>
+
+[spectra-u52] <p>To be used in the context of Monte Carlo integration, the wavelengths stored in <a href="#SampledWavelengths"><tt>SampledWavelengths</tt></a> must be sampled from some probability distribution. Therefore, the class stores the wavelengths themselves as well as each one&rsquo;s probability density. </p>
+
+[spectra-u53] <p>The easiest way to sample wavelengths is uniformly over a given range. This approach is implemented in the <tt>SampleUniform()</tt> method, which takes a single uniform sample <tt>u</tt> and a range of wavelengths. </p>
+
+[spectra-u54] <p>It chooses the first wavelength uniformly within the range. </p>
+
+[spectra-u55] <p>The remaining wavelengths are chosen by taking uniform steps <tt>delta</tt> starting from the first wavelength and wrapping around if <tt>lambda_max</tt> is passed. The result is a set of stratified wavelength samples that are generated using a single random number. One advantage of sampling wavelengths in this way rather than using a separate uniform sample for each one is that the value of <a href="#NSpectrumSamples"><tt>NSpectrumSamples</tt></a> can be changed without requiring the modification of code that calls <tt>SampleUniform()</tt> to adjust the number of sample values that are passed to this method. </p>
+
+[spectra-u56] <p>The probability density for each sample is easily computed, since the sampling distribution is uniform. </p>
+
+[spectra-u57] <p>Additional methods provide access to the individual wavelengths and to all of their PDFs. PDF values are returned in the form of a <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a>, which makes it easy to compute the value of associated Monte Carlo estimators. </p>
+
+[spectra-u58] <p>In some cases, different wavelengths of light may follow different paths after a scattering event. The most common example is when light undergoes dispersion and different wavelengths of light refract to different directions. When this happens, it is no longer possible to track multiple wavelengths of light with a single ray. For this case, <a href="#SampledWavelengths"><tt>SampledWavelengths</tt></a> provides the capability of terminating all but one of the wavelengths; subsequent computations can then consider the single surviving wavelength exclusively. </p>
+
+[spectra-u59] <p>The wavelength stored in <tt>lambda[0]</tt> is always the survivor: there is no need to randomly select the surviving wavelength so long as each <tt>lambda</tt> value was randomly sampled from the same distribution as is the case with <tt>SampleUniform()</tt>, for example. Note that this means that it would be incorrect for <a href="#SampledWavelengths::SampleUniform"><tt>SampledWavelengths::SampleUniform()</tt></a> to always place <tt>lambda[0]</tt> in a first wavelength stratum between <tt>lambda_min</tt> and <tt>lambda_min+delta</tt>, <tt>lambda[1]</tt> in the second, and so forth.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[spectra-u60] <p>Terminated wavelengths have their PDF values set to zero; code that computes Monte Carlo estimates using <tt>SampledWavelengths</tt> must therefore detect this case and ignore terminated wavelengths accordingly. The surviving wavelength&rsquo;s PDF is updated to account for the termination event by multiplying it by the probability of a wavelength surviving termination, <tt>1 / NSpectrumSamples</tt>. (This is similar to how applying Russian roulette affects the Monte Carlo estimator&mdash;see Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:russian-roulette">2.2.4</a>.) </p>
+
+[spectra-u61] <p><tt>SecondaryTerminated()</tt> indicates whether <tt>TerminateSecondary()</tt> has already been called. Because path termination is the only thing that causes zero-valued PDFs after the first wavelength, checking the PDF values suffices for this test. </p>
+
+[spectra-u62] <p>We will often have a <a href="#Spectrum"><tt>Spectrum</tt></a> and a set of wavelengths for which we would like to evaluate it. Therefore, we will add a method to the <a href="#Spectrum"><tt>Spectrum</tt></a> interface that provides a <tt>Sample()</tt> method that takes a set of wavelengths, evaluates its spectral distribution function at each one, and returns a <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a>. This convenience method eliminates the need for an explicit loop over wavelengths with individual calls to <a href="#Spectrum::operator"><tt>Spectrum::operator()</tt></a> in this common case. The implementations of this method are straightforward and not included here. </p>
+
+[spectra-u63] <h4>Discussion</h4>
+
+[spectra-u64] <p>Now that <a href="#SampledWavelengths"><tt>SampledWavelengths</tt></a> and <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> have been introduced, it is reasonable to ask the question: why are they separate classes, rather than a single class that stores both wavelengths and their sample values? Indeed, an advantage of such a design would be that it would be possible to detect at runtime if an operation was performed with two <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> instances that stored values for different wavelengths&mdash;such an operation is nonsensical and would signify a bug in the system. </p>
+
+[spectra-u65] <p>However, in practice many <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> objects are created during rendering, many as temporary values in the course of evaluating expressions involving spectral computation. It is therefore worthwhile to minimize the object&rsquo;s size, if only to avoid initialization and copying of additional data. While the <tt>pbrt</tt>&rsquo;s CPU-based integrators do not store many <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> values in memory at the same time, the GPU rendering path stores a few million of them, giving further motivation to minimize their size. </p>
+
+[spectra-u66] <p>Our experience has been that bugs from mixing computations at different wavelengths have been rare. With the way that computation is structured in <tt>pbrt</tt>, wavelengths are generally sampled at the start of following a ray&rsquo;s path through the scene, and then the same wavelengths are used throughout for all spectral calculations along the path. There ends up being little opportunity for inadvertent mingling of sampled wavelengths in <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> instances. Indeed, in an earlier version of the system, <a href="#SampledSpectrum"><tt>SampledSpectrum</tt></a> did carry along a <a href="#SampledWavelengths"><tt>SampledWavelengths</tt></a> member variable in debug builds in order to be able to check for that case. It was eliminated in the interests of simplicity after a few months&rsquo; existence without finding a bug. </p>

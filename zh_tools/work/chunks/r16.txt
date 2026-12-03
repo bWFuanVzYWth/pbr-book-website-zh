@@ -1,0 +1,116 @@
+== Page: Radiometry,_Spectra,_and_Color/Color.html
+== Chunk r16: 25 units, ~936 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[color-u47] <h3>4.6.3 RGB Color Spaces</h3>
+
+[color-u48] <p>Full spectral response curves are not necessary to define color spaces. For example, a color space can be defined using {0} chromaticity coordinates to specify three <em>color primaries</em>. From them, it is possible to derive matrices that convert XYZ colors to and from that color space. In cases where we do not otherwise need explicit spectral response curves, this is a convenient way to specify a color space. </p>
+      {0}: math: x y
+
+[color-u49] <p>The <tt>RGBColorSpace</tt> class, which is defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/util/colorspace.h"><tt>util/colorspace.h</tt></a><span class="anchor" id="utilcolorspace.h"></span> and <tt>util/colorspace.cpp</tt><span class="anchor" id="utilcolorspace.cpp"></span>, uses this approach to encapsulate a representation of an RGB color space as well as a variety of useful operations like converting XYZ colors to and from its color space. </p>
+
+[color-u50] <p>An RGB color space is defined using the chromaticities of red, green, and blue color primaries. The primaries define the <em>gamut</em> of the color space, which is the set of colors it can represent with RGB values between&nbsp;0 and&nbsp;1. For three primaries, the gamut forms a triangle on the chromaticity diagram where each primary&rsquo;s chromaticity defines one of the vertices.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[color-u51] <p>In addition to the primaries, it is necessary to specify the color space&rsquo;s <em>whitepoint</em>, which is the color that is displayed when all three primaries are activated to their maximum emission. It may be surprising that this is necessary&mdash;after all, should not white correspond to a spectral distribution with the same value at every wavelength? White is, however, a color, and as a color it is what humans <em>perceive</em> as being uniform and label &ldquo;white.&rdquo; The spectra for white colors tend to have more power in the lower wavelengths that correspond to blues and greens than they do at higher wavelengths that correspond to oranges and reds. The D65 illuminant, which was described in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:standard-illuminants">4.4.2</a> and plotted in Figure&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#fig:d-illuminant">4.14</a>, is a common choice for specifying color spaces&rsquo; whitepoints. </p>
+
+[color-u52] <p>While the chromaticities of the whitepoint are sufficient to define a color space, the <tt>RGBColorSpace</tt> constructor takes its full spectral distribution, which is useful for forthcoming code that converts from color to spectral distributions. Storing the illuminant spectrum allows users of the renderer to specify emission from light sources using RGB color; the provided illuminant then gives the spectral distribution for RGB white, {0}. </p>
+      {0}: math: ( 1 , 1 , 1 )
+
+[color-u53] <p><tt>RGBColorSpace</tt> represents the illuminant as a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> for efficient lookups by wavelength. </p>
+
+[color-u54] <p><tt>RGBColorSpace</tt>s also store a pointer to an <a href="#RGBToSpectrumTable"><tt>RGBToSpectrumTable</tt></a> class that stores information related to converting RGB values in the color space to full spectral distributions; it will be introduced shortly, in Section&nbsp;<a href="#sec:rgb-to-spectrum">4.6.6</a>. </p>
+
+[color-u55] <p>To find RGB values in the color space, it is useful to be able to convert to and from XYZ. This can be done using {0} matrices. To compute them, we will require the XYZ coordinates of the chromaticities and the whitepoint. </p>
+      {0}: math: 3 times 3
+
+[color-u56] <p>We will first derive the matrix {0} that transforms from RGB coefficients in the color space to XYZ: </p>
+      {0}: math: upper M
+
+[color-u57] <p>This matrix can be found by considering the relationship between the RGB triplet {0} and the whitepoint in XYZ coordinates, which is available in <tt>W</tt>. In this case, we know that {1} must be proportional to the sum of the {2} coordinates of the red, green, and blue primaries, since we are considering the case of a {3} RGB. The same follows for {4} and {5}. This relationship can be expressed as </p>
+      {0}: math: ( 1 , 1 , 1 )
+      {1}: math: w Subscript x Sub Subscript lamda
+      {2}: math: x Subscript lamda
+      {3}: math: ( 1 , 1 , 1 )
+      {4}: math: y Subscript lamda
+      {5}: math: z Subscript lamda
+
+[color-u58] <p> which only has unknowns {0}, {1}, and {2}. These can be found by multiplying the whitepoint XYZ coordinates by the inverse of the remaining matrix. Inverting this matrix then gives the matrix that goes to RGB from XYZ. </p>
+      {0}: math: c Subscript r
+      {1}: math: c Subscript g
+      {2}: math: c Subscript b
+
+[color-u59] <p>Given a color space&rsquo;s XYZ/RGB conversion matrices, a matrix-vector multiplication is sufficient to convert any XYZ triplet into the color space and to convert any RGB in the color space to XYZ. </p>
+
+[color-u60] <p>Furthermore, it is easy to compute a matrix that converts from one color space to another by using these matrices and converting by way of XYZ colors. </p>
+
+[color-u61] <p><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> provides a convenience method that converts to RGB in a given color space, again via XYZ. </p>
+
+[color-u62] <h4>Standard Color Spaces</h4>
+
+[color-u63] <p>There are a number of widely used standard color spaces for which <tt>pbrt</tt> includes built-in support. A few examples include: </p>
+
+[color-u64] <li> sRGB, which was developed in the 1990s and was widely used for monitors for many years. One of the original motivations for its development was to standardize color on the web.
+
+[color-u65] <li> DCI-P3, which was developed for digital film projection and covers a wider gamut than sRGB. At the time of writing, it is increasingly being adopted for computer displays and mobile phones.
+
+[color-u66] <li> Rec2020, which covers an even wider gamut, and is used in the UHDTV television standard.
+
+[color-u67] <li> ACES2065-1, which has primaries that are outside of the representable colors and are placed so that all colors can be represented by it. One reason for this choice was for it to be suitable as a format for long-term archival storage. </ul>
+
+[color-u68] <p> The gamuts of each are shown in Figure&nbsp;<a href="#fig:color-space-gamuts">4.23</a>. </p>
+
+[color-u69] <figcaption class="caption">Figure 4.23: <span class="legend"> The gamuts of the sRGB, DCI-P3, Rec2020, and ACES2065-1 color spaces, visualized using the chromaticity diagram. sRGB covers the smallest gamut, DCI-P3 the next largest, Rec2020 an even larger one. ACES2065-1, which corresponds to the large triangle, is distinguished by using primaries that correspond to imaginary colors. In doing so, it is able to represent all valid colors, unlike the others.</span> </figcaption>
+
+[color-u70] <p>The <tt>RGBColorSpace</tt> class provides pre-initialized instances of the <a href="#RGBColorSpace"><tt>RGBColorSpace</tt></a>s for each of these. </p>
+
+[color-u71] <p>It is also possible to look color spaces up by name or by specifying the chromaticity of primaries and a whitepoint. </p>

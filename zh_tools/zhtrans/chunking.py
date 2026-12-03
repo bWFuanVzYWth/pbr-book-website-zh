@@ -69,6 +69,28 @@ SPLITS = {
     "Geometry_and_Transformations/Interactions.html": [("g17", None)],
     "Geometry_and_Transformations/Further_Reading.html": [("g18", None)],
     "Geometry_and_Transformations/Exercises.html": [("g19", None)],
+    "Radiometry,_Spectra,_and_Color.html": [("r01", None)],
+    "Radiometry,_Spectra,_and_Color/Radiometry.html": [
+        ("r02", (0, 23)), ("r03", (23, 45)), ("r04", (45, 62)),
+        ("r05", (62, 85)), ("r06", (85, None)),
+    ],
+    "Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html": [("r07", None)],
+    "Radiometry,_Spectra,_and_Color/Surface_Reflection.html": [("r08", None)],
+    "Radiometry,_Spectra,_and_Color/Light_Emission.html": [
+        ("r09", (0, 19)), ("r10", (19, None)),
+    ],
+    "Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html": [
+        ("r11", (0, 22)), ("r12", (22, 46)), ("r13", (46, None)),
+    ],
+    "Radiometry,_Spectra,_and_Color/Color.html": [
+        ("r14", (0, 22)), ("r15", (22, 46)), ("r16", (46, 71)),
+        ("r17", (71, 93)), ("r18", (93, 111)), ("r19", (111, 129)),
+        ("r20", (129, None)),
+    ],
+    "Radiometry,_Spectra,_and_Color/Further_Reading.html": [
+        ("r21", (0, 24)), ("r22", (24, None)),
+    ],
+    "Radiometry,_Spectra,_and_Color/Exercises.html": [("r23", None)],
 }
 
 GLOSSARY = """\
@@ -118,6 +140,24 @@ Geometry terminology:
   scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
   surface interaction 表面交互    medium interaction 介质交互
   shading normal 着色法线    geometric normal 几何法线
+"""
+
+RADIOMETRY_GLOSSARY = """\
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
 """
 
 # Placeholder payload hints, so a translator knows what {0} stands for.
@@ -177,6 +217,8 @@ def write_chunk(name, page, units):
     glossary = GLOSSARY
     if page.startswith("Geometry_and_Transformations"):
         glossary += "\n" + GEOMETRY_GLOSSARY
+    elif page.startswith("Radiometry,_Spectra,_and_Color"):
+        glossary += "\n" + RADIOMETRY_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

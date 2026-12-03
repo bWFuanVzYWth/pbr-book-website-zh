@@ -1,0 +1,108 @@
+== Page: Radiometry,_Spectra,_and_Color/Radiometry.html
+== Chunk r04: 17 units, ~522 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radiom-u46] <h3>4.1.2 Incident and Exitant Radiance Functions</h3>
+
+[radiom-u47] <p>When light interacts with surfaces in the scene, the radiance function {0} is generally not continuous across the surface boundaries. In the most extreme case of a fully opaque surface (e.g., a mirror), the radiance function slightly above and slightly below a surface could be completely unrelated. </p>
+      {0}: math: upper L
+
+[radiom-u48] <p>It therefore makes sense to take one-sided limits at the discontinuity to distinguish between the radiance function just above and below </p>
+
+[radiom-u49] <p> where {0} is the surface normal at {1}. However, keeping track of one-sided limits throughout the text is unnecessarily cumbersome. </p>
+      {0}: math: bold n Subscript p Sub Subscript
+      {1}: math:  p Subscript
+
+[radiom-u50] <p>We prefer to solve this ambiguity by making a distinction between radiance arriving at the point (e.g., due to illumination from a light source) and radiance leaving that point (e.g., due to reflection from a surface). </p>
+
+[radiom-u51] <p>Consider a point {0} on the surface of an object. There is some distribution of radiance arriving at the point that can be described mathematically by a function of position and direction. This function is denoted by {1} (Figure&nbsp;<a href="#fig:radiance-incident-exitant">4.4</a>). The function that describes the outgoing reflected radiance from the surface at that point is denoted by {2}. Note that in both cases the direction vector {3} is oriented to point away from {4}, but be aware that some authors use a notation where {5} is reversed for {6} terms so that it points toward&nbsp;{7}. </p>
+      {0}: math:  p Subscript
+      {1}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega Subscript Baseline )
+      {2}: math: upper L Subscript o Superscript Baseline ( p Subscript Baseline , omega Subscript Baseline
+      {3}: math: omega Subscript
+      {4}: math:  p Subscript
+      {5}: math: omega Subscript
+      {6}: math: upper L Subscript i
+      {7}: math:  p Subscript
+
+[radiom-u52] <figcaption class="caption">Figure 4.4: <span class="legend"> (a) The incident radiance function {0} describes the distribution of radiance arriving at a point as a function of position and direction. (b)&nbsp;The exitant radiance function {1} gives the distribution of radiance leaving the point. Note that for both functions, {2} is oriented to point away from the surface, and thus, for example, {3} gives the radiance arriving on the other side of the surface than the one where {4}&nbsp;lies.</span> </figcaption>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega Subscript Baseline )
+      {1}: math: upper L Subscript o Superscript Baseline ( p Subscript Baseline , omega Subscript Baseline
+      {2}: math: omega Subscript
+      {3}: math: upper L Subscript i Baseline ( p Subscript Baseline , minus omega Subscript Baseline )
+      {4}: math: omega Subscript
+
+[radiom-u53] <p>There is a simple relation between these more intuitive incident and exitant radiance functions and the one-sided limits from Equation&nbsp;(<a href="#eq:radiance-limits-onesided">4.4</a>): </p>
+
+[radiom-u54] <p> Throughout the book, we will use the idea of incident and exitant radiance functions to resolve ambiguity in the radiance function at boundaries. </p>
+
+[radiom-u55] <p>Another property to keep in mind is that at a point in space where there is no surface (i.e., in free space), {0} is continuous, so {1}, which means </p>
+      {0}: math: upper L
+      {1}: math: upper L Superscript plus Baseline equals upper L Superscript minus
+
+[radiom-u56] <p> In other words, {0} and {1} only differ by a direction reversal. </p>
+      {0}: math: upper L Subscript i
+      {1}: math: upper L Subscript o
+
+[radiom-u57] <h3>4.1.3 Radiometric Spectral Distributions</h3>
+
+[radiom-u58] <p>Thus far, all the radiometric quantities have been defined without considering variation in their distribution over wavelengths. They have therefore effectively been the integrals of wavelength-dependent quantities over an (unspecified) range of wavelengths of interest. Just as we were able to define the various radiometric quantities in terms of limits of other quantities, we can also define their spectral variants by taking their limits over small wavelength ranges. </p>
+
+[radiom-u59] <p>For example, we can define <em>spectral radiance</em> {0} as the limit of radiance over an infinitesimal interval of wavelengths {1}, </p>
+      {0}: math: upper L Subscript lamda
+      {1}: math:  upper Delta lamda
+
+[radiom-u60] <p> In turn, radiance can be found by integrating spectral radiance over a range of wavelengths: </p>
+
+[radiom-u61] <p>Definitions for the other radiometric quantities follow similarly. All of these spectral variants have an additional factor of &nbsp;1/m in their units. </p>
+
+[radiom-u62] <h3>4.1.4 Luminance and Photometry</h3>

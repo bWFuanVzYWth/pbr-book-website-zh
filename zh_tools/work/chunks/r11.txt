@@ -1,0 +1,100 @@
+== Page: Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html
+== Chunk r11: 22 units, ~1015 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spectra-u1] <h2>4.5 Representing Spectral Distributions</h2>
+
+[spectra-u2] <figcaption class="caption">Figure 4.16: Spectral Distribution of Reflection from Lemon Skin.</figcaption>
+
+[spectra-u3] <p>Spectral distributions in the real world can be complex; we have already seen a variety of complex emission spectra and Figure&nbsp;<a href="#fig:lemon-skin-spd">4.16</a> shows a graph of the spectral distribution of the reflectance of lemon skin. In order to render images of scenes that include a variety of complex spectra, a renderer must have efficient and accurate representations of spectral distributions. This section will introduce <tt>pbrt</tt>&rsquo;s abstractions for representing and performing computation with them; the corresponding code can be found in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/spectrum.h"><tt>util/spectrum.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/spectrum.cpp"><tt>util/spectrum.cpp</tt></a>. </p>
+
+[spectra-u4] <p>We will start by defining constants that give the range of visible wavelengths. Both here and for the remainder of the spectral code in <tt>pbrt</tt>, wavelengths are specified in nanometers, which are of a magnitude that gives easily human-readable values for the visible wavelengths. </p>
+
+[spectra-u5] <h3>4.5.1 Spectrum Interface</h3>
+
+[spectra-u6] <p>We will find a variety of spectral representations useful in <tt>pbrt</tt>, ranging from spectral sample values tabularized by wavelength to functional descriptions such as the blackbody function. This brings us to our first interface class, <a href="#Spectrum"><tt>Spectrum</tt></a>. A <a href="#Spectrum"><tt>Spectrum</tt></a> corresponds to a pointer to a class that implements one such spectral representation. </p>
+
+[spectra-u7] <p><tt>Spectrum</tt> inherits from <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>, which handles the details of runtime polymorphism. <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> requires that all the types of <tt>Spectrum</tt> implementations be provided as template parameters, which allows it to associate a unique integer identifier with each type. (See Section&nbsp;<a href="../Utilities/Containers_and_Memory_Management.html#sec:tagged-pointer">B.4.4</a> for details of its implementation.) </p>
+
+[spectra-u8] <p>As with other classes that are based on <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>, <tt>Spectrum</tt> defines an interface that must be implemented by all the spectral representations. Typical practice in C++ would be for such an interface to be specified by pure virtual methods in <tt>Spectrum</tt> and for <tt>Spectrum</tt> implementations to inherit from <tt>Spectrum</tt> and implement those methods. With the <tt>TaggedPointer</tt> approach, the interface is specified implicitly: for each method in the interface, there is a method in <tt>Spectrum</tt> that dispatches calls to the appropriate type&rsquo;s implementation. We will discuss the details of how this works for a single method here but will omit them for other <tt>Spectrum</tt> methods and for other interface classes since they all follow the same boilerplate. </p>
+
+[spectra-u9] <p>The most important method that <a href="#Spectrum"><tt>Spectrum</tt></a> defines is <tt>operator()</tt>, which takes a single wavelength {0} and returns the value of the spectral distribution for that wavelength. </p>
+      {0}: math: lamda
+
+[spectra-u10] <p>The corresponding method implementation is brief, though dense. A call to <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> begins the process of dispatching the method call. The <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> class stores an integer tag along with the object&rsquo;s pointer that encodes its type; in turn, <tt>Dispatch()</tt> is able to determine the specific type of the pointer at runtime. It then calls the callback function provided to it with a pointer to the object, cast to be a pointer to its actual type. </p>
+
+[spectra-u11] <p>The lambda function that is called here, <tt>op</tt>, takes a pointer with the <tt>auto</tt> type specifier for its parameter. In C++17, such a lambda function acts as a templated function; a call to it with a concrete type acts as an instantiation of a lambda that takes that type. Thus, the call <tt>(*ptr)(lambda)</tt> in the lambda body ends up as a direct call to the appropriate method. </p>
+
+[spectra-u12] <p><tt>Spectrum</tt> implementations must also provide a <tt>MaxValue()</tt> method that returns a bound on the maximum value of the spectral distribution over its wavelength range. This method&rsquo;s main use in <tt>pbrt</tt> is for computing bounds on the power emitted by light sources so that lights can be sampled according to their expected contribution to illumination in the scene. </p>
+
+[spectra-u13] <h3>4.5.2 General Spectral Distributions</h3>
+
+[spectra-u14] <p>With the <tt>Spectrum</tt> interface specified, we will start by defining a few <tt>Spectrum</tt> class implementations that explicitly tabularize values of the spectral distribution function. <a href="#ConstantSpectrum"><tt>ConstantSpectrum</tt></a> is the simplest: it represents a constant spectral distribution over all wavelengths. The most common use of the <a href="#ConstantSpectrum"><tt>ConstantSpectrum</tt></a> class in <tt>pbrt</tt> is to define a zero-valued spectral distribution in cases where a particular form of scattering is not present. </p>
+
+[spectra-u15] <p>The <tt>ConstantSpectrum</tt> implementation is straightforward and we omit its trivial <tt>MaxValue()</tt> method here. Note that it does not inherit from <a href="#Spectrum"><tt>Spectrum</tt></a>. This is another difference from using traditional C++ abstract base classes with virtual functions&mdash;as far as the C++ type system is concerned, there is no explicit connection between <a href="#ConstantSpectrum"><tt>ConstantSpectrum</tt></a> and <tt>Spectrum</tt>. </p>
+
+[spectra-u16] <p>More expressive is <tt>DenselySampledSpectrum</tt>, which stores a spectral distribution sampled at 1&nbsp;nm intervals over a given range of integer wavelengths {0}. </p>
+      {0}: math: [ lamda Subscript m i n Baseline , lamda Subscript m a x Baseline ]
+
+[spectra-u17] <p>Its constructor takes another <a href="#Spectrum"><tt>Spectrum</tt></a> and evaluates that spectral distribution at each wavelength in the range. <tt>DenselySampledSpectrum</tt> can be useful if the provided spectral distribution is computationally expensive to evaluate, as it allows subsequent evaluations to be performed by reading a single value from memory. </p>
+
+[spectra-u18] <p>Finding the spectrum&rsquo;s value for a given wavelength <tt>lambda</tt> is a matter of returning zero for wavelengths outside of the valid range and indexing into the stored values otherwise.<span class="anchor" id="DenselySampledSpectrum::Sample"></span> </p>
+
+[spectra-u19] <p>While sampling a spectral distribution at 1&nbsp;nm wavelengths gives sufficient accuracy for most uses in rendering, doing so requires nearly 2&nbsp;kB of memory to store a distribution that covers the visible wavelengths. <tt>PiecewiseLinearSpectrum</tt> offers another representation that is often more compact; its distribution is specified by a set of pairs of values {0} where the spectral distribution is defined by linearly interpolating between them; see Figure&nbsp;<a href="#fig:piecewise-linear-spectrum">4.17</a>. For spectra that are smooth in some regions and change rapidly in others, this representation makes it possible to specify the distribution at a higher rate in regions where its variation is greatest. </p>
+      {0}: math: ( lamda Subscript i Baseline , v Subscript i Baseline )
+
+[spectra-u20] <figcaption class="caption">Figure 4.17: <span class="legend"> <a href="#PiecewiseLinearSpectrum"><tt>PiecewiseLinearSpectrum</tt></a> defines a spectral distribution using a set of sample values {0}. A continuous distribution is then defined by linearly interpolating between them.</span> </figcaption>
+      {0}: math: ( lamda Subscript i Baseline , v Subscript i Baseline )
+
+[spectra-u21] <p>The <tt>PiecewiseLinearSpectrum</tt> constructor, not included here, checks that the provided <tt>lambda</tt> values are sorted and then stores them and the associated spectrum values in corresponding member variables. </p>
+
+[spectra-u22] <p>Finding the value for a given wavelength requires first finding the pair of values in the <tt>lambdas</tt> array that bracket it and then linearly interpolating between them. </p>

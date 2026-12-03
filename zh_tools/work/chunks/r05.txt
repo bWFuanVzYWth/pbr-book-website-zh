@@ -1,0 +1,105 @@
+== Page: Radiometry,_Spectra,_and_Color/Radiometry.html
+== Chunk r05: 23 units, ~282 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radiom-u63] <p>All the radiometric measurements like flux, radiance, and so forth have corresponding photometric measurements. <em>Photometry</em> is the study of visible electromagnetic radiation in terms of its perception by the human visual system. Each spectral radiometric quantity can be converted to its corresponding photometric quantity by integrating against the spectral response curve {0}, which describes the relative sensitivity of the human eye to various wavelengths.{1} </p>
+      {0}: math: upper V ( lamda )
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[radiom-u64] <p><em>Luminance</em> measures how bright a spectral power distribution appears to a human observer. For example, luminance accounts for the fact that a spectral distribution with a particular amount of energy in the green wavelengths will appear brighter to a human than a spectral distribution with the same amount of energy in blue. </p>
+
+[radiom-u65] <p>We will denote luminance by {0}; it is related to spectral radiance by </p>
+      {0}: math: upper Y Subscript
+
+[radiom-u66] <p> Luminance and the spectral response curve {0} are closely related to the XYZ representation of color, which will be introduced in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:color-xyz">4.6.1</a>. </p>
+      {0}: math: upper V ( lamda )
+
+[radiom-u67] <p>The units of luminance are candelas per meter squared ({0}), where the candela is the photometric equivalent of radiant intensity. Some representative luminance values are given in Table&nbsp;<a href="#table:luminance-values">4.1</a>. </p>
+      {0}: math:  c d slash m squared
+
+[radiom-u68] <figcaption class="caption">Table 4.1: Representative Luminance Values for a Number of Lighting Conditions.</figcaption>
+
+[radiom-u69] <th> Condition</th>
+
+[radiom-u70] <th>Luminance (cd/m{0}, or nits) </th>
+      {0}: math: squared
+
+[radiom-u71] <td> Sun at horizon </td>
+
+[radiom-u72] <td> 60-watt lightbulb </td>
+
+[radiom-u73] <td> Clear sky </td>
+
+[radiom-u74] <td> Typical office </td>
+
+[radiom-u75] <td> 100&ndash;1,000 </td>
+
+[radiom-u76] <td> Typical computer display </td>
+
+[radiom-u77] <td> 1&ndash;100 </td>
+
+[radiom-u78] <td> Street lighting </td>
+
+[radiom-u79] <td> 1&ndash;10 </td>
+
+[radiom-u80] <td> Cloudy moonlight </td>
+
+[radiom-u81] <p>All the other radiometric quantities that we have introduced in this chapter have photometric equivalents; they are summarized in Table&nbsp;<a href="#table:radiometric-photometric">4.2</a>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[radiom-u82] <figcaption class="caption">Table 4.2: Radiometric Measurements and Their Photometric Analogs.</figcaption>
+
+[radiom-u83] <th> Radiometric</th>
+
+[radiom-u84] <th>Unit</th>
+
+[radiom-u85] <th> Photometric</th>

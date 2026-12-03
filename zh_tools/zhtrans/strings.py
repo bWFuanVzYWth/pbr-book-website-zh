@@ -121,8 +121,34 @@ CHROME = {
     "(Previous: Applying Transformations)": "（上一页：应用变换）",
     "(Previous: Interactions)": "（上一页：交互）",
 
-    # links into chapters that are not translated yet
+    # chapter 4
     "Radiometry, Spectra, and Color": "辐射度量学、光谱与颜色",
+    "Radiometry": "辐射度量学",
+    "Working with Radiometric Integrals": "辐射度量积分的计算",
+    "Surface Reflection": "表面反射",
+    "Light Emission": "光的发射",
+    "Representing Spectral Distributions": "表示光谱分布",
+    "Color": "颜色",
+    "Radiometry, Spectra, and Color / Radiometry": "辐射度量学、光谱与颜色 / 辐射度量学",
+    "Radiometry, Spectra, and Color / Working with Radiometric Integrals":
+        "辐射度量学、光谱与颜色 / 辐射度量积分的计算",
+    "Radiometry, Spectra, and Color / Surface Reflection": "辐射度量学、光谱与颜色 / 表面反射",
+    "Radiometry, Spectra, and Color / Light Emission": "辐射度量学、光谱与颜色 / 光的发射",
+    "Radiometry, Spectra, and Color / Representing Spectral Distributions":
+        "辐射度量学、光谱与颜色 / 表示光谱分布",
+    "Radiometry, Spectra, and Color / Color": "辐射度量学、光谱与颜色 / 颜色",
+    "Radiometry, Spectra, and Color / Further Reading": "辐射度量学、光谱与颜色 / 延伸阅读",
+    "Radiometry, Spectra, and Color / Exercises": "辐射度量学、光谱与颜色 / 习题",
+    "(Previous: Radiometry, Spectra, and Color)": "（上一页：辐射度量学、光谱与颜色）",
+    "(Previous: Radiometry)": "（上一页：辐射度量学）",
+    "(Previous: Working with Radiometric Integrals)": "（上一页：辐射度量积分的计算）",
+    "(Previous: Surface Reflection)": "（上一页：表面反射）",
+    "(Previous: Light Emission)": "（上一页：光的发射）",
+    "(Previous: Representing Spectral Distributions)": "（上一页：表示光谱分布）",
+    "(Previous: Color)": "（上一页：颜色）",
+
+    # links into chapters that are not translated yet
+    "Cameras and Film": "相机与胶片",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -145,6 +171,73 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "The full range of perceptible wavelengths\n"
+    "slightly extends beyond this interval, though the eye&rsquo;s sensitivity at\n"
+    "these wavelengths is lower by many orders of magnitude.  The range\n"
+    "360&ndash;830&nbsp;nm is often used as a conservative bound when tabulating spectral\n"
+    "curves.":
+        "人眼能够感知的波长范围略宽于这个区间，但对区间外这些波长的灵敏度要低许多个数量级。"
+        "将光谱曲线制成表格时，常用 360&ndash;830&nbsp;nm 作为较宽的范围。",
+    "The spectral response curve\n"
+    "model is based on experiments done in a normally illuminated indoor\n"
+    "environment. Because sensitivity to color decreases in dark environments,\n"
+    "it does not model the human visual system&rsquo;s response well under all lighting\n"
+    "situations.\n"
+    "Nonetheless, it forms the basis for the definition of luminance and other\n"
+    "related photometric properties.":
+        "光谱响应曲线模型基于在正常室内照明条件下完成的实验。"
+        "由于人眼在暗处对颜色的灵敏度会下降，此模型只在部分照明条件下能较好地描述人眼的响应。"
+        "亮度和其他相关光度量仍以这一模型为定义基础。",
+    "The various photometric\n"
+    "quantities have fairly unusual names; the somewhat confusing state of\n"
+    "affairs was nicely summarized by Jim Kajiya: &ldquo;Thus one nit is one lux per\n"
+    "steradian is one candela per square meter is one lumen per square meter per\n"
+    "steradian. Got it?&rdquo;":
+        "各种光度量的名称颇为特别。Jim Kajiya 对这套容易混淆的单位有过一段概括。"
+        "「所以，1 尼特等于每球面度 1 勒克斯，等于每平方米 1 坎德拉，也等于每平方米每球面度 1 流明。明白了吗？」",
+    "The fact\nthat these two quantities are equal is due to the reciprocity of reflection\nfunctions.":
+        "这两个量之所以相等，是因为反射函数具有互易性。",
+    "C++ arcana: the <tt>explicit</tt> qualifier ensures\n"
+    "that a <tt>SampledSpectrum</tt> is not unintentionally passed as a\n"
+    "<tt>bool</tt> argument to a function without an explicit cast. However, if a\n"
+    "<tt>SampledSpectrum</tt> is used as the condition in an &ldquo;if&rdquo; test, it is\n"
+    "still automatically converted to a Boolean value without a\ncast.":
+        "这里涉及一条 C++ 规则。<tt>explicit</tt> 限定符可防止在缺少显式转换时，"
+        "误将 <tt>SampledSpectrum</tt> 作为 <tt>bool</tt> 实参传给函数。"
+        "不过若将 <tt>SampledSpectrum</tt> 直接用作 if 语句的条件，它仍会自动转换成布尔值。",
+    "This mistake is one of the bugs that the authors encountered during\n"
+    "the initial development of this functionality in <tt>pbrt</tt>.":
+        "作者在 <tt>pbrt</tt> 中首次开发此功能时就曾遇到这个错误。",
+    "A variety of conventions are used to define these\n"
+    "integrals, sometimes with other or no normalization factors.  For use in\n"
+    "<tt>pbrt</tt>, the normalization by one over the integral of the <i>Y</i> matching curve\n"
+    "is convenient, as it causes a spectral distribution with a constant value\n"
+    "of 1 to have <i>y<sub>&lambda;</sub></i>=1.":
+        "这些积分有多种定义约定，有些采用不同的归一化因子，有些省略这一因子。"
+        "<tt>pbrt</tt> 取 <i>Y</i> 匹配曲线积分的倒数作为归一化因子。"
+        "这样，恒为 1 的光谱分布就有 <i>y<sub>&lambda;</sub></i>=1，计算起来比较方便。",
+    "This model is admittedly a\n"
+    "simplification in that it neglects any additional processing the display\n"
+    "does; in particular, many displays perform nonlinear remappings of the\n"
+    "displayed values; this topic will be discussed in\n"
+    "Section&nbsp;<a href=\"../Utilities/Images.html#sec:color-encodings\">B.5.6</a>.":
+        "这个简化模型忽略了显示设备所做的额外处理。很多显示设备会对显示值做非线性重映射，"
+        "详见第&nbsp;<a href=\"../Utilities/Images.html#sec:color-encodings\">B.5.6</a> 节。",
+    "Some displays use more than three primaries to increase\n"
+    "the size of the gamut, though we will assume conventional RGB here.":
+        "有些显示设备用三种以上的原色来扩展色域。这里采用传统的 RGB 三原色模型。",
+    "In\nSection&nbsp;5.4.2, we will see that nonuniform\n"
+    "sampling of wavelengths is beneficial but will stick to uniform sampling\n"
+    "here for simplicity.":
+        "第&nbsp;5.4.2 节会说明对波长进行非均匀采样的好处。为简化讨论，此处沿用均匀采样。",
+    "Note that this observation does not always hold: in the\n"
+    "ultraviolet and infrared wavelength range, absorption bands cause sharp\n"
+    "spikes in reflectance spectra. Furthermore, wave-optical effects such as\n"
+    "iridescence produce oscillatory spectral variation. These behaviors could\n"
+    "likely be handled using specialized conversion techniques, which are beyond\n"
+    "the scope of the simple approach discussed here.":
+        "在紫外和红外波段，吸收带会使反射光谱出现尖峰。虹彩等波动光学效应也会让光谱呈振荡变化。"
+        "这些现象可能需要专门的转换技术来处理，超出了这里所讨论的简单方法的适用范围。",
     "This form of\ninheritance is often referred to as the <em>curiously recurring template\n"
     "pattern</em> (CRTP) in C++.":
         "在 C++ 中，这种继承方式通常称为<em>奇异递归模板模式</em>（CRTP）。",

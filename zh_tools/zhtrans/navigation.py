@@ -50,11 +50,19 @@ SECTION_TITLES = {
     "Geometry_and_Transformations/Interactions.html": "3.11 交互",
     "Geometry_and_Transformations/Further_Reading.html": "延伸阅读",
     "Geometry_and_Transformations/Exercises.html": "习题",
+    "Radiometry,_Spectra,_and_Color.html": "4 辐射度量学、光谱与颜色",
+    "Radiometry,_Spectra,_and_Color/Radiometry.html": "4.1 辐射度量学",
+    "Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html": "4.2 辐射度量积分的计算",
+    "Radiometry,_Spectra,_and_Color/Surface_Reflection.html": "4.3 表面反射",
+    "Radiometry,_Spectra,_and_Color/Light_Emission.html": "4.4 光的发射",
+    "Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html": "4.5 表示光谱分布",
+    "Radiometry,_Spectra,_and_Color/Color.html": "4.6 颜色",
+    "Radiometry,_Spectra,_and_Color/Further_Reading.html": "延伸阅读",
+    "Radiometry,_Spectra,_and_Color/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Radiometry,_Spectra,_and_Color.html", "4 Radiometry, Spectra, and Color"),
     ("/4ed/Cameras_and_Film.html", "5 Cameras and Film"),
     ("/4ed/Shapes.html", "6 Shapes"),
     ("/4ed/Primitives_and_Intersection_Acceleration.html",

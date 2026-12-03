@@ -1,0 +1,114 @@
+== Page: Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html
+== Chunk r12: 24 units, ~1003 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spectra-u23] <p>As with <a href="#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>, wavelengths outside of the specified range are given a value of zero. </p>
+
+[spectra-u24] <p>If <tt>lambda</tt> is in range, then <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a> gives the offset to the largest value of <tt>lambdas</tt> that is less than or equal to <tt>lambda</tt>. In turn, <tt>lambda</tt>&rsquo;s offset between that wavelength and the next gives the linear interpolation parameter to use with the stored values. </p>
+
+[spectra-u25] <p>The maximum value of the distribution is easily found using <tt>std::max_element()</tt>, which performs a linear search. This function is not currently called in any performance-sensitive parts of <tt>pbrt</tt>; if it was, it would likely be worth caching this value to avoid recomputing it. </p>
+
+[spectra-u26] <p>Another useful <a href="#Spectrum"><tt>Spectrum</tt></a> implementation, <tt>BlackbodySpectrum</tt>, gives the spectral distribution of a blackbody emitter at a specified temperature. </p>
+
+[spectra-u27] <p>The temperature of the blackbody in Kelvin is the constructor&rsquo;s only parameter. </p>
+
+[spectra-u28] <p>Because the power emitted by a blackbody grows so quickly with temperature (recall the Stefan&ndash;Boltzmann law, Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#eq:stefan-boltzmann">4.19</a>)), the <a href="#BlackbodySpectrum"><tt>BlackbodySpectrum</tt></a> represents a normalized blackbody spectral distribution where the maximum value at any wavelength is&nbsp;1. Wien&rsquo;s displacement law, Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#eq:wien-displacement">4.20</a>), gives the wavelength in meters where emitted radiance is at its maximum; we must convert this value to nm before calling <tt>Blackbody()</tt> to find the corresponding radiance value. </p>
+
+[spectra-u29] <p>The method that returns the value of the distribution at a wavelength then returns the product of the value returned by <a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#Blackbody"><tt>Blackbody()</tt></a> and the normalization factor. </p>
+
+[spectra-u30] <h3>4.5.3 Embedded Spectral Data</h3>
+
+[spectra-u31] <p><tt>pbrt</tt>&rsquo;s scene description format provides multiple ways to specify spectral data, ranging from blackbody temperatures to arrays of {0}-value pairs to specify a piecewise-linear spectrum. For convenience, a variety of useful spectral distributions are also embedded directly in the <tt>pbrt</tt> binary, including ones that describe the emission profiles of various types of light source, the scattering properties of various conductors, and the wavelength-dependent indices of refraction of various types of glass. See the online <tt>pbrt</tt> file format documentation for a list of all of them. </p>
+      {0}: math: lamda
+
+[spectra-u32] <p>The <tt>GetNamedSpectrum()</tt> function searches through these spectra and returns a <a href="#Spectrum"><tt>Spectrum</tt></a> corresponding to a given named spectrum if it is available. </p>
+
+[spectra-u33] <p>A number of important spectra are made available directly through corresponding functions, all of which are in a <tt>Spectra</tt> namespace. Among them are <tt>Spectra::X()</tt><span class="anchor" id="Spectra::X"></span>, <tt>Spectra::Y()</tt><span class="anchor" id="Spectra::Y"></span>, and <tt>Spectra::Z()</tt><span class="anchor" id="Spectra::Z"></span>, which return the color matching curves that are described in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:color-xyz">4.6.1</a>, and <tt>Spectra::D()</tt>, which returns a <a href="#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> representing the D illuminant at the given temperature. </p>
+
+[spectra-u34] <h3>4.5.4 Sampled Spectral Distributions</h3>
+
+[spectra-u35] <p>The attentive reader may have noticed that although <a href="#Spectrum"><tt>Spectrum</tt></a> makes it possible to evaluate spectral distribution functions, it does not provide the ability to do very much computation with them other than sampling their value at a specified wavelength. Yet, for example, evaluating the integrand of the reflection equation, (<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation">4.14</a>), requires taking the product of two spectral distributions, one for the BSDF and one for the incident radiance function. </p>
+
+[spectra-u36] <p>Providing this functionality with the abstractions that have been introduced so far would quickly become unwieldy. For example, while the product of two <a href="#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>s could be faithfully represented by another <a href="#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>, consider taking the product of two <a href="#PiecewiseLinearSpectrum"><tt>PiecewiseLinearSpectrum</tt></a>s: the resulting function would be piecewise- quadratic and subsequent products would only increase its degree. Further, operations between <tt>Spectrum</tt> implementations of different types would not only require a custom implementation for each pair, but would require choosing a suitable <tt>Spectrum</tt> representation for each result. </p>
+
+[spectra-u37] <p><tt>pbrt</tt> avoids this complexity by performing spectral calculations at a set of discrete wavelengths as part of the Monte Carlo integration that is already being performed for image synthesis. To understand how this works, consider computing the (non-spectral) irradiance at some point {0} with surface normal {1} over some range of wavelengths of interest, {2}. Using Equation (<a href="../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#eq:irradiance-from-radiance">4.7</a>), which expresses irradiance in terms of incident radiance, and Equation (<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#eq:radiance-from-spectral">4.5</a>), which expresses radiance in terms of spectral radiance, we have </p>
+      {0}: math:  p Subscript
+      {1}: math: bold n Subscript
+      {2}: math: [ lamda 0 , lamda 1 ]
+
+[spectra-u38] <p> where {0} is the incident spectral radiance at wavelength {1}. </p>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega , lamda )
+      {1}: math: lamda
+
+[spectra-u39] <p>Applying the standard Monte Carlo estimator and taking advantage of the fact that {0} and {1} are independent, we can see that estimates of {2} can be computed by sampling directions {3} from some distribution {4}, wavelengths {5} from some distribution {6}, and then evaluating: </p>
+      {0}: math: omega
+      {1}: math: lamda
+      {2}: math: upper E
+      {3}: math: omega Subscript i
+      {4}: math: p Subscript omega
+      {5}: math: lamda Subscript i
+      {6}: math: p Subscript lamda
+
+[spectra-u40] <p> Thus, we only need to be able to evaluate the integrand at the specified discrete wavelengths to estimate the irradiance. More generally, we will see that it is possible to express all the spectral quantities that <tt>pbrt</tt> outputs as integrals over wavelength. For example, Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:color">4.6</a> shows that when rendering an image represented using RGB colors, each pixel&rsquo;s color can be computed by integrating the spectral radiance arriving at a pixel with functions that model red, green, and blue color response. <tt>pbrt</tt> therefore uses only discrete spectral samples for spectral computation. </p>
+
+[spectra-u41] <p>So that we can proceed to the implementation of the classes related to sampling spectra and performing computations with spectral samples, we will define the constant that sets the number of spectral samples here. (Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:number-of-wavelength-samples">4.6.5</a> will discuss in more detail the trade-offs involved in choosing this value.) <tt>pbrt</tt> uses 4 wavelength samples by default; this value can easily be changed, though doing so requires recompiling the system. </p>
+
+[spectra-u42] <h4>SampledSpectrum</h4>
+
+[spectra-u43] <p>The <tt>SampledSpectrum</tt> class stores an array of <a href="#NSpectrumSamples"><tt>NSpectrumSamples</tt></a> values that represent values of the spectral distribution at discrete wavelengths. It provides methods that allow a variety of mathematical operations to be performed with them. </p>
+
+[spectra-u44] <p>Its constructors include one that allows providing a single value for all wavelengths and one that takes an appropriately sized <tt>pstd::span</tt> of per-wavelength values. </p>
+
+[spectra-u45] <p>The usual indexing operations are also provided for accessing and setting each wavelength&rsquo;s value. </p>
+
+[spectra-u46] <p>It is often useful to know if all the values in a <tt>SampledSpectrum</tt> are zero. For example, if a surface has zero reflectance, then the light transport routines can avoid the computational cost of casting reflection rays that have contributions that would eventually be multiplied by zeros. This capability is provided through a type conversion operator to <tt>bool</tt>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)

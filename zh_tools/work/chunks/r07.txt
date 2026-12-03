@@ -1,0 +1,170 @@
+== Page: Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html
+== Chunk r07: 25 units, ~1012 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radint-u1] <h2>4.2 Working with Radiometric Integrals</h2>
+
+[radint-u2] <p>A frequent task in rendering is the evaluation of integrals of radiometric quantities. In this section, we will present some tricks that can make it easier to do this. To illustrate the use of these techniques, we will take the computation of irradiance at a point as an example. Irradiance at a point {0} with surface normal {1} due to radiance over a set of directions {2}&nbsp;is </p>
+      {0}: math:  p Subscript
+      {1}: math: bold n Subscript
+      {2}: math:  upper Omega
+
+[radint-u3] <p> where {0} is the incident radiance function (Figure&nbsp;<a href="#fig:irradiance-sphere">4.5</a>) and the {1} factor in the integrand is due to the {2} factor in the definition of radiance. {3} is measured as the angle between {4} and the surface normal {5}. Irradiance is usually computed over the hemisphere {6} of directions about a given surface normal&nbsp;{7}. </p>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega )
+      {1}: math: cosine theta
+      {2}: math:  d upper A Subscript Superscript up-tack
+      {3}: math: theta
+      {4}: math: omega Subscript
+      {5}: math: bold n Subscript
+      {6}: math: script upper H squared ( bold n Subscript Baseline )
+      {7}: math: bold n Subscript
+
+[radint-u4] <figcaption class="caption">Figure 4.5: <span class="legend"> Irradiance at a point {0} is given by the integral of radiance times the cosine of the incident direction over the entire upper hemisphere above the point.</span> </figcaption>
+      {0}: math:  p Subscript
+
+[radint-u5] <p>The integral in Equation&nbsp;(<a href="#eq:irradiance-from-radiance">4.7</a>) is with respect to solid angle on the hemisphere and the measure {0} corresponds to surface area on the unit hemisphere. (Recall the definition of solid angle in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:solid-angle">3.8.1</a>.) </p>
+      {0}: math:  d omega Subscript
+
+[radint-u6] <h3>4.2.1 Integrals over Projected Solid Angle</h3>
+
+[radint-u7] <p>The various cosine factors in the integrals for radiometric quantities can often distract from what is being expressed in the integral. This problem can be avoided using <em>projected solid angle</em> rather than solid angle to measure areas subtended by objects being integrated over. The projected solid angle subtended by an object is determined by projecting the object onto the unit sphere, as was done for the solid angle, but then projecting the resulting shape down onto the unit disk that is perpendicular to the surface normal (Figure&nbsp;<a href="#fig:proj-solid-angle">4.6</a>). Integrals over hemispheres of directions with respect to cosine-weighted solid angle can be rewritten as integrals over projected solid angle. </p>
+
+[radint-u8] <figcaption class="caption">Figure 4.6: <span class="legend"> The projected solid angle subtended by an object is the cosine-weighted solid angle that it subtends. It can be computed by finding the object&rsquo;s solid angle, projecting it down to the plane perpendicular to the surface normal, and measuring its area there. Thus, the projected solid angle depends on the surface normal where it is being measured, since the normal orients the plane of projection.</span> </figcaption>
+
+[radint-u9] <p>The projected solid angle measure is related to the solid angle measure by </p>
+
+[radint-u10] <p> so the irradiance-from-radiance integral over the hemisphere can be written more simply&nbsp;as </p>
+
+[radint-u11] <p> For the rest of this book, we will write integrals over directions in terms of solid angle, rather than projected solid angle. In other sources, however, projected solid angle may be used, so it is always important to be aware of the integrand&rsquo;s actual measure. </p>
+
+[radint-u12] <h3>4.2.2 Integrals over Spherical Coordinates</h3>
+
+[radint-u13] <p>It is often convenient to transform integrals over solid angle into integrals over spherical coordinates {0} using Equation&nbsp;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#eq:spherical-coordinates">3.7</a>). In order to convert an integral over a solid angle to an integral over {1}, we need to be able to express the relationship between the differential area of a set of directions {2} and the differential area of a {3} pair (Figure&nbsp;<a href="#fig:dw-to-dtdp">4.7</a>). The differential area on the unit sphere {4} is the product of the differential lengths of its sides, {5} and {6}. Therefore, </p>
+      {0}: math: ( theta , phi )
+      {1}: math: ( theta , phi )
+      {2}: math:  d omega Subscript
+      {3}: math: ( theta , phi )
+      {4}: math:  d omega Subscript
+      {5}: math: sine theta d phi Subscript
+      {6}: math:  d theta Subscript
+
+[radint-u14] <p> (This result can also be derived using the multidimensional transformation approach from Section&nbsp;<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-transform-multiple-dimensions">2.4.1</a>.) </p>
+
+[radint-u15] <figcaption class="caption">Figure 4.7: <span class="legend"> The differential area {0} subtended by a differential solid angle is the product of the differential lengths of the two edges {1} and {2}. The resulting relationship, {3}, is the key to converting between integrals over solid angles and integrals over spherical angles.</span> </figcaption>
+      {0}: math:  d omega Subscript
+      {1}: math: sine theta d phi Subscript
+      {2}: math:  d theta Subscript
+      {3}: math:  d omega Subscript Baseline equals sine theta d theta Subscript Baseline d phi Subscript
+
+[radint-u16] <p>We can thus see that the irradiance integral over the hemisphere, Equation&nbsp;(<a href="#eq:irradiance-from-radiance">4.7</a>) with {0}, can equivalently be written as </p>
+      {0}: math:  upper Omega equals script upper H squared ( bold n Subscript Baseline )
+
+[radint-u17] <p> If the radiance is the same from all directions, the equation simplifies to {0}. </p>
+      {0}: math: upper E Subscript Superscript Baseline equals pi upper L Subscript i
+
+[radint-u18] <h3>4.2.3 Integrals over Area</h3>
+
+[radint-u19] <p>One last useful transformation is to turn integrals over directions into integrals over area. Consider the irradiance integral in Equation&nbsp;(<a href="#eq:irradiance-from-radiance">4.7</a>) again, and imagine there is a quadrilateral with constant outgoing radiance and that we could like to compute the resulting irradiance at a point {0}. Computing this value as an integral over directions {1} or spherical coordinates {2} is in general not straightforward, since given a particular direction it is nontrivial to determine if the quadrilateral is visible in that direction or {3}. It is much easier to compute the irradiance as an integral over the area of the quadrilateral. </p>
+      {0}: math:  p Subscript
+      {1}: math: omega Subscript
+      {2}: math: ( theta , phi )
+      {3}: math: ( theta , phi )
+
+[radint-u20] <p>Differential area {0} on a surface is related to differential solid angle as viewed from a point {1}&nbsp;by </p>
+      {0}: math:  d upper A Subscript
+      {1}: math:  p Subscript
+
+[radint-u21] <p> where {0} is the angle between the surface normal of {1} and the vector to {2}, and {3} is the distance from {4} to {5} (Figure&nbsp;<a href="#fig:dw-dA">4.8</a>). We will not derive this result here, but it can be understood intuitively: if {6} is at distance&nbsp;1 from&nbsp;{7} and is aligned exactly so that it is perpendicular to {8}, then {9}, {10}, and Equation&nbsp;(<a href="#eq:dw-dA">4.9</a>) holds. As {11} moves farther away from {12}, or as it rotates so that it is not aligned with the direction of {13}, the {14} and {15} factors compensate accordingly to reduce&nbsp;{16}. </p>
+      {0}: math: theta
+      {1}: math:  d upper A Subscript
+      {2}: math:  p Subscript
+      {3}: math: r
+      {4}: math:  p Subscript
+      {5}: math:  d upper A Subscript
+      {6}: math:  d upper A Subscript
+      {7}: math:  p Subscript
+      {8}: math:  d omega Subscript
+      {9}: math:  d omega Subscript Baseline equals d upper A Subscript
+      {10}: math: theta equals 0
+      {11}: math:  d upper A Subscript
+      {12}: math:  p Subscript
+      {13}: math:  d omega Subscript
+      {14}: math: r squared
+      {15}: math: cosine theta
+      {16}: math:  d omega Subscript
+
+[radint-u22] <figcaption class="caption">Figure 4.8: <span class="legend"> The differential solid angle {0} subtended by a differential area {1} is equal to {2}, where {3} is the angle between {4}&rsquo;s surface normal and the vector to the point {5} and {6} is the distance from {7} to {8}.</span> </figcaption>
+      {0}: math:  d omega Subscript
+      {1}: math:  d upper A Subscript
+      {2}: math:  d upper A Subscript Baseline cosine theta slash r squared
+      {3}: math: theta
+      {4}: math:  d upper A Subscript
+      {5}: math:  p Subscript
+      {6}: math: r
+      {7}: math:  p Subscript
+      {8}: math:  d upper A Subscript
+
+[radint-u23] <p>Therefore, we can write the irradiance integral for the quadrilateral source as </p>
+
+[radint-u24] <p> where {0} is the emitted radiance from the surface of the quadrilateral, {1} is the angle between the surface normal at {2} and the direction from {3} to the point {4} on the light, and {5} is the angle between the surface normal at {6} on the light and the direction from {7} to {8} (Figure&nbsp;<a href="#fig:quad-irradiance">4.9</a>). </p>
+      {0}: math: upper L Subscript Superscript
+      {1}: math: theta Subscript i
+      {2}: math:  p Subscript
+      {3}: math:  p Subscript
+      {4}: math:  p prime
+      {5}: math: theta Subscript o
+      {6}: math:  p prime
+      {7}: math:  p prime
+      {8}: math:  p Subscript
+
+[radint-u25] <figcaption class="caption">Figure 4.9: <span class="legend"> To compute irradiance at a point {0} from a quadrilateral source, it is easier to integrate over the surface area of the source than to integrate over the irregular set of directions that it subtends. The relationship between solid angles and areas given by Equation&nbsp;(<a href="#eq:dw-dA">4.9</a>) lets us go back and forth between the two approaches.</span> </figcaption>
+      {0}: math:  p Subscript

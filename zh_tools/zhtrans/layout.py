@@ -48,6 +48,16 @@ PAGES = [
     "Geometry_and_Transformations/Interactions.html",
     "Geometry_and_Transformations/Further_Reading.html",
     "Geometry_and_Transformations/Exercises.html",
+    # chapter 4
+    "Radiometry,_Spectra,_and_Color.html",
+    "Radiometry,_Spectra,_and_Color/Radiometry.html",
+    "Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html",
+    "Radiometry,_Spectra,_and_Color/Surface_Reflection.html",
+    "Radiometry,_Spectra,_and_Color/Light_Emission.html",
+    "Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html",
+    "Radiometry,_Spectra,_and_Color/Color.html",
+    "Radiometry,_Spectra,_and_Color/Further_Reading.html",
+    "Radiometry,_Spectra,_and_Color/Exercises.html",
 ]
 
 # Short stable prefix for the unit ids of each page ("basics-u12").
@@ -84,6 +94,15 @@ PAGE_KEYS = {
     "Geometry_and_Transformations/Interactions.html": "interact",
     "Geometry_and_Transformations/Further_Reading.html": "geomread",
     "Geometry_and_Transformations/Exercises.html": "geomex",
+    "Radiometry,_Spectra,_and_Color.html": "radch",
+    "Radiometry,_Spectra,_and_Color/Radiometry.html": "radiom",
+    "Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html": "radint",
+    "Radiometry,_Spectra,_and_Color/Surface_Reflection.html": "surfrefl",
+    "Radiometry,_Spectra,_and_Color/Light_Emission.html": "emit",
+    "Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html": "spectra",
+    "Radiometry,_Spectra,_and_Color/Color.html": "color",
+    "Radiometry,_Spectra,_and_Color/Further_Reading.html": "radread",
+    "Radiometry,_Spectra,_and_Color/Exercises.html": "radex",
 }
 
 

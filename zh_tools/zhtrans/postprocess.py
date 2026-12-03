@@ -44,6 +44,10 @@ SOURCE_LINK_FIXES = {
         "../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations":
             "../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere",
     },
+    "Radiometry,_Spectra,_and_Color/Light_Emission.html": {
+        "../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-color-spaces":
+            "../Radiometry,_Spectra,_and_Color/Color.html#sec:standard-color-spaces",
+    },
 }
 
 

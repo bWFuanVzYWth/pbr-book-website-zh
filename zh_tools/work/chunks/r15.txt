@@ -1,0 +1,128 @@
+== Page: Radiometry,_Spectra,_and_Color/Color.html
+== Chunk r15: 24 units, ~839 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[color-u23] <p> and so forth, where {0} is the number of wavelength samples. </p>
+      {0}: math: n
+
+[color-u24] <p><a href="#SampledSpectrum::ToXYZ"><tt>SampledSpectrum::ToXYZ()</tt></a> computes the value of this estimator. </p>
+
+[color-u25] <p>The first step is to sample the matching curves at the specified wavelengths. </p>
+
+[color-u26] <p>The summand in Equation&nbsp;(<a href="#eq:xyz-mc">4.23</a>) is easily computed with values at hand. Here, we evaluate all terms of each sum with a single expression. Using <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum::SafeDiv"><tt>SampledSpectrum::SafeDiv()</tt></a> to divide by the PDF values handles the case of the PDF being equal to zero for some wavelengths, as can happen if <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary"><tt>SampledWavelengths::TerminateSecondary()</tt></a> was called. Finally, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum::Average"><tt>SampledSpectrum::Average()</tt></a> conveniently takes care of summing the individual terms and dividing by {0} to compute the estimator&rsquo;s value for each coefficient. </p>
+      {0}: math: n
+
+[color-u27] <p>To avoid the expense of computing the {0} and {1} coefficients when only luminance is needed, there is a <tt>y()</tt><span class="anchor" id="SampledSpectrum::y"></span> method that only returns {2}. Its implementation is the obvious subset of <tt>XYZ()</tt> and so is not included here. </p>
+      {0}: math: upper X
+      {1}: math: upper Z
+      {2}: math: upper Y
+
+[color-u28] <h4>Chromaticity and xyY Color</h4>
+
+[color-u29] <p>Color can be separated into <em>lightness</em>, which describes how bright it is relative to something white, and <em>chroma</em>, which describes its relative colorfulness with respect to white. One approach to quantifying chroma is the {0} <em>chromaticity coordinates</em>, which are defined in terms of XYZ color space coordinates by </p>
+      {0}: math: x y z
+
+[color-u30] <p> Note that any two of them are sufficient to specify chromaticity. </p>
+
+[color-u31] <p>Considering just {0} and {1}, we can plot a <em>chromaticity diagram</em> to visualize their values; see Figure&nbsp;<a href="#fig:xy-chromaticity-diagram">4.20</a>. Spectra with light at just a single wavelength&mdash;the pure spectral colors&mdash;lie along the curved part of the chromaticity diagram. This part corresponds to the {2} projection of the 3D XYZ curve that was shown in Figure&nbsp;<a href="#fig:xyz-3d-curve">4.19</a>. All the valid colors lie inside the upside-down horseshoe shape; points outside that region correspond to imaginary colors. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: x y
+
+[color-u32] <figcaption class="caption">Figure 4.20: {0} Chromaticity Diagram. <span class="legend"> All valid colors lie inside the shaded region.</span> </figcaption>
+      {0}: math: x y
+
+[color-u33] <p>The xyY color space separates a color&rsquo;s chromaticity from its lightness. It uses the {0} and {1} chromaticity coordinates and {2} from XYZ, since the {3} matching curve was defined to be proportional to luminance. <tt>pbrt</tt> makes limited use of xyY colors and therefore does not provide a class to represent them, but the <a href="#XYZ"><tt>XYZ</tt></a> class does provide a method that returns its {4} chromaticity coordinates as a <a href="../Geometry_and_Transformations/Points.html#Point2f"><tt>Point2f</tt></a>. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: y Subscript lamda
+      {3}: math: upper Y ( lamda )
+      {4}: math: x y
+
+[color-u34] <p>A corresponding method converts from xyY to XYZ, given {0} and optionally {1} coordinates. </p>
+      {0}: math: x y
+      {1}: math: y Subscript lamda
+
+[color-u35] <h3>4.6.2 RGB Color</h3>
+
+[color-u36] <p>RGB color is used more commonly than XYZ in rendering applications. In RGB color spaces, colors are represented by a triplet of values corresponding to red, green, and blue colors, often referred to as <em>RGB</em>. However, an RGB triplet on its own is meaningless; it must be defined with respect to a specific RGB color space. </p>
+
+[color-u37] <p>To understand why, consider what happens when an RGB color is shown on a display: the spectrum that is displayed is given by the weighted sum of three spectral emission curves, one for each of red, green, and blue, as emitted by the display elements, be they phosphors, LED or LCD elements, or plasma cells.{0} Figure&nbsp;<a href="#fig:display-rgb-plots">4.21</a> plots the red, green, and blue distributions emitted by an LCD display and an LED display; note that they are remarkably different. Figure&nbsp;<a href="#fig:display-rgb-result">4.22</a> in turn shows the spectral distributions that result from displaying the RGB color {1} on those displays. Not surprisingly, the resulting spectra are quite different as&nbsp;well. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {1}: math: ( 0.6 , 0.3 , 0.2 )
+
+[color-u38] <figcaption class="caption">Figure 4.21: Red, Green, and Blue Emission Curves for an LCD Display and an LED Display. <span class="legend"> The first plot shows the curves for an LCD display, and the second shows them for an LED. These two displays have quite different emission profiles. <em>(Data courtesy of X-Rite, Inc.)</em></span> </figcaption>
+
+[color-u39] <figcaption class="caption">Figure 4.22: Spectral Distributions from Displaying the RGB Color {0} on LED (red) and LCD (blue) Displays. <span class="legend"> The resulting emitted distributions are remarkably different, even given the same RGB values, due to the different emission curves illustrated in Figure&nbsp;<a href="#fig:display-rgb-plots">4.21</a>. </span> </figcaption>
+      {0}: math: ( 0.6 , 0.3 , 0.2 )
+
+[color-u40] <p>If a display&rsquo;s {0}, {1}, and {2} curves are known, the RGB coefficients for displaying a spectral distribution {3} on that display can be found by integrating {4} with each curve: </p>
+      {0}: math: upper R ( lamda )
+      {1}: math: upper G ( lamda )
+      {2}: math: upper B ( lamda )
+      {3}: math: upper S ( lamda )
+      {4}: math: upper S ( lamda )
+
+[color-u41] <p> and so forth. The same approaches that were used to compute XYZ values for spectra in the previous section can be used to compute the values of these integrals. </p>
+
+[color-u42] <p>Alternatively, if we already have the {0} representation of {1}, it is possible to convert the XYZ coefficients directly to corresponding RGB coefficients. Consider, for example, computing the value of the red component for a spectral distribution {2}: </p>
+      {0}: math: ( x Subscript lamda Baseline , y Subscript lamda Baseline , z Subscript lamda Baseline )
+      {1}: math: upper S ( lamda )
+      {2}: math: upper S ( lamda )
+
+[color-u43] <p> where the second step takes advantage of the tristimulus theory of color perception. </p>
+
+[color-u44] <p>The integrals of the products of an RGB response function and XYZ matching function can be precomputed for given response curves, making it possible to express the full conversion as a matrix: </p>
+
+[color-u45] <p> <tt>pbrt</tt> frequently uses this approach in order to efficiently convert colors from one color space to another. </p>
+
+[color-u46] <p>An <tt>RGB</tt> class that has the obvious representation and provides a variety of useful arithmetic operations (not included in the text) is also provided by <tt>pbrt</tt>. </p>

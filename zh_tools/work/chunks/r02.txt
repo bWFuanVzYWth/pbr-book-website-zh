@@ -1,0 +1,104 @@
+== Page: Radiometry,_Spectra,_and_Color/Radiometry.html
+== Chunk r02: 23 units, ~1056 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radiom-u1] <h2>4.1 Radiometry</h2>
+
+[radiom-u2] <p>Radiometry provides a set of ideas and mathematical tools to describe light propagation and reflection. It forms the basis of the derivation of the rendering algorithms that will be used throughout the rest of this book. Interestingly enough, radiometry was not originally derived from first principles using the physics of light but was built on an abstraction of light based on particles flowing through space. As such, effects like polarization of light do not naturally fit into this framework, although connections have since been made between radiometry and Maxwell&rsquo;s equations, giving radiometry a solid basis in physics. </p>
+
+[radiom-u3] <p><em>Radiative transfer</em> is the phenomenological study of the transfer of radiant energy. It is based on radiometric principles and operates at the <em>geometric optics</em> level, where macroscopic properties of light suffice to describe how light interacts with objects much larger than the light&rsquo;s wavelength. It is not uncommon to incorporate phenomena from wave optics models of light, but these results need to be expressed in the language of radiative transfer&rsquo;s basic abstractions. </p>
+
+[radiom-u4] <p>In this manner, it is possible to describe interactions of light with objects of approximately the same size as the wavelength of the light, and thereby model effects like dispersion and interference. At an even finer level of detail, quantum mechanics is needed to describe light&rsquo;s interaction with atoms. Fortunately, direct simulation of quantum mechanical principles is unnecessary for solving rendering problems in computer graphics, so the intractability of such an approach is avoided. </p>
+
+[radiom-u5] <p>In <tt>pbrt</tt>, we will assume that geometric optics is an adequate model for the description of light and light scattering. This leads to a few basic assumptions about the behavior of light that will be used implicitly throughout the system: </p>
+
+[radiom-u6] <li> <em>Linearity:</em> The combined effect of two inputs to an optical system is always equal to the sum of the effects of each of the inputs individually. Nonlinear scattering behavior is only observed in physical experiments involving extremely high energies, so this is generally a reasonable assumption.
+
+[radiom-u7] <li> <em>Energy conservation:</em> When light scatters from a surface or from participating media, the scattering events can never produce more energy than they started with.
+
+[radiom-u8] <li> <em>No polarization:</em> Electromagnetic radiation including visible light is <em>polarized</em>. A good mental analogy of polarization is a vibration propagating along a taut string. Shaking one end of the string will produce perpendicular waves that travel toward the other end. However, besides a simple linear motion, the taut string can also conduct other kinds of oscillations: the motion could, for example, be clockwise or counter-clockwise and in a circular or elliptical shape. All of these possibilities exist analogously in the case of light. Curiously, this additional polarization state of light is essentially imperceptible to humans without additional aids like specialized cameras or polarizing sunglasses. In <tt>pbrt</tt>, we will therefore make the common assumption that light is unpolarized&mdash;that is, a superposition of waves with many different polarizations so that only their average behavior is perceived. Therefore, the only relevant property of light is its distribution by wavelength (or, equivalently, frequency).
+
+[radiom-u9] <li> <em>No fluorescence or phosphorescence:</em> The behavior of light at one wavelength is completely independent of light&rsquo;s behavior at other wavelengths or times. As with polarization, it is not too difficult to include these effects if they are required.
+
+[radiom-u10] <li> <em>Steady state:</em> Light in the environment is assumed to have reached equilibrium, so its radiance distribution is not changing over time. This happens nearly instantaneously with light in realistic scenes, so it is not a limitation in practice. Note that phosphorescence also violates the steady-state assumption. </ul>
+
+[radiom-u11] <p>The most significant loss from adopting a geometric optics model is the incompatibility with diffraction and interference effects. Even though this incompatibility can be circumvented&mdash;for example, by replacing radiance with the concept of a <em>Wigner distribution function</em> (<a href="Further_Reading.html#cite:Oh2010">Oh 2010</a>, <a href="Further_Reading.html#cite:Cuypers2012">Cuypers et al. 2012</a>)&mdash;such extensions are beyond the scope of this book. </p>
+
+[radiom-u12] <h3>4.1.1 Basic Quantities</h3>
+
+[radiom-u13] <p>There are four radiometric quantities that are central to rendering: flux, irradiance / radiant exitance, intensity, and radiance. They can each be derived from energy by successively taking limits over time, area, and directions. All of these radiometric quantities are in general wavelength dependent, though we will defer that topic until Section&nbsp;<a href="#sec:radiometric-spectral">4.1.3</a>. </p>
+
+[radiom-u14] <h4>Energy</h4>
+
+[radiom-u15] <p>Our starting point is energy, which is measured in joules (J). Sources of illumination emit photons, each of which is at a particular wavelength and carries a particular amount of energy. All the basic radiometric quantities are effectively different ways of measuring photons. A photon at wavelength {0} carries energy </p>
+      {0}: math: lamda
+
+[radiom-u16] <p> where {0} is the speed of light, {1}, and {2} is Planck&rsquo;s constant, {3}. </p>
+      {0}: math: c
+      {1}: math: 299,472,458 m slash s
+      {2}: math: h
+      {3}: math: h ~= 6.626 times 10 Superscript negative 34 Baseline m squared k g slash s
+
+[radiom-u17] <h4>Flux</h4>
+
+[radiom-u18] <p>Energy measures work over some period of time, though under the steady-state assumption generally used in rendering, we are mostly interested in measuring light at an instant. <em>Radiant flux</em>, also known as <em>power</em>, is the total amount of energy passing through a surface or region of space per unit time. Radiant flux can be found by taking the limit of differential energy per differential time: </p>
+
+[radiom-u19] <p> Its units are joules/second (J/s), or more commonly, watts (W). </p>
+
+[radiom-u20] <p>For example, given a light that emitted {0} over the course of an hour, if the same amount of energy was emitted at all times over the hour, we can find that the light source&rsquo;s flux was </p>
+      {0}: math: upper Q equals 200,000 upper J
+
+[radiom-u21] <p> Conversely, given flux as a function of time, we can integrate over a range of times to compute the total energy: </p>
+
+[radiom-u22] <p>Note that our notation here is slightly informal: among other issues, because photons are discrete quanta, it is not meaningful to take limits that go to zero for differential time. For the purposes of rendering, where the number of photons is enormous with respect to the measurements we are interested in, this detail is not problematic. </p>
+
+[radiom-u23] <p>Total emission from light sources is generally described in terms of flux. Figure&nbsp;<a href="#fig:flux">4.1</a> shows flux from a point light source measured by the total amount of energy passing through imaginary spheres around the light. Note that the total amount of flux measured on either of the two spheres in Figure&nbsp;<a href="#fig:flux">4.1</a> is the same&mdash;although less energy is passing through any local part of the large sphere than the small sphere, the greater area of the large sphere means that the total flux is the same. </p>

@@ -1,0 +1,109 @@
+== Page: Radiometry,_Spectra,_and_Color/Color.html
+== Chunk r17: 22 units, ~1519 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[color-u72] <h3>4.6.4 Why Spectral Rendering?</h3>
+
+[color-u73] <p>Thus far, we have been proceeding with the description of <tt>pbrt</tt>&rsquo;s implementation with the understanding that it uses point-sampled spectra to represent spectral quantities. While that may seem natural given <tt>pbrt</tt>&rsquo;s physical basis and general adoption of Monte Carlo integration, it does not fit with the current widespread practice of using RGB color for spectral computations in rendering. We hinted at a significant problem with that practice at the start of this section; having introduced RGB color spaces, we can now go farther. </p>
+
+[color-u74] <p>As discussed earlier, because color spaces are vector spaces, addition of two colors in the same color space gives the same color as adding the underlying spectra and then finding the resulting spectrum&rsquo;s color. That is not so for multiplication. To understand the problem, suppose that we are rendering a uniformly colored object (e.g., green) that is uniformly illuminated by light of the same color. For simplicity, assume that both illumination and the object&rsquo;s reflectance value are represented by the RGB color {0}. The scattered light is then given by a product of reflectance and incident illumination: </p>
+      {0}: math: ( 0 , 1 , 0 )
+
+[color-u75] <p> where componentwise multiplication of RGB colors is indicated by the &ldquo;{0}&rdquo; operator. </p>
+      {0}: math: circled-dot
+
+[color-u76] <p>In the sRGB color space, the green color {0} maps to the upper vertex of the gamut of representable colors (Figure&nbsp;<a href="#fig:green-in-two-color-spaces">4.24</a>), and this RGB color value furthermore remains unchanged by the multiplication. </p>
+      {0}: math: ( 0 , 1 , 0 )
+
+[color-u77] <p>Now suppose that we change to the wide-gamut color space ACES2065-1. The sRGB color {0} can be found to be {1} in this color space&mdash;it thus maps to a location that lies in the interior of the set of representable colors. Performing the same component-wise multiplication gives the result: </p>
+      {0}: math: ( 0 , 1 , 0 )
+      {1}: math: ( 0.38 , 0.82 , 0.12 )
+
+[color-u78] <p> This time, the resulting color has lower intensity than it started with and has also become more saturated due to an increase in the relative proportion of green light. That leads to the somewhat bizarre situation shown in Figure&nbsp;<a href="#fig:green-in-two-color-spaces">4.24</a>: component-wise multiplication in this new color space not only produces a different color&mdash;it also increases saturation so severely that the color is pushed outside of the CIE horseshoe shape of physically realizable colors! </p>
+
+[color-u79] <figcaption class="caption">Figure 4.24: <span class="legend"> The same color can have very different RGB values when expressed in RGB color spaces with differently shaped gamuts. The green primary {0} in the sRGB color gamut (inner triangle) has chromaticity coordinates {1} (white dot). In the wide-gamut ACES2065-1 color space (outer triangle), the same color has the RGB value {2}.</span> </figcaption>
+      {0}: math: ( 0 , 1 , 0 )
+      {1}: math: ( 0.3 , 0.6 )
+      {2}: math: ( 0.38 , 0.82 , 0.12 )
+
+[color-u80] <p>The ability to multiply spectral values is crucial for evaluating the interaction of materials and light sources in the context of rendering. At the same time, this example demonstrates the problem when RGB values are used for this purpose: the multiplication operation is in some sense arbitrary, because its behavior heavily depends on the chosen color space. Thus, rendering using a spectral model is preferable even in situations where RGB output is ultimately desired, as is the case with <tt>pbrt</tt>. </p>
+
+[color-u81] <p>Additional benefits come from using spectral representations for rendering: they allow dispersion to easily be modeled and advanced reflectance models often have a natural dependence on wavelength to account for iridescence in thin layers or diffraction from surface microstructure. </p>
+
+[color-u82] <h3>4.6.5 Choosing the Number of Wavelength Samples</h3>
+
+[color-u83] <p>Even though it uses a spectral model for light transport simulation, <tt>pbrt</tt>&rsquo;s output is generally an image in a tristimulus color representation like RGB. Having described how those colors are computed&mdash;Monte Carlo estimates of the products of spectra and matching functions of the form of Equation&nbsp;(<a href="#eq:xyz-mc">4.23</a>)&mdash;we will briefly return to the question of how many spectral samples are used for the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> class. The associated Monte Carlo estimators are easy to evaluate, but error in them leads to <em>color noise</em> in images. Figure&nbsp;<a href="#fig:color-noise-example">4.25</a> shows an example of this phenomenon. </p>
+
+[color-u84] <figcaption class="caption">Figure 4.25: <span class="legend"> (a)&nbsp;Reference image of the example scene. (b)&nbsp;If the scene is rendered using only a single image sample per pixel, each sampling only a single wavelength, there is a substantial amount of variance from error in the Monte Carlo estimates of the pixels&rsquo; RGB colors. (c)&nbsp;With four wavelength samples (<tt>pbrt</tt>&rsquo;s default), this variance is substantially reduced, though color noise is still evident. In practice, four wavelength samples is usually sufficient since multiple image samples are generally taken at each pixel. <em>(Model courtesy of Yasutoshi Mori.)</em> </span> </figcaption>
+
+[color-u85] <p>Figure&nbsp;<a href="#fig:color-noise-example">4.25</a>(a) shows a scene illuminated by a point light source where only direct illumination from the light is included. In this simple setting, the Monte Carlo estimator for the scattered light has zero variance at all wavelengths, so the only source of Monte Carlo error is the integrals of the color matching functions. With a single ray path per pixel and each one tracking a single wavelength, the image is quite noisy, as shown in Figure&nbsp;<a href="#fig:color-noise-example">4.25</a>(b). Intuitively, the challenge in this case can be understood from the fact that the renderer is trying to estimate three values at each pixel&mdash;red, green, and blue&mdash;all from the spectral value at a single wavelength. </p>
+
+[color-u86] <p>Increasing the number of pixel samples can reduce this error (as long as they sample different wavelengths), though it is more effective to associate multiple wavelength samples with each ray. The path that a ray takes through the scene is usually independent of wavelength and the incremental cost to compute lighting at multiple wavelengths is generally small compared to the cost of finding ray intersections and computing other wavelength-independent quantities. (Considering multiple wavelengths for each ray can be seen as an application of the Monte Carlo splitting technique that is described in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:mc-splitting">2.2.5</a>.) Figure&nbsp;<a href="#fig:color-noise-example">4.25</a>(c) shows the improvement from associating four wavelengths with each ray; color noise is substantially reduced. </p>
+
+[color-u87] <figcaption class="caption">Figure 4.26: <span class="legend"> (a)&nbsp;Rendering time when rendering the scene in Figure&nbsp;<a href="#fig:color-noise-example">4.25</a> graphed as a function of the number of wavelength samples, normalized to rendering time with one wavelength sample. (b)&nbsp;Mean squared error as a function of number of wavelength samples for both independent and stratified samples. (c)&nbsp;Monte Carlo efficiency as a function of number of stratified wavelength samples. These results suggest that at least 32 wavelength samples are optimal. </span> </figcaption>
+
+[color-u88] <p>However, computing scattering from too many wavelengths with each ray can harm efficiency due to the increased computation required to compute spectral quantities. To investigate this trade-off, we rendered the scene from Figure&nbsp;<a href="#fig:color-noise-example">4.25</a> with a variety of numbers of wavelength samples, both with wavelengths sampled independently and with stratified sampling of wavelengths. (For both, wavelengths were sampled uniformly over the range 360&ndash;830&nbsp;nm.{0} ) Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-simple-scene">4.26</a> shows the results. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[color-u89] <p>Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-simple-scene">4.26</a>(a) shows that for this scene, rendering with 32 wavelength samples requires nearly {0} more time than rendering with a single wavelength sample. (Rendering performance with both independent and stratified sampling is effectively the same.) However, as shown in Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-simple-scene">4.26</a>(b), the benefit of more wavelength samples is substantial. On the log&ndash;log plot there, we can see that with independent samples, mean squared error decreases at a rate {1}, in line with the rate at which variance decreases with more samples. Stratified sampling does remarkably well, not only delivering orders of magnitude lower error, but at a faster asymptotic convergence rate as well. </p>
+      {0}: math: 1.6 times
+      {1}: math: upper O ( 1 slash n )
+
+[color-u90] <p>Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-simple-scene">4.26</a>(c) plots Monte Carlo efficiency for both approaches (note, with a logarithmic scale for the {0} axis). The result seems clear; 32 stratified wavelength samples is over a million times more efficient than one sample and there the curve has not yet leveled off. Why stop measuring at 32, and why is <tt>pbrt</tt> stuck with a default of four wavelength samples for its <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#NSpectrumSamples"><tt>NSpectrumSamples</tt></a> parameter? </p>
+      {0}: math: y
+
+[color-u91] <figcaption class="caption">Figure 4.27: <span class="legend"> (a)&nbsp;A more complex scene, where variance in the Monte Carlo estimator is present from a variety of sources beyond wavelength sampling. (b)&nbsp;Graph of mean squared error versus the number of stratified wavelength samples. The benefits of additional wavelength samples are limited after six of them. (c)&nbsp;Monte Carlo efficiency versus number of stratified wavelength samples, normalized to efficiency with one wavelength sample. For this scene, eight samples is optimal. </span> </figcaption>
+
+[color-u92] <p>There are three main reasons for the current setting. First, although Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-simple-scene">4.26</a>(a) shows nearly a {0} reduction in error from 8 to 32 wavelength samples, the two images are nearly indistinguishable&mdash;the difference in error is irrelevant due to limitations in display technology and the human visual system. Second, scenes are usually rendered following multiple ray paths in each pixel in order to reduce error from other Monte Carlo estimators. As more pixel samples are taken with fewer wavelengths, the total number of wavelengths that contribute to each pixel&rsquo;s value increases. </p>
+      {0}: math: 500 times
+
+[color-u93] <p>Finally, and most importantly, those other sources of Monte Carlo error often make larger contributions to the overall error than wavelength sampling. Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-watercolor">4.27</a>(a) shows a much more complex scene with challenging lighting that is sampled using Monte Carlo. A graph of mean squared error as a function of the number of wavelength samples is shown in Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-watercolor">4.27</a>(b) and Monte Carlo efficiency is shown in Figure&nbsp;<a href="#fig:mc-efficiency-vs-wavelength-samples-watercolor">4.27</a>(c). It is evident that after eight wavelength samples, the incremental cost of more of them is not beneficial. </p>

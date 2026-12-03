@@ -1,0 +1,103 @@
+== Page: Radiometry,_Spectra,_and_Color/Light_Emission.html
+== Chunk r09: 19 units, ~1006 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[emit-u1] <h2>4.4 Light Emission</h2>
+
+[emit-u2] <p>The atoms of an object with temperature above absolute zero are moving. In turn, as described by Maxwell&rsquo;s equations, the motion of atomic particles that hold electrical charges causes objects to emit electromagnetic radiation over a range of wavelengths. As we will see shortly, at room temperature most of the emission is at infrared frequencies; objects need to be much warmer to emit meaningful amounts of electromagnetic radiation at visible frequencies. </p>
+
+[emit-u3] <p>Many different types of light sources have been invented to convert energy into emitted electromagnetic radiation. An object that emits light is called a <em>lamp</em> or an <em>illuminant</em>, though we avoid the latter terminology since we generally use &ldquo;illuminant&rdquo; to refer to a spectral distribution of emission (Section&nbsp;<a href="#sec:standard-illuminants">4.4.2</a>). A lamp is housed in a <em>luminaire</em>, which consists of all the objects that hold and protect the light as well as any objects like reflectors or diffusers that shape the distribution of light. </p>
+
+[emit-u4] <p>Understanding some of the physical processes involved in emission is helpful for accurately modeling light sources for rendering. A number of corresponding types of lamps are in wide use today: </p>
+
+[emit-u5] <li> Incandescent (tungsten) lamps have a small tungsten filament. The flow of electricity through the filament heats it, which in turn causes it to emit electromagnetic radiation with a distribution of wavelengths that depends on the filament&rsquo;s temperature. A frosted glass enclosure is often present to diffuse the emission over a larger area than just the filament and to absorb some of the wavelengths generated in order to achieve a desired distribution of emission by wavelength. With an incandescent light, much of the emitted power is in the infrared bands, which in turn means that much of the energy consumed by the light is turned into heat rather than light.
+
+[emit-u6] <li> Halogen lamps also have a tungsten filament, but the enclosure around them is filled with halogen gas. Over time, part of the filament in an incandescent light evaporates when it is heated; the halogen gas causes this evaporated tungsten to return to the filament, which lengthens the life of the light. Because it returns to the filament, the evaporated tungsten does not adhere to the bulb surface (as it does with regular incandescent bulbs), which also prevents the bulb from darkening.
+
+[emit-u7] <li> Gas-discharge lamps pass electrical current through hydrogen, neon, argon, or vaporized metal gas, which causes light to be emitted at specific wavelengths that depend on the particular atom in the gas. (Atoms that emit relatively little of their electromagnetic radiation in the not-useful infrared frequencies are selected for the gas.) Because a broader spectrum of wavelengths is generally more visually desirable than wavelengths that the chosen atoms generate directly, a fluorescent coating on the bulb&rsquo;s interior is often used to transform the emitted wavelengths to a broader range. (The fluorescent coating also improves efficiency by converting ultraviolet wavelengths to visible wavelengths.)
+
+[emit-u8] <li> LED lights are based on electroluminescence: they use materials that emit photons due to electrical current passing through them. </ul>
+
+[emit-u9] <p> For all of these sources, the underlying physical process is electrons colliding with atoms, which pushes their outer electrons to a higher energy level. When such an electron returns to a lower energy level, a photon is emitted. There are many other interesting processes that create light, including chemoluminescence (as seen in light sticks) and bioluminescence&mdash;a form of chemoluminescence seen in fireflies. Though interesting in their own right, we will not consider their mechanisms further here. </p>
+
+[emit-u10] <p><em>Luminous efficacy</em> measures how effectively a light source converts power to visible illumination, accounting for the fact that for human observers, emission in non-visible wavelengths is of little value. Interestingly enough, it is the ratio of a photometric quantity (the emitted luminous flux) to a radiometric quantity (either the total power it uses or the total power that it emits over all wavelengths, measured in flux): </p>
+
+[emit-u11] <p> where {0} is the spectral response curve that was introduced in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:photometry">4.1.4</a>. </p>
+      {0}: math: upper V ( lamda )
+
+[emit-u12] <p>Luminous efficacy has units of lumens per watt. If {0} is the power consumed by the light source (rather than the emitted power), then luminous efficacy also incorporates a measure of how effectively the light source converts power to electromagnetic radiation. Luminous efficacy can also be defined as a ratio of luminous exitance (the photometric equivalent of radiant exitance) to irradiance at a point on a surface, or as the ratio of exitant luminance to radiance at a point on a surface in a particular direction. </p>
+      {0}: math:  upper Phi Subscript i
+
+[emit-u13] <p>A typical value of luminous efficacy for an incandescent tungsten lightbulb is around {0}. The highest value it can possibly have is 683, for a perfectly efficient light source that emits all of its light at {1}, the peak of the {2} function. (While such a light would have high efficacy, it would not necessarily be a pleasant one as far as human observers are concerned.) </p>
+      {0}: math: 15 l m slash upper W
+      {1}: math: lamda equals 555 n m
+      {2}: math: upper V ( lamda )
+
+[emit-u14] <h3>4.4.1 Blackbody Emitters</h3>
+
+[emit-u15] <p>A <em>blackbody</em> is a perfect emitter: it converts power to electromagnetic radiation as efficiently as physically possible. While true blackbodies are not physically realizable, some emitters exhibit near-blackbody behavior. Blackbodies also have a useful closed-form expression for their emission by wavelength as a function of temperature that is useful for modeling non-blackbody emitters. </p>
+
+[emit-u16] <p>Blackbodies are so-named because they absorb absolutely all incident power, reflecting none of it. Intuitively, the reasons that perfect absorbers are also perfect emitters stem from the fact that absorption is the reverse operation of emission. Thus, if time was reversed, all the perfectly absorbed power would be perfectly efficiently re-emitted. </p>
+
+[emit-u17] <p><em>Planck&rsquo;s law</em> gives the radiance emitted by a blackbody as a function of wavelength {0} and temperature {1} measured in kelvins: </p>
+      {0}: math: lamda
+      {1}: math: upper T
+
+[emit-u18] <p> where {0} is the speed of light in the medium ({1} in a vacuum), {2} is Planck&rsquo;s constant, {3}, and {4} is the Boltzmann constant, {5}, where kelvin (K) is the unit of temperature. Blackbody emitters are perfectly diffuse; they emit radiance equally in all directions. </p>
+      {0}: math: c
+      {1}: math: 299,792,458 m slash s
+      {2}: math: h
+      {3}: math: 6.62606957 times 10 Superscript negative 34 Baseline upper J s
+      {4}: math: k Subscript b
+      {5}: math: 1.3806488 times 10 Superscript negative 23 Baseline upper J slash upper K
+
+[emit-u19] <p>Figure&nbsp;<a href="#fig:blackbody-plots">4.12</a> plots the emitted radiance distributions of a blackbody for a number of temperatures. </p>

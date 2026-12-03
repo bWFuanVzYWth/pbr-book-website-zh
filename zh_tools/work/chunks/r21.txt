@@ -1,0 +1,101 @@
+== Page: Radiometry,_Spectra,_and_Color/Further_Reading.html
+== Chunk r21: 24 units, ~1524 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radread-u1] <h2>Further Reading</h2>
+
+[radread-u2] <p>McCluney&rsquo;s book on radiometry is an excellent introduction to the topic (<a href="#cite:McCluney94">McCluney 1994</a>). Preisendorfer (<a href="#cite:Preisendorfer65">1965</a>) also covered radiometry in an accessible manner and delved into the relationship between radiometry and the physics of light. Nicodemus et&nbsp;al. (<a href="#cite:Nicodemus77">1977</a>) carefully defined the BRDF, BSSRDF, and various quantities that can be derived from them. </p>
+
+[radread-u3] <p>Books by Moon and Spencer (<a href="#cite:Moon36">1936</a>, <a href="#cite:Moon48">1948</a>) and Gershun (<a href="#cite:Gershun39">1939</a>) are classic early introductions to radiometry. Lambert&rsquo;s seminal early writings about photometry from the mid-18th century have been translated into English by DiLaura (<a href="#cite:Lambert1760">Lambert 1760</a>). </p>
+
+[radread-u4] <p>Preisendorfer (<a href="#cite:Preisendorfer65">1965</a>) has connected radiative transfer theory to Maxwell&rsquo;s classical equations describing electromagnetic fields, and further work was done in this area by Fante (<a href="#cite:Fante81">1981</a>). Going well beyond earlier work that represented radiance with Wigner distribution functions to model wave effects (<a href="#cite:Oh2010">Oh 2010</a>, <a href="#cite:Cuypers2012">Cuypers et al. 2012</a>), Steinberg and Yan (<a href="#cite:Steinberg2021">2021</a>) have recently introduced a comprehensive model of light transport based on a wave model, including a generalization of the light transport equation. </p>
+
+[radread-u5] <p>Correctly implementing radiometric computations can be tricky: one missed cosine factor and one is computing a completely different quantity than expected. Debugging these sorts of issues can be quite time-consuming. Ou and Pellacini (<a href="#cite:Ou2010">2010</a>) showed how to use C++&rsquo;s type system to associate units with each term of these sorts of computations so that, for example, trying to add a radiance value to another value that represents irradiance would trigger a compile time error. </p>
+
+[radread-u6] <p>The books by McCluney (<a href="#cite:McCluney94">1994</a>) and Malacara (<a href="#cite:Malacara02">2002</a>) discuss blackbody emitters and the standard illuminants in detail. The Standard Illuminants are defined in a CIE Technical Report (<a href="#cite:Report2004">2004</a>); Judd et&nbsp;al. (<a href="#cite:Judd1964">1964</a>) developed the approach that was used to define the D Standard Illuminant. </p>
+
+[radread-u7] <p>Wilkie and Weidlich (<a href="#cite:Wilkie2011">2011</a>) noted that common practice in rendering has been to use the blackbody distribution of Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#eq:plancks-law">4.17</a>) to model light emission for rendering, while Kirchhoff&rsquo;s law, Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#eq:kirchoffs-law">4.18</a>), would be more accurate. They also pointed out that as objects become hot, their BRDFs often change, which makes Kirchhoff&rsquo;s law more difficult to adopt, especially in that models that account for the effect of temperature variation on BRDFs generally are not available. </p>
+
+[radread-u8] <h4>Spectral Representations</h4>
+
+[radread-u9] <p>Meyer was one of the first researchers to closely investigate spectral representations in graphics (<a href="#cite:Meyer80">Meyer and Greenberg 1980</a>; Meyer et al.&nbsp;<a href="#cite:Meyer86">1986</a>). Hall (<a href="#cite:Hall89">1989</a>) summarized the state of the art in spectral representations through 1989, and Glassner&rsquo;s <em>Principles of Digital Image Synthesis</em> (<a href="#cite:Glassner:PODIS">1995</a>) covers the topic through the mid-1990s. Survey articles by Hall (<a href="#cite:Hall:1999:CSC">1999</a>), Johnson and Fairchild (<a href="#cite:Johnson1999">1999</a>), and Devlin et&nbsp;al. (<a href="#cite:Devlin02">2002</a>) are good resources on early work on this topic. </p>
+
+[radread-u10] <p>Borges (<a href="#cite:Borges1991">1991</a>) analyzed the error introduced from the tristimulus representation when used for spectral computation. A variety of approaches based on representing spectra using basis functions have been developed, including Peercy (<a href="#cite:Peercy93">1993</a>), who developed a technique based on choosing basis functions in a scene-dependent manner by considering the spectral distributions of the lights and reflecting objects in the scene. Rougeron and P&eacute;roche (<a href="#cite:Rougeron97">1997</a>) projected all spectra in the scene onto a hierarchical basis (the Haar wavelets), and showed that this adaptive representation can be used to stay within a desired error bound. Ward and Eydelberg-Vileshin (<a href="#cite:Ward02">2002</a>) developed a method for improving the spectral fidelity of regular RGB-only rendering systems by carefully adjusting the color values provided to the system before rendering. </p>
+
+[radread-u11] <p>Another approach to spectral representation was investigated by Sun et&nbsp;al. (<a href="#cite:Sun01">2001</a>), who partitioned spectral distributions into a smooth base distribution and a set of spikes. Each part was represented differently, using basis functions that worked well for each of these parts of the distribution. Drew and Finlayson (<a href="#cite:Drew2003">2003</a>) applied a &ldquo;sharp&rdquo; basis, which is adaptive but has the property that computing the product of two functions in the basis does not require a full matrix multiplication as many other basis representations do. </p>
+
+[radread-u12] <p>Both Walter et&nbsp;al. (<a href="#cite:Walter:1997:GIU">1997</a>) and Morley et&nbsp;al. (<a href="#cite:Morley2006">2006</a>) described light transport algorithms based on associating a single wavelength with each light path. Evans and McCool (<a href="#cite:Evans1999">1999</a>) generalized these techniques with <em>stratified wavelength clusters</em>, which are effectively the approach implemented in <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> and <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a>. </p>
+
+[radread-u13] <p>Radziszewski et&nbsp;al. (<a href="#cite:Radziszewski2009">2009</a>) noted that it is not necessary to terminate all secondary spectral wavelengths when effects like dispersion happen at non-specular interfaces; they showed that it is possible to compute all wavelengths&rsquo; contributions for a single path, weighting the results using multiple importance sampling. Wilkie et al. (<a href="#cite:Wilkie2014">2014</a>) used equally spaced point samples in the wavelength domain and showed how this approach can also be used for photon mapping and rendering of participating media. </p>
+
+[radread-u14] <h4>Color</h4>
+
+[radread-u15] <p>For background information on properties of the human visual system, Wandell&rsquo;s book on vision is an excellent starting point (<a href="#cite:Wandell95">Wandell 1995</a>). Ferwerda (<a href="#cite:Ferwerda01">2001</a>) presented an overview of the human visual system for applications in graphics, and Malacara (<a href="#cite:Malacara02">2002</a>) gave a concise overview of color theory and basic properties of how the human visual system processes color. Ciechanowski (<a href="#cite:Ciechanowski2019">2019</a>) presented an excellent interactive introduction to color spaces; his treatment has influenced our presentation of the XYZ color space and chromaticity. </p>
+
+[radread-u16] <p> A number of different approaches have been developed for mapping out-of-gamut colors to ones that can be displayed on a device with particular display primaries. This problem can manifest itself in a few ways: a color&rsquo;s chromaticity may be outside of the displayed range, its chromaticity may be valid but it may be too bright for display, or both may be out of range. </p>
+
+[radread-u17] <p>For the issue of how to handle colors with undisplayable chromaticities, see Rougeron and P&eacute;roche&rsquo;s survey article, which includes references to many approaches (<a href="#cite:Rougeron98">Rougeron and P&eacute;roche 1998</a>). This topic was also covered by Hall (<a href="#cite:Hall89">1989</a>). Morovi&rsquo;s book (<a href="#cite:Morovi2008">2008</a>) covers this topic, and a more recent survey has been written by Faridul et&nbsp;al. (<a href="#cite:Faridul2016">2016</a>). </p>
+
+[radread-u18] <p>While high dynamic range displays that can display a wide range of intensities are now starting to become available, most of them are still not able to reproduce the full range of brightness in rendered images. This problem can be addressed with <em>tone reproduction</em> algorithms that use models of human visual response to make the most of displays&rsquo; available dynamic ranges. This topic became an active area of research starting with the work of Tumblin and Rushmeier (<a href="#cite:Tumblin93">1993</a>). The survey article of Devlin et al. (<a href="#cite:Devlin02">2002</a>) summarizes most of the work in this area through 2002, giving pointers to the original papers. See Reinhard et&nbsp;al.&rsquo;s book (<a href="#cite:Reinhard10">2010</a>) on high dynamic range imaging, which includes comprehensive coverage of this topic through 2010. More recently, Reinhard et&nbsp;al. (<a href="#cite:Reinhard2012">2012</a>) have developed tone reproduction algorithms that consider both accurate brightness and color reproduction together, also accounting for the display and viewing environment, and Eilertsen et&nbsp;al. (<a href="#cite:Eilertsen2017">2017</a>) surveyed algorithms for tone mapping of video. </p>
+
+[radread-u19] <h4>From RGB to Spectra</h4>
+
+[radread-u20] <p>Glassner (<a href="#cite:Glassner89rgb">1989b</a>) did early work on converting RGB values to spectral distributions. Smits (<a href="#cite:Smits:1999:ARC">1999</a>) optimized discrete reflectance spectra to reproduce primaries (red, green, blue) and combinations of primaries (yellow, cyan, magenta, white) based on the observation that linear interpolation in such an extended space tends to produce smoother reflectance spectra. Mallett and Yuksel (<a href="#cite:Mallett2019">2019</a>) presented a surprising result showing that linear interpolation of three carefully chosen spectra can fully cover the sRGB gamut, albeit at some cost in terms of smoothness. Meng et&nbsp;al. (<a href="#cite:Meng2015">2015</a>) optimized a highly smooth spectral interpolant based on a dense sampling of the {0} space of chromaticities, enabling usage independent of any specific RGB gamut. </p>
+      {0}: math: x y
+
+[radread-u21] <p>The method described in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-to-spectrum">4.6.6</a> was developed by Jakob and Hanika (<a href="#cite:Jakob2019">2019</a>). Several properties motivated its choice in <tt>pbrt</tt>: the spectral representation is based on a smooth function family with 3 parameters (i.e., the same dimension as an RGB). Conversion can then occur in two steps: a preprocessing step (e.g., per texel) replaces RGB values with polynomial coefficients, while the performance-critical evaluation at render time only requires a few floating-point instructions. Jung et al. (<a href="#cite:Jung2019">2019</a>) extended this approach, using fluorescence to permit conversion of highly saturated RGB values that cannot be recreated using reflection alone. </p>
+
+[radread-u22] <p>Peters et&nbsp;al. (<a href="#cite:Peters2019:moments">2019</a>) proposed a powerful parameterization of smooth reflectance spectra in terms of Fourier coefficients. Instead of using them in a truncated Fourier series, which would suffer from ringing, they built on the theory of moments to reconstruct smooth and energy-conserving spectra. </p>
+
+[radread-u23] <p>The previous methods all incorporated smoothness as a central design constraint. While natural spectra indeed often tend to be smooth, maximally smooth spectra are not necessarily the most natural, especially when more information about the underlying type of material is available. Otsu et&nbsp;al. (<a href="#cite:Otsu2018:rgb">2018b</a>) processed a large database of measured spectra, using principal component analysis to create a data-driven interpolant. T&oacute;dov&aacute; et al. (<a href="#cite:Todova2021">2021</a>) built on the moment-based method by Peters et&nbsp;al. (<a href="#cite:Peters2019:moments">2019</a>) to precompute an efficient spectral interpolant that is designed to reproduce user-specified spectra for certain RGB inputs. </p>
+
+[radread-u24] <h3>References</h3>

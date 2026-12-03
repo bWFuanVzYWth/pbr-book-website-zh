@@ -1,0 +1,65 @@
+== Page: Radiometry,_Spectra,_and_Color.html
+== Chunk r01: 4 units, ~276 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[radch-u1] <h1>4 Radiometry, Spectra, and Color</h1>
+
+[radch-u2] <p>To precisely describe how light is represented and sampled to compute images, we must first establish some background in <em>radiometry</em>&mdash;the study of the propagation of electromagnetic radiation in an environment. In this chapter, we will first introduce four key quantities that describe electromagnetic radiation: flux, intensity, irradiance, and radiance. </p>
+
+[radch-u3] <p>These radiometric quantities generally vary as a function of wavelength. The variation of each is described by its <em>spectral distribution</em>&mdash;a distribution function that gives the amount of light at each wavelength. (We will interchangeably use <em>spectrum</em> to describe spectral distributions, and <em>spectra</em> for a plurality of them.) Of particular interest in rendering are the wavelengths ({0}) of electromagnetic radiation between approximately 380&nbsp;nm and 780&nbsp;nm, which account for light visible to humans.{1} A variety of classes that are used to represent spectral distributions in <tt>pbrt</tt> are defined in Section&nbsp;<a href="Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum">4.5</a>. </p>
+      {0}: math: lamda
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[radch-u4] <p>While spectral distributions are a purely physical concept, color is related to how humans perceive spectra. The lower wavelengths of light ({0}) are said to be bluish colors, the middle wavelengths ({1}) greens, and the upper wavelengths ({2}) reds. It is important to have accurate models of color for two reasons: first, display devices like monitors expect colors rather than spectra to describe pixel values, so accurately converting spectra to appropriate colors is important for displaying rendered images. Second, emission and reflection properties of objects in scenes are often specified using colors; these colors must be converted into spectra for use in rendering. Section&nbsp;<a href="Radiometry,_Spectra,_and_Color/Color.html#sec:color">4.6</a>, at the end of this chapter, describes the properties of color in more detail and includes implementations of <tt>pbrt</tt>&rsquo;s color-related functionality. </p>
+      {0}: math: lamda ~= 400 n m
+      {1}: math: lamda ~= 550 n m
+      {2}: math: lamda ~= 650 n m

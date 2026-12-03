@@ -1,0 +1,104 @@
+== Page: Radiometry,_Spectra,_and_Color/Light_Emission.html
+== Chunk r10: 19 units, ~913 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Radiometry and color terminology:
+  radiometry 辐射度量学    photometry 光度学
+  radiant energy 辐射能    radiant flux 辐射通量    radiant intensity 辐射强度
+  radiance 辐射亮度    irradiance 辐照度    radiant exitance 辐射出射度
+  luminous flux 光通量    luminous intensity 发光强度
+  luminance 亮度    illuminance 照度    luminous exitance 光出射度
+  projected solid angle 投影立体角    incident 入射    exitant 出射
+  spectral distribution 光谱分布    wavelength 波长    spectral rendering 光谱渲染
+  spectral power distribution 光谱功率分布    illuminant 照明体    blackbody 黑体
+  color-matching function 颜色匹配函数    tristimulus value 三刺激值
+  chromaticity 色度    color space 色彩空间    gamut 色域
+  white point 白点    metamerism 同色异谱    metamer 同色异谱色
+  primary 原色    reflectance 反射率    transmittance 透射率
+  BRDF 双向反射分布函数    BTDF 双向透射分布函数
+  BSSRDF 双向表面散射反射分布函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[emit-u20] <figcaption class="caption">Figure 4.12: <span class="legend"> Plots of emitted radiance as a function of wavelength for blackbody emitters at a few temperatures, as given by Equation&nbsp;(<a href="#eq:plancks-law">4.17</a>). Note that as temperature increases, more of the emitted light is in the visible frequencies (roughly 380&nbsp;nm&ndash;780&nbsp;nm) and that the spectral distribution shifts from reddish colors to bluish colors. The total amount of emitted energy grows quickly as temperature increases, as described by the Stefan&ndash;Boltzmann law in Equation (<a href="#eq:stefan-boltzmann">4.19</a>). </span> </figcaption>
+
+[emit-u21] <p>The <tt>Blackbody()</tt> function computes emitted radiance at the given temperature <tt>T</tt> in Kelvin for the given wavelength <tt>lambda</tt>. </p>
+
+[emit-u22] <p>The wavelength passed to <tt>Blackbody()</tt> is in nm, but the constants for Equation&nbsp;(<a href="#eq:plancks-law">4.17</a>) are in terms of meters. Therefore, it is necessary to first convert the wavelength to meters by scaling it by {0}. </p>
+      {0}: math: 10 Superscript negative 9
+
+[emit-u23] <p>The emission of non-blackbodies is described by <em>Kirchhoff&rsquo;s law</em>, which says that the emitted radiance distribution at any frequency is equal to the emission of a perfect blackbody at that frequency times the fraction of incident radiance at that frequency that is absorbed by the object. (This relationship follows from the object being assumed to be in thermal equilibrium.) The fraction of radiance absorbed is equal to&nbsp;1 minus the amount reflected, and so the emitted radiance is </p>
+
+[emit-u24] <p> where {0} is the emitted radiance given by Planck&rsquo;s law, Equation&nbsp;(<a href="#eq:plancks-law">4.17</a>), and {1} is the hemispherical-directional reflectance from Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:rho-hd">4.12</a>). </p>
+      {0}: math: upper L Subscript e Baseline ( upper T , lamda )
+      {1}: math: rho Subscript h d Baseline ( omega )
+
+[emit-u25] <p>The <em>Stefan&ndash;Boltzmann law</em> gives the radiant exitance (recall that this is the outgoing irradiance) at a point {0} for a blackbody emitter: </p>
+      {0}: math:  p Subscript
+
+[emit-u26] <p> where {0} is the Stefan&ndash;Boltzmann constant, {1}. Note that the total emission over all frequencies grows very rapidly&mdash;at the rate {2}. Thus, doubling the temperature of a blackbody emitter increases the total energy emitted by a factor of&nbsp;16. </p>
+      {0}: math: sigma
+      {1}: math: 5.67032 times 10 Superscript negative 8 Baseline upper W m Superscript negative 2 Baseline
+      {2}: math: upper T Superscript 4
+
+[emit-u27] <p>The blackbody emission distribution provides a useful metric for describing the emission characteristics of non-blackbody emitters through the notion of <em>color temperature</em>. If the shape of the emitted spectral distribution of an emitter is similar to the blackbody distribution at some temperature, then we can say that the emitter has the corresponding color temperature. One approach to find color temperature is to take the wavelength where the light&rsquo;s emission is highest and find the corresponding temperature using <em>Wien&rsquo;s displacement law</em>, which gives the wavelength where emission of a blackbody is maximum given its temperature: </p>
+
+[emit-u28] <p> where {0} is Wien&rsquo;s displacement constant, {1}. </p>
+      {0}: math: b
+      {1}: math: 2.8977721 times 10 Superscript negative 3 Baseline m upper K
+
+[emit-u29] <p>Incandescent tungsten lamps are generally around 2700&nbsp;K color temperature, and tungsten halogen lamps are around 3000&nbsp;K. Fluorescent lights may range all the way from 2700&nbsp;K to 6500&nbsp;K. Generally speaking, color temperatures over 5000&nbsp;K are described as &ldquo;cool,&rdquo; while 2700&ndash;3000&nbsp;K is described as &ldquo;warm.&rdquo; </p>
+
+[emit-u30] <h3>4.4.2 Standard Illuminants</h3>
+
+[emit-u31] <p>Another useful way of categorizing light emission distributions is a number of &ldquo;standard illuminants&rdquo; that have been defined by Commission Internationale de l&rsquo;&Eacute;clairage (CIE). </p>
+
+[emit-u32] <p>The Standard Illuminant A was introduced in 1931 and was intended to represent average incandescent light. It corresponds to a blackbody radiator of about {0}. (It was originally defined as a blackbody at {1}, but the accuracy of the constants used in Planck&rsquo;s law subsequently improved. Therefore, the specification was updated to be in terms of the 1931 constants, so that the illuminant was unchanged.) Figure&nbsp;<a href="#fig:a-illuminant">4.13</a> shows a plot of the spectral distribution of the A illuminant. </p>
+      {0}: math: 2856 upper K
+      {1}: math: 2850 upper K
+
+[emit-u33] <figcaption class="caption">Figure 4.13: Plot of the CIE Standard Illuminant A&rsquo;s Spectral Power Distribution as a Function of Wavelength in nm. <span class="legend"> This illuminant represents incandescent illumination and is close to a blackbody at {0}. </span> </figcaption>
+      {0}: math: 2856 upper K
+
+[emit-u34] <p>(The B and C illuminants were intended to model daylight at two times of day and were generated with an A illuminant in combination with specific filters. They are no longer used. The E illuminant is defined as having a constant spectral distribution and is used only for comparisons to other illuminants.) </p>
+
+[emit-u35] <p>The D illuminant describes various phases of daylight. It was defined based on characteristic vector analysis of a variety of daylight spectra, which made it possible to express daylight in terms of a linear combination of three terms (one fixed and two weighted), with one weight essentially corresponding to yellow-blue color change due to cloudiness and the other corresponding to pink-green due to water in the atmosphere (from haze, etc.). D65 is roughly {0} color temperature (not {1}&mdash;again due to changes in the values used for the constants in Planck&rsquo;s law) and is intended to correspond to mid-day sunlight in Europe. (See Figure&nbsp;<a href="#fig:d-illuminant">4.14</a>.) The CIE recommends that this illuminant be used for daylight unless there is a specific reason not to. </p>
+      {0}: math: 6504 upper K
+      {1}: math: 6500 upper K
+
+[emit-u36] <figcaption class="caption">Figure 4.14: Plot of the CIE Standard D65 Illuminant Spectral Distribution as a Function of Wavelength in nm. <span class="legend"> This illuminant represents noontime daylight at European latitudes and is commonly used to define the whitepoint of color spaces (Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-color-spaces">4.6.3</a>). </span> </figcaption>
+
+[emit-u37] <p>Finally, the F series of illuminants describes fluorescents; it is based on measurements of a number of actual fluorescent lights. Figure&nbsp;<a href="#fig:f-illuminant">4.15</a> shows the spectral distributions of two of them. </p>
+
+[emit-u38] <figcaption class="caption">Figure 4.15: Plots of the F4 and F9 Standard Illuminants as a Function of Wavelength in nm. <span class="legend"> These represent two fluorescent lights. Note that the distributions are quite different. Spikes in the two distributions correspond to the wavelengths directly emitted by atoms in the gas, while the other wavelengths are generated by the bulb&rsquo;s fluorescent coating. The F9 illuminant is a &ldquo;broadband&rdquo; emitter that uses multiple phosphors to achieve a more uniform spectral distribution. </span> </figcaption>
