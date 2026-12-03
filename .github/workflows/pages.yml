@@ -1,0 +1,55 @@
+name: Deploy Chinese edition to GitHub Pages
+
+on:
+  push:
+    branches: [zh]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Test and build the translation
+        run: |
+          python -m unittest discover -s zh_tools/tests -t zh_tools
+          python zh_tools/run.py build
+      - name: Prepare and validate the Pages artifact
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          python zh_tools/stage_pages.py "$RUNNER_TEMP/pbr-site" --base-path "$PAGES_BASE_PATH"
+          python zh_tools/linkcheck.py --root "$RUNNER_TEMP/pbr-site" --base-path "$PAGES_BASE_PATH"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/pbr-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

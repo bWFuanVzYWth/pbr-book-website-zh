@@ -184,9 +184,11 @@ SECTION_TITLES = {
     "Processing_the_Scene_Description/Exercises.html": "习题",
 }
 
-# Chapters that are not translated yet: title, link into the English site.
-UNTRANSLATED = [
+# Back matter available in the original English edition.
+ENGLISH_BACK_MATTER = [
     ("/4ed/References.html", "References"),
+    ("/4ed/Index_of_Fragments.html", "Index of Fragments"),
+    ("/4ed/Index_of_Identifiers.html", "Index of Identifiers"),
 ]
 
 HEAD = """<!doctype html>
@@ -278,7 +280,7 @@ def render_contents():
     lines.append("</ul>\n")
 
     lines.append('<h2>其他章节（英文原版）</h2>\n<ul style="list-style:none;">\n')
-    for href, title in UNTRANSLATED:
+    for href, title in ENGLISH_BACK_MATTER:
         lines.append('<li><a href="%s">%s</a></li>\n' % (href, title))
     lines.append("</ul>\n\n")
     lines.append(FOOT)

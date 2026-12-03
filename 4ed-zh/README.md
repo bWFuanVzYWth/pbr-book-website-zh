@@ -3,6 +3,7 @@
 `4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 至第 16 章和附录 A–C 的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
+参考文献、代码片段索引和标识符索引由中文目录链接到英文原版。
 
 ## 页面
 
@@ -76,6 +77,24 @@ python zh_tools/linkcheck.py        # 离线检查本地链接与锚点
 多人翻译时，用 `python zh_tools/run.py chunks` 生成分块。
 完成后用 `python zh_tools/run.py check <分块.zh.json>` 校验，再用 `apply` 导入。
 工作流与术语见 [工具链说明](../zh_tools/README.md)和[翻译规则](../zh_tools/TRANSLATE.md)。
+
+## GitHub Pages
+
+仓库的 **Settings → Pages → Source** 设为 **GitHub Actions**。
+每次推送 `zh` 分支时，[部署工作流](../.github/workflows/pages.yml)都会重新生成和检查译本，
+再发布第四版的中英文页面及其共用资源。站点首页进入中文目录。
+也可以在 **Actions** 页手动运行工作流。
+
+可在本地预览同一份部署包。将 `--base-path` 设为项目站点的 URL 子路径，
+并使用空目录作为打包目标。如果站点直接部署在域名根路径，可省略 `--base-path`。
+
+```sh
+python zh_tools/stage_pages.py _shots/pages/pbr-book-website-zh --base-path /pbr-book-website-zh
+python zh_tools/linkcheck.py --root _shots/pages/pbr-book-website-zh --base-path /pbr-book-website-zh
+python -m http.server 8000 --directory _shots/pages
+```
+
+然后打开 <http://localhost:8000/pbr-book-website-zh/>。
 
 ## 许可
 
