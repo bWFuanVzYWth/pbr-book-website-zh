@@ -5,14 +5,10 @@ CLI can run any subset and the tests can call them directly:
 
     extract_pages()     English page  -> work/<slug>.json   (keeps existing zh)
     translate_strings() chrome/footnotes -> zh_strings
-    render_pages()      unit files    -> 4ed-zh/*.html
     ensure_assets()     copy the stylesheet, prune duplicated figures
-    postprocess_pages() URLs, lang attribute, English back-link
-    apply_typography()  Chinese punctuation and spacing
+    render_pages()      assemble, localize and publish 4ed-zh/*.html
     write_navigation()  contents.html and index.html
 """
-import os
-
 from . import assets
 from . import extract
 from . import io
@@ -46,39 +42,23 @@ def translate_strings(pages=None):
     return missing
 
 
-def render_pages(pages=None):
+def render_pages(pages=None, *, finalize=False):
     """Assemble the Chinese pages."""
+    pages = pages or layout.PAGES
+    planned_pages = set(pages) | {"contents.html", "index.html"}
     written = []
-    for page in (pages or layout.PAGES):
+    for page in pages:
         data = io.load_json(layout.unit_path(page))
         html = render.render_page(data, use_zh=True)
+        if finalize:
+            html = postprocess.postprocess_page(html, page, planned_pages)
+            html = typography.apply_typography(html)
         written.append(render.write_page(page, html))
     return written
 
 
 def ensure_assets():
     return assets.ensure_assets()
-
-
-def postprocess_pages(pages=None):
-    """Apply URL, language and navigation fixes to the rendered pages."""
-    for page in (pages or layout.PAGES):
-        path = layout.dst_path(page)
-        html = io.read_text(path)
-        html = postprocess.postprocess_page(html, page)
-        io.write_text(path, html)
-    css_path = os.path.join(layout.DST, "pbrstyle.css")
-    if os.path.exists(css_path):
-        io.write_text(css_path,
-                      postprocess.rewrite_css_references(io.read_text(css_path)))
-    return True
-
-
-def apply_typography(pages=None):
-    for page in (pages or layout.PAGES):
-        path = layout.dst_path(page)
-        io.write_text(path, typography.apply_typography(io.read_text(path)))
-    return True
 
 
 def write_navigation():
@@ -93,10 +73,8 @@ def full_build(pages=None):
     steps = [
         ("extract", lambda: extract_pages(pages)),
         ("strings", lambda: translate_strings(pages)),
-        ("render", lambda: render_pages(pages)),
         ("assets", ensure_assets),
-        ("postprocess", lambda: postprocess_pages(pages)),
-        ("typography", lambda: apply_typography(pages)),
+        ("render", lambda: render_pages(pages, finalize=True)),
         ("navigation", write_navigation),
     ]
     report = {}

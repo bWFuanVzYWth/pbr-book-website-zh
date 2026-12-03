@@ -1,0 +1,127 @@
+== Page: Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html
+== Chunk y03-04: 20 units, ~1274 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[layered-u61] <p> Both the exponential factors and {0} factors in {1} and {2} cancel, and we are left with simply the source function {3}, which should be scaled by the path throughput. The following fragment adds an estimate of its value to the sum in <tt>f</tt>. </p>
+      {0}: math: StartAbsoluteValue omega Subscript z Baseline EndAbsoluteValue
+      {1}: math: upper T Subscript r
+      {2}: math: p ( upper Delta z )
+      {3}: math: upper L Subscript s Superscript Baseline ( z prime , minus omega Subscript Baseline )
+
+[layered-u62] <p>For a scattering event inside the medium, it is necessary to add the contribution of the virtual light source to the path radiance estimate and to sample a new direction to continue the path. For the MIS lighting sample based on sampling the interface&rsquo;s BTDF, the outgoing direction from the path vertex is predetermined by the BTDF sample <tt>wis</tt>; all the factors of the path contribution are easily evaluated and the MIS weight is found using the PDF for the other sampling technique, sampling the phase function. </p>
+
+[layered-u63] <p>The second sampling strategy for the virtual light is based on sampling the phase function and then connecting to the virtual light source through the exit interface. Doing so shares some common work with sampling a new direction for the path, so the implementation takes the opportunity to update the path state after sampling the phase function here. </p>
+
+[layered-u64] <p>There is no reason to try connecting through the exit interface if the current ray direction is pointing away from it or if its BSDF is perfect specular. </p>
+
+[layered-u65] <p>If there is transmission through the interface, then because <tt>beta</tt> has already been updated to include the effect of scattering at {0}, only the transmittance to the exit, MIS weight, and BTDF value need to be evaluated to compute the light&rsquo;s contribution. One important detail in the following code is the ordering of arguments to the call to <tt>f()</tt> in the first line: due to the non-reciprocity of BTDFs, swapping these would lead to incorrect results.{1} </p>
+      {0}: math: z prime
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[layered-u66] <p>If no medium scattering event was sampled, the next path vertex is at an interface. In this case, the transmittance along the ray can be ignored: as before, the probability of evaluating the first term of Equation&nbsp;(<a href="#eq:eot-1d">14.31</a>) has probability equal to {0} and thus the two {1} factors cancel, leaving us only needing to evaluate scattering at the boundary, Equation&nbsp;(<a href="#eq:boundary-scattering-1d">14.32</a>). The details differ depending on which interface the ray intersected. </p>
+      {0}: math: upper T Subscript r
+      {1}: math: upper T Subscript r
+
+[layered-u67] <p>If the ray intersected the exit interface, then it is only necessary to update the path throughput: no connection is made to the virtual light source since transmission through the exit interface to the light is accounted for by the lighting computation at the previous vertex. This fragment samples only the reflection component of the path here, since a ray that was transmitted outside the medium would end the path. </p>
+
+[layered-u68] <p>The &lt;&lt;<span class="fragmentname">Account for scattering at <tt>nonExitInterface</tt></span>&gt;&gt; fragment handles scattering from the other interface. It applies MIS to compute the contribution of the virtual light and samples a new direction with a form very similar to the case of scattering within the medium, just with the phase function replaced by the BRDF for evaluation and sampling. Therefore, we have not included its implementation here. </p>
+
+[layered-u69] <h4>BSDF Sampling</h4>
+
+[layered-u70] <p>The implementation of <tt>Sample_f()</tt><span class="anchor" id="LayeredBxDF::Sample_f"></span> is generally similar to <tt>f()</tt>, so we will not include its implementation here, either. Its task is actually simpler: given the initial direction {0} at one of the layer&rsquo;s boundaries, it follows a random walk of scattering events through the layers and the medium, maintaining both the path throughput and the product of PDFs for each of the sampling decisions. When the random walk exits the medium, the outgoing direction is the sampled direction that is returned in the <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a>. </p>
+      {0}: math: omega Subscript o
+
+[layered-u71] <p>With this approach, it can be shown that the ratio of the path throughput to the PDF is equal to the ratio of the actual value of the BSDF and its PDF for the sampled direction (see the &ldquo;Further Reading&rdquo; section for details). Therefore, when the weighted path throughput is multiplied by the ratio of <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::f"><tt>BSDFSample::f</tt></a> and <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::pdf"><tt>BSDFSample::pdf</tt></a>, the correct weighting term is applied. (Review, for example, the fragment &lt;&lt;<span class="fragmentname"><a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#fragment-Updatepathstatevariablesaftersurfacescattering-0">Update path state variables after surface scattering</a></span>&gt;&gt; in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>.) </p>
+
+[layered-u72] <p>However, an implication of this is that the PDF value returned by <tt>Sample_f()</tt> cannot be used to compute the multiple importance sampling weight if the sampled ray hits an emissive surface; in that case, an independent estimate of the PDF must be computed via a call to the <tt>PDF()</tt> method. The <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::pdfIsProportional"><tt>BSDFSample::pdfIsProportional</tt></a> member variable flags this case and is set by <tt>Sample_f()</tt> here. </p>
+
+[layered-u73] <h4>PDF Evaluation</h4>
+
+[layered-u74] <figcaption class="caption">Figure 14.21: The First Two Terms of the Infinite Sum that Give a Layered BSDF&rsquo;s PDF. <span class="legend"> (a)&nbsp;The PDF of the reflection component of the interface&rsquo;s BSDF accounts for light that scatters without entering the layers. (b)&nbsp;The second term is given by a double integral over directions. A direction {0} pointing into the medium is sampled; it gives the second direction for the interface&rsquo;s BTDF PDF {1} and its negation gives one of the two directions for {2}. A second direction {3} is used for {4} as well as for a second evaluation of&nbsp;{5}. </span> </figcaption>
+      {0}: math: omega prime Subscript
+      {1}: math: p Subscript t Superscript plus
+      {2}: math: p Subscript r Superscript minus
+      {3}: math: omega double-prime Subscript
+      {4}: math: p Subscript r Superscript minus
+      {5}: math: p Subscript t Superscript plus
+
+[layered-u75] <p>The PDF {0} that corresponds to a <tt>LayeredBxDF</tt>&rsquo;s BSDF can be expressed as an infinite sum. For example, consider the case of having a bottom layer that reflects light with BRDF {1} and a top layer that both reflects light with BRDF {2} and transmits it with BTDF {3}, with an overall BSDF {4}. If those BSDFs have associated PDFs {5} and if scattering in the medium is neglected, then the overall PDF is </p>
+      {0}: math: p ( omega Subscript o Baseline , omega Subscript i Baseline )
+      {1}: math: f Subscript r Superscript minus
+      {2}: math: f Subscript r Superscript plus
+      {3}: math: f Subscript t Superscript plus
+      {4}: math: f Superscript plus Baseline equals f Subscript r Superscript plus Baseline plus f Subscrip
+      {5}: math: p
+
+[layered-u76] <p> The first term gives the contribution for the PDF at the top interface and the second is the PDF for directions {0} that were sampled via transmission through the top interface, scattering at the bottom, and then transmission back out in direction {1}. Note the coupling of directions between the PDF factors in the integrand: the negation of the initial transmitted direction {2} gives the first direction for evaluation of the base PDF {3}, and so forth (see Figure&nbsp;<a href="#fig:layered-pdf-sampling">14.21</a>). Subsequent terms of this sum account for light that is reflected back downward at the top interface instead of exiting the layers, and expressions of a similar form can be found for the PDF if the base layer is also transmissive. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript i
+      {2}: math: omega prime Subscript
+      {3}: math: p Subscript r Superscript minus
+
+[layered-u77] <p>It is possible to compute a stochastic estimate of the PDF by applying Monte Carlo to the integrals and by terminating the infinite sum using Russian roulette. For example, for the integral in Equation&nbsp;(<a href="#eq:pdf-estimate-sum">14.36</a>), we have the estimator </p>
+
+[layered-u78] <p> where {0} is sampled from some distribution {1} and {2} from a distribution {3}. There is great freedom in choosing the distributions {4} and {5}. However, as with algorithms like path tracing, care must be taken if some of the PDFs are Dirac delta distributions. For example, if the bottom layer is perfect specular, then {6} will always be zero unless {7} was sampled according to its PDF. </p>
+      {0}: math: omega prime Subscript
+      {1}: math: p 1
+      {2}: math: omega double-prime Subscript
+      {3}: math: p 2
+      {4}: math: p 1
+      {5}: math: p 2
+      {6}: math: p Subscript r Superscript minus Baseline ( minus omega prime Subscript Baseline , omega do
+      {7}: math: omega double-prime Subscript
+
+[layered-u79] <p>Consider what happens if {0} is sampled using {1}&rsquo;s sampling method, conditioned on {2}, and if {3} is sampled using {4}&rsquo;s sampling method, conditioned on {5}: the first and last probabilities in the numerator cancel with the probabilities in the denominator, and we are left simply with {6} as the estimate; the effect of {7} in the PDF is fully encapsulated by the distribution of directions used to evaluate {8}. </p>
+      {0}: math: omega prime Subscript
+      {1}: math: f Subscript t Superscript plus
+      {2}: math: omega Subscript o
+      {3}: math: omega double-prime Subscript
+      {4}: math: f Subscript t Superscript plus
+      {5}: math: omega Subscript i
+      {6}: math: p Subscript r Superscript minus Baseline ( minus omega prime Subscript Baseline , omega do
+      {7}: math: f Subscript t Superscript plus
+      {8}: math: p Subscript r Superscript minus
+
+[layered-u80] <p>A stochastic estimate of the PDF can be computed by following a random walk in a manner similar to the <tt>f()</tt> method, just with phase function and BSDF evaluation replaced with evaluations of the corresponding PDFs. However, because the <tt>PDF()</tt> method is only called to compute PDF values that are used for computing MIS weights, the implementation here will return an approximate PDF; doing so does not invalidate the MIS estimator.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)

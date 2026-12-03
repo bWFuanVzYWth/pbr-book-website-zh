@@ -6,6 +6,7 @@ format is fixed: UTF-8, no ASCII escaping, one-space indent, trailing newline.
 import json
 import os
 import tempfile
+import time
 
 
 def save_json(path, obj):
@@ -38,4 +39,13 @@ def write_text(path, text):
         temp_path = os.path.join(temp_dir, "output")
         with open(temp_path, "wb") as f:
             f.write(contents)
+        # Windows file scanners may briefly lock either side of a rename.
+        for delay in (0.05, 0.15, 0.35):
+            try:
+                os.replace(temp_path, path)
+                return
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in (5, 32, 33):
+                    raise
+                time.sleep(delay)
         os.replace(temp_path, path)

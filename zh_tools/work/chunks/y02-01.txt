@@ -1,0 +1,89 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-01: 20 units, ~919 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u1] <h2>14.2 Volume Scattering Integrators</h2>
+
+[volintegrators-u2] <p>The path space expression of the null-scattering equation of transfer allows a variety of sampling techniques to be applied to the light transport problem. This section defines two integrators that are based on path tracing starting from the camera. </p>
+
+[volintegrators-u3] <p>First is the <tt>SimpleVolPathIntegrator</tt>, which uses simple sampling techniques, giving an implementation that is short and easily verified. This integrator is particularly useful for computing ground-truth results when debugging more sophisticated volumetric sampling and integration algorithms. </p>
+
+[volintegrators-u4] <p>The <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> is defined next. This integrator is fairly complex, but it applies state-of-the-art sampling techniques to volume light transport while handling surface scattering similarly to the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. It is <tt>pbrt</tt>&rsquo;s default integrator and is also the template for the wavefront integrator in Chapter&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>. </p>
+
+[volintegrators-u5] <h3>14.2.1 A Simple Volumetric Integrator</h3>
+
+[volintegrators-u6] <p>The <tt>SimpleVolPathIntegrator</tt> implements a basic volumetric path tracer, following the sampling approach described in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:volumetric-path-tracing-deriv">14.1.2</a>. Its <tt>Li()</tt> method is under 100 lines of code, none of them too tricky. However, with this simplicity comes a number of limitations. First, like the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>, it does not perform any explicit light sampling, so it requires that rays are able to randomly intersect the lights in the scene. Second, it does not handle scattering from surfaces. An error message is therefore issued if it is used with a scene that contains delta distribution light sources or has surfaces with nonzero-valued BSDFs. (These defects are all addressed in the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> discussed in Section&nbsp;<a href="#sec:volpath-improving-sampling">14.2.2</a>.) Nevertheless, this integrator is capable of rendering complex volumetric effects; see Figure&nbsp;<a href="#fig:explosion-simplevolpath">14.6</a>. </p>
+
+[volintegrators-u7] <figcaption class="caption">Figure 14.6: Explosion Rendered Using the <a href="#SimpleVolPathIntegrator"><tt>SimpleVolPathIntegrator</tt></a>. <span class="legend"> With 256 samples per pixel, this integrator gives a reasonably accurate rendering of the volumetric model, though there are variance spikes in some pixels (especially visible toward the bottom of the volume) due to error from the integrator not directly sampling the scene&rsquo;s light sources. The <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, which uses more sophisticated sampling strategies, renders this scene with 1,288 times lower MSE; it is discussed in Section&nbsp;<a href="#sec:volpath-improving-sampling">14.2.2</a>. <em>(Scene courtesy of Jim Price.)</em> </span> </figcaption>
+
+[volintegrators-u8] <p>This integrator&rsquo;s only parameter is the maximum path length, which is set via a value passed to the constructor (not included here). </p>
+
+[volintegrators-u9] <p>The general form of the <tt>Li()</tt> method follows that of the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. </p>
+
+[volintegrators-u10] <p>A few familiar variables track the path state, including <tt>L</tt> to accumulate the radiance estimate for the path. For this integrator, <tt>beta</tt>, which tracks the path throughput weight, is just a single <tt>Float</tt> value, since the product of ratios of phase function values and sampling PDFs from Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator">14.19</a>) is a scalar value. </p>
+
+[volintegrators-u11] <p> Media with scattering properties that vary according to wavelength introduce a number of complexities in sampling and evaluating Monte Carlo estimators. We will defer addressing them until we cover the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. The <tt>SimpleVolPathIntegrator</tt> instead estimates radiance at a single wavelength by terminating all but the first wavelength sample. </p>
+
+[volintegrators-u12] <p>Here is a case where we have chosen simplicity over efficiency for this integrator&rsquo;s implementation: we might instead have accounted for all wavelengths until the point that spectrally varying scattering properties were encountered, enjoying the variance reduction benefits of estimating all of them for scenes where doing so is possible. However, doing this would have led to a more complex integrator implementation. </p>
+
+[volintegrators-u13] <p>The first step in the loop is to find the ray&rsquo;s intersection with the scene geometry, if any. This gives the parametric distance {0} beyond which no samples should be taken for the current ray, as the intersection either represents a transition to a different medium or a surface that occludes farther-away points. </p>
+      {0}: math: t
+
+[volintegrators-u14] <p>The <tt>scattered</tt> and <tt>terminated</tt> variables declared here will allow the lambda function that is passed to <tt>SampleT_maj()</tt> to report back the state of the path after sampling terminates. </p>
+
+[volintegrators-u15] <p>An <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> is required for the call to the <tt>SampleT_maj()</tt> function. We derive seeds for it based on two random values from the sampler, hashing them to convert <tt>Float</tt>s into integers. </p>
+
+[volintegrators-u16] <p>With that, a call to <tt>SampleT_maj()</tt> starts the generation of samples according to {0}. The <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> is used to generate the first uniform sample <tt>u</tt> that is passed to the method; recall from Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:sample-tmaj">14.1.3</a> that subsequent ones will be generated using the provided <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>. In a similar fashion, the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> is used for the initial value of <tt>uMode</tt> here. It will be used to choose among the three types of scattering event at the first sampled point. For <tt>uMode</tt> as well, the <tt>RNG</tt> will provide subsequent values. </p>
+      {0}: math: sigma Subscript m a j Baseline upper T Subscript m a j
+
+[volintegrators-u17] <p>In this case, the transmittance that <tt>SampleT_maj()</tt> returns for the final segment is unneeded, so it is ignored. </p>
+
+[volintegrators-u18] <p>For each sample returned by <tt>SampleT_maj()</tt>, it is necessary to select which type of scattering it represents. The first step is to compute the probability of each possibility. Because we have specified {0} such that it is nonnegative and {1}, the null-scattering probability can be found as one minus the other two probabilities. A call to <tt>std::max()</tt> ensures that any slightly negative values due to floating-point round-off error are clamped at zero. </p>
+      {0}: math: sigma Subscript n
+      {1}: math: sigma Subscript a Baseline plus sigma Subscript s Baseline plus sigma Subscript n Baseline
+
+[volintegrators-u19] <p>A call to <tt>SampleDiscrete()</tt> then selects one of the three terms of {0} using the specified probabilities. </p>
+      {0}: math: upper L Subscript n
+
+[volintegrators-u20] <p>If absorption is chosen, the path terminates. Any emission is added to the radiance estimate, and evaluation of Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator">14.19</a>) is complete. The fragment therefore sets <tt>terminated</tt> to indicate that the path is finished and returns <tt>false</tt> from the lambda function so that no further samples are generated along the ray. </p>

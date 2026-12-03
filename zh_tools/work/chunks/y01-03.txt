@@ -1,0 +1,109 @@
+== Page: Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html
+== Chunk y01-03: 20 units, ~1120 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transfer-u41] <p> where {0} is the transmittance function for the {1}th segment and the point {2} is the endpoint of the {3}th segment. (This relationship uses the multiplicative property of transmittance from Equation&nbsp;(<a href="../Volume_Scattering/Transmittance.html#eq:beam-transmittance-mult">11.6</a>).) </p>
+      {0}: math: upper T Subscript m a j Superscript i
+      {1}: math: i
+      {2}: math:  p prime
+      {3}: math: n
+
+[transfer-u42] <p>Given the general task of estimating an integral of the form </p>
+
+[transfer-u43] <p> with {0} and {1}, it is useful to rewrite the integral to be over the individual majorant segments, which gives </p>
+      {0}: math:  p prime equals p Subscript Baseline plus t prime omega Subscript
+      {1}: math: omega Subscript Baseline equals ModifyingAbove p prime minus p Subscript Baseline With car
+
+[transfer-u44] <p> Note that each term&rsquo;s contribution is modulated by the transmittances and majorants from the previous segments. </p>
+
+[transfer-u45] <p>The form of Equation&nbsp;(<a href="#eq:tmaj-over-segments">14.8</a>) hints at a sampling strategy: we start by sampling a value {0} from {1}&rsquo;s distribution {2}; if {3} is less than {4}, then we evaluate the estimator at the sampled point&nbsp;{5}: </p>
+      {0}: math: t prime 1
+      {1}: math: upper T Subscript m a j Superscript 1
+      {2}: math: p 1
+      {3}: math: t prime 1
+      {4}: math: t 1
+      {5}: math:  p prime
+
+[transfer-u46] <p> Applying the same ideas that led to Equation&nbsp;(<a href="#eq:volpath-surf-vol-simple-estimator">14.7</a>), we otherwise continue and consider the second term, drawing a sample {0} from {1}&rsquo;s distribution, starting at {2}. If the sampled point is before the segment&rsquo;s endpoint, {3}, then we have the estimator </p>
+      {0}: math: t prime 2
+      {1}: math: upper T Subscript m a j Superscript 2
+      {2}: math: t 1
+      {3}: math: t prime 2 less-than t 2
+
+[transfer-u47] <p> Because the probability that {0} is equal to {1}, the estimator for the second term again simplifies to {2}. Otherwise, following this sampling strategy for subsequent segments similarly leads to the same simplified estimator in the end. It can furthermore be shown that the probability that no sample is generated in any of the segments is equal to the full majorant transmittance from&nbsp;0 to&nbsp;{3}, which is exactly the probability required for the surface/volume estimator of Equation&nbsp;(<a href="#eq:volpath-surf-vol-simple-estimator">14.7</a>). </p>
+      {0}: math: t prime 1 greater-than t
+      {1}: math: sigma Subscript m a j Superscript 1 Baseline upper T Subscript m a j Superscript 1 Baselin
+      {2}: math: f ( p prime )
+      {3}: math: t
+
+[transfer-u48] <p>The <tt>SampleT_maj()</tt> function implements this sampling strategy, handling the details of iterating over <a href="../Volume_Scattering/Media.html#RayMajorantSegment"><tt>RayMajorantSegment</tt></a>s and sampling them. Its functionality will be used repeatedly in the following volumetric integrators. </p>
+
+[transfer-u49] <p>In addition to a ray and an endpoint along it specified by <tt>tMax</tt>, <tt>SampleT_maj()</tt> takes a single uniform sample and an <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> to use for generating any necessary additional samples. This allows it to use a well-distributed value from a <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> for the first sampling decision along the ray while it avoids consuming a variable and unbounded number of sample dimensions if more are needed (recall the discussion of the importance of consistency in sample dimension consumption in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#sec:sampling-interface">8.3</a>). </p>
+
+[transfer-u50] <p>The provided <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> play their usual role, though the first of them has additional meaning: for media with scattering properties that vary with wavelength, the majorant at the first wavelength is used for sampling. The alternative would be to sample each wavelength independently, though that would cause an explosion in samples to be evaluated in the context of algorithms like path tracing. Sampling a single wavelength can work well for evaluating all wavelengths&rsquo; contributions if multiple importance sampling (MIS) is used; this topic is discussed further in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a>. </p>
+
+[transfer-u51] <p>A callback function is the last parameter passed to <tt>SampleT_maj()</tt>. This is a significant difference from <tt>pbrt</tt>&rsquo;s other sampling methods, which all generate a single sample (or sometimes, no sample) each time they are called. When sampling media that has null scattering, however, often a succession of samples are needed along the same ray. (Delta tracking, described in Section&nbsp;<a href="../Volume_Scattering/Transmittance.html#sec:null-scattering">11.2.1</a>, is an example of such an algorithm.) The provided callback function is therefore invoked by <tt>SampleT_maj()</tt> each time a sample is taken. After the callback processes the sample, it should return a Boolean value that indicates whether sampling should recommence starting from the provided sample. With this implementation approach, <tt>SampleT_maj()</tt> can maintain state like the <tt>RayMajorantIterator</tt> between samples along a ray, which improves efficiency. </p>
+
+[transfer-u52] <p>The signature of the callback function should be the following: </p>
+
+[transfer-u53] <p>Each invocation of the callback is passed a sampled point along the ray, the associated <a href="../Volume_Scattering/Media.html#MediumProperties"><tt>MediumProperties</tt></a> and {0} for the medium at that point, and the majorant transmittance {1}. The first time <tt>callback</tt> is invoked, the majorant transmittance will be from the ray origin to the sample; any subsequent invocations give the transmittance from the previous sample to the current one. </p>
+      {0}: math: sigma Subscript m a j
+      {1}: math: upper T Subscript m a j
+
+[transfer-u54] <p>After sampling concludes, <tt>SampleT_maj()</tt> returns the majorant transmittance {0} from the last sampled point in the medium (or the ray origin, if no samples were generated) to the ray&rsquo;s endpoint (see Figure&nbsp;<a href="#fig:sampletmaj-callback-points-and-final-transmittance">14.4</a>). </p>
+      {0}: math: upper T Subscript m a j
+
+[transfer-u55] <figcaption class="caption">Figure 14.4: <span class="legend"> In addition to calling a provided callback function at sampled points in the medium, shown here as filled circles, the <tt>SampleT_maj()</tt> function returns the majorant transmittance {0} from the last sampled point to the provided {1} value.</span> </figcaption>
+      {0}: math: upper T Subscript m a j
+      {1}: math: t Subscript m a x
+
+[transfer-u56] <p>As if all of this was not sufficiently complex, the implementation of <tt>SampleT_maj()</tt> starts out with some tricky C++ code. There is a second variant of <tt>SampleT_maj()</tt> we will introduce shortly that is templated based on the concrete type of <tt>Medium</tt> being sampled. In order to call the appropriate template specialization, we must determine which type of <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> the ray is passing through. Conceptually, we would like to do something like the following, using the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is"><tt>TaggedPointer::Is()</tt></a> method: </p>
+
+[transfer-u57] <p>However, enumerating all the media that are implemented in <tt>pbrt</tt> in the <tt>SampleT_maj()</tt> function is undesirable: that would add an unexpected and puzzling additional step for users who wanted to extend the system with a new <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>. Therefore, the first <tt>SampleT_maj()</tt> function uses the dynamic dispatch capability of the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>&rsquo;s <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> along with a generic lambda function, <tt>sample</tt>, to determine the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>&rsquo;s type. <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> ends up passing the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> pointer back to <tt>sample</tt>; because the parameter is declared as <tt>auto</tt>, it then takes on the actual type of the medium when it is invoked. Thus, the following function has equivalent functionality to the code above but naturally handles all the media that are listed in the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> class declaration without further modification. </p>
+
+[transfer-u58] <p>With the concrete type of the medium available, we can proceed with the second instance of <tt>SampleTmaj()</tt>, which can now be specialized based on that type. </p>
+
+[transfer-u59] <p>The function starts by normalizing the ray&rsquo;s direction so that parametric distance along the ray directly corresponds to distance from the ray&rsquo;s origin. This simplifies subsequent transmittance computations in the remainder of the function. Since normalization scales the direction&rsquo;s length, the <tt>tMax</tt> endpoint must also be updated so that it corresponds to the same point along the ray. </p>
+
+[transfer-u60] <p>Since the actual type of the medium is known and because all <tt>Medium</tt> implementations must define a <tt>MajorantIterator</tt> type (recall Section&nbsp;<a href="../Volume_Scattering/Media.html#sec:medium-interface-definition">11.4.1</a>), the medium&rsquo;s iterator type can be directly declared as a stack-allocated variable. This gives a number of benefits: not only is the expense of dynamic allocation avoided, but subsequent calls to the iterator&rsquo;s <tt>Next()</tt> method in this function are regular method calls that can even be expanded inline by the compiler; no dynamic dispatch is necessary for them. An additional benefit of knowing the medium&rsquo;s type is that the appropriate <tt>SampleRay()</tt> method can be called directly without incurring the cost of dynamic dispatch here. </p>

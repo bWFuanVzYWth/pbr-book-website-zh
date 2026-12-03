@@ -9,9 +9,9 @@
     ▼
 zh_tools/work/*.json 每页的翻译单元 {id, en, zh, tags} + 框架字符串
     │  译者产出 work/chunks/cNN.zh.json，zhtrans apply 校验后并入
-    │  zhtrans render
+    │  zhtrans build 在写入前完成链接改写与排版
     ▼
-4ed-zh/*.html  ── postprocess ── typography ── navigation
+4ed-zh/*.html        正文与目录
 ```
 
 ## 命令
@@ -21,8 +21,7 @@ zh_tools/work/*.json 每页的翻译单元 {id, en, zh, tags} + 框架字符串
 ```
 python zh_tools/run.py status          # 翻译进度（哪些页还没译完）
 python zh_tools/run.py book-status     # 对照英文目录统计全书各章完成页数
-python zh_tools/run.py build           # extract → strings → render → assets
-                                       # → postprocess → typography → navigation
+python zh_tools/run.py build           # 提取、填入框架文字、准备资源、生成正文和目录
                                        # 最后自动做往返校验
 python zh_tools/run.py verify          # 只做往返校验
 python zh_tools/run.py chunks          # 生成 work/chunks/cNN.txt 给译者

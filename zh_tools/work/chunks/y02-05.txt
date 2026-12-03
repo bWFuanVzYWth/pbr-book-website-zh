@@ -1,0 +1,107 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-05: 20 units, ~915 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u81] <p> From Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral">14.1.5</a>, we know that {0}. Because we are always sampling absorption (at least as far as including emission goes), {1} is&nbsp;1 here. </p>
+      {0}: math: p Subscript m a j Baseline ( p Subscript Baseline Subscript i plus 1 Baseline vertical-bar
+      {1}: math: p Subscript e
+
+[volintegrators-u82] <p>Even though this is the only sampling technique for volumetric emission, different wavelengths may sample this vertex with different probabilities, so it is worthwhile to apply MIS over the wavelengths&rsquo; probabilities. With <tt>r_u</tt> storing the rescaled unidirectional probabilities up to the previous path vertex, the rescaled path probabilities for sampling the emissive vertex, <tt>r_e</tt>, can be found by multiplying <tt>r_u</tt> by the per-wavelength {0} probabilities and dividing by the probability for the wavelength that was used for sampling {1}, which is already available in <tt>pdf</tt>. (Note that in monochromatic media, these ratios are all&nbsp;1.) </p>
+      {0}: math: p Subscript m a j
+      {1}: math:  p prime
+
+[volintegrators-u83] <p>Here we have a single-sample MIS estimator with balance heuristic weights given&nbsp;by </p>
+
+[volintegrators-u84] <p>The absorption coefficient and emitted radiance for evaluating Equation&nbsp;(<a href="#eq:volpath-emission-basic-estimator">14.28</a>) are available in <a href="../Volume_Scattering/Media.html#MediumProperties"><tt>MediumProperties</tt></a> and the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum::Average"><tt>SampledSpectrum::Average()</tt></a> method conveniently computes the average of rescaled probabilities in the denominator of Equation&nbsp;(<a href="#eq:volpath-emission-spectral-mis">14.29</a>). </p>
+
+[volintegrators-u85] <p>Briefly returning to the initialization of <tt>betap</tt> and <tt>r_e</tt> in the previous fragments: it may seem tempting to cancel out the <tt>T_maj</tt> factors from them, but note how the final estimator does not perform a component-wise division of these two quantities but instead divides by the average of the rescaled probabilities when computing the MIS weight. Thus, performing such cancellations would lead to incorrect results.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[volintegrators-u86] <p>After emission is handled, the next step is to determine which term of {0} to evaluate; this follows the same approach as in the <tt>SimpleVolPathIntegrator</tt>. </p>
+      {0}: math: upper L Subscript n
+
+[volintegrators-u87] <p>As before, the ray path is terminated in the event of absorption. Since any volumetric emission at the sampled point has already been added, there is nothing to do but handle the details associated with ending the path. </p>
+
+[volintegrators-u88] <p>For a real-scattering event, a shadow ray is traced to a light to sample direct lighting, and the path state is updated to account for the new ray. A <tt>false</tt> value returned from the lambda function prevents further sample generation along the current ray. </p>
+
+[volintegrators-u89] <p>The PDF for real scattering at this vertex is the product of the PDF for sampling its distance along the ray, {0}, and the probability for sampling real scattering, {1}. The {2} values cancel. </p>
+      {0}: math: sigma Subscript m a j Baseline e Superscript minus sigma Super Subscript m a j Superscript
+      {1}: math: sigma Subscript s Baseline ( p prime ) slash sigma Subscript m a j
+      {2}: math: sigma Subscript m a j
+
+[volintegrators-u90] <p>Given the PDF value, <tt>beta</tt> can be updated to include {0} along the segment up to the new vertex divided by the PDF. The rescaled probabilities are computed in the same way as the path sampling PDF before being divided by it, following Equation&nbsp;(<a href="#eq:volpath-rescaled-path-probabilities">14.26</a>). The rescaled light path probabilities will be set shortly, after a new ray direction is sampled. </p>
+      {0}: math: upper T Subscript m a j
+
+[volintegrators-u91] <p>Direct lighting is handled by the <tt>SampleLd()</tt> method, which we will defer until later in this section. </p>
+
+[volintegrators-u92] <p>Sampling the phase function gives a new direction at the scattering event. </p>
+
+[volintegrators-u93] <p>There is a bit of bookkeeping to take care of after a real-scattering event. We can now incorporate the phase function value into <tt>beta</tt>, which completes the contribution of {0} from Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:scatfun-generalized">14.12</a>). Because both unidirectional path sampling and light path sampling use the same set of sampling operations up to a real-scattering vertex, an initial value for the rescaled light path sampling probabilities <tt>r_l</tt> comes from the value of the rescaled unidirectional probabilities before scattering. It is divided by the directional PDF from {1} for this vertex here. The associated directional PDF for light sampling at this vertex will be incorporated into <tt>r_l</tt> later. There is no need to update <tt>r_u</tt> here, since the scattering direction&rsquo;s probability is the same for all wavelengths and so the update factor would always be&nbsp;1. </p>
+      {0}: math: ModifyingAbove f With caret
+      {1}: math: p Subscript u , lamda 1
+
+[volintegrators-u94] <p>At this point, the integrator also updates various variables that record the scattering history and updates the current ray. </p>
+
+[volintegrators-u95] <p>If the ray intersects a light source, the <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> from the previous path vertex will be needed to compute MIS weights; <tt>prevIntrContext</tt> is updated to store it after each scattering event, whether in a medium or on a surface. </p>
+
+[volintegrators-u96] <p>If null scattering is selected, the updates to <tt>beta</tt> and the rescaled path sampling probabilities follow the same form as we have seen previously: the former is given by Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:throughput-generalized">14.11</a>) and the latter with a {0} factor where, as with real scattering, the {1} cancels with a corresponding factor from the {2} probability (Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral">14.1.5</a>). </p>
+      {0}: math: p Subscript e Baseline equals sigma Subscript n Baseline slash sigma Subscript m a j
+      {1}: math: sigma Subscript m a j
+      {2}: math: p Subscript m a j
+
+[volintegrators-u97] <p>In this case, we also must update the rescaled path probabilities for sampling this path vertex via light path sampling, which samples path vertices according to {0}. </p>
+      {0}: math: p Subscript m a j
+
+[volintegrators-u98] <p>This fragment concludes the implementation of the lambda function that is passed to the <tt>SampleT_maj()</tt> function. </p>
+
+[volintegrators-u99] <p>Returning to the <tt>Li()</tt> method immediately after the <tt>SampleT_maj()</tt> call, if the path terminated due to absorption, it is only here that we can break out and return the radiance estimate to the caller of the <tt>Li()</tt> method. Further, it is only here that we can jump back to the start of the <tt>while</tt> loop for rays that were scattered in the medium. </p>
+
+[volintegrators-u100] <p>With those cases taken care of, we are left with rays that either underwent no scattering events in the medium or only underwent null scattering. For those cases, both the path throughput weight {0} and the rescaled path probabilities must be updated. {1} takes a factor of {2} to account for the transmittance from either the last null-scattering event or the ray&rsquo;s origin to the ray&rsquo;s {3} position. The rescaled unidirectional and light sampling probabilities also take the same {4}, which corresponds to the final factors outside of the parenthesis in the definitions of {5} and {6}. </p>
+      {0}: math: beta
+      {1}: math: beta
+      {2}: math: upper T Subscript m a j
+      {3}: math: t Subscript m a x
+      {4}: math: upper T Subscript m a j
+      {5}: math: p Subscript n u l l
+      {6}: math: p Subscript r a t i o

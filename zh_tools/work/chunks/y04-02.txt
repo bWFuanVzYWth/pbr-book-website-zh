@@ -1,0 +1,70 @@
+== Page: Light_Transport_II_Volume_Rendering/Further_Reading.html
+== Chunk y04-02: 13 units, ~943 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volrenderread-u14] <p>The visual appearance of high-albedo objects like clouds is striking, but many bounces may be necessary for good results. Wrenninge et&nbsp;al. (<a href="#cite:Wrenninge2013">2013</a>) described an approximation where after the first few bounces, the scattering coefficient, the attenuation coefficient for shadow rays, and the eccentricity of the phase function are all progressively reduced. Kallweit et&nbsp;al. (<a href="#cite:Kallweit2017">2017</a>) applied neural networks to store precomputed multiple scattering solutions for use in rendering highly scattering clouds. </p>
+
+[volrenderread-u15] <p>Pegoraro et&nbsp;al. (<a href="#cite:Pegoraro08">2008b</a>) developed a Monte Carlo sampling approach for rendering participating media that used information from previous samples to guide future sampling. More recent work in volumetric path guiding by Herholz et&nbsp;al. applied product sampling based on the phase function and an approximation to the light distribution in the medium (<a href="#cite:Herholz2019">Herholz et al. 2019</a>). Wrenninge and Villemin (<a href="#cite:Wrenninge2020">2020</a>) developed a volumetric product sampling approach based on adapting the majorant to account for important regions of the integrand and then randomly selecting among candidate samples based on weights that account for factors beyond transmittance. Villeneuve et al. (<a href="#cite:Villeneuve2021">2021</a>) have also developed algorithms for product sampling in media, accounting for the surface normal at area light sources, transmittance along the ray, and the phase function. </p>
+
+[volrenderread-u16] <p>Volumetric emission is not handled efficiently by the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, as there is no specialized sampling technique to account for it. Villemin and Hery (<a href="#cite:Villemin2013">2013</a>) precomputed tabularized CDFs for sampling volumetric emission, and Simon et&nbsp;al. (<a href="#cite:Simon2017">2017</a>) developed further improvements, including integrating emission along rays and using the sampled point in the volume solely to determine the initial sampling direction, which gives better results in dense media. </p>
+
+[volrenderread-u17] <p>The one-dimensional volumetric light transport algorithms implemented in <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> are based on Guo et&nbsp;al.&rsquo;s approach (<a href="#cite:Guo2018">2018</a>). </p>
+
+[volrenderread-u18] <h4>Other Light Transport Algorithms</h4>
+
+[volrenderread-u19] <p>Blinn (<a href="#cite:Blinn82">1982b</a>) first used basic volume scattering algorithms for computer graphics. Rushmeier and Torrance (<a href="#cite:Rushmeier87">1987</a>) used finite-element methods for rendering participating media. Other early work in volume scattering for computer graphics includes work by Max (<a href="#cite:Max86">1986</a>); Nishita, Miyawaki, and Nakamae (<a href="#cite:Nishita87">1987</a>); Bhate and Tokuta&rsquo;s approach based on spherical harmonics (<a href="#cite:Bhate92">Bhate and Tokuta 1992</a>), and Blasi et al.&rsquo;s two-pass Monte Carlo algorithm, where the first pass shoots energy from the lights and stores it in a grid and the second pass does final rendering using the grid to estimate illumination at points in the scene (<a href="#cite:Blasi93">Blasi et&nbsp;al. 1993</a>). Glassner (<a href="#cite:Glassner:PODIS">1995</a>) provided a thorough overview of this topic and early applications of it in graphics, and Max&rsquo;s survey article (Max&nbsp;<a href="#cite:Max95">1995</a>) also covers early work well. See Cerezo et&nbsp;al. (<a href="#cite:Cerezo05">2005</a>) for an extensive survey of approaches to rendering participating media up through 2005. </p>
+
+[volrenderread-u20] <p>One important application of volume scattering algorithms in computer graphics has been simulating atmospheric scattering. Work in this area includes early papers by Klassen (<a href="#cite:Klassen87">1987</a>) and Preetham et&nbsp;al. (<a href="#cite:Preetham99">1999</a>), who introduced a physically rigorous and computationally efficient atmospheric and sky-lighting model. Haber et&nbsp;al.&nbsp;(<a href="#cite:Haber2005">2005</a>) described a model for twilight, and Ho<span>&#353;</span>ek and Wilkie (<a href="#cite:Hosek2012">2012</a>, <a href="#cite:Hosek2013">2013</a>) developed a comprehensive model for sky- and sunlight. Bruneton evaluated the accuracy and efficiency of a number of models for atmospheric scattering (<a href="#cite:Bruneton2017">Bruneton 2017</a>). A sophisticated model that accurately accounts for polarization, observers at arbitrary altitudes, and the effect of atmospheric scattering for objects at finite distances was recently introduced by Wilkie et al. (<a href="#cite:Wilkie2021">2021</a>). </p>
+
+[volrenderread-u21] <p>Jarosz et&nbsp;al. (<a href="#cite:Jarosz:radiancecache">2008a</a>) first extended the principles of irradiance caching to participating media. Marco et&nbsp;al. (<a href="#cite:Marco2018">2018</a>) described a state-of-the-art algorithm for volumetric radiance caching based on Schwarzhaupt et&nbsp;al.&rsquo;s surface-based second-order derivatives (<a href="#cite:Schwarzhaupt12">Schwarzhaupt et al. 2012</a>). </p>
+
+[volrenderread-u22] <p> Jensen and Christensen (<a href="#cite:Jensen98">1998</a>) were the first to generalize the photon-mapping algorithm to participating media. Knaus and Zwicker (<a href="#cite:Knaus2011">2011</a>) showed how to render participating media using stochastic progressive photon mapping (SPPM). Jarosz et&nbsp;al. (<a href="#cite:Jarosz08">2008b</a>) had the important insight that expressing the scattering integral over a beam through the medium as the measurement to be evaluated could make photon mapping&rsquo;s rate of convergence much higher than if a series of point photon estimates was instead taken along each ray. Section&nbsp;5.6 of Hachisuka&rsquo;s thesis (<a href="#cite:Hachisuka2011">2011</a>) and Jarosz et&nbsp;al. (<a href="#cite:Jarosz2011a">2011a</a>, <a href="#cite:Jarosz2011b">2011b</a>) showed how to apply this approach progressively. For another representation, see Jakob et&nbsp;al. (<a href="#cite:Jakob2011">2011</a>), who fit a sum of anisotropic Gaussians to the equilibrium radiance distribution in participating media. </p>
+
+[volrenderread-u23] <p>Many of the other bidirectional light transport algorithms discussed in the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> also have generalizations to account for participating media. See also Jarosz&rsquo;s thesis (<a href="#cite:Jarosz2008">2008</a>), which has extensive background on this topic and includes a number of important contributions. </p>
+
+[volrenderread-u24] <p>Some researchers have had success in deriving closed-form expressions that describe scattering along unoccluded ray segments in participating media; these approaches can be substantially more efficient than integrating over a series of point samples. See Sun et&nbsp;al. (<a href="#cite:Sun05">2005</a>), Pegoraro and Parker (<a href="#cite:Pegoraro09">2009</a>), and Pegoraro et&nbsp;al. (<a href="#cite:Pegoraro09etal">2009</a>, <a href="#cite:Pegoraro2010">2010</a>, <a href="#cite:Pegoraro2011">2011</a>) for examples of such methods. (Remarkably, Pegoraro and collaborators&rsquo; work provides a closed-form expression for scattering from a point light source along a ray passing through homogeneous participating media with anisotropic phase functions.) </p>
+
+[volrenderread-u25] <h4>Subsurface Scattering</h4>
+
+[volrenderread-u26] <p>Subsurface scattering models based on volumetric light transport were first introduced to graphics by Hanrahan and Krueger (<a href="#cite:Hanrahan93">1993</a>), although their approach did not attempt to simulate light that entered the object at points other than at the point being shaded. Dorsey et&nbsp;al. (<a href="#cite:Dorsey99">1999</a>) applied photon maps to simulating subsurface scattering that did include this effect, and Pharr and Hanrahan (<a href="#cite:Pharr00">2000</a>) introduced an approach based on computing BSSRDFs for arbitrary scattering media with an integral over the medium&rsquo;s depth. </p>

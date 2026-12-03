@@ -1,0 +1,63 @@
+== Page: Light_Transport_II_Volume_Rendering/Exercises.html
+== Chunk y05: 9 units, ~671 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volrenderex-u1] <h2>Exercises</h2>
+
+[volrenderex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> Replace ratio tracking in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::SampleLd"><tt>VolPathIntegrator::SampleLd()</tt></a> method with delta tracking. After you confirm that your changes converge to the correct result, measure the difference in performance and MSE in order to compare the Monte Carlo efficiency of the two approaches for a variety of volumetric data sets. Do you find any cases where delta tracking is more efficient? If so, can you explain why?
+
+[volrenderex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> <em>Residual ratio tracking</em> can compute transmittance more efficiently than ratio tracking in dense media; it is based on finding lower bounds of {0} in regions of space, analytically computing that portion of the transmittance, and then using ratio tracking for the remaining variation (<a href="Further_Reading.html#cite:Novak2014">Nov&aacute;k et al. 2014</a>). Implement this approach in <tt>pbrt</tt> and measure its effectiveness. Note that you will need to make modifications to both the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>&rsquo;s <a href="../Volume_Scattering/Media.html#RayMajorantSegment"><tt>RayMajorantSegment</tt></a> representation and the implementation of the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> in order to do so.
+      {0}: math: sigma Subscript t
+
+[volrenderex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> The current implementation of <a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#SampleT_maj"><tt>SampleT_maj()</tt></a> consumes a new uniform random value for each <a href="../Volume_Scattering/Media.html#RayMajorantSegment"><tt>RayMajorantSegment</tt></a> returned by the medium&rsquo;s iterator. Its sampling operation can alternatively be implemented using a single uniform value to sample a total optical thickness and then finding the point along the ray where that optical thickness has been accumulated. Modify <tt>SampleT_maj()</tt> to implement that approach and measure rendering performance. Is there a benefit compared to the current implementation?
+
+[volrenderex-u5] <li class="exercise"><span class="exerciseicon">&#9314;</span> It is not possible to directly sample emission in volumes with the current <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> interface. Thus, integrators are left to include emission only when their random walk through a medium happens to find a part of it that is emissive. This approach can be quite inefficient, especially for localized bright emission. Add methods to the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> interface that allow for sampling emission and modify the direct lighting calculation in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> to use them. For inspiration, it may be worthwhile to read the papers by Villemin and Hery (<a href="Further_Reading.html#cite:Villemin2013">2013</a>) and Simon et&nbsp;al. (<a href="Further_Reading.html#cite:Simon2017">2017</a>) on Monte Carlo sampling of 3D emissive volumes. Measure the improvement in efficiency with your approach. Are there any cases where it hurts performance?
+
+[volrenderex-u6] <li class="exercise"><span class="exerciseicon">&#9314;</span> While sampling distances in participating media according to the majorant is much more effective than sampling uniformly, it does not account for other factors that vary along the ray, such as the scattering coefficient and phase function or variation in illumination from light sources. Implement the approach described by Wrenninge and Villemin (<a href="Further_Reading.html#cite:Wrenninge2020">2020</a>) on product sampling based on adapting the majorant to account for multiple factors in the integrand and then randomly selecting among weighted sample points. (You may find weighted reservoir sampling (Section&nbsp;<a href="../Sampling_Algorithms/Reservoir_Sampling.html#sec:reservoir-sampling">A.2</a>) a useful technique to apply in order to avoid the storage costs of maintaining the candidate samples.) Measure the performance of your implementation as well as how much it improves image quality for tricky volumetric scenes.
+
+[volrenderex-u7] <li class="exercise"><span class="exerciseicon">&#9313;</span> Add the capability to specify a bump or normal map for the bottom interface in the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a>. (The current implementation applies bump mapping at the top interface only.) Render images that show the difference between perturbing the normal at the top interface and having a smooth bottom interface and vice versa.
+
+[volrenderex-u8] <li class="exercise"><span class="exerciseicon">&#9313;</span> Investigate the effect of improving the sampling patterns used in the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a>&mdash;for example, by replacing the uniform random numbers used with low-discrepancy points. You may need to pass further information through the BSDF evaluation routines to do so, such as the current pixel, pixel sample, and current ray depth. Measure how much error is reduced by your changes as well as their performance impact.
+
+[volrenderex-u9] <li class="exercise"><span class="exerciseicon">&#9314;</span> Generalize the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> to allow the specification of an arbitrary number of layers with different media between them. You may want to review the improved sampling techniques for this case that were introduced by Gamboa et&nbsp;al. (<a href="Further_Reading.html#cite:Gamboa2020">2020</a>). Verify that your implementation gives equivalent results to nested application of the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> and measure the efficiency difference between the two approaches. </ol>

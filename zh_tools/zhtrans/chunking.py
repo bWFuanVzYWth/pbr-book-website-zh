@@ -208,6 +208,15 @@ SPLITS = {
         ("x05-bib", (47, None)),
     ],
     "Light_Transport_I_Surface_Reflection/Exercises.html": [("x06", None)],
+    "Light_Transport_II_Volume_Rendering.html": [("y00", None)],
+    "Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html": _fixed_spans("y01", 109),
+    "Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html": _fixed_spans("y02", 136),
+    "Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html": _fixed_spans("y03", 98),
+    "Light_Transport_II_Volume_Rendering/Further_Reading.html": [
+        ("y04-01", (0, 13)), ("y04-02", (13, 26)), ("y04-03", (26, 39)),
+        ("y04-bib", (39, None)),
+    ],
+    "Light_Transport_II_Volume_Rendering/Exercises.html": [("y05", None)],
 }
 
 GLOSSARY = """\

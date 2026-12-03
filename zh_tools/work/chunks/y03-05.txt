@@ -1,0 +1,92 @@
+== Page: Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html
+== Chunk y03-05: 18 units, ~721 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[layered-u81] <p>It is important that the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> for the <tt>PDF()</tt> method is seeded differently than it is for the <tt>f()</tt> method, since it will often be called with the same pair of directions as are passed to <tt>f()</tt>, and we would like to be certain that there is no correlation between the results returned by the two of them. </p>
+
+[layered-u82] <p>If both directions are on the same side of the surface, then part of the full PDF is given by the PDF for reflection at the interface (this was the first term of Equation&nbsp;(<a href="#eq:pdf-estimate-sum">14.36</a>)). This component can be evaluated non-stochastically, assuming that the underlying <tt>PDF()</tt> methods are not themselves stochastic. </p>
+
+[layered-u83] <p>The more times light has been scattered, the more isotropic its directional distribution tends to become. We can take advantage of this fact by evaluating only the first term of the stochastic PDF estimate and modeling the remaining terms with a uniform distribution. We further neglect the effect of scattering in the medium, again under the assumption that if it is significant, a uniform distribution will be a suitable approximation. </p>
+
+[layered-u84] <p>If both directions are on the same side of the interface, then the remaining PDF integral is the double integral of the product of three PDFs that we considered earlier. We use the shorthand &ldquo;TRT&rdquo; for this case, corresponding to transmission, then reflection, then transmission. </p>
+
+[layered-u85] <p>We will apply two sampling strategies. The first is sampling both directions via <tt>tInterface</tt>, once conditioned on {0} and once on {1}&mdash;effectively a bidirectional approach. The second is sampling one direction via <tt>tInterface</tt> conditioned on {2} and the other via <tt>rInterface</tt> conditioned on the first sampled direction. These are then combined using multiple importance sampling. After canceling factors and introducing an MIS weight {3}, Equation&nbsp;(<a href="#eq:pdf-triple-estimate">14.37</a>) simplifies&nbsp;to </p>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript i
+      {2}: math: omega Subscript o
+      {3}: math: w ( omega double-prime Subscript Baseline )
+
+[layered-u86] <p> which is the estimator for both strategies. </p>
+
+[layered-u87] <p>Both sampling methods will use the <tt>wos</tt> sample while only one uses <tt>wis</tt>. </p>
+
+[layered-u88] <p>If <tt>tInterface</tt> is perfect specular, then there is no need to try sampling {0} or to apply MIS. The {1} PDF is all that remains from Equation&nbsp;(<a href="#eq:pdf-triple-canceled-one">14.38</a>). </p>
+      {0}: math: p Subscript r Superscript minus
+      {1}: math: p Subscript r Superscript minus
+
+[layered-u89] <p>Otherwise, we sample from {0} as well. If that sample is from a perfect specular component, then again there is no need to use MIS and the estimator is just {1}. </p>
+      {0}: math: p Subscript r Superscript minus
+      {1}: math: p Subscript t Superscript plus Baseline ( minus omega double-prime Subscript Baseline , om
+
+[layered-u90] <p>If neither interface has a specular sample, then both are combined. For the first sampling technique, the second {0} factor cancels out as well and the estimator is {1} times the MIS weight. </p>
+      {0}: math: p Subscript t Superscript plus
+      {1}: math: p Subscript r Superscript minus Baseline ( minus omega prime Subscript Baseline , minus om
+
+[layered-u91] <p>Similarly, for the second sampling technique, we are left with a {0} PDF to evaluate and then weight using MIS. </p>
+      {0}: math: p Subscript t Superscript plus
+
+[layered-u92] <p>The &lt;&lt;<span class="fragmentname">Evaluate TT term for PDF estimate</span>&gt;&gt; fragment is of a similar form, so it is not included here. </p>
+
+[layered-u93] <p>The final returned PDF value has the PDF for uniform spherical sampling, {0}, mixed with the estimate to account for higher-order terms. </p>
+      {0}: math: 1 slash 4 pi
+
+[layered-u94] <h3>14.3.3 Coated Diffuse and Coated Conductor Materials</h3>
+
+[layered-u95] <p>Adding a dielectric interface on top of both diffuse materials and conductors is often useful to model surface reflection. For example, plastic can be modeled by putting such an interface above a diffuse material, and coated metals can be modeled by adding such an interface as well. In both cases, introducing a scattering layer can model effects like tarnish or weathering. Figure&nbsp;<a href="#fig:layered-bxdf-dragon-renderings">14.22</a> shows the dragon model with a few variations of these. </p>
+
+[layered-u96] <p><tt>pbrt</tt> provides both the <tt>CoatedDiffuseBxDF</tt> and the <tt>CoatedConductorBxDF</tt> for such uses. There is almost nothing to their implementations other than a public inheritance from <a href="#LayeredBxDF"><tt>LayeredBxDF</tt></a> with the appropriate types for the two interfaces. </p>
+
+[layered-u97] <figcaption class="caption">Figure 14.22: A Variety of Effects That Can Be Achieved Using Layered Materials. <span class="legend"> (a)&nbsp;Dragon model with a blue diffuse BRDF. (b)&nbsp;The effect of adding a smooth dielectric interface on top of the diffuse BRDF. In addition to the specular highlights, note how the color has become more saturated, which is due to multiple scattering from paths that reflected back into the medium from the exit interface. (c)&nbsp;The effect of roughening the interface. The surface appears less shiny, but the blue remains more saturated. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[layered-u98] <p>There are also corresponding <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> implementations, <tt>CoatedDiffuseMaterial</tt><span class="anchor" id="CoatedDiffuseMaterial"></span> and <tt>CoatedConductorMaterial</tt><span class="anchor" id="CoatedConductorMaterial"></span>. Their implementations follow the familiar pattern of evaluating textures and then initializing the corresponding <tt>BxDF</tt>, and they are therefore not included&nbsp;here. </p>

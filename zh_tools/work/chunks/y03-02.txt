@@ -1,0 +1,101 @@
+== Page: Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html
+== Chunk y03-02: 20 units, ~1181 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[layered-u21] <p> If a 1D medium is illuminated by such a light, then the outgoing radiance {0} at the medium&rsquo;s interface is equivalent to the value of the BSDF, {1} (see Figure&nbsp;<a href="#fig:layers-virtual-directional-light">14.15</a>). One way to understand why this is so is to consider using such a light with the surface reflection equation: </p>
+      {0}: math: upper L Subscript o Baseline ( omega Subscript o Baseline )
+      {1}: math: f ( omega Subscript o Baseline , omega Subscript i Baseline )
+
+[layered-u22] <figcaption class="caption">Figure 14.15: <span class="legend"> If a medium is illuminated with a virtual light source of the form of Equation&nbsp;(<a href="#eq:virtual-directional-light">14.34</a>), then the radiance leaving the surface in the direction {0} is equivalent to the layered surface&rsquo;s BSDF, {1}.</span> </figcaption>
+      {0}: math: omega Subscript o
+      {1}: math: f ( omega Subscript o Baseline , omega Subscript i Baseline )
+
+[layered-u23] <p>Thus, integrating the equation of transfer with such a light allows us to evaluate and sample the corresponding BSDF. However, this means that unlike all the <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> implementations from Chapter&nbsp;<a href="../Reflection_Models.html#chap:reflection-models">9</a>, the values that <tt>LayeredBxDF</tt> returns from methods like <tt>f()</tt> and <tt>PDF()</tt> are stochastic. This is perfectly fine in the context of all of <tt>pbrt</tt>&rsquo;s Monte Carlo&ndash;based techniques and does not affect the correctness of other estimators that use these values; it is purely one more source of error that can be controlled in a predictable way by increasing the number of samples. </p>
+
+[layered-u24] <p>The <tt>LayeredBxDF</tt> allows the specification of only two interfaces and a homogeneous participating medium between them. Figure&nbsp;<a href="#fig:layered-bxdf-geometric-setting">14.16</a> illustrates the geometric setting. Surfaces with more layers can be modeled using a <tt>LayeredBxDF</tt> where one or both of its layers are themselves <tt>LayeredBxDF</tt>s. (An exercise at the end of the chapter discusses a more efficient approach for supporting additional layers.) </p>
+
+[layered-u25] <figcaption class="caption">Figure 14.16: Geometric Setting for the <tt>LayeredBxDF</tt>. <span class="legend"> Scattering is specified by two interfaces with associated BSDFs where the bottom one is at {0} and there is a medium of user-specified thickness between the two interfaces.</span> </figcaption>
+      {0}: math: z equals 0
+
+[layered-u26] <p>The types of <tt>BxDF</tt>s at both interfaces can be provided as template parameters. While the user of a <tt>LayeredBxDF</tt> is free to provide a <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> for both of these types (in which case <tt>pbrt</tt>&rsquo;s regular dynamic dispatch mechanism will be used), performance is better if they are specific <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>s and the compiler can generate a specialized implementation. This approach is used for the <a href="#CoatedDiffuseBxDF"><tt>CoatedDiffuseBxDF</tt></a> and the <a href="#CoatedConductorBxDF"><tt>CoatedConductorBxDF</tt></a> that are defined in Section&nbsp;<a href="#sec:coated-bxdf-specializations">14.3.3</a>. (The meaning of the <tt>twoSided</tt> template parameter will be explained in a few pages, where it is used.) </p>
+
+[layered-u27] <figcaption class="caption">Figure 14.17: Effect of Varying Medium Thickness with the <tt>LayeredBxDF</tt>. <span class="legend"> (a)&nbsp;Dragon with surface reflectance modeled by a smooth conductor base layer and a dielectric interface above it. (b)&nbsp;With a scattering layer with albedo {0} and thickness {1} between the interface and the conductor, the reflection of the conductor is slightly dimmed. (c)&nbsp;With a thicker scattering layer of thickness {2}, the conductor is much more attenuated and the overall reflection is more diffuse. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em></span> </figcaption>
+      {0}: math: 0.7
+      {1}: math: 0.15
+      {2}: math: 0.5
+
+[layered-u28] <p>In addition to <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>s for the two interfaces, the <tt>LayeredBxDF</tt> maintains member variables that describe the medium between them. Rather than have the user specify scattering coefficients, which can be unintuitive to set manually, it assumes a medium with {0} and leaves it to the user to specify both the thickness of the medium and its scattering albedo. Figure&nbsp;<a href="#fig:layered-bxdf-thickness">14.17</a> shows the effect of varying the thickness of the medium between a conductor base layer and a dielectric interface. </p>
+      {0}: math: sigma Subscript t Baseline equals 1
+
+[layered-u29] <p>Two parameters control the Monte Carlo estimates. <tt>maxDepth</tt> has its usual role in setting a maximum number of scattering events along a path and <tt>nSamples</tt> controls the number of independent samples of the estimators that are averaged. Because additional samples in this context do not require tracing more rays or evaluating textures, it is more efficient to reduce any noise due to the stochastic BSDF by increasing this sampling rate rather than increasing the pixel sampling rate if a higher pixel sampling rate is not otherwise useful. </p>
+
+[layered-u30] <p>We will find it useful to have a helper function <tt>Tr()</tt> that returns the transmittance for a ray segment in the medium with given direction <tt>w</tt> that passes through a distance <tt>dz</tt> in {0}, following Equation&nbsp;(<a href="#eq:beamtrans-1d-homogeneous">14.30</a>) with {1}. </p>
+      {0}: math: z
+      {1}: math: sigma Subscript t Baseline equals 1
+
+[layered-u31] <p>Although the <tt>LayeredBxDF</tt> is specified in terms of top and bottom interfaces, we will find it useful to exchange the &ldquo;top&rdquo; and &ldquo;bottom&rdquo; as necessary to have the convention that the interface that the incident ray intersects is defined to be the top one. (See Figure&nbsp;<a href="#fig:layeredbxdf-top-or-bottom">14.18</a>.) A helper class, <tt>TopOrBottomBxDF</tt>, manages the logic related to these possibilities. As its name suggests, it stores a pointer to one (and only one) of two <tt>BxDF</tt> types that are provided as template parameters. </p>
+
+[layered-u32] <figcaption class="caption">Figure 14.18: <span class="legend"> If the incident ray intersects the layer at {0}, then the top layer is the same as is specified in the <a href="#LayeredBxDF::top"><tt>LayeredBxDF::top</tt></a> member variable. However, if it intersects the surface from the other direction at {1}, we will find it useful to treat the {2} layer as the top one and the other as the bottom. The <a href="#TopOrBottomBxDF"><tt>TopOrBottomBxDF</tt></a> class helps with related bookkeeping.</span> </figcaption>
+      {0}: math: z equals t h i c k n e s s
+      {1}: math: z equals 0
+      {2}: math: z equals 0
+
+[layered-u33] <p><tt>TopOrBottomBxDF</tt> provides the implementation of a number of <tt>BxDF</tt> methods like <tt>f()</tt>, where it calls the corresponding method of whichever of the two <tt>BxDF</tt> types has been provided. In addition to <tt>f()</tt>, it has similar straightforward <tt>Sample_f()</tt><span class="anchor" id="TopOrBottomBxDF::Sample_f"></span>, <tt>PDF()</tt><span class="anchor" id="TopOrBottomBxDF::PDF"></span>, and <tt>Flags()</tt><span class="anchor" id="TopOrBottomBxDF::Flags"></span> methods, which we will not include here. </p>
+
+[layered-u34] <h4>BSDF Evaluation</h4>
+
+[layered-u35] <p>The BSDF evaluation method <tt>f()</tt> can now be implemented; it returns an average of the specified number of independent samples. </p>
+
+[layered-u36] <p>There is some preliminary computation that is independent of each sample taken to estimate the BSDF&rsquo;s value. A few fragments take care of it before the random estimation begins. </p>
+
+[layered-u37] <p>With this BSDF, layered materials can be specified as either one- or two-sided via the <tt>twoSided</tt> template parameter. If a material is one-sided, then the shape&rsquo;s surface normal is used to determine which interface an incident ray enters. If it is in the same hemisphere as the surface normal, it enters the top interface and otherwise it enters the bottom. This configuration is especially useful when both interfaces are transmissive and have different BSDFs. </p>
+
+[layered-u38] <p>For two-sided materials, the ray always enters the top interface. This option is useful when the bottom interface is opaque as is the case with the <a href="#CoatedDiffuseBxDF"><tt>CoatedDiffuseBxDF</tt></a>, for example. In this case, it is usually desirable for scattering from both layers to be included, no matter which side the ray intersects. </p>
+
+[layered-u39] <p>One way to handle these options in the <tt>f()</tt> method would be to negate both directions and make a recursive call to <tt>f()</tt> if {0} points below the surface and the material is two-sided. However, that solution is not a good one for the GPU, where it is likely to introduce thread divergence. (This topic is discussed in more detail in Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a>.) Therefore, both directions are negated at the start of the method and no recursive call is made in this case, which gives an equivalent result. </p>
+      {0}: math: omega Subscript o
+
+[layered-u40] <p>The next step is to determine which of the two <tt>BxDF</tt>s is the one that is encountered first by the incident ray. The sign of {0}&rsquo;s {1} component in the reflection coordinate system gives the answer. </p>
+      {0}: math: omega Subscript o
+      {1}: math: z

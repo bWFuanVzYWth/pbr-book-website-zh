@@ -1,0 +1,89 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-06: 20 units, ~1040 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u101] <p>There is much more to do for rays that have either escaped the scene or have intersected a surface without medium scattering or absorption. We will defer discussion of the first following fragment, &lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatvolumepathvertexorfromtheenvironment-0">Add emitted light at volume path vertex or from the environment</a></span>&gt;&gt;, until later in the section when we discuss the direct lighting calculation. A few of the others are implemented reusing fragments from earlier integrators. </p>
+
+[volintegrators-u102] <p>As with the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, path termination due to reaching the maximum depth only occurs after accounting for illumination from any emissive surfaces that are intersected. </p>
+
+[volintegrators-u103] <p>Sampling the light source at a surface intersection is handled by the same <tt>SampleLd()</tt> method that is called for real-scattering vertices in the medium. As with medium scattering, the <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> corresponding to this scattering event is recorded for possible later use in MIS weight calculations. </p>
+
+[volintegrators-u104] <p>The logic for sampling scattering at a surface is very similar to the corresponding logic in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. </p>
+
+[volintegrators-u105] <p>Given a BSDF sample, {0} is first multiplied by the value of the BSDF, which takes care of {1} from Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:scatfun-generalized">14.12</a>). This is also a good time to incorporate the cosine factor from the {2} factor of the generalized geometric term, Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:g-generalized">14.13</a>). </p>
+      {0}: math: beta
+      {1}: math: ModifyingAbove f With caret
+      {2}: math: upper C Subscript p Sub Subscript
+
+[volintegrators-u106] <p>Updates to the rescaled path probabilities follow how they were done for medium scattering: first, there is no need to update <tt>r_u</tt> since the probabilities are the same over all wavelengths. The rescaled light path sampling probabilities are also initialized from <tt>r_u</tt>, here also with only the {0} factor included. The other factors in <tt>r_l</tt> will only be computed and included if the ray intersects an emitter; otherwise <tt>r_l</tt> is unused. </p>
+      {0}: math: 1 slash p Subscript u , lamda 1
+
+[volintegrators-u107] <p>One nit in updating <tt>r_l</tt> is that the BSDF and PDF value returned in the <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a> may only be correct up to a (common) scale factor. This case comes up with sampling techniques like the random walk used by the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> that is described in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:layered-bxdf-implementation">14.3.2</a>. In that case, a call to <a href="../Reflection_Models/BSDF_Representation.html#BSDF::PDF"><tt>BSDF::PDF()</tt></a> gives an independent value for the PDF that can be used. </p>
+
+[volintegrators-u108] <p>A few additional state variables must be updated after surface scattering, as&nbsp;well. </p>
+
+[volintegrators-u109] <p>Russian roulette follows the same general approach as before, though we scale <tt>beta</tt> by the accumulated effect of radiance scaling for transmission that is encoded in <tt>etaScale</tt> and use the balance heuristic over wavelengths. If the Russian roulette test passes, <tt>beta</tt> is updated with a factor that accounts for the survival probability, <tt>1 - q</tt>. </p>
+
+[volintegrators-u110] <h4>Estimating Direct Illumination</h4>
+
+[volintegrators-u111] <p>All that remains in the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>&rsquo;s implementation is direct illumination. We will start with the <tt>SampleLd()</tt> method, which is called to estimate scattered radiance due to direct illumination by sampling a light source, both at scattering points in media and on surfaces. (It is responsible for computing the second term of Equation&nbsp;(<a href="#eq:volpath-two-sample-mis-estimator">14.24</a>).) The purpose of most of its parameters should be evident. The last, <tt>r_p</tt>, gives the rescaled path probabilities up to the vertex <tt>intr</tt>. (A separate variable named <tt>r_u</tt> will be used in the function&rsquo;s implementation, so a new name is needed here.) </p>
+
+[volintegrators-u112] <p>The overall structure of this method&rsquo;s implementation is similar to the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>&rsquo;s <tt>SampleLd()</tt> method: a light source and a point on it are sampled, the vertex&rsquo;s scattering function is evaluated, and then the light&rsquo;s visibility is determined. Here we have the added complexity of needing to compute the transmittance between the scattering point and the point on the light rather than finding a binary visibility factor, as well as the need to compute spectral path sampling weights for MIS. </p>
+
+[volintegrators-u113] <p>Because it is called for both surface and volumetric scattering path vertices, <tt>SampleLd()</tt> takes a plain <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> to represent the scattering point. Some extra care is therefore needed when initializing the <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a>: if scattering is from a surface, it is important to interpret that interaction as the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> that it is so that the shading normal is included in the <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a>. This case also presents an opportunity, as was done in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, to shift the light sampling point to avoid incorrectly sampling self-illumination from area lights. </p>
+
+[volintegrators-u114] <p>Sampling a point on the light follows in the usual way. Note that the implementation is careful to consume the two sample dimensions from the <tt>Sampler</tt> regardless of whether sampling a light was successful, in order to keep the association of sampler dimensions with integration dimensions fixed across pixel samples. </p>
+
+[volintegrators-u115] <p>The light samples a direction from the reference point in the usual manner. The <tt>true</tt> value passed for the <tt>allowIncompletePDF</tt> parameter of <a href="../Light_Sources/Light_Interface.html#Light::SampleLi"><tt>Light::SampleLi()</tt></a> indicates the use of MIS here. </p>
+
+[volintegrators-u116] <p>As in <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator::SampleLd"><tt>PathIntegrator::SampleLd()</tt></a>, it is worthwhile to evaluate the BSDF or phase function before tracing the shadow ray: if it turns out to be zero-valued for the direction to the light source, then it is possible to exit early and perform no further work. </p>
+
+[volintegrators-u117] <p>The <tt>f_hat</tt> variable that holds the value of the scattering function is slightly misnamed: it also includes the cosine factor for scattering from surfaces and does not include the {0} for scattering from participating media, as that has already been included in the provided value of <tt>beta</tt>. </p>
+      {0}: math: sigma Subscript s
+
+[volintegrators-u118] <p>A handful of variables keep track of some useful quantities for the ray-tracing and medium sampling operations that are performed to compute transmittance. <tt>T_ray</tt> holds the transmittance along the ray and <tt>r_u</tt> and <tt>r_l</tt> respectively hold the rescaled path probabilities for unidirectional sampling and light sampling, though only along the ray. Maintaining these values independently of the full path contribution and PDFs facilitates the use of Russian roulette in the transmittance computation. </p>
+
+[volintegrators-u119] <p><tt>SampleLd()</tt> successively intersects the shadow ray with the scene geometry, returning zero contribution if an opaque surface is found and otherwise sampling the medium to estimate the transmittance up to the intersection. For intersections that represent transitions between different media, this process repeats until the ray reaches the light source. </p>
+
+[volintegrators-u120] <p>For some scenes, it could be more efficient to instead first check that there are no intersections with opaque surfaces before sampling the media to compute the transmittance. With the current implementation, it is possible to do wasted work estimating transmittance before finding an opaque surface farther along the ray. </p>

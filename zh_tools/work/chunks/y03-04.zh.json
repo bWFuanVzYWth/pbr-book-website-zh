@@ -1,0 +1,22 @@
+{
+  "layered-u61": "<p>{1}和{2}中的指数因子以及{0}因子会相互抵消，最后只剩源函数{3}，再乘以路径吞吐量进行缩放。下面的代码片段会将其估计值加到<tt>f</tt>的求和中。 </p>",
+  "layered-u62": "<p>对于介质内部的散射事件，需要将虚拟光源的贡献加到路径辐射亮度估计中，并采样一个新方向以继续路径。对于基于界面 BTDF 采样的 MIS 光照样本，路径顶点的出射方向由 BTDF 样本<tt>wis</tt>预先确定；路径贡献中的各个因子都容易求值，MIS 权重则根据另一种采样技术（即相函数采样）的概率密度求得。 </p>",
+  "layered-u63": "<p>虚拟光源的第二种采样策略是对相函数采样，然后通过出射界面连接到虚拟光源。此操作与路径新方向的采样有一部分工作相同，因此实现利用这一机会，在此处对相函数采样后更新路径状态。 </p>",
+  "layered-u64": "<p>如果当前光线方向背离出射界面，或者该界面的 BSDF 是完美镜面，就无需尝试穿过出射界面进行连接。 </p>",
+  "layered-u65": "<p>若光线透过界面，由于<tt>beta</tt>已更新并包含了{0}处散射的影响，计算光源贡献时只需计算到出射界面的透射率、MIS 权重和 BTDF 值。下面代码有一个重要细节：第一行调用<tt>f()</tt>时参数的顺序。由于 BTDF 不满足互易性，若交换参数就会导致错误结果。{1} </p>",
+  "layered-u66": "<p>如果没有采样到介质散射事件，下一个路径顶点就在某个界面处。此时可以忽略沿光线的透射率：与前面一样，计算式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)第一项的概率等于{0}，因此两个{1}因子抵消，只需计算边界处的散射，即式&nbsp;(<a href=\"#eq:boundary-scattering-1d\">14.32</a>)。具体处理方式取决于光线与哪个界面相交。 </p>",
+  "layered-u67": "<p>如果光线与出射界面相交，只需更新路径吞吐量：无需连接到虚拟光源，因为透过出射界面到达光源的部分已由前一个顶点处的光照计算计入。此处只对路径的反射分量采样，因为若光线透射到介质外部，路径就会终止。 </p>",
+  "layered-u68": "<p>代码片段&lt;&lt;<span class=\"fragmentname\">处理 <tt>nonExitInterface</tt> 处的散射</span>&gt;&gt;负责处理另一界面的散射。它使用 MIS 计算虚拟光源的贡献，并以与介质内部散射非常相似的方式采样新方向，只是将相函数替换为用于求值和采样的 BRDF。因此此处不再列出实现代码。 </p>",
+  "layered-u69": "<h4>BSDF 采样</h4>",
+  "layered-u70": "<p><tt>Sample_f()</tt><span class=\"anchor\" id=\"LayeredBxDF::Sample_f\"></span>的实现总体上与<tt>f()</tt>类似，因此这里也不列出代码。它的任务更简单：给定从分层材质某一边界射入的初始方向{0}，沿层和介质中的散射事件进行随机游走，并同时维护路径吞吐量以及各个采样决策的概率密度乘积。随机游走离开介质时，出射方向就是采样得到并在<a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample\"><tt>BSDFSample</tt></a>中返回的方向。 </p>",
+  "layered-u71": "<p>可以证明，采用此方法时，路径吞吐量与概率密度之比，等于实际 BSDF 值与采样方向对应概率密度之比（详情见“延伸阅读”一节）。因此，将加权后的路径吞吐量乘以<a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample::f\"><tt>BSDFSample::f</tt></a>与<a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample::pdf\"><tt>BSDFSample::pdf</tt></a>之比，就会得到正确的权重项。（例如，回顾<a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a>中的代码片段&lt;&lt;<span class=\"fragmentname\"><a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#fragment-Updatepathstatevariablesaftersurfacescattering-0\">表面散射后更新路径状态变量</a></span>&gt;&gt;。） </p>",
+  "layered-u72": "<p>不过，这意味着如果采样光线击中发光表面，就不能用<tt>Sample_f()</tt>返回的概率密度值计算多重重要性采样权重；此时必须调用<tt>PDF()</tt>方法独立估计概率密度。<a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample::pdfIsProportional\"><tt>BSDFSample::pdfIsProportional</tt></a>成员变量用于标记这种情况，这里由<tt>Sample_f()</tt>设置。 </p>",
+  "layered-u73": "<h4>概率密度求值</h4>",
+  "layered-u74": "<figcaption class=\"caption\">图 14.21：给出分层 BSDF 概率密度的无限和的前两项。<span class=\"legend\">(a)&nbsp;界面 BSDF 的反射分量概率密度，计入了未进入分层材质的光所产生的贡献。(b)&nbsp;第二项是关于方向的二重积分。对指向介质内部的方向{0}采样；它是界面 BTDF 概率密度{1}的第二个方向，其反方向则是{2}的两个方向之一。第二个方向{3}既用于计算{4}，也用于第二次计算{5}。 </span> </figcaption>",
+  "layered-u75": "<p><tt>LayeredBxDF</tt>对应的 BSDF 概率密度{0}可以表示为一个无限和。例如，考虑底层通过 BRDF {1}反射光、表层通过 BRDF {2}反射光并通过 BTDF {3}透射光的情形，整体 BSDF 为{4}。若这些 BSDF 对应的概率密度为{5}，并忽略介质中的散射，则整体概率密度为 </p>",
+  "layered-u76": "<p>第一项表示表层界面处的概率密度贡献；第二项则是方向{0}的概率密度，这些方向上的光先透射通过表层界面，在底层散射，再沿方向{1}透射离开。注意，被积函数中各概率密度因子对应的方向彼此关联：初始透射方向{2}取反后，成为底层概率密度{3}求值时的第一个方向，依此类推（见图&nbsp;<a href=\"#fig:layered-pdf-sampling\">14.21</a>）。此和的后续项计入了光在表层界面处反射回下方而未离开分层材质的情况；如果底层也可透射，则可以得到形式类似的概率密度表达式。 </p>",
+  "layered-u77": "<p>可以对积分应用蒙特卡洛方法，并使用俄罗斯轮盘终止无限和，从而随机估计概率密度。例如，对于式&nbsp;(<a href=\"#eq:pdf-estimate-sum\">14.36</a>)中的积分，估计量为 </p>",
+  "layered-u78": "<p>其中，从某个分布{1}中采样{0}，并从分布{3}中采样{2}。分布{4}和{5}的选择空间很大。不过，与路径追踪等算法一样，若某些概率密度是狄拉克 delta 分布，则必须谨慎处理。例如，若底层是完美镜面，则除非按照其概率密度对{7}采样，否则{6}始终为零。 </p>",
+  "layered-u79": "<p>考虑如下采样方式：根据{1}的采样方法并以{2}为条件采样{0}；根据{4}的采样方法并以{5}为条件采样{3}。此时，分子中的首尾概率会与分母中的概率抵消，估计值只剩下{6}；概率密度中{7}的影响已完全包含在用于计算{8}的方向分布中。 </p>",
+  "layered-u80": "<p>可以采用与<tt>f()</tt>方法类似的随机游走来估计概率密度，只需将相函数和 BSDF 求值替换为相应的概率密度求值。不过，<tt>PDF()</tt>方法只用于计算多重重要性采样权重所需的概率密度值，因此此处实现会返回近似概率密度；这样做不会使 MIS 估计量失效。{0} </p>"
+}

@@ -316,6 +316,13 @@ CHROME = {
     "A Simple Path Tracer": "简单路径追踪器",
     "A Better Path Tracer": "改进的路径追踪器",
     "Light Transport II: Volume Rendering": "光传输 II：体积渲染",
+    "The Equation of Transfer": "传输方程",
+    "Volume Scattering Integrators": "体积散射积分器",
+    "Scattering from Layered Materials": "分层材质的散射",
+    "Wavefront Rendering on GPUs": "GPU 上的波前渲染",
+    "(a)_Without_spectral_MIS59": "光谱多重重要性采样对比",
+    "(a) Without spectral MIS": "（a）未使用光谱 MIS",
+    "(b) With spectral MIS": "（b）使用光谱 MIS",
     "(a)_8192_samples_per_pixel55": "两种采样率下的路径追踪结果",
     "(a) 8192 samples per pixel": "（a）每像素 8192 个样本",
     "(b) 8 samples per pixel": "（b）每像素 8 个样本",
@@ -416,6 +423,28 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "It is an integro-differential equation due to the integral over the sphere in the source function.":
+        "由于源函数含有在球面上的积分，这是一个积分微分方程。",
+    "Strictly speaking, two such paths ending at the same point on a light may have a different "
+    "number of vertices due to different numbers of null-scattering vertices along the last segment. "
+    "To simplify notation, we will here describe both as <i>n</i> vertex paths with p<sub><i>n</i></sub> "
+    "the point on the light and p<sub><i>n-1</i></sub> the scattering vertex immediately before it; "
+    "we will index intermediate vertices on the last segment independently.":
+        "严格来说，两条在同一光源点上终止的这类路径，顶点数可能不同，因为最后一段上的零散射顶点数可能不同。"
+        "为简化记号，这里都写成有 <i>n</i> 个顶点的路径。p<sub><i>n</i></sub> 是光源上的点，"
+        "p<sub><i>n-1</i></sub> 是紧挨其前的散射顶点。最后一段上的中间顶点单独编号。",
+    "This misconception periodically played a role in our initial development of this integrator.":
+        "这个误解在我们最初开发该积分器时也曾不时造成困扰。",
+    "As was learned, painfully, during the implementation of this <tt>BxDF</tt>.":
+        "这是我们实现这个 <tt>BxDF</tt> 时费了不少周折才学到的。",
+    "It is admittedly unfriendly to provide an implementation of a method with a name that very "
+    "clearly indicates that it should return a valid PDF and yet does not in fact do that, and to "
+    "justify this with the fact that doing so is fine due to the current usage of the function. "
+    "This represents a potentially gnarly bug lying in wait for someone in the future who might "
+    "not expect this when extending the system. For that, our apologies in advance.":
+        "这个方法的名字明明表示它应该返回有效的概率密度，实际却没有这样做。"
+        "尽管这种实现在当前用法下没有问题，却可能让日后扩展系统的人遇到一个难以排查的错误。"
+        "我们先为此向他们致歉。",
     "Indeed, this sort of series expansion and inversion can be used in the general case, where "
     "quantities like the BSDF are expressed in terms of general operators that map incident "
     "radiance functions to exitant radiance functions. This approach forms the foundation for "

@@ -1,0 +1,116 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-04: 20 units, ~783 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u61] <p> with {0} the number of spectral samples. The MIS weight for light sampling is equivalent, but with the {1} function in the numerator replaced with {2}. </p>
+      {0}: math: m
+      {1}: math: p Subscript u , lamda 1
+      {2}: math: p Subscript l , lamda 1
+
+[volintegrators-u62] <h3>14.2.3 Improved Volumetric Integrator{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[volintegrators-u63] <figcaption class="caption">Figure 14.9: Volumetric Emission inside Lightbulbs. <span class="legend"> The flames in each lightbulb are modeled with participating media and rendered with the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. <em>(Scene courtesy of Jim Price.)</em> </span> </figcaption>
+
+[volintegrators-u64] <figcaption class="caption">Figure 14.10: Volumetric Scattering in Liquid. <span class="legend"> Scattering in the paint-infused water is modeled with participating media and rendered with the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[volintegrators-u65] <p>The <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> pulls together all of these ideas to robustly handle both surface and volume transport. See Figures&nbsp;<a href="#fig:volumetric-lightbulbs">14.9</a> and&nbsp;<a href="#fig:volumetric-paint-water">14.10</a> for images rendered with this integrator that show off the visual complexity that comes from volumetric emission, chromatic media, and multiple scattering in participating media. </p>
+
+[volintegrators-u66] <p>As with the other <tt>Integrator</tt> constructors that we have seen so far, the <tt>VolPathIntegrator</tt> constructor does not perform any meaningful computation, but just initializes member variables with provided values. These three are all equivalent to their parallels in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. </p>
+
+[volintegrators-u67] <p>There is a common factor of {0} in the denominator of the first term of the two-sample MIS estimator, Equation&nbsp;(<a href="#eq:volpath-two-sample-mis-estimator">14.24</a>), and the numerator of the MIS weights, Equation&nbsp;(<a href="#eq:unidir-light-spectral-mis-weight">14.25</a>). There is a corresponding {1} factor in the second term of the estimator and in the {2} weight. It is tempting to cancel these out; in that case, the path state to be tracked by the integrator would consist of {3} and the wavelength-dependent probabilities {4} and {5}. Doing so is mathematically valid and would provide all the quantities necessary to evaluate Equation&nbsp;(<a href="#eq:volpath-two-sample-mis-estimator">14.24</a>), but suffers from the problem that the quantities involved may overflow or underflow the range of representable floating-point values. </p>
+      {0}: math: p Subscript u , lamda 1 Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math: p Subscript l , lamda 1
+      {2}: math: w Subscript l
+      {3}: math: ModifyingAbove upper T With caret ( p Subscript Baseline overbar Subscript n Baseline )
+      {4}: math: p Subscript u Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+      {5}: math: p Subscript l Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+
+[volintegrators-u68] <p>To understand the problem, consider a highly specular surface&mdash;the BSDF will have a large value for directions around its peak, but the PDF for sampling those directions will also be large. That causes no problems in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, since its <tt>beta</tt> variable tracks their ratio, which ends up being close to&nbsp;1. However, with {0} maintained independently, a series of specular bounces could lead to overflow. (Many null-scattering events along a path can cause similar problems.) </p>
+      {0}: math: ModifyingAbove upper T With caret ( p Subscript Baseline overbar Subscript n Baseline )
+
+[volintegrators-u69] <p>Therefore, the <tt>VolPathIntegrator</tt> tracks the path throughput weight for the sampled path </p>
+
+[volintegrators-u70] <p> which is numerically well behaved. Directly tracking the probabilities {0} and {1} would also stress the range of floating-point numbers, so instead it tracks the <em>rescaled path probabilities</em> </p>
+      {0}: math: p Subscript u Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math: p Subscript l Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+
+[volintegrators-u71] <p> where {0} is the probability for sampling the current path. It is equal to the light path probability {1} for paths that end with a shadow ray from light path sampling and the unidirectional path probability otherwise. (Later in the implementation, we will take advantage of the fact that these two probabilities are the same until the last scattering vertex, which in turn implies that whichever of them is chosen for {2} does not affect the values of {3} and {4}.) </p>
+      {0}: math: p Subscript p a t h Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math: p Subscript l , lamda 1
+      {2}: math: p Subscript p a t h
+      {3}: math: r Subscript u , lamda Sub Subscript i Subscript Baseline ( p Subscript Baseline overbar Su
+      {4}: math: r Subscript l , lamda Sub Subscript i Subscript Baseline ( p Subscript Baseline overbar Su
+
+[volintegrators-u72] <p>These rescaled path probabilities are all easily incrementally updated during path sampling. If {0}, then MIS weights like those in Equation&nbsp;(<a href="#eq:unidir-light-spectral-mis-weight">14.25</a>) can be found with </p>
+      {0}: math: p Subscript p a t h Baseline equals p Subscript u , lamda 1
+
+[volintegrators-u73] <p> and similarly for {0} when {1}. </p>
+      {0}: math: w Subscript l
+      {1}: math: p Subscript p a t h Baseline equals p Subscript l , lamda 1
+
+[volintegrators-u74] <p>The remaining variables in the following fragment have the same function as the variables of the same names in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. </p>
+
+[volintegrators-u75] <p>The <tt>while</tt> loop for each ray segment starts out similarly to the corresponding loop in the <a href="#SimpleVolPathIntegrator"><tt>SimpleVolPathIntegrator</tt></a>: the integrator traces a ray to find a {0} value at the closest surface intersection before sampling the medium, if any, between the ray origin and the intersection point. </p>
+      {0}: math: t Subscript m a x
+
+[volintegrators-u76] <p>The form of the fragment for sampling the medium is similar as well: <tt>tMax</tt> is set using the ray intersection {0}, if available, and an <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> is prepared before medium sampling proceeds. If the path is terminated or undergoes real scattering in the medium, then no further work is done to sample surface scattering at a ray intersection point. </p>
+      {0}: math: t
+
+[volintegrators-u77] <p>Given a sampled point {0} in the medium, the lambda function&rsquo;s task is to evaluate the {1} source function, taking care of the second case of Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:volpath-surf-vol-simple-estimator">14.7</a>). </p>
+      {0}: math:  p prime
+      {1}: math: upper L Subscript n
+
+[volintegrators-u78] <p>A small difference from the <a href="#SimpleVolPathIntegrator"><tt>SimpleVolPathIntegrator</tt></a> is that volumetric emission is added at every point that is sampled in the medium rather than only when the absorption case is sampled. There is no reason not to do so, since emission is already available via the <a href="../Volume_Scattering/Media.html#MediumProperties"><tt>MediumProperties</tt></a> passed to the lambda function. </p>
+
+[volintegrators-u79] <p>In the following, we will sometimes use the notation {0} to denote the path {1} with the vertex {2} appended to it. Thus, for example, {3}. The estimator that gives the contribution for volumetric emission at {4} is then </p>
+      {0}: math: [ p Subscript Baseline overbar Subscript n Baseline plus p prime ]
+      {1}: math:  p Subscript Baseline overbar Subscript n
+      {2}: math:  p prime
+      {3}: math:  p Subscript Baseline overbar Subscript n Baseline equals [ p Subscript Baseline overbar S
+      {4}: math:  p prime
+
+[volintegrators-u80] <p> <tt>beta</tt> holds {0}, so we can incrementally compute {1} by </p>
+      {0}: math: beta ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math: beta ( [ p Subscript Baseline overbar Subscript n Baseline plus p prime ] )

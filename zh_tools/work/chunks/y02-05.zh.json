@@ -1,0 +1,22 @@
+{
+  "volintegrators-u81": "<p>根据第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral\">14.1.5</a> 节，我们知道 {0}。由于此处始终对吸收进行采样（至少在计入发射时如此），所以 {1} 为&nbsp;1。 </p>",
+  "volintegrators-u82": "<p>尽管体积发射只有一种采样技术，但不同波长采样该顶点的概率可能不同，因此有必要对各波长的概率应用 MIS。<tt>r_u</tt> 保存了截至前一个路径顶点的重缩放单向概率；将 <tt>r_u</tt> 乘以每个波长对应的 {0} 概率，再除以用于采样 {1} 的波长概率（该值已存于 <tt>pdf</tt> 中），即可得到采样发射顶点的重缩放路径概率 <tt>r_e</tt>。（注意，在单色介质中，这些比值全都为&nbsp;1。） </p>",
+  "volintegrators-u83": "<p>这里使用一个单样本 MIS 估计量，其平衡启发式权重为 </p>",
+  "volintegrators-u84": "<p>计算式&nbsp;(<a href=\"#eq:volpath-emission-basic-estimator\">14.28</a>) 所需的吸收系数和发射辐亮度可从 <a href=\"../Volume_Scattering/Media.html#MediumProperties\"><tt>MediumProperties</tt></a> 中获得；而 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum::Average\"><tt>SampledSpectrum::Average()</tt></a> 方法可以方便地计算式&nbsp;(<a href=\"#eq:volpath-emission-spectral-mis\">14.29</a>) 分母中重缩放概率的平均值。 </p>",
+  "volintegrators-u85": "<p>简要回到前面代码片段中对 <tt>betap</tt> 和 <tt>r_e</tt> 的初始化：似乎可以将其中的 <tt>T_maj</tt> 因子约去，但要注意，最终估计量不会对这两个量逐分量相除，而是在计算 MIS 权重时除以重缩放概率的平均值。因此，这样约分会导致错误结果。{0} </p>",
+  "volintegrators-u86": "<p>处理完发射后，下一步是确定要计算 {0} 中的哪一项；处理方式与 <tt>SimpleVolPathIntegrator</tt> 相同。 </p>",
+  "volintegrators-u87": "<p>与之前一样，发生吸收时会终止光线路径。由于采样点处的任何体积发射已经加入估计，因此只需处理路径结束的相关细节。 </p>",
+  "volintegrators-u88": "<p>发生真实散射时，会追踪通向光源的阴影光线以采样直接光照，并更新路径状态以计入新光线。lambda 函数返回 <tt>false</tt>，以阻止沿当前光线继续生成样本。 </p>",
+  "volintegrators-u89": "<p>该顶点发生真实散射的 PDF，等于沿光线采样距离的 PDF {0} 乘以采样真实散射的概率 {1}。{2} 值会相消。 </p>",
+  "volintegrators-u90": "<p>有了 PDF 值后，可用沿到达新顶点的分段的 {0} 除以 PDF，更新 <tt>beta</tt>。重缩放概率的计算方式与路径采样 PDF 相同，也是先计算然后除以该 PDF，见式&nbsp;(<a href=\"#eq:volpath-rescaled-path-probabilities\">14.26</a>)。新的光源路径重缩放概率会在稍后采样新光线方向后设置。 </p>",
+  "volintegrators-u91": "<p>直接光照由 <tt>SampleLd()</tt> 方法处理，我们会在本节后面讨论它。 </p>",
+  "volintegrators-u92": "<p>对相函数采样会得到散射事件处的新方向。 </p>",
+  "volintegrators-u93": "<p>真实散射事件之后还需要更新一些记录信息。现在可以将相函数值计入 <tt>beta</tt>，从而完成式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:scatfun-generalized\">14.12</a>) 中 {0} 的贡献。由于单向路径采样和光源路径采样在到达真实散射顶点之前使用相同的采样操作，因此光源路径采样的重缩放概率 <tt>r_l</tt> 的初值来自散射之前的单向重缩放概率。此处将其除以该顶点处从 {1} 采样得到的方向 PDF。光源采样在该顶点处对应的方向 PDF 稍后会计入 <tt>r_l</tt>。此处无需更新 <tt>r_u</tt>，因为散射方向的概率在所有波长上都相同，因此更新因子始终为&nbsp;1。 </p>",
+  "volintegrators-u94": "<p>此时，积分器还会更新记录散射历史的各个变量，并更新当前光线。 </p>",
+  "volintegrators-u95": "<p>如果光线命中光源，就需要使用前一个路径顶点的 <a href=\"../Light_Sources/Light_Interface.html#LightSampleContext\"><tt>LightSampleContext</tt></a> 来计算 MIS 权重；每次散射事件发生后（无论是在介质中还是表面上），都会更新 <tt>prevIntrContext</tt> 以存储该上下文。 </p>",
+  "volintegrators-u96": "<p>如果选中零散射，则更新 <tt>beta</tt> 和重缩放路径采样概率的形式与之前见过的相同：前者由式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:throughput-generalized\">14.11</a>) 给出；后者包含因子 {0}。与真实散射一样，{1} 会与 {2} 概率中对应的因子相消（第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral\">14.1.5</a> 节）。 </p>",
+  "volintegrators-u97": "<p>此处还必须更新通过光源路径采样生成该路径顶点的重缩放路径概率；光源路径采样依据 {0} 对路径顶点采样。 </p>",
+  "volintegrators-u98": "<p>至此，传给 <tt>SampleT_maj()</tt> 函数的 lambda 函数实现结束。 </p>",
+  "volintegrators-u99": "<p>回到紧接着调用 <tt>SampleT_maj()</tt> 之后的 <tt>Li()</tt> 方法：如果路径因吸收而终止，只有到这里才能跳出循环，并向 <tt>Li()</tt> 方法的调用者返回辐亮度估计值。此外，只有到这里，才能让介质中发生散射的光线跳回 <tt>while</tt> 循环开头。 </p>",
+  "volintegrators-u100": "<p>处理完这些情形后，剩下的光线要么在介质中没有发生散射事件，要么只发生了零散射。对于这些情形，必须更新路径吞吐量权重 {0} 和重缩放路径概率。{1} 会乘以因子 {2}，以计入从上一次零散射事件（或光线原点）到光线 {3} 位置的透射率。重缩放的单向和光源采样概率也会乘以同一个 {4}；这对应于 {5} 和 {6} 定义中括号外的末尾因子。 </p>"
+}

@@ -1,0 +1,71 @@
+== Page: Light_Transport_II_Volume_Rendering/Further_Reading.html
+== Chunk y04-01: 13 units, ~785 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volrenderread-u1] <h2>Further Reading</h2>
+
+[volrenderread-u2] <p>Lommel (<a href="#cite:Lommel1889">1889</a>) first derived the equation of transfer. Not only did he derive this equation, but he also solved it in some simplified cases in order to estimate reflection functions from real-world surfaces (including marble and paper), and he compared his solutions to measured reflectance data from these surfaces. The equation of transfer was independently found by Khvolson (<a href="#cite:Khvolson1890">1890</a>) soon afterward; see Mishchenko (<a href="#cite:Mishchenko2013">2013</a>) for a history of early work in the area. </p>
+
+[volrenderread-u3] <p>Seemingly unaware of Lommel&rsquo;s work, Schuster (<a href="#cite:Schuster05">1905</a>) was the next researcher in radiative transfer to consider the effect of multiple scattering. He used the term <em>self-illumination</em> to describe the fact that each part of the medium is illuminated by every other part of the medium, and he derived differential equations that described reflection from a slab along the normal direction, assuming the presence of isotropic scattering. The conceptual framework that he developed remains essentially unchanged in the field of radiative transfer. </p>
+
+[volrenderread-u4] <p>Soon thereafter, Schwarzschild (<a href="#cite:Schwarzschild06">1906</a>) introduced the concept of radiative equilibrium, and Jackson (<a href="#cite:Jackson10">1910</a>) expressed Schuster&rsquo;s equation in integral form, also noting that &ldquo;the obvious physical mode of solution is Liouville&rsquo;s method of successive substitutions&rdquo; (i.e., a Neumann series solution). Finally, King (<a href="#cite:King13">1913</a>) completed the rediscovery of the equation of transfer by expressing it in the general integral form. </p>
+
+[volrenderread-u5] <p>Books by Chandrasekhar (<a href="#cite:Chandrasekhar60">1960</a>), Preisendorfer (<a href="#cite:Preisendorfer65">1965</a>, <a href="#cite:Preisendorfer76">1976</a>), and van de Hulst (<a href="#cite:vanDeHulst80">1980</a>) cover volume light transport in depth. D&rsquo;Eon&rsquo;s book (<a href="#cite:dEon2016">2016</a>) extensively discusses scattering problems, including both analytic and Monte Carlo solutions, and contains many references to related work in other fields. </p>
+
+[volrenderread-u6] <p>The equation of transfer was introduced to graphics by Kajiya and Von Herzen (<a href="#cite:Kajiya84">1984</a>). Arvo (<a href="#cite:Arvo93a">1993</a>) made essential connections between previous formalizations of light transport in graphics and the equation of transfer as well as to the field of radiative transfer in general. Pauly et&nbsp;al. (<a href="#cite:Pauly00">2000</a>) derived the generalization of the path integral form of the light transport equation for the volume-scattering case; see also Chapter 3 of Jakob&rsquo;s Ph.D.&nbsp;thesis (<a href="#cite:Jakob2013">2013</a>) for a full derivation. </p>
+
+[volrenderread-u7] <p> The integral null-scattering volume light transport equation was derived by Galtier et&nbsp;al. (<a href="#cite:Galtier2013">2013</a>) in the field of radiative transfer; Eymet et&nbsp;al. (<a href="#cite:Eymet2013">2013</a>) described the generalization to include scattering from surfaces. This approach was introduced to graphics by Nov&aacute;k et&nbsp;al. (<a href="#cite:Novak2014">2014</a>). Miller et&nbsp;al. (<a href="#cite:Miller2019">2019</a>) derived its path integral form, which made it possible to apply powerful variance reduction techniques based on multiple importance sampling. </p>
+
+[volrenderread-u8] <h4>Volumetric Path Tracing</h4>
+
+[volrenderread-u9] <p>von Neumann&rsquo;s original description of the Monte Carlo algorithm was in the context of neutron transport problems (<a href="#cite:Ulam1947">Ulam et al. 1947</a>); his technique included the algorithm for sampling distances from an exponential distribution (our Equation&nbsp;(<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#eq:exponential-sampling-distance">A.17</a>)), uniformly sampling 3D directions via uniform sampling of {0} (as implemented in <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a>), and randomly choosing among scattering events as described in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:volumetric-path-tracing-deriv">14.1.2</a>. </p>
+      {0}: math: cosine theta
+
+[volrenderread-u10] <p>Rushmeier (<a href="#cite:Rushmeier88">1988</a>) was the first to use Monte Carlo to solve the volumetric light transport equation in a general setting. </p>
+
+[volrenderread-u11] <p>Szirmay-Kalos et&nbsp;al. (<a href="#cite:SzirmayKalos05">2005</a>) precomputed interactions between sample points in the medium in order to more quickly compute multiple scattering. Kulla and Fajardo (<a href="#cite:Kulla2012">2012</a>) proposed a specialized sampling technique that is effective for light sources inside participating media. (This technique was first introduced in the field of neutron transport by Kalli and Cashwell (<a href="#cite:Kalli1977">1977</a>).) Georgiev et&nbsp;al. (<a href="#cite:Georgiev2013">2013</a>) made the observation that incremental path sampling can generate particularly bad paths in participating media. They proposed new multi-vertex sampling methods that better account for all the relevant terms in the equation of transfer. </p>
+
+[volrenderread-u12] <p>Sampling direct illumination from lights at points inside media surrounded by an interface is challenging; traditional direct lighting algorithms are not applicable at points inside the medium, as refraction through the interface will divert the shadow ray&rsquo;s path. Walter et&nbsp;al. (<a href="#cite:Walter2009">2009</a>) considered this problem and developed algorithms to efficiently find paths to lights accounting for this refraction. More recent work on this topic was done by Holzschuch (<a href="#cite:Holzschuch2015">2015</a>) and Koerner et&nbsp;al. (<a href="#cite:Koerner2016">2016</a>). Weber et&nbsp;al. (<a href="#cite:Weber2017">2017</a>) developed an approach for more effectively sampling direct lighting in forward scattering media by allowing multiple scattering events along the path to the light. </p>
+
+[volrenderread-u13] <p>Szirmay-Kalos et&nbsp;al. (<a href="#cite:SzirmayKalos2017">2017</a>) first showed the use of the integral null-scattering volume light transport equation for rendering scattering inhomogeneous media. Kutz et&nbsp;al. (<a href="#cite:Kutz2017">2017</a>) subsequently applied it to efficient rendering of spectral media and Szirmay-Kalos et&nbsp;al. (<a href="#cite:SzirmayKalos2018">2018</a>) developed improved algorithms for sampling multiple scattering. After deriving the path integral formulation, Miller et&nbsp;al. (<a href="#cite:Miller2019">2019</a>) used it to show the effectiveness of combining a variety of sampling techniques using multiple importance scattering, including bidirectional path tracing. </p>

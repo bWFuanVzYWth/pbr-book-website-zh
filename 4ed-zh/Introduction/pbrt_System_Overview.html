@@ -143,7 +143,7 @@
 <p>本版 <tt>pbrt</tt> 能够运行在支持 C++17 并提供光线求交测试 API 的 GPU 上。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> 移植到提供这些能力的其他体系结构上并不困难。">
  <sup>&dagger;</sup>
     </button>我们精心设计了系统，使得 <tt>pbrt</tt> 几乎全部实现都能同时运行在 CPU 和 GPU 上，正如第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章至第&nbsp;<a href="../Light_Sources.html#chap:lights">12</a> 章所呈现的那样。因此在下文的大部分内容中，我们对 CPU 与 GPU 的区别一般不多作区分。</p>
-<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
+<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
 <p>虽然 <tt>pbrt</tt> 以当前的实现就能渲染好许多场景，但学生、研究者与开发者一直在频繁地扩展它。本节各处出现了若干来自这些工作的出色图像。图&nbsp;<a href="#fig:competition-snow">1.13</a>、图&nbsp;<a href="#fig:ice-cave">1.14</a> 与图&nbsp;<a href="#fig:cotton-candy">1.15</a> 都出自同一门渲染课程的期末作业，该作业要求用新功能扩展 <tt>pbrt</tt>，以渲染出它此前无法渲染的图像。这些图像是那门课程中的佳作。</p>
 <p>
 
@@ -843,7 +843,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p>正如 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 集中了与&ldquo;把图像划分为瓦片&rdquo;这类积分器相关的功能，<a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为&ldquo;从相机出发追踪光线路径&rdquo;这类积分器提供常用功能。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中实现的所有积分器都继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>。</p>
+<p>正如 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 集中了与&ldquo;把图像划分为瓦片&rdquo;这类积分器相关的功能，<a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为&ldquo;从相机出发追踪光线路径&rdquo;这类积分器提供常用功能。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中实现的所有积分器都继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-RayIntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;RayIntegrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RayIntegrator"></span>RayIntegrator : public <a href="#ImageTileIntegrator" class="code">ImageTileIntegrator</a> {
   public:

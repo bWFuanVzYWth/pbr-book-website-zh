@@ -1,0 +1,20 @@
+{
+ "layered-u81": "<p><tt>PDF()</tt> 所用的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 必须与 <tt>f()</tt> 使用不同的随机种子，因为调用前者时常常会传入与 <tt>f()</tt> 相同的方向对，我们要确保两个方法返回的结果互不相关。 </p>",
+ "layered-u82": "<p>如果两个方向都在表面的同一侧，完整概率密度的一部分就由界面反射的概率密度给出，即式&nbsp;(<a href=\"#eq:pdf-estimate-sum\">14.36</a>) 的第一项。假定底层 <tt>PDF()</tt> 方法是确定性的，该分量也可以用确定性方法计算。 </p>",
+ "layered-u83": "<p>光的散射次数越多，其方向分布往往越趋于各向同性。可以利用这一点，只计算随机概率密度估计的第一项，用均匀分布来近似其余项。此外还略去介质中散射的影响，同样假定如果其影响显著，也可以用均匀分布合理地近似。 </p>",
+ "layered-u84": "<p>如果两个方向都在界面的同一侧，剩余的概率密度积分就是前面考察过的三个概率密度乘积的二重积分。我们把这种情形简称为「TRT」，分别对应透射、反射、再透射。 </p>",
+ "layered-u85": "<p>我们会采用两种采样策略。第一种策略通过 <tt>tInterface</tt> 采样两个方向，分别以 {0} 和 {1} 为条件，实际上是一种双向方法。第二种策略通过 <tt>tInterface</tt> 以 {2} 为条件采样一个方向，再通过 <tt>rInterface</tt> 以第一个采样方向为条件采样另一个方向。随后用多重重要性采样合并两种策略。约去部分因子并引入 MIS 权重 {3} 后，式&nbsp;(<a href=\"#eq:pdf-triple-estimate\">14.37</a>) 简化为 </p>",
+ "layered-u86": "<p> 这就是两种策略共用的估计量。 </p>",
+ "layered-u87": "<p>两种采样方法都使用 <tt>wos</tt> 样本，只有一种使用 <tt>wis</tt>。 </p>",
+ "layered-u88": "<p>如果 <tt>tInterface</tt> 是理想镜面，就无须尝试采样 {0}，也无须做 MIS。式&nbsp;(<a href=\"#eq:pdf-triple-canceled-one\">14.38</a>) 只剩下 {1} 的概率密度。 </p>",
+ "layered-u89": "<p>否则，也从 {0} 采样。如果这个样本来自理想镜面分量，同样无须用 MIS，估计量就是 {1}。 </p>",
+ "layered-u90": "<p>如果两个界面的样本都不是镜面样本，就合并两者。对于第一种采样技术，第二个 {0} 因子也会约去，估计量为 {1} 乘以 MIS 权重。 </p>",
+ "layered-u91": "<p>同理，对于第二种采样技术，只需计算 {0} 的概率密度，并用 MIS 加权。 </p>",
+ "layered-u92": "<p>片段 &lt;&lt;<span class=\"fragmentname\">Evaluate TT term for PDF estimate</span>&gt;&gt; 形式类似，因此略去。 </p>",
+ "layered-u93": "<p>最终返回的概率密度值将球面均匀采样的概率密度 {0} 与估计值混合，以计入更高阶的项。 </p>",
+ "layered-u94": "<h3>14.3.3 覆层漫反射材质与覆层导体材质</h3>",
+ "layered-u95": "<p>在漫反射材质或导体上添加一层电介质界面，常用于对表面反射建模。例如，在漫反射材质上加这样一个界面可以表示塑料，也可以为金属添加这样的界面来表示覆层金属。两种情况下，引入散射层都能表现变色、风化等效果。图&nbsp;<a href=\"#fig:layered-bxdf-dragon-renderings\">14.22</a> 展示了在龙模型上应用其中几种变化的结果。 </p>",
+ "layered-u96": "<p><tt>pbrt</tt> 为此提供了 <tt>CoatedDiffuseBxDF</tt> 和 <tt>CoatedConductorBxDF</tt>。它们只需公开继承 <a href=\"#LayeredBxDF\"><tt>LayeredBxDF</tt></a> 并为两个界面指定相应类型，实现几乎没有其他内容。 </p>",
+ "layered-u97": "<figcaption class=\"caption\">图 14.22 用分层材质实现的多种效果。 <span class=\"legend\">（a）采用蓝色漫反射 BRDF 的龙模型。（b）在漫反射 BRDF 上添加光滑电介质界面的效果。除了出现镜面高光，请注意颜色也变得更饱和了。这是因为有些路径在出射界面反射回介质，发生了多重散射。（c）增大界面粗糙度的效果。表面光泽减弱，但蓝色仍较饱和。<em>（龙模型由 Stanford 计算机图形学实验室提供。）</em> </span> </figcaption>",
+ "layered-u98": "<p>还有相应的 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 实现，即 <tt>CoatedDiffuseMaterial</tt><span class=\"anchor\" id=\"CoatedDiffuseMaterial\"></span> 和 <tt>CoatedConductorMaterial</tt><span class=\"anchor\" id=\"CoatedConductorMaterial\"></span>。它们采用熟悉的模式，先求取纹理值，再初始化相应的 <tt>BxDF</tt>，因此这里略去其实现。 </p>"
+}

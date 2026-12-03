@@ -144,6 +144,13 @@ PAGE_KEYS = {
     "Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html": "betterpath",
     "Light_Transport_I_Surface_Reflection/Further_Reading.html": "surflightread",
     "Light_Transport_I_Surface_Reflection/Exercises.html": "surflightex",
+    # Light Transport II: Volume Rendering
+    "Light_Transport_II_Volume_Rendering.html": "volrenderch",
+    "Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html": "transfer",
+    "Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html": "volintegrators",
+    "Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html": "layered",
+    "Light_Transport_II_Volume_Rendering/Further_Reading.html": "volrenderread",
+    "Light_Transport_II_Volume_Rendering/Exercises.html": "volrenderex",
 }
 
 # The mapping preserves the source book order.

@@ -1,0 +1,22 @@
+{
+  "volintegrators-u21": "<p>对于散射事件，根据式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator\">14.19</a>) 中相函数值与其方向采样概率之比更新 <tt>beta</tt>。 </p>",
+  "volintegrators-u22": "<p>只有发生真实散射事件时才会增加散射事件计数器；我们不希望零散射事件的数量影响路径终止。如果此次散射事件使计数达到上限，就终止路径。 </p>",
+  "volintegrators-u23": "<p>如果路径尚未终止，就从相函数的分布中采样一个新方向。 </p>",
+  "volintegrators-u24": "<p>获得采样方向后，必须更新 <tt>beta</tt> 因子。体积路径追踪器的实现通常假设相函数采样分布与相函数本身的分布完全匹配，因此会省去 <tt>beta</tt>，因为它始终等于&nbsp;1。这种变体值得仔细考虑：在这种情况下，路径末端的发射辐亮度总是未经缩放地返回。透射率、相函数等所有因素的作用都完全体现在各项被求值的频率分布和散射光线方向的分布中。<tt>pbrt</tt> 并不要求相函数的采样技术必须是完美的重要性采样，虽然 <tt>pbrt</tt> 中的 Henyey&ndash;Greenstein 相函数确实满足这一点。 </p>",
+  "volintegrators-u25": "<p>无论是否使用 <tt>beta</tt>，散射事件发生后都无需再沿当前光线进行处理，因此以下代码更新路径状态以计入散射后，也会返回 <tt>false</tt>，指示不再沿光线采样。 </p>",
+  "volintegrators-u26": "<p>零散射事件会被忽略，因此只需返回 <tt>true</tt>，表示应沿当前光线继续采样。与真实散射情形类似，这可以解释为从当前采样位置开始递归计算式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:eot-null\">14.3</a>)，但无需承担实际递归的开销。由于只有这种情形会导致再次调用 lambda 函数，如果生成另一个样本，就必须将 <tt>uMode</tt> 更新为新的均匀样本值。 </p>",
+  "volintegrators-u27": "<p>如果路径因吸收而终止，那么 <tt>Li()</tt> 方法无需再做其他工作，可以直接返回最终辐亮度值。此外，如果光线发生了散射，也无需再做其他处理，只需重新开始 <tt>while</tt> 循环，对散射后的光线进行采样。否则，光线要么没有发生散射，要么只发生了零散射。 </p>",
+  "volintegrators-u28": "<p>如果光线没有发生散射或吸收，那么与它相互作用的任何发射体都会对路径的辐亮度作出贡献。根据是否找到表面交点，分别考虑表面发射或无限光源发射。此外，如果光线没有与表面相交，路径就已结束，可以返回辐亮度估计值。 </p>",
+  "volintegrators-u29": "<p>即使该积分器不处理表面散射，仍必须考虑表面相交。有三种情况： </p>",
+  "volintegrators-u30": "<li>如果表面没有 BSDF，则它表示不同类型参与介质之间的转换。调用 <tt>SkipIntersection()</tt> 会使光线越过交点，并相应更新其介质。",
+  "volintegrators-u31": "<li>如果存在有效的 <tt>BSDF</tt>，且该 <tt>BDSF</tt> 通过 <tt>Sample_f()</tt> 返回有效样本，那么该 BSDF 会发生散射；此时会输出错误信息并停止渲染。",
+  "volintegrators-u32": "<li>允许有效但值为零的 BSDF；使用该积分器渲染的场景中，面积光源应指定这种 BSDF。 </ul>",
+  "volintegrators-u33": "<h3>14.2.2 改进采样技术{0} </h3>",
+  "volintegrators-u34": "<p><tt>VolPathIntegrator</tt> 对 <a href=\"#SimpleVolPathIntegrator\"><tt>SimpleVolPathIntegrator</tt></a> 实现的方法作了三项重大改进：它支持表面和体积散射；处理光谱变化的介质散射属性时无需退回到单波长采样；并且会直接对光源采样，使用多重重要性采样来降低由此产生的方差。第一项改进——加入表面散射——主要是应用式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:volpath-surf-vol-simple-estimator\">14.7</a>) 中的思想：在体积中采样距离，如果采样距离超过最近交点，就改为选择表面散射。对于另外两项改进，我们先讨论其理论基础，再介绍实现。 </p>",
+  "volintegrators-u35": "<h4>色散介质</h4>",
+  "volintegrators-u36": "<p>到目前为止，我们略过了介质属性随光谱变化所带来的某些影响。由于 <tt>pbrt</tt> 使用点采样光谱，因此在计算诸如修正后的路径贡献 {0} 或路径吞吐量权重 {1} 时不会引入复杂性：给定一组路径顶点后，可以通过 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 类同时计算所有波长样本对应的这些量。 </p>",
+  "volintegrators-u37": "<p>介质属性随光谱变化所导致的问题来自采样。考虑一个依赖波长的函数 {0}，我们希望在 {1} 个波长 {2} 处对其积分。如果从基于第一个波长的依赖波长 PDF 中抽取样本 {3}，再对所有波长上的 {4} 求值，就得到以下估计量： </p>",
+  "volintegrators-u38": "<p>即使采样所用的 PDF {0} 与 {1} 非常匹配，它对于其他波长上的 {2} 也可能匹配很差。如果函数在某处非零而 PDF 为零，它甚至可能不再是有效 PDF。不过，逐个波长积分效率会很低，令人遗憾；第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a> 节对此作了说明。 </p>",
+  "volintegrators-u39": "<p>单个采样 PDF 可能与依赖波长的函数不匹配，这一问题在体积路径追踪中反复出现。例如，根据一个波长处的上界透射率进行采样，可能不适用于其他波长。可以选择一个能界定所有波长消光系数的上界来处理，但对于本可使用低得多上界的波长，该上界会导致大量零散射事件，从而降低性能。 </p>",
+  "volintegrators-u40": "<p>在路径追踪中，也无法类似地绕开对采样点处吸收、真实散射和零散射的选择：不同波长下，每种介质相互作用的概率可能大不相同，但路径追踪器必须只选择其中一种。若将计算拆分、让每个波长单独选择，效率会接近一次只考虑单个波长，几乎同样低下。 </p>"
+}

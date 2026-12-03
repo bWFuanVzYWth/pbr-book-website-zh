@@ -1,0 +1,18 @@
+{
+ "volintegrators-u121": "<p>如果找到了一个 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 非 <tt>nullptr</tt> 的表面交点，可见性项为零，方法可以立即返回。 </p>",
+ "volintegrators-u122": "<p>否则，如果存在参与介质，则调用 <tt>SampleT_maj()</tt> 沿光线对其采样，直到表面交点或光源上的采样点，以较近的一个为准。 </p>",
+ "volintegrators-u123": "<p>对于介质中采样得到的每个点，先更新透射率和重缩放后的路径概率密度，再考虑是否用俄罗斯轮盘赌终止。 </p>",
+ "volintegrators-u124": "<p> 在传输方程中，用比率追踪计算透射率，可以理解为按上界透射率对光线上的距离采样，仅保留源函数 {0} 中的零散射分量，以修正 {1} 对透射率可能产生的低估。由于沿透射率光线采样到的只有零散射顶点，每个顶点处更新透射率和重缩放后的路径概率密度的逻辑，与片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Handlenullscatteringalongraypath-0\">Handle null scattering along ray path</a></span>&gt;&gt; 完全一致。 </p>",
+ "volintegrators-u125": "<p>用俄罗斯轮盘赌随机终止低透射率的光线。把存活概率设为透射率似乎很自然，就像根据 {0} 对从相机出发的光路做俄罗斯轮盘赌一样。然而，这样实际上会把比率追踪变成 delta 追踪，使透射率只能取零或一。因此，实现只对衰减很强的光线应用较为温和的终止概率。 </p>",
+ "volintegrators-u126": "<p>注意，计算俄罗斯轮盘赌测试所用的透射率时，使用的 MIS 权重同时考虑了单向采样和光源采样策略，与式&nbsp;(<a href=\"#eq:volpath-wu-from-rescaled-probabilities\">14.27</a>) 的做法类似。 </p>",
+ "volintegrators-u127": "<p><tt>SampleT_maj()</tt> 调用返回后，透射率和重缩放后的各路径概率密度都必须乘以 <tt>SampleT_maj()</tt> 针对最后一段光线返回的 <tt>T_maj</tt>。各项这样更新的原因，可参见前面关于片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Handleterminatedscatteredandunscatteredmediumrays-0\">Handle terminated, scattered, and unscattered medium rays</a></span>&gt;&gt; 的讨论。 </p>",
+ "volintegrators-u128": "<p>如果透射率为零，例如因俄罗斯轮盘赌而终止，就可以立即返回。如果没有表面交点，就不必继续采样介质，可以开始计算来自光源的散射辐亮度。如果有交点，它必定在两个介质的边界表面上。调用 <tt>SpawnRayTo()</tt> 会返回表面另一侧的延续光线，其中 <tt>medium</tt> 成员变量已正确设置。 </p>",
+ "volintegrators-u129": "<p><tt>while</tt> 循环结束后，即可计算最终的重缩放路径概率密度与 MIS 权重，并返回这个光源样本的路径贡献函数的最终估计。 </p>",
+ "volintegrators-u130": "<p>传给 <tt>SampleLd()</tt> 的 <tt>r_p</tt> 变量保存从路径起点到计算直接光照的顶点为止、采用单向采样策略时的重缩放路径概率密度。然而，这里的 <tt>r_u</tt> 和 <tt>r_l</tt> 是用光源路径采样概率密度重缩放的，因为阴影光线上的顶点是按这种策略采样的。回顾式&nbsp;(<a href=\"#eq:volpath-unidir-path-probability\">14.21</a>) 和&nbsp;(<a href=\"#eq:volpath-light-path-probability\">14.23</a>)，对于截至散射顶点的路径，有 {0}。因此，可以把 <tt>r_p</tt> 理解为用 {1} 重缩放过。这样就可以分别将 <tt>r_l</tt> 和 <tt>r_u</tt> 乘以 <tt>r_p</tt>，算出最终的重缩放路径概率密度。 </p>",
+ "volintegrators-u131": "<p>如果光源用 delta 分布描述，只能采用光源采样，因为对 BSDF 或相函数采样不可能击中这类光源。此时仍用各波长的路径概率密度做 MIS，以降低有色介质中的方差。 </p>",
+ "volintegrators-u132": "<p>对于面光源，可以同时用光源样本和散射函数样本。因此有两种主要采样策略，每种策略在各个波长都有独立的权重。 </p>",
+ "volintegrators-u133": "<p>实现 <tt>SampleLd()</tt> 后，再回到 <tt>Li()</tt> 方法中的相关片段。它们处理光线逃出场景、可能接收无限面光源照明的情况，以及光线与发光表面相交的情况。这些片段对应直接光照 MIS 估计量，即式&nbsp;(<a href=\"#eq:volpath-two-sample-mis-estimator\">14.24</a>) 的第一项。 </p>",
+ "volintegrators-u134": "<p>与 <tt>PathIntegrator</tt> 一样，如果前一个散射事件由 delta 分布散射函数产生，光源采样便不起作用。此时 MIS 权重只依据单向采样策略在各波长的概率密度计算。 </p>",
+ "volintegrators-u135": "<p>否则，MIS 权重应考虑两种采样技术。此时 <tt>r_l</tt> 已经包含了除光源本身的采样概率之外的所有因子。回顾前面在真实散射顶点初始化 <tt>r_l</tt> 时，我们推迟了这个因子的计算。补上这个因子后，只需计算同时考虑两种采样策略的最终权重。 </p>",
+ "volintegrators-u136": "<p>片段 &lt;&lt;<span class=\"fragmentname\">Add contribution of emission from intersected surface</span>&gt;&gt; 的操作与处理无限光源时非常相似，这里省略。 </p>"
+}

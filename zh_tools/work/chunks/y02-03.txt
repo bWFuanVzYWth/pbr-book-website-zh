@@ -1,0 +1,129 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-03: 20 units, ~993 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u41] <p>However, if a single type of interaction is chosen based on a single wavelength and we evaluate the modified path contribution function {0} for all wavelengths, we could have arbitrarily high variance in the other wavelengths. To see why, note how all the {1} factors that came from the {2} factors in Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-wip2">14.18</a>) canceled out to give the delta-tracking estimator, Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator">14.19</a>). In the spectral case, if, for example, real scattering is chosen based on a wavelength {3}&rsquo;s scattering coefficient {4} and if a wavelength {5} has scattering coefficient {6}, then the final estimator for {7} will include a factor of {8} that can be arbitrarily large. </p>
+      {0}: math: ModifyingAbove upper P With caret
+      {1}: math: sigma Subscript StartSet s , n EndSet
+      {2}: math: p Subscript e Baseline ( p Subscript Baseline Subscript i Baseline )
+      {3}: math: lamda
+      {4}: math: sigma Subscript s
+      {5}: math: lamda prime
+      {6}: math: sigma prime Subscript s
+      {7}: math: lamda prime
+      {8}: math: sigma prime Subscript s Baseline slash sigma Subscript s
+
+[volintegrators-u42] <p>The fact that <a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#SampleT_maj"><tt>SampleT_maj()</tt></a> nevertheless samples according to a single wavelength&rsquo;s majorant transmittance suggests that there is a solution to this problem. That solution, yet again, is multiple importance sampling. In this case, we are using a single sampling technique rather than MIS-weighting multiple techniques, so we use the single-sample MIS estimator from Equation&nbsp;(<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#eq:mis-single-sample-estimator">2.16</a>), which here gives </p>
+
+[volintegrators-u43] <p> where {0} is the discrete probability of sampling using the wavelength {1}, here uniform at {2} with {3} the number of spectral samples. </p>
+      {0}: math: q
+      {1}: math: lamda 1
+      {2}: math: 1 slash n
+      {3}: math: n
+
+[volintegrators-u44] <p>The balance heuristic is optimal for single-sample MIS. It gives the MIS weight </p>
+
+[volintegrators-u45] <p> which gives the estimator </p>
+
+[volintegrators-u46] <p> See Figure&nbsp;<a href="#fig:volumetric-chromatic">14.7</a> for an example that shows the benefits of MIS for chromatic media. </p>
+
+[volintegrators-u47] <figcaption class="caption">Figure 14.7: Chromatic Volumetric Media. <span class="legend"> (a)&nbsp;When rendered without spectral MIS, variance is high. (b)&nbsp;Results are much better with spectral MIS, as implemented in the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. For this scene, MSE is reduced by a factor of 149. <em>(Scene courtesty of Jim Price.)</em> </span> </figcaption>
+
+[volintegrators-u48] <h4>Direct Lighting</h4>
+
+[volintegrators-u49] <p>Multiple importance sampling is also at the heart of how the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> samples direct illumination. As with the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, we would like to combine the strategies of sampling the light sources with sampling the BSDF or phase function to find light-carrying paths and then to weight the contributions of each sampling technique using MIS. Doing so is more complex than it is in the absence of volumetric scattering, however, because not only does the sampling distribution used at the last path vertex differ (as before) but the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> also uses ratio tracking to estimate the transmittance along the shadow ray. That is a different distance sampling technique than the delta-tracking approach used when sampling ray paths, and so it leads to a different path PDF. </p>
+
+[volintegrators-u50] <p>In the following, we will say that the two path-sampling techniques used in the <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> are <em>unidirectional path sampling</em> and <em>light path sampling</em>; we will write their respective path PDFs as {0} and {1}. The first corresponds to the sampling approach from Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral">14.1.5</a>, with delta tracking used to find real-scattering vertices and with the phase function or BSDF sampled to find the new direction at each vertex. Light path sampling follows the same approach up to the last real-scattering vertex before the light vertex; there, the light selects the direction and then ratio tracking gives the transmittance along the last path segment. (See Figure&nbsp;<a href="#fig:volpath-directlighting-mis-context">14.8</a>.) Given a path {2}, both approaches share the same path throughput weight {3} up to the vertex {4} and the same path PDF up to that vertex, {5}.{6} </p>
+      {0}: math: p Subscript u
+      {1}: math: p Subscript l
+      {2}: math:  p Subscript Baseline overbar Subscript n minus 1
+      {3}: math: beta
+      {4}: math:  p Subscript Baseline Subscript n minus 1
+      {5}: math: p Subscript u Baseline ( p Subscript Baseline overbar Subscript n minus 1 Baseline )
+      {6}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[volintegrators-u51] <figcaption class="caption">Figure 14.8: <span class="legend"> In the direct lighting calculation, at each path vertex a point is sampled on a light source and a shadow ray (dotted line) is traced. The <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> uses ratio tracking to compute the transmittance along the ray by accumulating the product {0} at sampled points along the ray (open circles). For the MIS weight, it is necessary to be able not only to compute the PDF for sampling the corresponding direction at the last path vertex but also to compute the probability of generating these samples using delta tracking, since that is how the path would be sampled with unidirectional path sampling.</span> </figcaption>
+      {0}: math: sigma Subscript n Baseline slash sigma Subscript m a j
+
+[volintegrators-u52] <p>For the full PDF for unidirectional path sampling, at the last scattering vertex we have the probability of scattering, {0} times the directional probability for sampling the new direction {1}, which is given by the sampling strategy used for the BSDF or phase function. Then, for the path to find an emitter at the vertex {2}, it must have only sampled null-scattering vertices between {3} and {4}; absorption or a real-scattering vertex preclude making it to {5}. </p>
+      {0}: math: sigma Subscript s Baseline ( p Subscript Baseline Subscript n minus 1 Baseline ) slash sig
+      {1}: math: p Subscript omega Sub Subscript Baseline ( omega Subscript Baseline Subscript n Baseline )
+      {2}: math:  p Subscript Baseline Subscript n
+      {3}: math:  p Subscript Baseline Subscript n minus 1
+      {4}: math:  p Subscript Baseline Subscript n
+      {5}: math:  p Subscript Baseline Subscript n
+
+[volintegrators-u53] <p>Using the results from Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral">14.1.5</a>, we can find that the path PDF between two points {0} and {1} with {2} intermediate null-scattering vertices indexed by {3} is given by the product of </p>
+      {0}: math:  p Subscript Baseline Subscript i
+      {1}: math:  p Subscript Baseline Subscript j
+      {2}: math: m
+      {3}: math: k
+
+[volintegrators-u54] <p> for all null-scattering vertices. The {0} factors cancel and the null-scattering path probability&nbsp;is </p>
+      {0}: math: sigma Subscript m a j
+
+[volintegrators-u55] <p>The full unidirectional path probability is then given by </p>
+
+[volintegrators-u56] <p>For light sampling, we again have the discrete probability {0} for scattering at {1} but the directional PDF at the vertex is determined by the light&rsquo;s sampling distribution, which we will denote by {2}. The only missing piece is the PDF of the last segment (the shadow ray), where ratio tracking is used. In that case, points are sampled according to the majorant transmittance and so the PDF for a path sampled between points {3} and {4} with {5} intermediate vertices is </p>
+      {0}: math: sigma Subscript s Baseline ( p Subscript Baseline Subscript n minus 1 Baseline ) slash sig
+      {1}: math:  p Subscript Baseline Subscript n minus 1
+      {2}: math: p Subscript l , omega Baseline ( omega Subscript Baseline Subscript n Baseline )
+      {3}: math:  p Subscript Baseline Subscript i
+      {4}: math:  p Subscript Baseline Subscript j
+      {5}: math: m
+
+[volintegrators-u57] <p> and the full light sampling path PDF is given by </p>
+
+[volintegrators-u58] <p>The <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> samples both types of paths according to the first wavelength {0} but evaluates these PDFs at all wavelengths so that MIS over wavelengths can be used. Given the path {1} sampled using unidirectional path sampling and then the path {2} sampled using light path sampling, the two-sample MIS estimator is </p>
+      {0}: math: lamda 1
+      {1}: math:  p Subscript Baseline overbar Subscript n
+      {2}: math:  p Subscript Baseline overbar prime Subscript n
+
+[volintegrators-u59] <p> Note that because the paths share the same vertices for all of {0}, not only do the two {1} factors share common factors, but {2} and {3} do as well, following Equations&nbsp;(<a href="#eq:volpath-unidir-path-probability">14.21</a>) and&nbsp;(<a href="#eq:volpath-light-path-probability">14.23</a>). </p>
+      {0}: math:  p Subscript Baseline overbar Subscript n minus 1
+      {1}: math: ModifyingAbove upper T With caret
+      {2}: math: p Subscript u , lamda 1 Baseline ( p Subscript Baseline overbar Subscript n Baseline )
+      {3}: math: p Subscript l , lamda 1 Baseline ( p Subscript Baseline overbar prime Subscript n )
+
+[volintegrators-u60] <p>In this case, the MIS weights can account not only for the differences between unidirectional and light path sampling but also for the different per-wavelength probabilities for each sampling strategy. For example, with the balance heuristic, the MIS weight for the unidirectional strategy works out to be </p>

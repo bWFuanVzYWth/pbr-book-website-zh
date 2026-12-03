@@ -241,6 +241,14 @@ class TestImport(unittest.TestCase):
 
 
 class TestPostprocess(unittest.TestCase):
+    def test_new_pages_link_to_each_other_before_the_first_write(self):
+        html = '<a href="Later.html#example">1</a><a href="Unavailable.html">2</a>'
+        with patch.object(postprocess, "exists_in_dst", return_value=False):
+            rendered = postprocess.rewrite_references(
+                html, "Chapter/First.html", {"Chapter/Later.html"})
+        self.assertIn('href="Later.html#example"', rendered)
+        self.assertIn('href="/4ed/Chapter/Unavailable.html"', rendered)
+
     def test_anchor_alias_applies_to_relative_and_root_relative_links(self):
         target = "Radiometry,_Spectra,_and_Color/Color.html"
         old = "#sec:rgb-color-spaces"

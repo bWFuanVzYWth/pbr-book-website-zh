@@ -1,0 +1,112 @@
+== Page: Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html
+== Chunk y03-03: 20 units, ~1200 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[layered-u41] <p>It is also necessary to determine which interface {0} exits. This is determined both by which interface {1} enters and by whether {2} and {3} are in the same hemisphere. We end up with an unusual case where the <span style="font-variant: small-caps;">exclusive-or</span> operator comes in handy. Along the way, the method also stores which interface is the one that {4} does not exit from. As random paths are sampled through the layers and medium, the implementation will always choose reflection from this interface and not transmission, as choosing the latter would end the path without being able to scatter out in the {5} direction. The same logic then covers determining the {6} depth at which the ray path will exit the surface. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math: omega Subscript o
+      {3}: math: omega Subscript i
+      {4}: math: omega Subscript i
+      {5}: math: omega Subscript i
+      {6}: math: z
+
+[layered-u42] <p>If both directions are on the same side of the surface, then part of the BSDF&rsquo;s value is given by reflection at the entrance interface. This can be evaluated directly by calling the interface&rsquo;s BSDF&rsquo;s <tt>f()</tt> method. The resulting value must be scaled by the total number of samples taken to estimate the BSDF in this method, since the final returned value is divided by <tt>nSamples</tt>. </p>
+
+[layered-u43] <p><tt>pbrt</tt>&rsquo;s <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> interface does not include any uniform sample values as parameters to the <tt>f()</tt> method; there is no need for them for any of the other <tt>BxDF</tt>s in the system. In any case, an unbounded number of uniform random numbers are required for sampling operations when evaluating layered BSDFs. Therefore, <tt>f()</tt> initializes an <tt>RNG</tt> and defines a convenience lambda function that returns uniform random sample values. This does mean that the benefits of sampling with well-distributed point sets are not present here; an exercise at the end of the chapter returns to this issue. </p>
+
+[layered-u44] <p>The <tt>RNG</tt> is seeded carefully: it is important that calls to <tt>f()</tt> with different directions have different seeds so that there is no risk of errors due to correlation between the <tt>RNG</tt>s used for multiple samples in a pixel or across nearby pixels. However, we would also like the samples to be deterministic so that any call to <tt>f()</tt> with the same two directions always has the same set of random samples. This sort of reproducibility is important for debugging so that errors appear consistently across multiple runs of the program. Hashing the two provided directions along with the system-wide seed addresses all of these concerns. </p>
+
+[layered-u45] <p>In order to find the radiance leaving the interface in the direction {0}, we need to integrate the product of the cosine-weighted BTDF at the interface with the incident radiance from inside the medium, </p>
+      {0}: math: omega Subscript o
+
+[layered-u46] <p> where {0} is the hemisphere inside the medium (see Figure&nbsp;<a href="#fig:layered-layer-scatter-contrib">14.19</a>). The implementation uses the standard Monte Carlo estimator, taking a sample {1} from the BTDF and then proceeding to estimate {2}. </p>
+      {0}: math: script upper H Subscript t Superscript 2
+      {1}: math: omega prime Subscript
+      {2}: math: upper L Subscript i
+
+[layered-u47] <figcaption class="caption">Figure 14.19: <span class="legend"> The effect of light that scatters between the interface layers is found by integrating the product of the cosine-weighted BTDF at the entrance interface with the incident radiance from the medium, Equation&nbsp;(<a href="#eq:layered-top-btdf-integrate">14.35</a>).</span> </figcaption>
+
+[layered-u48] <p>Sampling the direction {0} is a case where it is useful to be able to specify to <tt>Sample_f()</tt> that only transmission should be sampled. </p>
+      {0}: math: omega prime Subscript
+
+[layered-u49] <p>The task now is to compute a Monte Carlo estimate of the 1D equation of transfer, Equation&nbsp;(<a href="#eq:eot-1d">14.31</a>). Before discussing how it is sampled, however, we will first consider some details related to the lighting calculation with the virtual light source. At each vertex of the path, we will want to compute the incident illumination due to the light. As shown in Figure&nbsp;<a href="#fig:layered-virtual-light-contribution">14.20</a>, there are three factors in the light&rsquo;s contribution: the value of the phase function or interface BSDF for a direction {0}, the transmittance between the vertex and the exit interface, and the value of the interface&rsquo;s BTDF for the direction from {1} to {2}. </p>
+      {0}: math: omega Subscript
+      {1}: math: minus omega Subscript
+      {2}: math: omega Subscript i
+
+[layered-u50] <figcaption class="caption">Figure 14.20: Illumination Contribution from the Virtual Light Source. <span class="legend"> At a path vertex, the contribution of the virtual light source is given by the product of the path throughput weight {0} that accounts for previous scattering along the path, the scattering at the vertex, the transmittance {1} to the exit interface, and the effect of the BTDF at the interface.</span> </figcaption>
+      {0}: math: beta
+      {1}: math: upper T Subscript r
+
+[layered-u51] <p>Each of these three factors could be used for sampling; as before, one may sometimes be much more effective than the others. The <tt>LayeredBxDF</tt> implementation uses two of the three&mdash;sampling the phase function or BRDF at the current path vertex (as appropriate) and sampling the BTDF at the exit interface&mdash;and then weights the results using MIS. </p>
+
+[layered-u52] <p>There is no reason to repeatedly sample the exit interface BTDF at each path vertex since the direction {0} is fixed. Therefore, the following fragment samples it once and holds on to the resulting <tt>BSDFSample</tt>. Note that the negation of the <tt>TransportMode</tt> parameter value <tt>mode</tt> is taken for the call to <tt>Sample_f()</tt>, which is important to reflect the fact that this sampling operation is following the reverse path with respect to sampling in terms of {1}. This is an important detail so that the underlying <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> can correctly account for non-symmetric scattering; see Section&nbsp;<a href="../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric">9.5.2</a>. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+
+[layered-u53] <p>Moving forward to the random walk estimation of the equation of transfer, the implementation maintains the current path throughput weight <tt>beta</tt>, the depth <tt>z</tt> of the last scattering event, and the ray direction <tt>w</tt>. </p>
+
+[layered-u54] <p>We can now move to the body of the inner loop over scattering events along the path. After a Russian roulette test, a distance is sampled along the ray to determine the next path vertex either within the medium or at whichever interface the ray intersects. </p>
+
+[layered-u55] <p>It is worth considering terminating the path as the path throughput weight becomes low, though here the termination probability is set less aggressively than it was in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> and <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. This reflects the fact that each bounce here is relatively inexpensive, so doing more work to improve the accuracy of the estimate is worthwhile. </p>
+
+[layered-u56] <p>The common case of no scattering in the medium is handled separately since it is much simpler than the case where volumetric scattering must be considered. </p>
+
+[layered-u57] <p>If there is no medium scattering, then only the first term of Equation&nbsp;(<a href="#eq:eot-1d">14.31</a>) needs to be evaluated. The path vertices alternate between the two interfaces. Here <tt>beta</tt> is multiplied by the transmittance for the ray segment through the medium; the {0} factor is found by estimating Equation&nbsp;(<a href="#eq:boundary-scattering-1d">14.32</a>), which will be handled shortly. </p>
+      {0}: math: upper L Subscript o
+
+[layered-u58] <p>If the medium is scattering, we only sample one of the two terms of the 1D equation of transfer, choosing between taking a sample inside the medium and scattering at the other interface. A change in depth {0} can be perfectly sampled from the 1D beam transmittance, Equation&nbsp;(<a href="#eq:beamtrans-1d-homogeneous">14.30</a>). Since {1}, the PDF is </p>
+      {0}: math:  upper Delta z
+      {1}: math: sigma Subscript t Baseline equals 1
+
+[layered-u59] <p>Given a depth {0} found by adding or subtracting {1} from the current depth {2} according to the ray&rsquo;s direction, medium scattering is chosen if {3} is inside the medium and surface scattering is chosen otherwise. (The sampling scheme is thus similar to how the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> chooses between medium and surface scattering.) In the case of scattering from an interface, the <tt>Clamp()</tt> call effectively forces {4} to lie on whichever of the two interfaces the ray intersects next. </p>
+      {0}: math: z prime
+      {1}: math:  upper Delta z
+      {2}: math: z
+      {3}: math: z prime
+      {4}: math: z
+
+[layered-u60] <p>If {0} is inside the medium, we have the estimator </p>
+      {0}: math: z prime

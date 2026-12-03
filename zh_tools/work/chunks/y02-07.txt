@@ -1,0 +1,81 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-07: 16 units, ~818 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u121] <p>If an intersection is found with a surface that has a non-<tt>nullptr</tt> <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>, the visibility term is zero and the method can return immediately. </p>
+
+[volintegrators-u122] <p>Otherwise, if participating media is present, <tt>SampleT_maj()</tt> is called to sample it along the ray up to whichever is closer&mdash;the surface intersection or the sampled point on the light. </p>
+
+[volintegrators-u123] <p>For each sampled point in the medium, the transmittance and rescaled path probabilities are updated before Russian roulette is considered. </p>
+
+[volintegrators-u124] <p> In the context of the equation of transfer, using ratio tracking to compute transmittance can be seen as sampling distances along the ray according to the majorant transmittance and then only including the null-scattering component of the source function {0} to correct any underestimate of transmittance from {1}. Because only null-scattering vertices are sampled along transmittance rays, the logic for updating the transmittance and rescaled path probabilities at each vertex exactly follows that in the &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlenullscatteringalongraypath-0">Handle null scattering along ray path</a></span>&gt;&gt; fragment. </p>
+      {0}: math: upper L Subscript n
+      {1}: math: upper T Subscript m a j
+
+[volintegrators-u125] <p>Russian roulette is used to randomly terminate rays with low transmittance. A natural choice might seem to be setting the survival probability equal to the transmittance&mdash;along the lines of how Russian roulette is used for terminating ray paths from the camera according to {0}. However, doing so would effectively transform ratio tracking to delta tracking, with the transmittance always equal to zero or one. The implementation therefore applies a less aggressive termination probability, only to highly attenuated rays. </p>
+      {0}: math: beta
+
+[volintegrators-u126] <p>In the computation of the transmittance value used for the Russian roulette test, note that an MIS weight that accounts for both the unidirectional and light sampling strategies is used, along the lines of Equation&nbsp;(<a href="#eq:volpath-wu-from-rescaled-probabilities">14.27</a>). </p>
+
+[volintegrators-u127] <p>After the <tt>SampleT_maj()</tt> call returns, the transmittance and rescaled path probabilities all must be multiplied by the <tt>T_maj</tt> returned from <tt>SampleT_maj()</tt> for the final ray segment. (See the discussion for the earlier &lt;&lt;<span class="fragmentname"><a href="#fragment-Handleterminatedscatteredandunscatteredmediumrays-0">Handle terminated, scattered, and unscattered medium rays</a></span>&gt;&gt; fragment for why each is updated as it is.) </p>
+
+[volintegrators-u128] <p>If the transmittance is zero (e.g., due to Russian roulette termination), it is possible to return immediately. Furthermore, if there is no surface intersection, then there is no further medium sampling to be done and we can move on to computing the scattered radiance from the light. Alternatively, if there is an intersection, it must be with a surface that represents the boundary between two media; the <tt>SpawnRayTo()</tt> method call returns the continuation ray on the other side of the surface, with its <tt>medium</tt> member variable set appropriately. </p>
+
+[volintegrators-u129] <p>After the <tt>while</tt> loop terminates, we can compute the final rescaled path probabilities, compute MIS weights, and return the final estimate of the path contribution function for the light sample. </p>
+
+[volintegrators-u130] <p>The <tt>r_p</tt> variable passed in to <tt>SampleLd()</tt> stores the rescaled path probabilities for unidirectional sampling of the path up to the vertex where direct lighting is being computed&mdash;though here, <tt>r_u</tt> and <tt>r_l</tt> have been rescaled using the light path sampling probability, since that is how the vertices were sampled along the shadow ray. However, recall from Equations&nbsp;(<a href="#eq:volpath-unidir-path-probability">14.21</a>) and&nbsp;(<a href="#eq:volpath-light-path-probability">14.23</a>) that {0} for the path up to the scattering vertex. Thus, <tt>r_p</tt> can be interpreted as being rescaled using {1}. This allows multiplying <tt>r_l</tt> and <tt>r_u</tt> by <tt>r_p</tt> to compute final rescaled path probabilities. </p>
+      {0}: math: p Subscript u , lamda 1 Baseline ( p Subscript Baseline overbar Subscript n Baseline ) equ
+      {1}: math: 1 slash p Subscript l , lamda 1
+
+[volintegrators-u131] <p>If the light source is described by a delta distribution, only the light sampling technique is applicable; there is no chance of intersecting such a light via sampling the BSDF or phase function. In that case, we still apply MIS using all the wavelengths&rsquo; individual path PDFs in order to reduce variance in chromatic media. </p>
+
+[volintegrators-u132] <p>For area lights, we are able to use both light source and the scattering function samples, giving two primary sampling strategies, each of which has a separate weight for each wavelength. </p>
+
+[volintegrators-u133] <p>With <tt>SampleLd()</tt> implemented, we will return to the fragments in the <tt>Li()</tt> method that handle the cases where a ray escapes from the scene and possibly finds illumination from infinite area lights, as well as where a ray intersects an emissive surface. These handle the first term in the direct lighting MIS estimator, Equation&nbsp;(<a href="#eq:volpath-two-sample-mis-estimator">14.24</a>). </p>
+
+[volintegrators-u134] <p>As with the <tt>PathIntegrator</tt>, if the previous scattering event was due to a delta-distribution scattering function, then sampling the light is not a useful strategy. In that case, the MIS weight is only based on the per-wavelength PDFs for the unidirectional sampling strategy. </p>
+
+[volintegrators-u135] <p>Otherwise, the MIS weight should account for both sampling techniques. At this point, <tt>r_l</tt> has everything but the probabilities for sampling the light itself. (Recall that we deferred that when initializing <tt>r_l</tt> at the real-scattering vertex earlier.) After incorporating that factor, all that is left is to compute the final weight, accounting for both sampling strategies. </p>
+
+[volintegrators-u136] <p>The work done in the &lt;&lt;<span class="fragmentname">Add contribution of emission from intersected surface</span>&gt;&gt; fragment is very similar to that done for infinite lights, so it is not included here. </p>

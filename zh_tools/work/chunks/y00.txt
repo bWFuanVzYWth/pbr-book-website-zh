@@ -1,0 +1,52 @@
+== Page: Light_Transport_II_Volume_Rendering.html
+== Chunk y00: 4 units, ~225 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volrenderch-u1] <h1>14 Light Transport II: Volume Rendering</h1>
+
+[volrenderch-u2] <p>The abstractions for representing participating media that were introduced in Chapter&nbsp;<a href="Volume_Scattering.html#chap:volume-scattering">11</a> describe how media scatter light but they do not provide the capability of simulating the global effects of light transport in a scene. The situation is similar to that with BSDFs: they describe local effects, but it was necessary to start to introduce integrators in Chapter&nbsp;<a href="Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> that accounted for direct lighting and interreflection in order to render images. This chapter does the same for volumetric scattering. </p>
+
+[volrenderch-u3] <p>We begin with the introduction of the equation of transfer, which generalizes the light transport equation to describe the equilibrium distribution of radiance in scenes with participating media. Like the transmittance equations in Section&nbsp;<a href="Volume_Scattering/Transmittance.html#sec:transmittance">11.2</a>, the equation of transfer has a null-scattering generalization that allows sampling of heterogeneous media for unbiased integration. We will also introduce a path integral formulation of it that generalizes the surface path integral from Section&nbsp;<a href="Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html#sec:pathspace">13.1.4</a>. </p>
+
+[volrenderch-u4] <p>Following sections discuss implementations of solutions to the equation of transfer. Section&nbsp;<a href="Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:vol-light-transport">14.2</a> introduces two <a href="Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a>s that use Monte Carlo integration to solve the full equation of transfer, making it possible to render scenes with complex volumetric effects. Section&nbsp;<a href="Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a> then describes the implementation of <a href="Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a>, which solves a 1D specialization of the equation of transfer to model scattering from layered materials at surfaces. </p>

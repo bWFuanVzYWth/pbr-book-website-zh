@@ -1,0 +1,70 @@
+== Page: Light_Transport_II_Volume_Rendering/Further_Reading.html
+== Chunk y04-03: 13 units, ~971 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volrenderread-u27] <p>The <em>diffusion approximation</em> has been shown to be an effective way to model highly scattering media for rendering. It was first introduced to graphics by Kajiya and Von Herzen (<a href="#cite:Kajiya84">1984</a>), though Stam (<a href="#cite:Stam95">1995</a>) was the first to clearly identify many of its advantages for rendering. </p>
+
+[volrenderread-u28] <p>A solution of the diffusion approximation based on dipoles was developed by Farrell et&nbsp;al. (<a href="#cite:Farrell92">1992</a>); that approach was applied to BSSRDF modeling for rendering by Jensen et&nbsp;al. (<a href="#cite:Jensen01">2001b</a>). Subsequent work by Jensen and Buhler (<a href="#cite:Jensen02">2002</a>) improved the efficiency of that method. A more accurate solution based on <em>photon beam diffusion</em> was developed by Habel et&nbsp;al. (<a href="#cite:Habel2013">2013</a>). (The online edition of this book includes the implementation of a BSSRDF model based on photon beam diffusion as well as many more references to related work.) </p>
+
+[volrenderread-u29] <p> Rendering realistic human skin is a challenging problem; this problem has driven the development of a number of new methods for rendering subsurface scattering after the initial dipole work as issues of modeling the layers of skin and computing more accurate simulations of scattering between layers have been addressed. For a good overview of these issues, see Igarashi et&nbsp;al.&rsquo;s (<a href="#cite:Igarashi07">2007</a>) survey on the scattering mechanisms inside skin and approaches for measuring and rendering skin. Notable research in this area includes papers by Donner and Jensen (<a href="#cite:Donner06a">2006</a>), d&rsquo;Eon et&nbsp;al. (<a href="#cite:dEon07">2007</a>), Ghosh et&nbsp;al. (<a href="#cite:Ghosh08">2008</a>), and Donner et&nbsp;al. (<a href="#cite:Donner08">2008</a>). Donner&rsquo;s thesis includes a discussion of the importance of accurate spectral representations for high-quality skin rendering (Donner <a href="#cite:DonnerPhD">2006</a>, Section&nbsp;8.5). See Gitlina et&nbsp;al. (<a href="#cite:Gitlina2020">2020</a>) for recent work in the measurement of the scattering properties of skin and fitting it to a BSSRDF model. </p>
+
+[volrenderread-u30] <p>An alternative to BSSRDF-based approaches to subsurface scattering is to apply the same volumetric Monte Carlo path-tracing techniques that are used for other scattering media. This approach is increasingly used in production (<a href="#cite:Chiang2016:subsurf">Chiang et&nbsp;al. 2016b</a>). See Wrenninge et al. (<a href="#cite:Wrenninge2017">2017</a>) for a discussion of such a model designed for artistic control and expressiveness. </p>
+
+[volrenderread-u31] <p>K<span>&#345;</span>iv&aacute;nek and d&rsquo;Eon introduced the theory of zero-variance random walks for path-traced subsurface scattering, applying Dwivedi&rsquo;s sampling technique (<a href="#cite:Dwivedi1982a">1982a</a>; <a href="#cite:Dwivedi1982b">1982b</a>) to guide paths to stay close to the surface while maintaining an unbiased estimator (<a href="#cite:Krivanek2014:zerovar">K<span>&#345;</span>iv&aacute;nek and d&rsquo;Eon 2014</a>). Meng et&nbsp;al. (<a href="#cite:Meng2016">2016</a>) developed further improvements to this approach, including strategies that handle back-lit objects more effectively. More recent work on zero-variance theory by d&rsquo;Eon and K<span>&#345;</span>iv&aacute;nek (<a href="#cite:dEon2020">2020</a>) includes improved results with isotropic scattering and new sampling schemes that further reduce variance. </p>
+
+[volrenderread-u32] <p>Leonard et al. (<a href="#cite:Leonard2021">2021</a>) applied machine learning to subsurface scattering, training conditional variational auto-encoders to sample scattering, to model absorption probabilities, and to sample the positions of ray paths in spherical regions. They then used these capabilities to implement an efficient sphere-tracing algorithm. </p>
+
+[volrenderread-u33] <h4>Generalizations</h4>
+
+[volrenderread-u34] <p>Moon et&nbsp;al. (<a href="#cite:Moon07">2007</a>) made the important observation that some of the assumptions underlying the use of the equation of transfer&mdash;that the scattering particles in the medium are not too close together so that scattering events can be considered to be statistically independent&mdash;are not in fact true for interesting scenes that include small crystals, ice, or piles of many small glass objects. They developed a new light transport algorithm for these types of <em>discrete random media</em> based on composing precomputed scattering solutions. (See also concurrent work by Lee and O&rsquo;Sullivan (<a href="#cite:Lee2007">2007</a>) on composing scattering solutions.) Further work on rendering such materials was done by M&uuml;ller et&nbsp;al. (<a href="#cite:Muller2016">2016</a>), Guo et&nbsp;al. (<a href="#cite:Guo2019">2019</a>), and Zhang and Zhao (<a href="#cite:Zhang2020:multiscale">2020</a>). </p>
+
+[volrenderread-u35] <p><em>Non-exponential</em> media have distributions of interactions that are not described by an exponential distribution. They arise from media that have correlation in the distribution of their particles. The assumption of uncorrelated media that we adopted in Chapter&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> and have used throughout this chapter can immediately be understood to be at minimum not quite right by considering the fact that there must be a minimum distance between any two particles; thus, the distribution cannot be perfectly uncorrelated. In practice, media with even more significant correlations are common; a variety of physical effects that lead to them are described by Bitterli et&nbsp;al. (<a href="#cite:Bitterli2018">2018b</a>). Both d&rsquo;Eon (<a href="#cite:dEon2018">2018</a>) and Jarabo et&nbsp;al. (<a href="#cite:Jarabo2018">2018a</a>) developed generalizations of the equation of transfer that allow non-exponential media. Bitterli et&nbsp;al. (<a href="#cite:Bitterli2018">2018b</a>) presented a more general path integral form of it that maintains reciprocity and allows heterogeneous media. </p>
+
+[volrenderread-u36] <p>Jakob et&nbsp;al. (<a href="#cite:Jakobetal2010">2010</a>) derived a generalized transfer equation that describes scattering by distributions of oriented particles. They proposed a <em>microflake</em> scattering model as a specific example of a particle distribution (where a microflake is the volumetric analog of a microfacet on a surface) and showed a number of ways of solving this equation based on Monte Carlo, finite elements, and a dipole model. More recently, Heitz et&nbsp;al. (<a href="#cite:Heitz2015a">2015</a>) derived a generalized microflake distribution, which is considerably more efficient to sample and evaluate. Their model quantifies the local scattering properties using projected areas observed from different directions, which adds a well-defined notion of volumetric level of detail. Zhao et&nbsp;al. (<a href="#cite:Zhao2016:downsample">2016</a>) and Loubet and Neyret (<a href="#cite:Loubet2018">2018</a>) developed techniques for downsampling microflake distributions while still maintaining their visual appearance. </p>
+
+[volrenderread-u37] <p>The equation of transfer assumes that the index of refraction of a medium will only change at discrete boundaries, though many actual media have continuously varying indices of refraction. Ament et&nbsp;al. (<a href="#cite:Ament2014">2014</a>) derived a variant of the equation of transfer that allows for this case and applied photon mapping to render images with it. Pediredla et&nbsp;al. (<a href="#cite:Pediredla2020">2020</a>) further investigated this topic and developed an unbiased rendering algorithm for such media based on path tracing. </p>
+
+[volrenderread-u38] <p>Handling fluorescence in the context of volumetric scattering introduces a number of complexities discussed by Mojz&iacute;k et&nbsp;al. (<a href="#cite:Mojzik2018">2018</a>), who also derived a fluorescence-aware sampling algorithm. </p>
+
+[volrenderread-u39] <h3>References</h3>

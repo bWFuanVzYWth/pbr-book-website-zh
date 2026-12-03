@@ -1,0 +1,95 @@
+== Page: Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html
+== Chunk y02-02: 20 units, ~1027 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volintegrators-u21] <p>For a scattering event, <tt>beta</tt> is updated according to the ratio of phase function and its directional sampling probability from Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator">14.19</a>). </p>
+
+[volintegrators-u22] <p>The counter for the number of scattering events is only incremented for real-scattering events; we do not want the number of null-scattering events to affect path termination. If this scattering event causes the limit to be reached, the path is terminated. </p>
+
+[volintegrators-u23] <p>If the path is not terminated, then a new direction is sampled from the phase function&rsquo;s distribution. </p>
+
+[volintegrators-u24] <p>Given a sampled direction, the <tt>beta</tt> factor must be updated. Volumetric path-tracing implementations often assume that the phase function sampling distribution matches the phase function&rsquo;s actual distribution and dispense with <tt>beta</tt> entirely since it is always equal to&nbsp;1. This variation is worth pausing to consider: in that case, emitted radiance at the end of the path is always returned, unscaled. All of the effect of transmittance, phase functions, and so forth is entirely encapsulated in the distribution of how often various terms are evaluated and in the distribution of scattered ray directions. <tt>pbrt</tt> does not impose the requirement on phase functions that their importance sampling technique be perfect, though this is the case for the Henyey&ndash;Greenstein phase function in <tt>pbrt</tt>. </p>
+
+[volintegrators-u25] <p>Be it with <tt>beta</tt> or without, there is no need to do any further work along the current ray after a scattering event, so after the following code updates the path state to account for scattering, it too returns <tt>false</tt> to direct that no further samples should be taken along the ray. </p>
+
+[volintegrators-u26] <p>Null-scattering events are ignored, so there is nothing to do but to return <tt>true</tt> to indicate that additional samples along the current ray should be taken. Similar to the real-scattering case, this can be interpreted as starting a recursive evaluation of Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:eot-null">14.3</a>) from the current sampled position without incurring the overhead of actually doing so. Since this is the only case that may lead to another invocation of the lambda function, <tt>uMode</tt> must be refreshed with a new uniform sample value in case another sample is generated. </p>
+
+[volintegrators-u27] <p>If the path was terminated due to absorption, then there is no more work to do in the <tt>Li()</tt> method; the final radiance value can be returned. Further, if the ray was scattered, then there is nothing more to do but to restart the <tt>while</tt> loop and start sampling the scattered ray. Otherwise, the ray either underwent no scattering events or only underwent null scattering. </p>
+
+[volintegrators-u28] <p>If the ray is unscattered and unabsorbed, then any emitters it interacts with contribute radiance to the path. Either surface emission or emission from infinite light sources is accounted for, depending on whether an intersection with a surface was found. Further, if the ray did not intersect a surface, then the path is finished and the radiance estimate can be returned. </p>
+
+[volintegrators-u29] <p>It is still necessary to consider surface intersections, even if scattering from them is not handled by this integrator. There are three cases to consider: </p>
+
+[volintegrators-u30] <li> If the surface has no BSDF, it represents a transition between different types of participating media. A call to <tt>SkipIntersection()</tt> moves the ray past the intersection and updates its medium appropriately.
+
+[volintegrators-u31] <li> If there is a valid <tt>BSDF</tt> and that <tt>BDSF</tt> also returns a valid sample from <tt>Sample_f()</tt>, then we have a BSDF that scatters; an error is issued and rendering stops.
+
+[volintegrators-u32] <li> A valid but zero-valued BSDF is allowed; such a BSDF should be assigned to area light sources in scenes to be rendered using this integrator. </ul>
+
+[volintegrators-u33] <h3>14.2.2 Improving the Sampling Techniques{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[volintegrators-u34] <p>The <tt>VolPathIntegrator</tt> adds three significant improvements to the approach implemented in <a href="#SimpleVolPathIntegrator"><tt>SimpleVolPathIntegrator</tt></a>: it supports scattering from surfaces as well as from volumes; it handles spectrally varying medium scattering properties without falling back to sampling a single wavelength; and it samples lights directly, using multiple importance sampling to reduce variance when doing so. The first improvement&mdash;including surface scattering&mdash;is mostly a matter of applying the ideas of Equation&nbsp;(<a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:volpath-surf-vol-simple-estimator">14.7</a>), sampling distances in volumes but then choosing surface scattering if the sampled distance is past the closest intersection. For the other two, we will here discuss the underlying foundations before turning to their implementation. </p>
+
+[volintegrators-u35] <h4>Chromatic Media</h4>
+
+[volintegrators-u36] <p>We have thus far glossed over some of the implications of spectrally varying medium properties. Because <tt>pbrt</tt> uses point-sampled spectra, they introduce no complications in terms of evaluating things like the modified path throughput {0} or the path throughput weight {1}: given a set of path vertices, such quantities can be evaluated for all the wavelength samples simultaneously using the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> class. </p>
+      {0}: math: ModifyingAbove upper T With caret ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math: beta ( p Subscript Baseline overbar Subscript n Baseline )
+
+[volintegrators-u37] <p>The problem with spectrally varying medium properties comes from sampling. Consider a wavelength-dependent function {0} that we would like to integrate at {1} wavelengths {2}. If we draw samples {3} from a wavelength-dependent PDF based on the first wavelength and then evaluate {4} at all the wavelengths, we have the estimators </p>
+      {0}: math: f Subscript lamda Baseline ( x )
+      {1}: math: n
+      {2}: math: lamda Subscript i
+      {3}: math: x tilde p Subscript lamda 1
+      {4}: math: f
+
+[volintegrators-u38] <p> Even if the PDF {0} that was used for sampling matches {1} well, it may be a poor match for {2} at the other wavelengths. It may not even be a valid PDF for them, if it is zero-valued where the function is nonzero. However, falling back to integrating a single wavelength at a time would be unfortunately inefficient, as shown in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions">4.5.4</a>. </p>
+      {0}: math: p Subscript lamda 1
+      {1}: math: f Subscript lamda 1
+      {2}: math: f
+
+[volintegrators-u39] <p>This problem of a single sampling PDF possibly mismatched with a wavelength-dependent function comes up repeatedly in volumetric path tracing. For example, sampling the majorant transmittance at one wavelength may be a poor approach for sampling it at others. That could be handled by selecting a majorant that bounds all wavelengths&rsquo; extinction coefficients, but such a majorant would lead to many null-scattering events at wavelengths that could have used a much lower majorant, which would harm performance. </p>
+
+[volintegrators-u40] <p>The path tracer&rsquo;s choice among absorption, real scattering, and null scattering at a sampled point cannot be sidestepped in a similar way: different wavelengths may have quite different probabilities for each of these types of medium interaction, yet with path tracing the integrator must choose only one of them. Splitting up the computation to let each wavelength choose individually would be nearly as inefficient as only considering a single wavelength at a time. </p>

@@ -1215,7 +1215,7 @@ ray = isect.<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing
 </p>
 <p>除了路径吞吐量权重 <tt>beta</tt>，还会维护以下一些与路径有关的值：</p>
 <ul>
-<li><tt>p_b</tt> 是采样方向 <tt>bs-&gt;wi</tt> 的 PDF；MIS 直接光照估计需要该值。一个小问题来自诸如 <a href="/4ed/Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> 的 BSDF：它们返回的 <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a> 中，<tt>f</tt> 和 <tt>pdf</tt> 仅与真实值成比例。此时需要显式调用 <tt>BSDF::PDF()</tt>，才能估计真实 PDF。
+<li><tt>p_b</tt> 是采样方向 <tt>bs-&gt;wi</tt> 的 PDF；MIS 直接光照估计需要该值。一个小问题来自诸如 <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> 的 BSDF：它们返回的 <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a> 中，<tt>f</tt> 和 <tt>pdf</tt> 仅与真实值成比例。此时需要显式调用 <tt>BSDF::PDF()</tt>，才能估计真实 PDF。
 
 <li>与 <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> 一样，<tt>specularBounce</tt> 记录上一次散射事件是否发生在完美镜面表面。
 

@@ -1,0 +1,22 @@
+{
+  "layered-u21": "<p>如果这样的光源照亮一维介质，那么介质界面处的出射辐亮度{0}就等价于 BSDF 的值{1}（见图&nbsp;<a href=\"#fig:layers-virtual-directional-light\">14.15</a>）。理解这一点的一种方法，是考虑将这样的光源用于表面反射方程： </p>",
+  "layered-u22": "<figcaption class=\"caption\">图 14.15：<span class=\"legend\">若用式&nbsp;(<a href=\"#eq:virtual-directional-light\">14.34</a>)形式的虚拟光源照亮介质，那么表面沿方向{0}射出的辐亮度就等价于分层表面的 BSDF 值{1}。</span> </figcaption>",
+  "layered-u23": "<p>因此，使用这样的光源对传输方程积分，就可以对相应 BSDF 求值和采样。然而，这意味着与第&nbsp;<a href=\"../Reflection_Models.html#chap:reflection-models\">9</a>章中的所有<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>实现不同，<tt>LayeredBxDF</tt>的<tt>f()</tt>和<tt>PDF()</tt>等方法返回的值是随机的。这对于<tt>pbrt</tt>所有基于蒙特卡洛的方法完全没有问题，也不会影响使用这些值的其他估计量的正确性；它只是又一个可以通过增加样本数以可预测方式控制的误差来源。 </p>",
+  "layered-u24": "<p><tt>LayeredBxDF</tt>只能指定两个界面以及它们之间的均匀参与介质。图&nbsp;<a href=\"#fig:layered-bxdf-geometric-setting\">14.16</a>展示了这一几何设置。若要模拟更多层，可以使用<tt>LayeredBxDF</tt>，并将其中一层或两层本身也设为<tt>LayeredBxDF</tt>。（章末习题将讨论一种更高效的扩展多层支持方法。） </p>",
+  "layered-u25": "<figcaption class=\"caption\">图 14.16：<tt>LayeredBxDF</tt>的几何设置。<span class=\"legend\">散射由两个界面及其对应的 BSDF 指定，其中底层界面位于{0}处，两个界面之间是厚度由用户指定的介质。</span> </figcaption>",
+  "layered-u26": "<p>两个界面处的<tt>BxDF</tt>类型可以作为模板参数提供。虽然<tt>LayeredBxDF</tt>的使用者可以为这两种类型都提供通用的<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>（此时会使用<tt>pbrt</tt>常规的动态分派机制），但若提供具体的<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>类型，编译器便可生成专门的实现，性能会更好。第&nbsp;<a href=\"#sec:coated-bxdf-specializations\">14.3.3</a>节定义的<a href=\"#CoatedDiffuseBxDF\"><tt>CoatedDiffuseBxDF</tt></a>和<a href=\"#CoatedConductorBxDF\"><tt>CoatedConductorBxDF</tt></a>就采用了这种方法。（几页后会解释模板参数<tt>twoSided</tt>的含义及其用途。） </p>",
+  "layered-u27": "<figcaption class=\"caption\">图 14.17：<tt>LayeredBxDF</tt>中介质厚度变化的影响。<span class=\"legend\">(a)&nbsp;龙模型的表面反射率由光滑导体底层和其上方的电介质界面模拟。(b)&nbsp;在界面与导体之间加入反照率为{0}、厚度为{1}的散射层后，导体的反射略有减弱。(c)&nbsp;散射层厚度增加到{2}后，导体反射受到更强的衰减，整体反射也更加漫散射。<em>（龙模型由斯坦福计算机图形学实验室提供。）</em></span> </figcaption>",
+  "layered-u28": "<p>除了两个界面对应的<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>外，<tt>LayeredBxDF</tt>还用成员变量描述二者之间的介质。它不要求用户指定难以直观设置的散射系数，而是假设介质的{0}，并由用户指定介质厚度和散射反照率。图&nbsp;<a href=\"#fig:layered-bxdf-thickness\">14.17</a>展示了导体底层与电介质界面之间的介质厚度变化所产生的影响。 </p>",
+  "layered-u29": "<p>两个参数控制蒙特卡洛估计。<tt>maxDepth</tt>照常设置路径上散射事件数的上限；<tt>nSamples</tt>则控制参与平均的独立估计样本数。在此处增加样本数无需追踪更多光线或求值纹理，因此若提高像素采样率本身没有其他好处，通过增加此处采样率来降低随机 BSDF 带来的噪声会更高效。 </p>",
+  "layered-u30": "<p>我们需要一个辅助函数<tt>Tr()</tt>，用于返回介质中沿给定方向<tt>w</tt>、在{0}方向上穿过距离<tt>dz</tt>的光线线段的透射率；该函数根据式&nbsp;(<a href=\"#eq:beamtrans-1d-homogeneous\">14.30</a>)计算，并取{1}。 </p>",
+  "layered-u31": "<p>虽然<tt>LayeredBxDF</tt>是通过表层和底层界面来指定的，但我们会视情况交换“表层”和“底层”，以保证入射光线相交的界面总被定义为表层。（见图&nbsp;<a href=\"#fig:layeredbxdf-top-or-bottom\">14.18</a>。）辅助类<tt>TopOrBottomBxDF</tt>负责处理这些情况。顾名思义，它存储一个指向两种模板参数所提供的<tt>BxDF</tt>类型之一（且仅一个）的指针。 </p>",
+  "layered-u32": "<figcaption class=\"caption\">图 14.18：<span class=\"legend\">若入射光线在{0}处与分层材质相交，则表层与<a href=\"#LayeredBxDF::top\"><tt>LayeredBxDF::top</tt></a>成员变量中指定的相同。但如果光线从另一方向在{1}处与表面相交，我们会将{2}层视为表层，另一层视为底层。<a href=\"#TopOrBottomBxDF\"><tt>TopOrBottomBxDF</tt></a>类负责相关状态管理。</span> </figcaption>",
+  "layered-u33": "<p><tt>TopOrBottomBxDF</tt>实现了若干<tt>BxDF</tt>方法，例如<tt>f()</tt>；它会调用两种<tt>BxDF</tt>类型中实际提供的那一种对应方法。除了<tt>f()</tt>，它还有类似且直接的<tt>Sample_f()</tt><span class=\"anchor\" id=\"TopOrBottomBxDF::Sample_f\"></span>、<tt>PDF()</tt><span class=\"anchor\" id=\"TopOrBottomBxDF::PDF\"></span>和<tt>Flags()</tt><span class=\"anchor\" id=\"TopOrBottomBxDF::Flags\"></span>方法，此处不再列出。 </p>",
+  "layered-u34": "<h4>BSDF 求值</h4>",
+  "layered-u35": "<p>现在可以实现 BSDF 求值方法<tt>f()</tt>；它返回指定数量独立样本的平均值。 </p>",
+  "layered-u36": "<p>估计 BSDF 值所用的每个样本之前，有一些与样本无关的预备计算。以下几个代码片段会在随机估计开始之前完成这些计算。 </p>",
+  "layered-u37": "<p>使用此 BSDF 时，通过模板参数<tt>twoSided</tt>可以将分层材质指定为单面或双面。对于单面材质，根据形状表面法线判断入射光线进入哪个界面：若入射方向与表面法线处于同一半球，就进入表层界面；否则进入底层界面。当两个界面都可透射且 BSDF 不同时，这种设置尤其有用。 </p>",
+  "layered-u38": "<p>对于双面材质，光线始终进入表层界面。当底层界面不透明时，这种选项很有用，例如<a href=\"#CoatedDiffuseBxDF\"><tt>CoatedDiffuseBxDF</tt></a>。在这种情况下，通常希望无论光线与哪一侧相交，都计入两层产生的散射。 </p>",
+  "layered-u39": "<p>在<tt>f()</tt>方法中处理这些选项的一种方式是：如果{0}指向表面下方且材质为双面，就将两个方向取反并递归调用<tt>f()</tt>。然而，这种方案不适合 GPU，因为很可能导致线程分歧。（第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model\">15.1.1</a>节将详细讨论这一问题。）因此，该方法一开始就将两个方向取反，在这种情况下不进行递归调用，也能得到等价结果。 </p>",
+  "layered-u40": "<p>接下来，确定入射光线最先遇到两个<tt>BxDF</tt>中的哪一个。反射坐标系中{0}的{1}分量符号即可给出答案。 </p>"
+}

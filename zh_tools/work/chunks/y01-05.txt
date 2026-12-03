@@ -1,0 +1,117 @@
+== Page: Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html
+== Chunk y01-05: 20 units, ~555 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transfer-u81] <p>The generalized path contribution {0} can now be written as </p>
+      {0}: math: ModifyingAbove upper P With caret ( p Subscript Baseline overbar Subscript n Baseline )
+
+[transfer-u82] <p> where </p>
+
+[transfer-u83] <p>Due to the measure defined earlier, the generalized path contribution is a sum of many integrals considering all possible sequences of surface, volume, and null-scattering events. </p>
+
+[transfer-u84] <p>The full set of path vertices {0} include both null- and real-scattering events. We will find it useful to use {1} to denote the subset of them that represent real scattering (see Figure&nbsp;<a href="#fig:path-space-real-null-scattering">14.5</a>). Note a given real-scattering vertex {2} will generally have a different index value in the full path. </p>
+      {0}: math:  p Subscript Baseline Subscript i
+      {1}: math:  r Subscript i
+      {2}: math:  r Subscript i
+
+[transfer-u85] <figcaption class="caption">Figure 14.5: <span class="legend"> In the path space framework, a path is defined by a set of {0} vertices {1} that have an emitter at one endpoint and a sensor at the other, where intermediate vertices represent scattering events, including null scattering. The subset of {2} vertices that represent real scattering events are labeled {3}.</span> </figcaption>
+      {0}: math: n
+      {1}: math:  p Subscript Baseline Subscript i
+      {2}: math: m
+      {3}: math:  r Subscript i
+
+[transfer-u86] <p>The path throughput function {0} can then be defined as: </p>
+      {0}: math: ModifyingAbove upper T With caret ( p Subscript Baseline overbar Subscript n Baseline )
+
+[transfer-u87] <p> It now refers to a generalized scattering distribution function {0} and generalized geometric term {1}. The former simply falls back to the BSDF, phase function (multiplied by {2}), or a factor that enforces the ordering of null-scattering vertices, depending on the type of the vertex {3}. Note that the first two products in Equation&nbsp;(<a href="#eq:throughput-generalized">14.11</a>) are over all vertices but the third is only over real-scattering vertices. </p>
+      {0}: math: ModifyingAbove f With caret
+      {1}: math: ModifyingAbove upper G With caret
+      {2}: math: sigma Subscript s
+      {3}: math:  p Subscript i
+
+[transfer-u88] <p>The scattering distribution function {0} is defined by </p>
+      {0}: math: ModifyingAbove f With caret
+
+[transfer-u89] <p> Here, {0} is the Heaviside function, which is&nbsp;1 if its parameter is positive and&nbsp;0 otherwise. </p>
+      {0}: math: upper H
+
+[transfer-u90] <p>Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html#eq:g-definition">13.2</a>) in Section&nbsp;<a href="../Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html#sec:surface-lte">13.1.3</a> originally defined the geometric term {0} as </p>
+      {0}: math: upper G
+
+[transfer-u91] <p> A generalized form of this geometric term is given by </p>
+
+[transfer-u92] <p> where </p>
+
+[transfer-u93] <p> incorporates the absolute angle cosine between the connection segment and the normal direction when the underlying vertex {0} is located on a surface. Note that {1} is only evaluated for real-scattering vertices {2}, so the case of {3} does not need to be considered. </p>
+      {0}: math:  p Subscript
+      {1}: math: upper C Subscript p Sub Subscript
+      {2}: math:  r Subscript i
+      {3}: math:  p Subscript Baseline in upper V Subscript empty-set
+
+[transfer-u94] <p>Similar to integrating over the path space for surface scattering, the Monte Carlo estimator for the path contribution function {0} can be defined for a path {1} of {2} path vertices {3}. The resulting Monte Carlo estimator is </p>
+      {0}: math: ModifyingAbove upper P With caret
+      {1}: math:  p Subscript Baseline overbar Subscript n
+      {2}: math: n
+      {3}: math:  p Subscript Baseline Subscript i
+
+[transfer-u95] <p> where {0} is the probability of sampling the path {1} with respect to the generalized path space measure. </p>
+      {0}: math: p ( p Subscript Baseline overbar Subscript n Baseline )
+      {1}: math:  p Subscript Baseline overbar Subscript n
+
+[transfer-u96] <p>Following Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#eq:beta-path-throughput-weight">13.8</a>), we will also find it useful to define the volumetric path throughput weight </p>
+
+[transfer-u97] <h3>14.1.5 Evaluating the Volumetric Path Integral{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[transfer-u98] <p>The Monte Carlo estimator of the null-scattering path integral from Equation&nbsp;(<a href="#eq:generalized-volpath-estimator">14.14</a>) allows sampling path vertices in a variety of ways; it is not necessary to sample them incrementally from the camera as in path tracing, for example. We will now reconsider sampling paths via path tracing under the path integral framework to show its use. For simplicity, we will consider scenes that have only volumetric scattering here. </p>
+
+[transfer-u99] <p>The volumetric path-tracing algorithm from Section&nbsp;<a href="#sec:volumetric-path-tracing-deriv">14.1.2</a> is based on three sampling operations: sampling a distance along the current ray to a scattering event, choosing which type of interaction happens at that point, and then sampling a new direction from that point if the path has not been terminated. We can write the corresponding Monte Carlo estimator for the generalized path contribution function {0} from Equation&nbsp;(<a href="#eq:generalized-volpath-estimator">14.14</a>) with the path probability {1} expressed as the product of three probabilities: </p>
+      {0}: math: ModifyingAbove upper P With caret
+      {1}: math: p ( p Subscript Baseline overbar Subscript n Baseline )
+
+[transfer-u100] <li> {0}: the probability of sampling the point {1} along the direction {2} from the point {3}.
+      {0}: math: p Subscript m a j Baseline ( p Subscript Baseline Subscript i plus 1 Baseline vertical-bar
+      {1}: math:  p Subscript Baseline Subscript i plus 1
+      {2}: math: omega Subscript Baseline Subscript i
+      {3}: math:  p Subscript Baseline Subscript i

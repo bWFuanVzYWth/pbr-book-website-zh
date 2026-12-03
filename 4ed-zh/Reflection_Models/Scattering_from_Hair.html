@@ -88,7 +88,7 @@ title="本节包含进阶内容，初读时可以跳过。">
 
 
 </p>
-<p>人发和动物毛皮可以建模为粗糙的介电界面包围着带色素的半透明核心。界面处的反射率通常与波长无关，因此决定毛发颜色的是光在毛发内部吸收量随波长的变化。虽然可以组合使用 <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> 和第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章及第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章的体散射模型来模拟这些散射效应，但这样不仅计算开销很大，还需要在毛发几何体内部追踪光线，而且对最终模型进行重要性采样也很困难。因此，本节介绍一种专用于毛发和毛皮的 BSDF，将这些底层散射过程封装为一个可以高效评估和采样的模型。</p>
+<p>人发和动物毛皮可以建模为粗糙的介电界面包围着带色素的半透明核心。界面处的反射率通常与波长无关，因此决定毛发颜色的是光在毛发内部吸收量随波长的变化。虽然可以组合使用 <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> 和第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章及第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章的体散射模型来模拟这些散射效应，但这样不仅计算开销很大，还需要在毛发几何体内部追踪光线，而且对最终模型进行重要性采样也很困难。因此，本节介绍一种专用于毛发和毛皮的 BSDF，将这些底层散射过程封装为一个可以高效评估和采样的模型。</p>
 <p>图&nbsp;<a href="#fig:hair-vs-coated-diffuse">9.39</a> 展示了毛发散射的视觉复杂性，并将其与使用常规 BRDF 模型和毛发几何体进行渲染的结果作比较。</p>
 <p></p>
 <span class="anchor" id="fig:hair-vs-coated-diffuse"></span><div class="card outerfigure"><div class="card-body figure"><p>
@@ -106,7 +106,7 @@ Jeri.renderViewer(document.getElementById('xa_Coated_diffuse31'), {
 <button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
 
 </p>
-<figcaption class="caption">图 9.39：毛发 BSDF 与涂层漫反射 BSDF 的比较。<span class="legend">(a)&nbsp;毛发几何模型，使用基于漫反射底层及其上方粗糙介电界面的 BSDF 渲染（第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:coated-bxdf-specializations">14.3.3</a> 节）。(b)&nbsp;使用本节的 <a href="#HairBxDF"><tt>HairBxDF</tt></a> 渲染的模型。由于 <a href="#HairBxDF"><tt>HairBxDF</tt></a> 基于准确的毛发微观几何模型，还模拟了光在毛发中的传输，因此呈现出更真实的外观。<em>（毛发几何由 Cem Yuksel 提供。）</em></span></figcaption><p>
+<figcaption class="caption">图 9.39：毛发 BSDF 与涂层漫反射 BSDF 的比较。<span class="legend">(a)&nbsp;毛发几何模型，使用基于漫反射底层及其上方粗糙介电界面的 BSDF 渲染（第&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:coated-bxdf-specializations">14.3.3</a> 节）。(b)&nbsp;使用本节的 <a href="#HairBxDF"><tt>HairBxDF</tt></a> 渲染的模型。由于 <a href="#HairBxDF"><tt>HairBxDF</tt></a> 基于准确的毛发微观几何模型，还模拟了光在毛发中的传输，因此呈现出更真实的外观。<em>（毛发几何由 Cem Yuksel 提供。）</em></span></figcaption><p>
 
 
 </p>
@@ -849,7 +849,7 @@ Jeri.renderViewer(document.getElementById('xa_Coated_diffuse31'), {
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D6FC" x="0" y="0"></use>
 </g>
-</svg> 倾斜（实际形成一系列嵌套圆锥；见图&nbsp;<a href="#fig:hair-scales">9.43</a>）。我们还将毛发内部视为只吸收光的均匀介质，不直接模拟毛发内部的散射。（第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章详细讨论参与介质中的光传输。）</p>
+</svg> 倾斜（实际形成一系列嵌套圆锥；见图&nbsp;<a href="#fig:hair-scales">9.43</a>）。我们还将毛发内部视为只吸收光的均匀介质，不直接模拟毛发内部的散射。（第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章和第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章详细讨论参与介质中的光传输。）</p>
 <p></p>
 <span class="anchor" id="fig:hair-scales"></span><div class="card outerfigure"><div class="card-body figure"><p>
 

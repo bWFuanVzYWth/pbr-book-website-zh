@@ -12,7 +12,9 @@ import filecmp
 import os
 import shutil
 
+from . import io
 from . import layout
+from . import postprocess
 
 ORIGINAL_FONT_STACK = (
     '* {\n  font-family: "Domine", "Palatino Linotype", "Book Antiqua",'
@@ -33,11 +35,9 @@ def write_stylesheet():
             "pbrstyle.css font stack changed upstream; update "
             "ORIGINAL_FONT_STACK/CJK_FONT_STACK in zhtrans/assets.py")
     css = css.replace(ORIGINAL_FONT_STACK, CJK_FONT_STACK)
-    os.makedirs(layout.DST, exist_ok=True)
-    with open(os.path.join(layout.DST, "pbrstyle.css"), "w",
-              encoding="utf-8", newline="\n") as f:
-        f.write(css)
-    return os.path.join(layout.DST, "pbrstyle.css")
+    path = os.path.join(layout.DST, "pbrstyle.css")
+    io.write_text(path, postprocess.rewrite_css_references(css))
+    return path
 
 
 def sync_localized_assets():
@@ -67,5 +67,6 @@ def sync_localized_assets():
 
 
 def ensure_assets():
+    changes = sync_localized_assets()
     write_stylesheet()
-    return sync_localized_assets()
+    return changes

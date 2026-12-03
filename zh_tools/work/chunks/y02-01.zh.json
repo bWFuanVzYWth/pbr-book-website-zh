@@ -1,0 +1,22 @@
+{
+  "volintegrators-u1": "<h2>14.2 体积散射积分器</h2>",
+  "volintegrators-u2": "<p>传输方程的零散射路径空间表达式允许在光传输问题中应用多种采样技术。本节定义了两个从相机出发、基于路径追踪的积分器。 </p>",
+  "volintegrators-u3": "<p>首先是 <tt>SimpleVolPathIntegrator</tt>，它采用简单的采样技术，因此实现简短且易于验证。调试更复杂的体积采样和积分算法时，该积分器尤其适合计算基准真值结果。 </p>",
+  "volintegrators-u4": "<p>接下来定义 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a>。这个积分器较为复杂，但在处理表面散射时与 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 类似，同时将先进的采样技术用于体积光传输。它是 <tt>pbrt</tt> 的默认积分器，也是第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a> 章波前积分器的模板。 </p>",
+  "volintegrators-u5": "<h3>14.2.1 简单体积积分器</h3>",
+  "volintegrators-u6": "<p><tt>SimpleVolPathIntegrator</tt> 实现了一个基本的体积路径追踪器，遵循第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:volumetric-path-tracing-deriv\">14.1.2</a> 节所述的采样方法。其 <tt>Li()</tt> 方法不到 100 行代码，且没有特别棘手之处。不过，简单性也带来若干限制。首先，与 <a href=\"../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator\"><tt>RandomWalkIntegrator</tt></a> 一样，它不执行显式光源采样，因此要求光线能够随机与场景中的光源相交。其次，它不处理表面散射。因此，如果将其用于包含 delta 分布光源或具有非零 BSDF 表面的场景，就会输出错误信息。（第&nbsp;<a href=\"#sec:volpath-improving-sampling\">14.2.2</a> 节讨论的 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 会解决这些缺陷。）尽管如此，该积分器仍能渲染复杂的体积效果；见图&nbsp;<a href=\"#fig:explosion-simplevolpath\">14.6</a>。 </p>",
+  "volintegrators-u7": "<figcaption class=\"caption\">图 14.6：使用 <a href=\"#SimpleVolPathIntegrator\"><tt>SimpleVolPathIntegrator</tt></a> 渲染的爆炸效果。<span class=\"legend\">每像素使用 256 个样本时，该积分器可以相当准确地渲染体积模型；但有些像素会出现方差尖峰（在体积下部尤其明显），这是由于积分器没有直接对场景光源采样而产生的误差。使用更复杂采样策略的 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 能将此场景的 MSE 降低 1,288 倍；第&nbsp;<a href=\"#sec:volpath-improving-sampling\">14.2.2</a> 节将对此进行讨论。<em>（场景由 Jim Price 提供。）</em> </span> </figcaption>",
+  "volintegrators-u8": "<p>该积分器唯一的参数是最大路径长度，它通过传入构造函数的值设置（此处未列出构造函数）。 </p>",
+  "volintegrators-u9": "<p><tt>Li()</tt> 方法的整体形式与 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 类似。 </p>",
+  "volintegrators-u10": "<p>一些熟悉的变量用于追踪路径状态，包括用于累积路径辐亮度估计值的 <tt>L</tt>。对于此积分器，追踪路径吞吐量权重的 <tt>beta</tt> 只是一个 <tt>Float</tt> 值，因为式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator\">14.19</a>) 中相函数值与采样 PDF 的比值之积是标量值。 </p>",
+  "volintegrators-u11": "<p>散射属性随波长变化的介质，会使蒙特卡洛估计量的采样和计算变得复杂。我们会等到讨论 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 时再处理这些问题。<tt>SimpleVolPathIntegrator</tt> 则通过终止除第一个波长样本以外的样本，只估计单个波长下的辐亮度。 </p>",
+  "volintegrators-u12": "<p>这里是该积分器实现中选择简单性而非效率的一个例子：我们也可以一直计算所有波长，直到遇到散射属性随光谱变化的情况；对于能够同时估计所有波长的场景，这样做可以降低方差。不过，这会使积分器的实现更加复杂。 </p>",
+  "volintegrators-u13": "<p>循环的第一步是查找光线与场景几何体的交点（如果有）。这会得到参数距离 {0}；对于当前光线，不应在此距离以外采样，因为交点要么表示介质发生转换，要么是遮挡更远处点的表面。 </p>",
+  "volintegrators-u14": "<p>此处声明的 <tt>scattered</tt> 和 <tt>terminated</tt> 变量，使传给 <tt>SampleT_maj()</tt> 的 lambda 函数可以在采样终止后报告路径状态。 </p>",
+  "volintegrators-u15": "<p>调用 <tt>SampleT_maj()</tt> 函数需要一个 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>。我们根据采样器提供的两个随机值为其生成种子，并通过哈希将 <tt>Float</tt> 转换为整数。 </p>",
+  "volintegrators-u16": "<p>随后，调用 <tt>SampleT_maj()</tt> 开始根据 {0} 生成样本。该方法接收的第一个均匀样本 <tt>u</tt> 由 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 生成；回想第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:sample-tmaj\">14.1.3</a> 节，之后的样本会使用传入的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 生成。同样，此处初始的 <tt>uMode</tt> 值也由 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 生成。它用于在第一个采样点处的三种散射事件类型中作选择。后续的 <tt>uMode</tt> 值也由 <tt>RNG</tt> 提供。 </p>",
+  "volintegrators-u17": "<p>此处不需要 <tt>SampleT_maj()</tt> 为最后一个分段返回的透射率，因此会忽略它。 </p>",
+  "volintegrators-u18": "<p>对于 <tt>SampleT_maj()</tt> 返回的每个样本，都必须确定它代表哪种散射事件。首先计算每种可能性的概率。由于我们指定了 {0} 为非负且满足 {1}，零散射概率可以用其余两种概率之和从 1 中减去得到。调用 <tt>std::max()</tt> 可确保将浮点舍入误差导致的微小负值截断为零。 </p>",
+  "volintegrators-u19": "<p>随后调用 <tt>SampleDiscrete()</tt>，根据指定概率从 {0} 的三个项中选出一项。 </p>",
+  "volintegrators-u20": "<p>如果选中吸收，路径就会终止。任何发射都会加入辐亮度估计值，并完成式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator\">14.19</a>) 的计算。因此，该代码片段将 <tt>terminated</tt> 设为路径已结束，并从 lambda 函数返回 <tt>false</tt>，以阻止沿光线继续生成样本。 </p>"
+}

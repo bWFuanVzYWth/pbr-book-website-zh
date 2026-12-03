@@ -1,0 +1,22 @@
+{
+  "volintegrators-u61": "<p>其中，{0} 是光谱样本的数量。光源采样的 MIS 权重形式相同，只需将分子中的 {1} 函数替换为 {2}。 </p>",
+  "volintegrators-u62": "<h3>14.2.3 改进的体积积分器{0} </h3>",
+  "volintegrators-u63": "<figcaption class=\"caption\">图 14.9：灯泡内部的体积发射。<span class=\"legend\">每个灯泡中的火焰都用参与介质建模，并由 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 渲染。<em>（场景由 Jim Price 提供。）</em> </span> </figcaption>",
+  "volintegrators-u64": "<figcaption class=\"caption\">图 14.10：液体中的体积散射。<span class=\"legend\">油漆混合水中的散射由参与介质建模，并由 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 渲染。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+  "volintegrators-u65": "<p><a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 汇集了所有这些思路，能够稳健地处理表面和体积光传输。图&nbsp;<a href=\"#fig:volumetric-lightbulbs\">14.9</a> 和图&nbsp;<a href=\"#fig:volumetric-paint-water\">14.10</a> 展示了使用该积分器渲染的图像，呈现了体积发射、色散介质以及参与介质中的多重散射所带来的复杂视觉效果。 </p>",
+  "volintegrators-u66": "<p>与目前见过的其他 <tt>Integrator</tt> 构造函数一样，<tt>VolPathIntegrator</tt> 构造函数不执行任何有意义的计算，只根据给定值初始化成员变量。这三个变量分别对应 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 中的同类变量。 </p>",
+  "volintegrators-u67": "<p>双样本 MIS 估计量（式&nbsp;(<a href=\"#eq:volpath-two-sample-mis-estimator\">14.24</a>）第一项的分母与 MIS 权重（式&nbsp;(<a href=\"#eq:unidir-light-spectral-mis-weight\">14.25</a>）分子中有共同因子 {0}。估计量第二项和 {2} 权重中也有对应的 {1} 因子。直接将它们约去似乎很方便；这样一来，积分器需要追踪的路径状态将包括 {3} 以及依赖波长的概率 {4} 和 {5}。这种做法在数学上有效，而且足以计算式&nbsp;(<a href=\"#eq:volpath-two-sample-mis-estimator\">14.24</a>），但有一个问题：相关量可能溢出或下溢，超出浮点数可表示的范围。 </p>",
+  "volintegrators-u68": "<p>要理解这一问题，考虑一个高度镜面化的表面——在 BSDF 峰值附近的方向上，BSDF 取值很大，但采样这些方向的 PDF 也很大。这不会给 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 带来问题，因为其 <tt>beta</tt> 变量追踪两者之比，最终接近&nbsp;1。不过，如果单独追踪 {0}，连续的镜面反弹就可能导致溢出。（路径上发生大量零散射事件也会造成类似问题。） </p>",
+  "volintegrators-u69": "<p>因此，<tt>VolPathIntegrator</tt> 会追踪采样路径的路径吞吐量权重 </p>",
+  "volintegrators-u70": "<p>该量的数值性质良好。直接追踪概率 {0} 和 {1} 也会使浮点数取值范围承受压力，因此改为追踪<em>重缩放路径概率</em> </p>",
+  "volintegrators-u71": "<p>其中，{0} 是采样当前路径的概率。对于以光源路径采样的阴影光线结束的路径，它等于光源路径概率 {1}；其他情况下则等于单向路径概率。（稍后在实现中，我们会利用这样一个事实：这两个概率在最后一个散射顶点之前相同，因此无论选择哪一个作为 {2}，都不会影响 {3} 和 {4} 的值。） </p>",
+  "volintegrators-u72": "<p>这些重缩放路径概率都可以在路径采样过程中轻松地增量更新。如果 {0}，就可以用以下方式求得类似式&nbsp;(<a href=\"#eq:unidir-light-spectral-mis-weight\">14.25</a>) 中的 MIS 权重： </p>",
+  "volintegrators-u73": "<p>当 {1} 时，{0} 的情形也类似。 </p>",
+  "volintegrators-u74": "<p>以下代码片段中的其余变量，作用与 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 中同名变量相同。 </p>",
+  "volintegrators-u75": "<p>每个光线分段对应的 <tt>while</tt> 循环与 <a href=\"#SimpleVolPathIntegrator\"><tt>SimpleVolPathIntegrator</tt></a> 中的循环类似：在对介质采样之前，积分器会追踪光线，找到最近表面交点处的 {0} 值（如果存在），以此确定光线与交点之间介质的采样范围。 </p>",
+  "volintegrators-u76": "<p>对介质采样的代码片段形式也类似：如果有光线交点，就用交点处的 {0} 设置 <tt>tMax</tt>，然后准备一个 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 再对介质采样。如果路径终止或在介质中发生真实散射，就不再对光线交点处的表面散射采样。 </p>",
+  "volintegrators-u77": "<p>给定介质中采样点 {0} 后，lambda 函数的任务是计算 {1} 源函数，处理式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:volpath-surf-vol-simple-estimator\">14.7</a>) 的第二种情形。 </p>",
+  "volintegrators-u78": "<p>与 <a href=\"#SimpleVolPathIntegrator\"><tt>SimpleVolPathIntegrator</tt></a> 有一点不同：这里会在介质中每个采样点处加入体积发射，而不仅在选中吸收事件时才加入。没有理由不这样做，因为发射信息已经包含在传给 lambda 函数的 <a href=\"../Volume_Scattering/Media.html#MediumProperties\"><tt>MediumProperties</tt></a> 中。 </p>",
+  "volintegrators-u79": "<p>下文有时使用记号 {0} 表示路径 {1} 追加顶点 {2} 后的结果。例如，{3}。于是，给出位置 {4} 处体积发射贡献的估计量为 </p>",
+  "volintegrators-u80": "<p><tt>beta</tt> 保存了 {0}，因此可通过以下方式增量计算 {1}： </p>"
+}

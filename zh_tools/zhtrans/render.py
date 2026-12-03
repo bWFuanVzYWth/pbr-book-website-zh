@@ -4,8 +4,7 @@
 `use_zh=False` must reproduce the English source exactly; the round-trip test
 asserts that, and it is the pipeline's primary safety net.
 """
-import os
-
+from . import io
 from . import layout
 from . import marking
 
@@ -42,9 +41,7 @@ def fill_strings(html, strings):
 
 def write_page(page, html):
     path = layout.dst_path(page)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+    io.write_text(path, html)
     return path
 
 

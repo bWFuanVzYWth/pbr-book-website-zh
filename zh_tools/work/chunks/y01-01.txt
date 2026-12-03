@@ -1,0 +1,117 @@
+== Page: Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html
+== Chunk y01-01: 20 units, ~942 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transfer-u1] <h2>14.1 The Equation of Transfer</h2>
+
+[transfer-u2] <p>The equation of transfer is the fundamental equation that governs the behavior of light in a medium that absorbs, emits, and scatters radiation. It accounts for all the volume scattering processes described in Chapter&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a>&mdash;absorption, emission, in scattering, and out scattering&mdash;to give an equation that describes the equilibrium distribution of radiance. The light transport equation is in fact a special case of it, simplified by the lack of participating media and specialized for scattering from surfaces. (We will equivalently refer to the equation of transfer as the <em>volumetric light transport equation</em>.) </p>
+
+[transfer-u3] <p>In its most basic form, the equation of transfer is an integro-differential equation that describes how the radiance along a beam changes at a point in space. It can be derived by subtracting the effects of the scattering processes that reduce energy along a beam (absorption and out scattering) from the processes that increase energy along it (emission and in scattering). </p>
+
+[transfer-u4] <p>To start, recall the source function {0} from Section&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#sec:in-scattering">11.1.4</a>: it gives the change in radiance at a point {1} in a direction {2} due to emission and in-scattered light from other points in the medium: </p>
+      {0}: math: upper L Subscript s
+      {1}: math:  p Subscript
+      {2}: math: omega Subscript
+
+[transfer-u5] <p> The source function accounts for all the processes that add radiance to a ray. </p>
+
+[transfer-u6] <p>The attenuation coefficient, {0}, accounts for all processes that reduce radiance at a point: absorption and out scattering. The differential equation that describes its effect, Equation&nbsp;(<a href="../Volume_Scattering/Transmittance.html#eq:volume-attenuation-differential">11.4</a>), is </p>
+      {0}: math: sigma Subscript t Baseline ( p Subscript Baseline , omega Subscript Baseline )
+
+[transfer-u7] <p> The overall differential change in radiance at a point {0} along a ray is found by adding these two effects together to get the integro-differential form of the equation of transfer:{1} </p>
+      {0}: math:  p prime equals p Subscript Baseline plus t omega Subscript
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[transfer-u8] <p> (The {0} modulation of the source function accounts for the medium&rsquo;s density at the point.) </p>
+      {0}: math: sigma Subscript t
+
+[transfer-u9] <p>With suitable boundary conditions, this equation can be transformed to a pure integral equation that describes the effect of participating media from the infinite number of points along a ray. For example, if we assume that there are no surfaces in the scene so that the rays are never blocked and have an infinite length, the integral equation of transfer is </p>
+
+[transfer-u10] <p> (See Figure&nbsp;<a href="#fig:eot-infinite">14.1</a>.) The meaning of this equation is reasonably intuitive: it just says that the radiance arriving at a point from a given direction is determined by accumulating the radiance added at all points along the ray. The amount of added radiance at each point along the ray that reaches the ray&rsquo;s origin is reduced by the beam transmittance to the point. </p>
+
+[transfer-u11] <figcaption class="caption">Figure 14.1: <span class="legend"> The equation of transfer gives the incident radiance at point {0} accounting for the effect of participating media. At each point {1} along the ray, the source function {2} gives the differential radiance added at the point due to scattering and emission. This radiance is then attenuated by the beam transmittance {3} from the point {4} to the ray&rsquo;s origin.</span> </figcaption>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega Subscript Baseline )
+      {1}: math:  p prime
+      {2}: math: upper L Subscript s Superscript Baseline ( p prime , minus omega Subscript Baseline )
+      {3}: math: upper T Subscript r Baseline ( p prime right-arrow p Subscript Baseline )
+      {4}: math:  p prime
+
+[transfer-u12] <p>More generally, if there are reflecting or emitting surfaces in the scene, rays do not necessarily have infinite length and the first surface that a ray hits affects its radiance, adding outgoing radiance from the surface at the point and preventing radiance from points along the ray beyond the intersection point from contributing to radiance at the ray&rsquo;s origin. If a ray ({0}, {1}) intersects a surface at some point {2} at a parametric distance {3} along the ray, then the integral equation of transfer&nbsp;is </p>
+      {0}: math:  p Subscript
+      {1}: math: omega Subscript
+      {2}: math:  p Subscript s
+      {3}: math: t
+
+[transfer-u13] <p> where {0} are points along the ray (Figure&nbsp;<a href="#fig:eot-finite">14.2</a>). </p>
+      {0}: math:  p prime equals p Subscript Baseline plus t prime omega Subscript
+
+[transfer-u14] <figcaption class="caption">Figure 14.2: <span class="legend"> For a finite ray that intersects a surface, the incident radiance, {0}, is equal to the outgoing radiance from the surface, {1}, times the beam transmittance to the surface plus the added radiance from all points along the ray from {2} to&nbsp;{3}.</span> </figcaption>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega Subscript Baseline )
+      {1}: math: upper L Subscript o Superscript Baseline ( p Subscript s Baseline , minus omega Subscript
+      {2}: math:  p Subscript
+      {3}: math:  p Subscript s
+
+[transfer-u15] <p>This equation describes the two effects that contribute to radiance along the ray. First, reflected radiance back along the ray from the surface is given by the {0} term, which gives the emitted and reflected radiance from the surface. This radiance may be attenuated by the participating media; the beam transmittance from the ray origin to the point {1} accounts for this. The second term accounts for the added radiance along the ray due to volumetric scattering and emission up to the point where the ray intersects the surface; points beyond that one do not affect the radiance along the ray. </p>
+      {0}: math: upper L Subscript o
+      {1}: math:  p Subscript s
+
+[transfer-u16] <h3>14.1.1 Null-Scattering Extension</h3>
+
+[transfer-u17] <p>In Section&nbsp;<a href="../Volume_Scattering/Transmittance.html#sec:null-scattering">11.2.1</a> we saw the value of null scattering, which made it possible to sample from a modified transmittance equation and to compute unbiased estimates of the transmittance between two points using algorithms like delta tracking and ratio tracking. Null scattering can be applied in a similar way to the equation of transfer, giving similar benefits. </p>
+
+[transfer-u18] <p>In order to simplify notation in the following, we will assume that the various scattering coefficients {0} do not vary as a function of direction. As before, we will also assume that the null-scattering coefficient {1} is nonnegative and has been set to homogenize the medium&rsquo;s density to a fixed majorant {2}. Neither of these simplifications affect the course of the following derivations; both generalizations could be easily reintroduced. </p>
+      {0}: math: sigma
+      {1}: math: sigma Subscript n
+      {2}: math: sigma Subscript m a j Baseline equals sigma Subscript n Baseline plus sigma Subscript t
+
+[transfer-u19] <p>A null-scattering generalization of the equation of transfer can be found using the relationship {0} from Equation&nbsp;(<a href="../Volume_Scattering/Transmittance.html#eq:sigman-from-sigmamaj">11.11</a>). If that substitution is made in the integro-differential equation of transfer, Equation&nbsp;(<a href="#eq:eot-differential">14.1</a>), and the boundary condition of a surface at distance {1} along the ray is applied, then the result can be transformed into the pure integral equation </p>
+      {0}: math: sigma Subscript t Baseline equals sigma Subscript m a j Baseline minus sigma Subscript n
+      {1}: math: t
+
+[transfer-u20] <p> where {0}, as before, and we have introduced {1} to denote the <em>majorant transmittance</em> that accounts for both regular attenuation and null scattering. Using the same convention as before that {2} is the distance between points {3} and {4}, it is </p>
+      {0}: math:  p prime equals p Subscript Baseline plus t prime omega Subscript
+      {1}: math: upper T Subscript m a j
+      {2}: math: d equals double-vertical-bar p Subscript Baseline minus p prime double-vertical-bar
+      {3}: math:  p Subscript
+      {4}: math:  p prime

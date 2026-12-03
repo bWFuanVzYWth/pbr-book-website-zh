@@ -117,7 +117,7 @@
 
 
 </p>
-<p>所有这些过程都可能随光的波长而表现不同。波长相关的发射可以用与表面发光体相同的方式处理；而波长相关的吸收和散射则需要对蒙特卡洛估计量作特殊处理。本章暂且略过这些细节，留到第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a> 节讨论。</p>
+<p>所有这些过程都可能随光的波长而表现不同。波长相关的发射可以用与表面发光体相同的方式处理；而波长相关的吸收和散射则需要对蒙特卡洛估计量作特殊处理。本章暂且略过这些细节，留到第&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a> 节讨论。</p>
 <p>从物理角度看，这些过程都是离散发生的：光子要么被某个粒子吸收，要么没有被吸收。尽管如此，我们仍会将它们都建模为连续过程，采用与 <tt>pbrt</tt> 中使用辐射度量学建模光时相同的假设（第&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry">4.1</a> 节）。不过，在应用蒙特卡洛方法求解描述这些过程的积分时，我们最终会考虑它们在场景中特定位置的影响，并将这些位置称为<em>散射事件</em>。请注意，“散射事件”这个说法并不十分准确，因为此处也可能发生吸收。</p>
 <p>本章所有模型都假设粒子的位置互不相关；换言之，虽然粒子密度可能随空间变化，但它们的位置彼此独立。（结合第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-spectral-analysis">8.1.6</a> 节介绍的噪声颜色来看，这相当于假设粒子位置服从白噪声分布。）许多类型的物理介质并不满足这一假设；例如，两个粒子不可能处于空间中的同一点，因此真正的白噪声分布并不存在。关于放宽这一假设的近期研究，请参阅本章末尾的“延伸阅读”。</p>
 <p>
@@ -183,7 +183,7 @@ Jeri.renderViewer(document.getElementById('cloud-absorb-2.png40'), { image: '/4e
  <use xlink:href="#E1-LATINMODERNNORMAL-1D70E" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-61" x="808" y="-213"></use>
 </g>
-</svg> 描述，它表示光在介质中每传播单位距离被吸收的概率密度。（请注意，介质吸收系数不同于第&nbsp;<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#sec:complex-ior">9.3.6</a> 节介绍的、用于指定导体折射率的吸收系数。）它通常随光谱变化，不过本章暂不讨论这一细节的影响，并将在第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a> 节再作讨论。其单位是距离的倒数（<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.269ex" height="2.509ex" style="vertical-align: -0.338ex;" viewBox="0 -934.9 1837.9 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 描述，它表示光在介质中每传播单位距离被吸收的概率密度。（请注意，介质吸收系数不同于第&nbsp;<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#sec:complex-ior">9.3.6</a> 节介绍的、用于指定导体折射率的吸收系数。）它通常随光谱变化，不过本章暂不讨论这一细节的影响，并将在第&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a> 节再作讨论。其单位是距离的倒数（<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.269ex" height="2.509ex" style="vertical-align: -0.338ex;" viewBox="0 -934.9 1837.9 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">normal m Superscript negative 1</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-6D" d="M813 0l-112 3l-113 -3v31c67 0 78 0 78 45v233c0 57 -11 111 -74 111c-64 0 -135 -56 -135 -160v-184c0 -45 11 -45 78 -45v-31l-112 3l-113 -3v31c67 0 78 0 78 45v233c0 57 -11 111 -74 111c-64 0 -135 -56 -135 -160v-184c0 -45 11 -45 78 -45v-31l-112 3l-113 -3v31 c67 0 78 0 78 45v268c0 49 -8 56 -78 56v31l141 11v-105c28 62 75 105 148 105c45 0 119 -11 133 -98c17 38 61 98 145 98c58 0 91 -20 105 -37c31 -36 31 -67 31 -153v-191c1 -30 26 -30 78 -30v-31Z"></path>

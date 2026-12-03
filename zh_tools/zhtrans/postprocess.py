@@ -68,13 +68,13 @@ def exists_in_dst(rel_path):
     return os.path.exists(os.path.join(layout.DST, rel_path.replace("/", os.sep)))
 
 
-def _fallback(url, base):
+def _fallback(url, base, available):
     """Return the /4ed/… form of `url`, or None if 4ed-zh already has it."""
     target, _, frag = url.partition("#")
     if not target:
         return None
     resolved = posixpath.normpath(posixpath.join(base, target)) if base else target
-    if exists_in_dst(resolved):
+    if available(resolved):
         return None
     return "/4ed/%s%s" % (resolved, ("#" + frag) if frag else "")
 
@@ -93,10 +93,14 @@ def _fix_anchor(url, page, base):
     return target + sep + fixed
 
 
-def rewrite_references(html, page):
+def rewrite_references(html, page, planned_pages=()):
     """Point every reference 4ed-zh lacks at the English original."""
     base = posixpath.dirname(page)
     corrections = SOURCE_LINK_FIXES.get(page, {})
+
+    def available(target):
+        path = target.split("?", 1)[0]
+        return path in planned_pages or exists_in_dst(path)
 
     def link_repl(m):
         attr, url = m.group(1), m.group(2)
@@ -109,20 +113,20 @@ def rewrite_references(html, page):
         if url.startswith("/"):
             if url.startswith("/4ed/"):
                 tail = url[len("/4ed/"):]
-                if exists_in_dst(tail.split("#")[0].split("?")[0]):
+                if available(tail.split("#", 1)[0]):
                     return '%s="/4ed-zh/%s"' % (attr, tail)
             return '%s="%s"' % (attr, url)
-        fallback = _fallback(url, base)
+        fallback = _fallback(url, base, available)
         return '%s="%s"' % (attr, fallback if fallback is not None else url)
 
     def style_repl(m):
-        fallback = _fallback(m.group(2), base)
+        fallback = _fallback(m.group(2), base, available)
         if fallback is None:
             return m.group(0)
         return "url(%s%s%s)" % (m.group(1), fallback, m.group(1))
 
     def jeri_repl(m):
-        fallback = _fallback(m.group(1), base)
+        fallback = _fallback(m.group(1), base, available)
         if fallback is None:
             return m.group(0)
         return "image: '%s'" % fallback
@@ -154,11 +158,11 @@ def add_language_link(html, page):
     return html
 
 
-def postprocess_page(html, page):
+def postprocess_page(html, page, planned_pages=()):
     html = html.replace(CSS_HREF_FROM, CSS_HREF_TO)
     html = html.replace(LANG_FROM, LANG_TO, 1)
     html = add_language_link(html, page)
-    html = rewrite_references(html, page)
+    html = rewrite_references(html, page, planned_pages)
     # the language link always points at the English original, never at a
     # same-page reference the rewrite above might have redirected
     return re.sub(r'href="/4ed-zh/([^"]+)" title="Read this page in English"',

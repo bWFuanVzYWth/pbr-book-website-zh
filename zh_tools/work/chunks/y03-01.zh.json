@@ -1,0 +1,22 @@
+{
+  "layered-u1": "<h2>14.3 分层材质的散射</h2>",
+  "layered-u2": "<p>传输方程不仅可以描述云或烟雾等较大尺度体积介质中的散射，也可以用于模拟小得多尺度上的散射。<tt>LayeredBxDF</tt>将它应用于这一任务，实现了一种反射模型：模型包含两个界面，每个界面都由具有独立 BSDF 的表面表示，二者之间则有一层介质。可以用蒙特卡洛方法估计描述整体散射行为的积分，这与光传输算法中的做法类似。实际上，这种方法推广了第&nbsp;<a href=\"../Reflection_Models/Dielectric_BSDF.html#sec:thin-dielectric-bxdf\">9.5.1</a>节中<a href=\"../Reflection_Models/Dielectric_BSDF.html#ThinDielectricBxDF\"><tt>ThinDielectricBxDF</tt></a>对一对完全光滑电介质界面的整体散射求和所采用的技术。 </p>",
+  "layered-u3": "<p>将表面反射率建模为多层组合，可以描述第&nbsp;<a href=\"../Reflection_Models.html#chap:reflection-models\">9</a>章介绍的 BSDF 难以良好模拟的多种表面。例如，汽车漆通常在表面涂有光滑、具有反射性的“清漆”层；油漆的整体外观由该层界面的光散射与油漆自身的光散射共同决定。（见图&nbsp;<a href=\"#fig:scattering-layered-surfaces\">14.11</a>。）失去光泽的金属可以用底层金属 BRDF 和其上的薄散射介质来模拟；表面的整体外观同样取决于多种光散射路径的综合结果。 </p>",
+  "layered-u4": "<figcaption class=\"caption\">图 14.11：分层表面的散射。<span class=\"legend\">表面反射可以建模为一系列层：介质之间的每个界面都由一个 BSDF 表示，而层间介质本身还可能吸收和散射光。求解传输方程，即可确定这种构造产生的整体散射。</span> </figcaption>",
+  "layered-u5": "<p>对于一般的分层介质，光可能从不同于入射点的位置离开表面。<tt>LayeredBxDF</tt>不模拟这一效应，而是假设光在表面的同一点入射和出射。（作为一个<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>，它本来也无法表示其他类型的散射。）如果两个界面之间的距离较小，这种近似是合理的。此近似使我们能够使用简化的一维传输方程。推导出这一形式后，我们将展示如何用它对这类 BSDF 进行求值和采样。 </p>",
+  "layered-u6": "<h3>14.3.1 一维传输方程</h3>",
+  "layered-u7": "<p>考虑<em>平面平行</em>的三维散射介质：其散射属性在各平面内均匀，只随深度变化；入射照明也不随介质平面边界上的位置变化。此时，描述散射的方程可以写成关于深度的一维函数（见图&nbsp;<a href=\"#fig:1d-eot-setting\">14.12</a>）。 </p>",
+  "layered-u8": "<figcaption class=\"caption\">图 14.12：一维传输方程的适用情形。<span class=\"legend\">如果介质属性只沿一个维度变化，且入射照明在边界上均匀，那么平衡辐亮度分布只随深度{0}和方向{1}变化，因此可以使用一维特化的传输方程。</span> </figcaption>",
+  "layered-u9": "<p>在这种情形下，将各个量表示为深度{0}的函数，比表示为沿光线的距离{1}的函数更方便。例如，若消光系数为{2}，那么方向为{5}的光线在深度{3}与{4}之间的透射率为 </p>",
+  "layered-u10": "<p>见图&nbsp;<a href=\"#fig:transmittance-1d\">14.13</a>。该定义利用了这样的事实：方向为{0}的光线传播距离{1}时，{2}的变化量为{3}。 </p>",
+  "layered-u11": "<figcaption class=\"caption\">图 14.13：一维透射率。<span class=\"legend\">两个深度{0}之间的距离等于它们的{1}距离除以光线与{2}轴夹角{3}的余弦。由此即可求得透射率。</span> </figcaption>",
+  "layered-u12": "<p>对于均匀介质， </p>",
+  "layered-u13": "<p>同样可以推导出一维传输方程。它表明，介质内部深度为{0}的点沿方向{1}的入射辐亮度为 </p>",
+  "layered-u14": "<p>其中，{0}是从{1}沿方向{2}的光线与介质界面相交处的深度。（见图&nbsp;<a href=\"#fig:1d-eot-specialization\">14.14</a>。）在边界处，对于指向介质内部的方向{3}，入射辐亮度函数由式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)给出；对于指向介质外部的方向，则通过对场景照明积分求得入射辐亮度。 </p>",
+  "layered-u15": "<figcaption class=\"caption\">图 14.14：<span class=\"legend\">式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)的一维特化形式，将深度{1}处的入射辐亮度{0}表示为两部分之和：沿光线可见的界面发出的辐亮度{2}经过衰减后的值，以及经透射率调制后在{4}上积分的源函数{3}。</span> </figcaption>",
+  "layered-u16": "<p>介质边界处界面的散射，等于入射辐亮度经过边界 BSDF 调制后的结果， </p>",
+  "layered-u17": "<p>若进一步假设不存在体积发射（这也是<a href=\"#LayeredBxDF\"><tt>LayeredBxDF</tt></a>采用的假设），式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)中的源函数就会简化为 </p>",
+  "layered-u18": "<p><a href=\"#LayeredBxDF\"><tt>LayeredBxDF</tt></a>还假设介质中的{0}对所有波长都为常数，因此无需使用零散射来采样介质中的距离。若有需要，可以轻松将零散射纳入一维简化的传输方程，但这里不作处理。出于类似原因，这里也不推导其路径积分形式的一维版本；不过，对第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:pathspace-generalized\">14.1.4</a>节所用方法作适当简化后，也可以得到该形式。更多细节见“延伸阅读”一节。 </p>",
+  "layered-u19": "<h3>14.3.2 分层 BxDF</h3>",
+  "layered-u20": "<p>传输方程描述辐亮度的平衡分布，而我们在此关注的是对分层介质所有散射进行整体表示的 BSDF，如何求值和采样。幸运的是，这两者可以建立联系。若要对一对方向{0}和{1}求取 BSDF，可以将来自虚拟光源、方向为{2}的入射辐亮度函数定义为 </p>"
+}

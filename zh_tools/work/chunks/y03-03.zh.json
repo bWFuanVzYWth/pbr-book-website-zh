@@ -1,0 +1,22 @@
+{
+  "layered-u41": "<p>还需要确定沿方向{0}离开的是哪个界面。这取决于{1}进入哪个界面，以及{2}与{3}是否位于同一半球。这里有个不寻常的情形，适合使用<span style=\"font-variant: small-caps;\">异或</span>运算符。此过程中，方法还会记录{4}不会从哪个界面离开。当通过层和介质采样随机路径时，实现总会选择该界面上的反射，而不选透射；若选择透射，路径就会终止，无法沿{5}方向散射出去。同样的逻辑也用于确定光线路径离开表面时的{6}深度。 </p>",
+  "layered-u42": "<p>若两个方向位于表面的同一侧，则 BSDF 值的一部分来自入射界面处的反射。可以直接调用该界面 BSDF 的<tt>f()</tt>方法求得此部分。由于此方法最终返回的值会除以<tt>nSamples</tt>，因此结果必须乘以用于估计 BSDF 的总样本数。 </p>",
+  "layered-u43": "<p><tt>pbrt</tt>的<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>接口没有在<tt>f()</tt>方法参数中包含均匀样本值；系统中的其他<tt>BxDF</tt>都不需要这些值。无论如何，求值分层 BSDF 的采样操作都需要数量不受限的均匀随机数。因此，<tt>f()</tt>会初始化一个<tt>RNG</tt>，并定义一个便捷的 lambda 函数来返回均匀随机样本值。这也意味着这里无法利用分布良好的点集进行采样；章末习题会再次讨论这个问题。 </p>",
+  "layered-u44": "<p><tt>RNG</tt>的种子经过仔细设置：对于不同方向调用<tt>f()</tt>时，必须使用不同种子，以避免像素内的多个样本之间或相邻像素之间的<tt>RNG</tt>相关性造成误差。同时，我们还希望样本是确定性的，即使用相同两个方向调用<tt>f()</tt>时，总是得到同一组随机样本。这种可复现性对调试很重要，因为这样程序在多次运行中都会稳定地重现错误。将传入的两个方向与系统级种子一起进行哈希，就能满足这些要求。 </p>",
+  "layered-u45": "<p>为了求出界面沿方向{0}射出的辐亮度，需要对界面处带余弦权重的 BTDF 与介质内部的入射辐亮度之积进行积分， </p>",
+  "layered-u46": "<p>其中，{0}是介质内部的半球（见图&nbsp;<a href=\"#fig:layered-layer-scatter-contrib\">14.19</a>）。实现采用标准蒙特卡洛估计量：从 BTDF 中采样方向{1}，然后估计{2}。 </p>",
+  "layered-u47": "<figcaption class=\"caption\">图 14.19：<span class=\"legend\">界面层之间发生散射的光所产生的影响，可以通过对入射界面处带余弦权重的 BTDF 与介质内部入射辐亮度之积进行积分求得，见式&nbsp;(<a href=\"#eq:layered-top-btdf-integrate\">14.35</a>)。</span> </figcaption>",
+  "layered-u48": "<p>采样方向{0}时，可以指定<tt>Sample_f()</tt>仅对透射进行采样，这一点很有用。 </p>",
+  "layered-u49": "<p>现在要对一维传输方程式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)进行蒙特卡洛估计。不过，在讨论采样方式之前，我们先看一下虚拟光源照明计算的细节。在路径的每个顶点处，我们都要计算由该光源产生的入射照明。如图&nbsp;<a href=\"#fig:layered-virtual-light-contribution\">14.20</a>所示，光源的贡献包含三个因子：沿方向{0}的相函数值或界面 BSDF 值、顶点与出射界面之间的透射率，以及界面针对从{1}到{2}方向的 BTDF 值。 </p>",
+  "layered-u50": "<figcaption class=\"caption\">图 14.20：虚拟光源的照明贡献。<span class=\"legend\">在路径顶点处，虚拟光源的贡献等于以下各项的乘积：表示路径此前散射影响的路径吞吐量权重{0}、顶点处的散射、到出射界面的透射率{1}，以及界面处 BTDF 的作用。</span> </figcaption>",
+  "layered-u51": "<p>这三个因子都可以用于采样；与前文类似，其中有时某个因子会比其他因子有效得多。<tt>LayeredBxDF</tt>实现使用了其中两个：对当前路径顶点处的相函数或 BRDF（视情况而定）采样，以及对出射界面处的 BTDF 采样；随后使用 MIS 对结果加权。 </p>",
+  "layered-u52": "<p>方向{0}是固定的，因此没必要在每个路径顶点处反复对出射界面 BTDF 采样。所以下面的代码片段只采样一次，并保留生成的<tt>BSDFSample</tt>。注意，调用<tt>Sample_f()</tt>时会对<tt>TransportMode</tt>参数值<tt>mode</tt>取反；这是为了反映相对于按{1}采样而言，此采样操作沿反向路径进行。这个细节很重要，这样底层<a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>才能正确处理非对称散射；见第&nbsp;<a href=\"../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric\">9.5.2</a>节。 </p>",
+  "layered-u53": "<p>接下来进行传输方程的随机游走估计时，实现会维护当前路径吞吐量权重<tt>beta</tt>、上一次散射事件的深度<tt>z</tt>以及光线方向<tt>w</tt>。 </p>",
+  "layered-u54": "<p>现在可以进入路径上散射事件内层循环的主体。进行俄罗斯轮盘测试后，沿光线采样一段距离，以确定下一个路径顶点是在介质内部，还是在光线相交的某个界面处。 </p>",
+  "layered-u55": "<p>当路径吞吐量权重较低时，考虑终止路径是合理的；不过，这里的终止概率比<a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a>和<a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a>中的设定更保守。这是因为这里每次反弹的开销相对较小，因此多做一些计算以提高估计精度是值得的。 </p>",
+  "layered-u56": "<p>介质中没有散射的常见情况会单独处理，因为它比需要考虑体积散射的情况简单得多。 </p>",
+  "layered-u57": "<p>如果介质中没有散射，只需计算式&nbsp;(<a href=\"#eq:eot-1d\">14.31</a>)的第一项。路径顶点会在两个界面之间交替出现。此处用介质中光线线段的透射率乘以<tt>beta</tt>；{0}因子则通过估计式&nbsp;(<a href=\"#eq:boundary-scattering-1d\">14.32</a>)求得，稍后会介绍其处理方式。 </p>",
+  "layered-u58": "<p>若介质中存在散射，我们只对一维传输方程的两项之一采样：要么在介质内部采样，要么在另一界面处散射。深度变化量{0}可以直接根据一维光束透射率式&nbsp;(<a href=\"#eq:beamtrans-1d-homogeneous\">14.30</a>)精确采样。由于{1}，概率密度为 </p>",
+  "layered-u59": "<p>根据光线方向，从当前深度{2}加上或减去{1}，即可得到深度{0}。若{3}位于介质内部，就选择介质散射；否则选择表面散射。（这种采样方案类似于<a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a>在介质散射与表面散射之间的选择方式。）对于界面散射，<tt>Clamp()</tt>调用实际上会强制使{4}位于光线接下来相交的两个界面之一。 </p>",
+  "layered-u60": "<p>如果{0}位于介质内部，则估计量为 </p>"
+}

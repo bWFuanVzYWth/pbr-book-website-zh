@@ -1,0 +1,22 @@
+{
+  "volintegrators-u41": "<p>然而，如果根据单个波长选择一种相互作用类型，并对所有波长计算修正后的路径贡献函数 {0}，其他波长处就可能出现任意大的方差。原因如下：注意式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-wip2\">14.18</a>) 中所有来自 {2} 因子的 {1} 因子如何相消，从而得到 delta 追踪估计量（式&nbsp;(<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#eq:delta-tracking-path-estimator\">14.19</a>)）。对于光谱情形，例如，若根据波长 {3} 的散射系数 {4} 选择真实散射，而波长 {5} 的散射系数为 {6}，那么波长 {7} 对应的最终估计量会包含因子 {8}，该因子可能任意大。 </p>",
+  "volintegrators-u42": "<p>尽管 <a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#SampleT_maj\"><tt>SampleT_maj()</tt></a> 仍然根据单个波长的上界透射率进行采样，但这一事实暗示该问题有解决办法。答案依然是多重重要性采样。这里我们使用的是单一采样技术，而非对多种技术进行 MIS 加权，因此采用式&nbsp;(<a href=\"../Monte_Carlo_Integration/Improving_Efficiency.html#eq:mis-single-sample-estimator\">2.16</a>) 中的单样本 MIS 估计量，应用于此处得到 </p>",
+  "volintegrators-u43": "<p>其中，{0} 是根据波长 {1} 进行采样的离散概率。此处，该概率在 {2} 个波长处均匀分布，{3} 为光谱样本的数量。 </p>",
+  "volintegrators-u44": "<p>单样本 MIS 中，平衡启发式是最优选择。它给出 MIS 权重 </p>",
+  "volintegrators-u45": "<p>由此得到估计量 </p>",
+  "volintegrators-u46": "<p>图&nbsp;<a href=\"#fig:volumetric-chromatic\">14.7</a> 给出了一个示例，展示了 MIS 对色散介质的益处。 </p>",
+  "volintegrators-u47": "<figcaption class=\"caption\">图 14.7：色散体积介质。<span class=\"legend\">(a)&nbsp;不使用光谱 MIS 渲染时，方差很高。(b)&nbsp;使用 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 中实现的光谱 MIS 后，结果好得多。此场景的 MSE 降低了 149 倍。<em>（场景由 Jim Price 提供。）</em> </span> </figcaption>",
+  "volintegrators-u48": "<h4>直接光照</h4>",
+  "volintegrators-u49": "<p>多重重要性采样也是 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 对直接照明采样的核心。与 <a href=\"../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator\"><tt>PathIntegrator</tt></a> 一样，我们希望结合光源采样和 BSDF 或相函数采样，找到携带光的路径，并使用 MIS 对每种采样技术的贡献加权。不过，与没有体积散射的情形相比，这会更加复杂：不仅最后一个路径顶点处使用的采样分布不同（如前所述），<a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 还使用比率追踪来估计阴影光线上的透射率。这与对光线路径采样时采用的 delta 追踪距离采样技术不同，因此会产生不同的路径 PDF。 </p>",
+  "volintegrators-u50": "<p>下文将 <a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 使用的两种路径采样技术称为<em>单向路径采样</em>和<em>光源路径采样</em>，相应的路径 PDF 记为 {0} 和 {1}。第一种对应第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral\">14.1.5</a> 节的采样方法：使用 delta 追踪寻找真实散射顶点，并在每个顶点处通过相函数或 BSDF 采样新方向。光源路径采样在到达光源顶点之前的最后一个真实散射顶点处遵循相同方法；在该顶点处，由光源选择方向，再使用比率追踪计算最后一段路径的透射率。（见图&nbsp;<a href=\"#fig:volpath-directlighting-mis-context\">14.8</a>。）对于给定路径 {2}，两种方法在顶点 {4} 之前具有相同的路径吞吐量权重 {3}，也具有相同的路径 PDF {5}。{6} </p>",
+  "volintegrators-u51": "<figcaption class=\"caption\">图 14.8：<span class=\"legend\">直接光照计算中，在每个路径顶点处都会对光源上的一点进行采样，并追踪阴影光线（虚线）。<a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 使用比率追踪计算沿该光线的透射率，即累积沿途采样点（空心圆）处 {0} 的乘积。计算 MIS 权重时，不仅必须能够求得最后一个路径顶点处相应方向的采样 PDF，还必须能够计算使用 delta 追踪生成这些样本的概率，因为单向路径采样会以这种方式对路径进行采样。</span> </figcaption>",
+  "volintegrators-u52": "<p>对于单向路径采样的完整 PDF，在最后一个散射顶点处，概率等于散射概率 {0} 乘以新方向 {1} 的方向概率；该概率由 BSDF 或相函数使用的采样策略给出。随后，路径若要在顶点 {2} 处遇到发射体，必须只在 {3} 与 {4} 之间采样到零散射顶点；吸收事件或真实散射顶点都会阻止路径到达 {5}。 </p>",
+  "volintegrators-u53": "<p>利用第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#sec:evaluating-volumetric-path-integral\">14.1.5</a> 节的结果，可以求出点 {0} 与 {1} 之间、包含 {2} 个中间零散射顶点（按 {3} 编号）时的路径 PDF，它等于以下各项的乘积： </p>",
+  "volintegrators-u54": "<p>对所有零散射顶点的这些因子求积。{0} 因子相消后，零散射路径概率为 </p>",
+  "volintegrators-u55": "<p>于是，单向路径的完整概率为 </p>",
+  "volintegrators-u56": "<p>对于光源采样，同样有在 {1} 处发生散射的离散概率 {0}；但该顶点处的方向 PDF 由光源的采样分布决定，记为 {2}。唯一缺少的部分是最后一段（阴影光线）的 PDF，此处使用比率追踪。此时，样本根据上界透射率生成，因此在点 {3} 和 {4} 之间采样一条包含 {5} 个中间顶点的路径，其 PDF 为 </p>",
+  "volintegrators-u57": "<p>于是，光源采样路径的完整 PDF 为 </p>",
+  "volintegrators-u58": "<p><a href=\"#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 根据第一个波长 {0} 对这两种路径采样，但会在所有波长处计算这些 PDF，以便跨波长执行 MIS。给定一条使用单向路径采样得到的路径 {1}，以及随后使用光源路径采样得到的路径 {2}，双样本 MIS 估计量为 </p>",
+  "volintegrators-u59": "<p>注意，由于对于所有 {0}，两种路径共享相同顶点，因此两种 {1} 因子不仅有共同因子，{2} 与 {3} 也有共同因子；这一点可由式&nbsp;(<a href=\"#eq:volpath-unidir-path-probability\">14.21</a>) 和式&nbsp;(<a href=\"#eq:volpath-light-path-probability\">14.23</a>) 得出。 </p>",
+  "volintegrators-u60": "<p>此处 MIS 权重不仅可以考虑单向路径采样与光源路径采样之间的差异，还可以考虑每种采样策略在各波长处概率的不同。例如，使用平衡启发式时，单向采样策略的 MIS 权重可写为 </p>"
+}

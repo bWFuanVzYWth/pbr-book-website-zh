@@ -138,12 +138,16 @@ SECTION_TITLES = {
     "Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html": "13.4 改进的路径追踪器",
     "Light_Transport_I_Surface_Reflection/Further_Reading.html": "延伸阅读",
     "Light_Transport_I_Surface_Reflection/Exercises.html": "习题",
+    "Light_Transport_II_Volume_Rendering.html": "14 光传输 II：体积渲染",
+    "Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html": "14.1 传输方程",
+    "Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html": "14.2 体积散射积分器",
+    "Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html": "14.3 分层材质的散射",
+    "Light_Transport_II_Volume_Rendering/Further_Reading.html": "延伸阅读",
+    "Light_Transport_II_Volume_Rendering/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Light_Transport_II_Volume_Rendering.html",
-     "14 Light Transport II: Volume Rendering"),
     ("/4ed/Wavefront_Rendering_on_GPUs.html", "15 Wavefront Rendering on GPUs"),
     ("/4ed/Retrospective_and_the_Future.html", "16 Retrospective and the Future"),
     ("/4ed/Sampling_Algorithms.html", "A Sampling Algorithms"),
