@@ -1,0 +1,80 @@
+== Page: Wavefront_Rendering_on_GPUs/Further_Reading.html
+== Chunk z04: 17 units, ~1079 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpuread-u1] <h2>Further Reading</h2>
+
+[gpuread-u2] <p>Purcell et al. (<a href="#cite:Purcell:2002:RTO">2002</a>, <a href="#cite:Purcell:2003:PMO">2003</a>) and Carr, Hall, and Hart (<a href="#cite:Carr2002">2002</a>) were the first to map general-purpose ray tracers to graphics processors. </p>
+
+[gpuread-u3] <p>A classic paper by Aila and Laine (<a href="#cite:Aila09">2009</a>) carefully analyzed the performance of ray tracing on contemporary GPUs and developed improved traversal algorithms based on their insights. Follow-on work by Laine et&nbsp;al. (<a href="#cite:Laine2013">2013</a>) discussed the benefits of the wavefront architecture for rendering systems that support a wide variety of materials, textures, and lights. (The use of a wavefront approach for the path tracer described in this chapter is motivated by Laine et&nbsp;al.&rsquo;s insights.) </p>
+
+[gpuread-u4] <p>Most work in performance optimization for GPU ray tracers analyzes the balance between improving thread execution and memory convergence versus the cost of reordering work to do so.{0} Influential early work includes Hoberock et&nbsp;al. (<a href="#cite:Hoberock09">2009</a>), who re-sorted a large number of intersection points to create coherent collections of work before executing their surface shaders. Nov&aacute;k et&nbsp;al. (<a href="#cite:Novak2010">2010</a>) introduced <em>path regeneration</em> to start tracing new ray paths in threads that are otherwise idle due to ray termination. Wald (<a href="#cite:Wald2011">2011</a>) and van Antwerpen (<a href="#cite:vanAntwerpen2011">2011</a>) both applied compaction, densely packing the active threads in thread groups. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpuread-u5] <p>Lier et&nbsp;al. (<a href="#cite:Lier2018:simd">2018b</a>) considered the unconventional approach of distributing the work for a single ray across multiple GPU threads and showed performance benefits for incoherent rays. (This approach parallels how computation is often mapped to CPU SIMD units for high-performance ray tracing.) </p>
+
+[gpuread-u6] <p>Reordering the rays to be traced can also improve performance by improving the coherence of memory accesses performed during intersection tests. Early work in this area was done by Garanzha and Loop (<a href="#cite:Garanzha2010">2010</a>) and Costa et&nbsp;al. (<a href="#cite:Costa2015">2015</a>). Meister et&nbsp;al. (<a href="#cite:Meister2020">2020</a>) have recently examined ray reordering in the context of a GPU with hardware-accelerated intersection testing and found benefits from using it. </p>
+
+[gpuread-u7] <p>An alternative to taking an arbitrary set of rays and finding structure in them is to generate rays that are inherently coherent in the first place. Examples include the algorithms of Szirmay-Kalos and Purgathofer (<a href="#cite:SzirmayKalos1998">1998</a>) and Hachisuka (<a href="#cite:Hachisuka05">2005</a>), which select a single direction for all indirect rays at each level, allowing the use of a rasterizer with parallel projection to trace them. More generally, adding structure to the sample values used for importance sampling can lead to coherence in the rays that are traced. Keller and Heidrich (<a href="#cite:Keller2001:interleaved">2001</a>) developed interleaved sampling patterns that reuse sample values at separated pixels in order to trade off sample coherence and variation, and Sadeghi et&nbsp;al. (<a href="#cite:Sadeghi2009">2009</a>) investigated the combination of interleaved sampling and using the same pseudo-random sequence at nearby pixels to increase ray coherence. Dufay et&nbsp;al. (<a href="#cite:Dufay2016">2016</a>) randomized samples using small random offsets so that nearby pixels still have similar sample values. </p>
+
+[gpuread-u8] <p>Efficient GPU-based construction of acceleration structures is challenging due to the degree of parallelism required; there has been much research on this topic. See Zhou et&nbsp;al. (<a href="#cite:Zhou08">2008</a>), Lauterbach et&nbsp;al. (<a href="#cite:Lauterbach09">2009</a>), Pantaleoni and Luebke (<a href="#cite:Pantaleoni2010a">2010</a>), Garanzha et&nbsp;al. (<a href="#cite:Garanzha2011">2011</a>), Karras and Aila (<a href="#cite:Karras2013">2013</a>), Domingues and Pedrini (<a href="#cite:Domingues2015">2015</a>), and Vinkler et&nbsp;al. (<a href="#cite:Vinkler2016">2016</a>) for techniques for building kd-trees and BVHs on GPUs. See also the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> for additional discussion of algorithms for constructing and traversing acceleration structures on the GPU. </p>
+
+[gpuread-u9] <p>The relatively limited amount of on-chip memory that GPUs have can make it challenging to efficiently implement light transport algorithms that require more than a small amount of storage for each ray. (For example, even storing all the vertices of a pair of subpaths for a bidirectional path-tracing algorithm is much more than a thread could ask to keep on-chip.) The paper by Davidovi<span>&#269;</span> et&nbsp;al. (<a href="#cite:Davidovic2014">2014</a>) gives a thorough overview of these issues and previous work and includes a discussion of implementations of a number of sophisticated light transport algorithms on the GPU. </p>
+
+[gpuread-u10] <p>Zellmann and Lang used compile time polymorphism in C++ to improve the performance of a GPU ray tracer (<a href="#cite:Zellmann2017">Zellmann and Lang 2017</a>); our implementation in this chapter is based on similar ideas. Zhang et&nbsp;al. (<a href="#cite:Zhang2021">2021</a>) compared a number of approaches for dynamic function dispatch on GPUs and evaluated their performance. </p>
+
+[gpuread-u11] <p>Fewer papers have been written about the design of full ray-tracing&ndash;based rendering systems on the GPU than on the CPU. Notable papers in this area include Pantaleoni et&nbsp;al.&rsquo;s (<a href="#cite:Pantaleoni2010">2010</a>) description of <em>PantaRay</em>, which was used to compute occlusion and lighting by Weta Digital, and Keller et al.&rsquo;s (<a href="#cite:Keller2017">2017</a>) discussion of the architecture of the <em>Iray</em> rendering system. Bikker and van Schijndel (<a href="#cite:Bikker2013">2013</a>) described <em>Brigade</em>, which targets path-traced games, balancing work between the CPU and GPU and adapting the workload to maintain the desired frame rate. </p>
+
+[gpuread-u12] <h4>Ray-Tracing Hardware</h4>
+
+[gpuread-u13] <p>While all the stages of ray-tracing calculations&mdash;construction of the acceleration hierarchy, traversal of the hierarchy, and ray&ndash;primitive intersections, as well as shading, lighting, and integration calculations&mdash;can be implemented in software on GPUs, there has long been interest in designing specialized hardware for ray&ndash;primitive intersection tests and construction and traversal of the acceleration hierarchy for better performance. Deng et&nbsp;al.&rsquo;s survey article has thorough coverage of hardware acceleration of ray tracing through 2017 (<a href="#cite:Deng2017">Deng et&nbsp;al. 2017</a>); here, we will focus on early work and more recent developments. </p>
+
+[gpuread-u14] <p>Early published work in this area includes a paper by Woop et&nbsp;al. (<a href="#cite:Woop2005">2005</a>), who described the design of a &ldquo;ray processing unit&rdquo; (RPU). Aila and Karras (<a href="#cite:Aila2010">2010</a>) described general architectural issues related to handling incoherent rays, as are common with global illumination algorithms. More recently, Shkurko et&nbsp;al. (<a href="#cite:Shkurko2017">2017</a>) and Vasiou et&nbsp;al. (<a href="#cite:Vasiou2019">2019</a>) have described a hardware architecture that is based on reordering ray intersection computation so that it exhibits predictable streaming memory accesses. </p>
+
+[gpuread-u15] <p>Doyle et&nbsp;al. (<a href="#cite:Doyle2013">2013</a>) did early work on SAH BVH construction using specialized hardware. Viitanen et&nbsp;al. (<a href="#cite:Viitanen2017">2017</a>, <a href="#cite:Viitanen2018">2018</a>) have done additional work in this area, designing architectures for efficient HLBVH construction for animated scenes and for high-quality SAH-based BVH construction. </p>
+
+[gpuread-u16] <p>Imagination Technologies announced a mobile GPU that would use a ray-tracing architecture from Caustic (McCombe&nbsp;<a href="#cite:McCombe2013">2013</a>), though it never shipped in volume. The NVIDIA Turing architecture (<a href="#cite:NVIDIA2018">NVIDIA 2018</a>) is the first GPU with hardware-accelerated ray tracing that has seen widespread adoption. The details of its ray-tracing hardware architecture are not publicly documented, though Sanzharov et&nbsp;al. (<a href="#cite:Sanzharov2020">2020</a>) have applied targeted benchmarks to measure its performance characteristics in order to develop hypotheses about its implementation. </p>
+
+[gpuread-u17] <h3>References</h3>

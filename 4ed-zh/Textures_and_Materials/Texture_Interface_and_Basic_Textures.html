@@ -354,7 +354,7 @@
 <p>
 
 </p>
-<p>求混合值时，对三个纹理求值，并以浮点值为权重，在另外两个纹理值之间做线性插值。混合量 <tt>amt</tt> 为零时返回第一个纹理值，为一时返回第二个纹理值。若混合量表明只需要其中一个值，<tt>Evaluate()</tt> 就会省去另一个纹理的求值。第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a>&nbsp;节详细解释了为什么采用这里的逻辑，以及为何没有使用各自直接返回相应值的多层 <tt>if</tt> 判断。通常假设 <tt>amt</tt> 在零和一之间，但代码不会强制限制，因此也可以外推。</p>
+<p>求混合值时，对三个纹理求值，并以浮点值为权重，在另外两个纹理值之间做线性插值。混合量 <tt>amt</tt> 为零时返回第一个纹理值，为一时返回第二个纹理值。若混合量表明只需要其中一个值，<tt>Evaluate()</tt> 就会省去另一个纹理的求值。第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a>&nbsp;节详细解释了为什么采用这里的逻辑，以及为何没有使用各自直接返回相应值的多层 <tt>if</tt> 判断。通常假设 <tt>amt</tt> 在零和一之间，但代码不会强制限制，因此也可以外推。</p>
 <p>与缩放纹理一样，这里忽略抗锯齿，因此有可能引入混叠。</p>
 <p></p>
 <span class="anchor" id="fragment-FloatMixTexturePublicMethods-0"></span><div class="fragmentname">&lt;&lt;FloatMixTexture Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float <span class="anchor" id="FloatMixTexture::Evaluate"></span><a href="#FloatTexture::Evaluate" class="code">Evaluate</a>(<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext" class="code">TextureEvalContext</a> ctx) const {

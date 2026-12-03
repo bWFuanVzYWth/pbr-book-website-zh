@@ -1045,15 +1045,15 @@ int dim = centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes
 
 
 </p>
-<p>非并行情况下的代码片段 &lt;&lt;<span class="fragmentname">依次递归构建子 BVH</span>&gt;&gt; 与此等价，只是没有并行 <tt>for</tt> 循环。因此这里不再列出。</p>
+<p>非并行情况下的代码片段 &lt;&lt;<span class="fragmentname">Recursively build child BVHs sequentially</span>&gt;&gt; 与此等价，只是没有并行 <tt>for</tt> 循环。因此这里不再列出。</p>
 <p>
 
 </p>
-<p>我们也不在此列出代码片段 &lt;&lt;<span class="fragmentname">根据 <tt>splitMethod</tt> 划分图元</span>&gt;&gt;；它只是根据 <a href="#BVHAggregate::splitMethod"><tt>BVHAggregate::splitMethod</tt></a> 的值来确定使用哪种图元划分方案。下面几页将介绍这三种方案。</p>
+<p>我们也不在此列出代码片段 &lt;&lt;<span class="fragmentname">Partition primitives based on <tt>splitMethod</tt></span>&gt;&gt;；它只是根据 <a href="#BVHAggregate::splitMethod"><tt>BVHAggregate::splitMethod</tt></a> 的值来确定使用哪种图元划分方案。下面几页将介绍这三种方案。</p>
 <p>
 
 </p>
-<p>一种简单的 <tt>splitMethod</tt> 是 <tt>Middle</tt>，它先计算沿划分轴的图元质心中点。此方法由代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesthroughnodesmidpoint-0">通过节点中点划分图元</a></span>&gt;&gt; 实现。根据图元质心位于中点上方还是下方，将其归入两个集合之一。使用 C++ 标准库函数 <tt>std::partition()</tt> 可以轻松完成这种划分。该函数接收数组中的元素范围和一个比较函数，并重新排列数组元素，使对给定谓词返回 <tt>true</tt> 的所有元素都排在返回 <tt>false</tt> 的元素之前。<tt>std::partition()</tt> 返回谓词首次返回 <tt>false</tt> 的元素指针。图&nbsp;<a href="#fig:bvh-split-middle">7.5</a> 展示了此方法及其效果良好和不佳的情形。</p>
+<p>一种简单的 <tt>splitMethod</tt> 是 <tt>Middle</tt>，它先计算沿划分轴的图元质心中点。此方法由代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesthroughnodesmidpoint-0">Partition primitives through node&rsquo;s midpoint</a></span>&gt;&gt; 实现。根据图元质心位于中点上方还是下方，将其归入两个集合之一。使用 C++ 标准库函数 <tt>std::partition()</tt> 可以轻松完成这种划分。该函数接收数组中的元素范围和一个比较函数，并重新排列数组元素，使对给定谓词返回 <tt>true</tt> 的所有元素都排在返回 <tt>false</tt> 的元素之前。<tt>std::partition()</tt> 返回谓词首次返回 <tt>false</tt> 的元素指针。图&nbsp;<a href="#fig:bvh-split-middle">7.5</a> 展示了此方法及其效果良好和不佳的情形。</p>
 <p>如果所有图元的包围盒都大幅重叠，这种划分方法可能无法将图元分为两组。此时，程序会转而使用 <tt>SplitMethod::EqualCounts</tt> 方法重试。</p>
 <p></p>
 <span class="anchor" id="fragment-Partitionprimitivesthroughnodesmidpoint-0"></span><div class="fragmentname">&lt;&lt;Partition primitives through node&rsquo;s midpoint&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float pmid = (centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::pMin" class="code">pMin</a>[dim] + centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::pMax" class="code">pMax</a>[dim]) / 2;
@@ -1068,7 +1068,7 @@ if (midIter != bvhPrimitives.begin() &amp;&amp; midIter != bvhPrimitives.end())
 
 
 </p>
-<p>当 <tt>splitMethod</tt> 为 <tt>SplitMethod::EqualCounts</tt> 时，会执行代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesintoequallysizedsubsets-0">将图元划分为大小相等的子集</a></span>&gt;&gt;。它将图元划分为大小相等的两组：第一组包含沿选定轴质心坐标值最小的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>当 <tt>splitMethod</tt> 为 <tt>SplitMethod::EqualCounts</tt> 时，会执行代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesintoequallysizedsubsets-0">Partition primitives into equally sized subsets</a></span>&gt;&gt;。它将图元划分为大小相等的两组：第一组包含沿选定轴质心坐标值最小的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">n</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
@@ -3162,7 +3162,7 @@ tr.<a href="#LBVHTreelet::buildNodes" class="code">buildNodes</a> =
 
 </p>
 <p><tt>emitLBVH()</tt> 按最后一位对图元分区后，便无法再继续拆分，于是创建叶节点。如果图元数量已降到较小值，它也会停止并创建叶节点。</p>
-<p>回顾一下，<tt>orderedPrimsOffset</tt> 是 <tt>orderedPrims</tt> 数组中下一个可用元素的偏移量。这里调用 <tt>fetch_add()</tt> 会以原子方式将 <tt>nPrimitives</tt> 加到 <tt>orderedPrimsOffset</tt> 上，并返回加法前的旧值。数组中有了可用空间后，叶节点的构建方式与前面 &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateleafmonoBVHBuildNode-0">创建叶 <tt>BVHBuildNode</tt></a></span>&gt;&gt; 中实现的方法类似。</p>
+<p>回顾一下，<tt>orderedPrimsOffset</tt> 是 <tt>orderedPrims</tt> 数组中下一个可用元素的偏移量。这里调用 <tt>fetch_add()</tt> 会以原子方式将 <tt>nPrimitives</tt> 加到 <tt>orderedPrimsOffset</tt> 上，并返回加法前的旧值。数组中有了可用空间后，叶节点的构建方式与前面 &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateleafmonoBVHBuildNode-0">Create leaf <tt>BVHBuildNode</tt></a></span>&gt;&gt; 中实现的方法类似。</p>
 <p></p>
 <span class="anchor" id="fragment-CreateandreturnleafnodeofLBVHtreelet-0"></span><div class="fragmentname">&lt;&lt;Create and return leaf node of LBVH treelet&gt;&gt;=&nbsp;</div><div class="fragmentcode">++*totalNodes;
 BVHBuildNode *node = buildNodes++;

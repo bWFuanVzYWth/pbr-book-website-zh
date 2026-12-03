@@ -1,0 +1,85 @@
+== Page: Wavefront_Rendering_on_GPUs/Implementation_Foundations.html
+== Chunk z02-03: 20 units, ~1004 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpufound-u41] <p>Assignment is handled by the <tt>GetSetIndirector</tt>&rsquo;s <tt>operator=</tt> method. Given a <tt>Point2f</tt> value, it is able to perform the appropriate assignments using the <tt>SOA *</tt> and the index. </p>
+
+[gpufound-u42] <p>Variables of type <tt>GetSetIndirector</tt> should never be declared explicitly. Rather, the role of this structure is to cause an assignment of the form <tt>p[i] = Point2f(...)</tt> to correspond to the following code, where the initial parenthesized expression corresponds to invoking the <tt>SOA</tt> class&rsquo;s <tt>operator[]</tt> to get a temporary <tt>GetSetIndirector</tt> and where the assignment is then handled by its <tt>operator=</tt> method. </p>
+
+[gpufound-u43] <p><tt>GetSetIndirector</tt> also provides an <tt>operator Point2f()</tt> conversion operator (not included here) that handles the case of an SOA array read with a non-<tt>const</tt> <tt>SOA</tt> object. </p>
+
+[gpufound-u44] <p>We conclude with a caveat: SOA layout is effective if access is coherent, but can be detrimental if it is not. If threads are accessing an array of some structure type in an incoherent fashion, then AOS may be a better choice: in that case, although each thread&rsquo;s initial access to the structure may incur a cache miss, its subsequent accesses may be efficient if nearby values in the structure are still in the cache. Conversely, incoherent access to SOA data may incur a miss for each access to each structure member, polluting the cache by bringing in many unnecessary values that are not accessed by any other threads. </p>
+
+[gpufound-u45] <h3>15.2.4 Work Queues</h3>
+
+[gpufound-u46] <p>Our last bit of groundwork before getting back into rendering will be to define two classes that manage the input and output of kernels in the ray-tracing pipeline. Both are defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workqueue.h"><tt>wavefront/workqueue.h</tt></a>. </p>
+
+[gpufound-u47] <p>First is <tt>WorkQueue</tt>, which represents a queue of objects of a specified type, <tt>WorkItem</tt>. The items in the queue are stored in SOA layout; this is achieved by publicly inheriting from the <tt>SOA</tt> template class for the item type. This inheritance also allows the items in the work queue to be indexed using regular array indexing syntax, via the <tt>SOA</tt> public methods. </p>
+
+[gpufound-u48] <p>The constructor takes the maximum number of objects that can be stored in the queue as well as an allocator, but leaves the actual allocation to the <tt>SOA</tt> base class. </p>
+
+[gpufound-u49] <p>There is only a single private member variable: the number of objects stored in the queue. It is represented using a platform-specific atomic type. When <tt>WorkQueue</tt>s are used on the CPU, a <tt>std::atomic</tt> is sufficient; that case is shown here. </p>
+
+[gpufound-u50] <p>Simple methods return the size of the queue and reset it so that it stores no items. </p>
+
+[gpufound-u51] <p>An item is added to the queue by finding a slot for it via a call to <tt>AllocateEntry()</tt>. We implement that functionality separately so that <tt>WorkQueue</tt> subclasses can implement their own methods for adding items to the queue if further processing is needed when doing so. In this case, all that needs to be done is to store the provided value in the specified spot using the <tt>SOA</tt> indexing operator. </p>
+
+[gpufound-u52] <p>When a slot is claimed for a new item in the queue, the <tt>size</tt> member variable is incremented using an atomic operation, and so it is fine if multiple threads are concurrently adding items to the queue without any further coordination. </p>
+
+[gpufound-u53] <p>Returning to how threads access memory, we would do well to allocate consecutive slots for all of the threads in a thread group that are adding entries to a queue. Given the SOA layout of the queue, such an allocation leads to writes to consecutive memory locations, with corresponding performance benefits. Our use of <tt>fetch_add</tt> here does not provide that guarantee, since each thread calls it independently. However, a common way to implement atomic addition in the presence of thread groups is to aggregate the operation over all the active threads in the group and to perform a single addition for all of them, doling out corresponding individual results back to the individual threads. Our code here assumes such an implementation; on a platform where the assumption is incorrect, it would be worthwhile to use a different mechanism that did give that result. </p>
+
+[gpufound-u54] <p><tt>ForAllQueued()</tt> makes it easy to apply a function to all of the items stored in a <tt>WorkQueue()</tt> in parallel. The provided callback function is passed the <tt>WorkItem</tt> that it is responsible for. </p>
+
+[gpufound-u55] <p>If the GPU is being used, a thread is launched for the maximum number of items that could be stored in the queue, rather than only for the number that are actually stored there. This stems from the fact that kernels are launched from the CPU but the number of objects actually in the queue is stored in managed memory. Not only would it be inefficient to read the actual size of the queue back from GPU memory to the CPU for the call to <a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a>, but retrieving the correct value would require synchronization with the GPU, which would further harm performance. </p>
+
+[gpufound-u56] <p>Therefore, a number of threads certain to be sufficient are launched and those that do not have an item to process exit immediately. Because thread creation is so inexpensive on GPUs, this approach does not introduce a meaningful amount of overhead. If it was a problem, it is also possible to launch kernels directly from the GPU, in which case exactly the correct number of threads could be launched. In this case, we adopt the greater simplicity of always launching kernels from the CPU. </p>
+
+[gpufound-u57] <p>For CPU processing, there are no concerns about reading the <tt>size</tt> field, so precisely the right number of items to process can be passed to <a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>. </p>
+
+[gpufound-u58] <p>We will also find it useful to have work queues that support multiple types of objects and maintain separate queues, one for each type. This functionality is provided by the <a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a>. </p>
+
+[gpufound-u59] <p>The definition of this class is a <em>variadic template</em> specialization that takes all of the types <tt>Ts</tt> it is to manage using a <a href="../Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a>. </p>
+
+[gpufound-u60] <p>The <a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> internally expands to a set of per-type <a href="#WorkQueue"><tt>WorkQueue</tt></a> instances that are stored in a tuple. </p>

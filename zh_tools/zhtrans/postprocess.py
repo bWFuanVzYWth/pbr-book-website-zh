@@ -45,6 +45,8 @@ SOURCE_LINK_FIXES = {
 # Misspelled or outdated fragments recur in links from different chapters.
 TARGET_ANCHOR_FIXES = {
     ("Textures_and_Materials.html", "chap:materials"): "chap:texture",
+    ("Textures_and_Materials/Material_Interface_and_Implementations.html", "sec:material-implementations"):
+        "MaterialImplementations",
     ("Textures_and_Materials/Material_Interface_and_Implementations.html", "sec:dielectric-material"):
         "x1-DielectricMaterial",
     ("Geometry_and_Transformations/Spherical_Geometry.html", "sec:spherical-parameterizations"):

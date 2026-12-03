@@ -1,7 +1,7 @@
 {
  "curves-u35": "<p><tt>RecursiveIntersect()</tt> 方法会测试给定光线是否在给定参数范围 {0} 内与给定曲线段相交。它假设此前已测试光线与曲线段的包围盒，并确认二者相交。 </p>",
  "curves-u36": "<p>如果尚未达到最大深度，调用 <a href=\"../Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier\"><tt>SubdivideCubicBezier()</tt></a> 会给出两个 Bézier 曲线的控制点；它们是将 <tt>cp</tt> 所表示的 Bézier 曲线平分后得到的。第一条曲线的最后一个控制点与第二条曲线的第一个控制点相同，因此总共返回 8 个控制点中的 7 个值。随后初始化 <tt>u</tt> 数组，使其保存两条曲线各自的参数范围，再依次处理它们。 </p>",
- "curves-u37": "<p>代码片段 &lt;&lt;<span class=\"fragmentname\">检查光线与曲线段的包围盒是否相交</span>&gt;&gt; 中的包围盒测试与 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Testrayagainstboundofprojectedcontrolpoints-0\">测试光线与投影控制点范围是否相交</a></span>&gt;&gt; 基本相同，只是在计算 {1} 范围内曲线的最大宽度时，使用 <tt>u</tt> 数组中的 {0} 值，并使用 <tt>cpSplit</tt> 中的控制点。因此此处不再列出。 </p>",
+ "curves-u37": "<p>代码片段 &lt;&lt;<span class=\"fragmentname\">Check ray against curve segment&rsquo;s bounding box</span>&gt;&gt; 中的包围盒测试与 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Testrayagainstboundofprojectedcontrolpoints-0\">Test ray against bound of projected control points</a></span>&gt;&gt; 基本相同，只是在计算 {1} 范围内曲线的最大宽度时，使用 <tt>u</tt> 数组中的 {0} 值，并使用 <tt>cpSplit</tt> 中的控制点。因此此处不再列出。 </p>",
  "curves-u38": "<p>如果光线确实与包围盒相交，就将对应曲线段传给 <tt>RecursiveIntersect()</tt> 递归调用。若找到交点且光线是阴影光线，<tt>si</tt> 将为 <tt>nullptr</tt>，此时可以立即报告相交。对于非阴影光线，即使已找到交点，它也可能不是最近的交点，因此仍须检查另一曲线段。 </p>",
  "curves-u39": "<p>使用曲线的线性近似可以提高相交测试效率；利用变差递减性质，可以在引入误差不大的情况下进行这种近似。 </p>",
  "curves-u40": "<figcaption class=\"caption\">图 6.35：曲线段边界。<span class=\"legend\">测试较长曲线中的一个曲线段是否相交时，会计算垂直于曲线段端点的直线的边函数（虚线）。如果潜在交点（实心点）位于边线另一侧，而曲线段位于此侧，则舍弃该交点；若另一侧存在另一个曲线段，应由它处理此交点。</span> </figcaption>",
@@ -11,7 +11,7 @@
  "curves-u44": "<p>对式&nbsp;(<a href=\"#eq:bezier-basic\">6.16</a>) 求导可知，曲线在第一个控制点 {0} 处的切线为 {1}。这里缩放因子无关紧要，因此使用 {2}。在二维中，求垂直于切线的向量很简单：交换 {3} 和 {4} 坐标，并将其中一个取反即可。（可通过点积 {5} 理解其原因：两个向量夹角的余弦为零，因此它们相互垂直。）于是，边线上的第二个点为 </p>",
  "curves-u45": "<p>将这两个点代入式&nbsp;(<a href=\"../Shapes/Triangle_Meshes.html#eq:edge-function\">6.5</a>) 的边函数定义并化简，可得 </p>",
  "curves-u46": "<p>最后代入 {0}，得到待测试的最终表达式： </p>",
- "curves-u47": "<p>此处未列出的代码片段 &lt;&lt;<span class=\"fragmentname\">测试样本点是否位于曲线终点切线的垂线一侧</span>&gt;&gt; 会在曲线终点执行对应测试。 </p>",
+ "curves-u47": "<p>此处未列出的代码片段 &lt;&lt;<span class=\"fragmentname\">Test sample point against tangent perpendicular at curve end</span>&gt;&gt; 会在曲线终点执行对应测试。 </p>",
  "curves-u48": "<p>测试的下一步是确定曲线段上距离点 {1} 最近的位置参数 {0}。如果该点到对应位置中心的距离不超过曲线宽度，这就是交点。求点到三次 Bézier 曲线的距离需要大量计算，因此这里的实现改为用线性曲线段近似原曲线，并计算该 {2} 值。 </p>",
  "curves-u49": "<figcaption class=\"caption\">图 6.36：用线性曲线段近似三次 Bézier 曲线。<span class=\"legend\">在光线与曲线相交测试的这一步，我们用经过曲线起点和终点的线性曲线段（虚线）近似 Bézier 曲线。（实际中，曲线经过细分后已近似线性，因此误差比图中看起来小。）</span> </figcaption>",
  "curves-u50": "<p>我们用从曲线起点 {0} 到终点 {1} 的线性曲线段近似 Bézier 曲线，并用参数 {2} 表示它。在这种情况下，位置在 {4} 时为 {3}，在 {6} 时为 {5}（见图&nbsp;<a href=\"#fig:bezier-linear-approximate\">6.36</a>）。我们的任务是求直线上的点 {8} 距点 {9} 最近时对应的直线参数值 {7}。关键在于注意，当 {10} 时，直线上对应点到 {11} 的向量将垂直于该直线（见图&nbsp;<a href=\"#fig:point-line-compute-w\">6.37</a>(a)）。 </p>",

@@ -144,11 +144,16 @@ SECTION_TITLES = {
     "Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html": "14.3 分层材质的散射",
     "Light_Transport_II_Volume_Rendering/Further_Reading.html": "延伸阅读",
     "Light_Transport_II_Volume_Rendering/Exercises.html": "习题",
+    "Wavefront_Rendering_on_GPUs.html": "15 GPU 上的波前渲染",
+    "Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html": "15.1 将路径追踪映射到 GPU",
+    "Wavefront_Rendering_on_GPUs/Implementation_Foundations.html": "15.2 实现基础",
+    "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": "15.3 路径追踪器的实现",
+    "Wavefront_Rendering_on_GPUs/Further_Reading.html": "延伸阅读",
+    "Wavefront_Rendering_on_GPUs/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Wavefront_Rendering_on_GPUs.html", "15 Wavefront Rendering on GPUs"),
     ("/4ed/Retrospective_and_the_Future.html", "16 Retrospective and the Future"),
     ("/4ed/Sampling_Algorithms.html", "A Sampling Algorithms"),
     ("/4ed/Utilities.html", "B Utilities"),

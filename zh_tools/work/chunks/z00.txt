@@ -1,0 +1,72 @@
+== Page: Wavefront_Rendering_on_GPUs.html
+== Chunk z00: 12 units, ~712 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpuch-u1] <h1>15 Wavefront Rendering on GPUs{0} </h1>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpuch-u2] <p>One of the major changes in <tt>pbrt</tt> for this edition of the book is the addition of support for rendering on GPUs as well as on CPUs. Between the substantial computational capabilities that GPUs offer and the recent availability of custom hardware units for efficient ray intersection calculations, the GPU is a compelling target for ray tracing. For example, the image in Figure&nbsp;<a href="#fig:cpu-gpu-example-scene">15.1</a> takes 318.6 seconds to render with <tt>pbrt</tt> on a 2020-era high-end GPU at {0} resolution with 2048 samples per pixel. On an 8-core CPU, it takes 11,983 seconds to render with the same settings&mdash;over 37 times longer. Even on a high-end 32-core CPU, it takes 2,669 seconds to render (still over 8 times longer).{1} </p>
+      {0}: math: 1500 times 1500
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpuch-u3] <figcaption class="caption">Figure 15.1: Scene Used for CPU versus GPU Ray Tracing Performance Comparison. <span class="legend"> <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[gpuch-u4] <p><tt>pbrt</tt>&rsquo;s GPU rendering path offers only a single integration algorithm: volumetric path tracing, following the algorithms used in the CPU-based <a href="Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> described in Section&nbsp;<a href="Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volumetric-path-tracing">14.2.3</a>. It otherwise supports all of <tt>pbrt</tt>&rsquo;s functionality, using the same classes and functions that have been presented in the preceding 14 chapters. This chapter will therefore not introduce any new rendering algorithms but instead will focus on topics like parallelism and data layout in memory that are necessary to achieve good performance on GPUs. </p>
+
+[gpuch-u5] <p>The integrator described in this chapter, <a href="Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a>, is structured using a <em>wavefront</em> architecture&mdash;effectively, many rays are processed simultaneously, with rendering work organized in queues that collect related tasks to be processed together. (&ldquo;Wavefront&rdquo; in this context will be defined more precisely in Section&nbsp;<a href="Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:gpu-structuring-rendering-computation">15.1.2</a>.) </p>
+
+[gpuch-u6] <p>Some of the code discussed in this chapter makes more extensive use of advanced C++ features than we have generally used in previous chapters. While we have tried not to use such features unnecessarily, we will see that in some cases they make it possible to generate highly specialized code that runs much more efficiently than if their capabilities are not used. We had previously sidestepped many low-level optimizations due to their comparatively small impact on CPUs. Such implementation-level decisions can, however, change rendering performance by orders of magnitude when targeting GPUs. </p>
+
+[gpuch-u7] <p>The <a href="Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> imposes three requirements on a GPU platform: </p>
+
+[gpuch-u8] <li> It must support a <em>unified address space</em>, where the CPU and GPU can both access the GPU&rsquo;s memory, using pointers that are consistent on both types of processor. This capability is integral to being able to parse the scene description and initialize the scene representation on the CPU, including initializing pointer-based data structures there, before the same data structures are then used in code that runs on the GPU.
+
+[gpuch-u9] <li> The GPU compilation infrastructure must be compatible with C++17, the language that the rest of <tt>pbrt</tt> is implemented in. This makes it possible to use the same class and function implementations on both types of processors.
+
+[gpuch-u10] <li> The GPU must have support for ray tracing, either in hardware or in vendor-supplied software. (<tt>pbrt</tt>&rsquo;s existing acceleration structures would not be efficient on the GPU in their present form.) </ol>
+
+[gpuch-u11] <p>The attentive reader will note that CPUs themselves fulfill all of those requirements, the third potentially via <tt>pbrt</tt>&rsquo;s acceleration structures from Chapter&nbsp;<a href="Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a>. Therefore, <tt>pbrt</tt> makes it possible to execute the <a href="Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> on CPUs as well; it is used if the <tt>&ndash;wavefront</tt> command-line option is provided. However, the wavefront organization is usually not a good fit for CPUs and performance is almost always worse than if the <a href="Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> is used instead. Nonetheless, the CPU wavefront path is useful for debugging and testing the <a href="Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> implementation on systems that do not have suitable GPUs. </p>
+
+[gpuch-u12] <p>At this writing, the only GPUs that provide all three of these capabilities are based on NVIDIA&rsquo;s CUDA platform, so NVIDIA&rsquo;s GPUs are the only ones that <tt>pbrt</tt> currently supports. We hope that it will be possible to support others in the future. Around two thousand lines of platform-specific code are required to handle low-level details like allocating unified memory, launching work on the GPU, and performing ray intersections on the GPU. As usual, we will not include platform-specific code in the book, but see the <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/"><tt>gpu/</tt></a> directory in the <tt>pbrt</tt> source code distribution for its implementation. </p>

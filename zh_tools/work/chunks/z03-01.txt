@@ -1,0 +1,85 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-01: 20 units, ~1144 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u1] <h2>15.3 Path Tracer Implementation</h2>
+
+[gpupath-u2] <p>With these utility classes in hand, we can turn to the <tt>WavefrontPathIntegrator</tt> class implementation. As mentioned earlier, its functionality matches that of the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, restructured to run with a wavefront architecture. </p>
+
+[gpupath-u3] <p>The <tt>WavefrontPathIntegrator</tt> class declaration is in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/integrator.h"><tt>wavefront/integrator.h</tt></a> and some of its implementation is in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/integrator.cpp"><tt>wavefront/integrator.cpp</tt></a>, though a number of its method implementations are distributed across separate source files in the <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/"><tt>wavefront/</tt></a> directory. While this is a different organization than we have used elsewhere in <tt>pbrt</tt> (where all the non-inline method definitions for a class defined in a file named <tt>file.h</tt> are in <tt>file.cpp</tt>), distributing them in this way reduces the time necessary to compile <tt>pbrt</tt>, since many of the methods make use of C++ features that can lead to long compile times. Spreading them out across multiple files allows multiple CPU cores to compile their implementations in parallel. </p>
+
+[gpupath-u4] <p>The constructor converts the provided <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> into the objects that represent the scene for rendering. We will skip over the majority of its implementation here, however, as most of it just calls all the appropriate object <tt>Create()</tt> methods to allocate and initialize the corresponding objects (see Section&nbsp;<a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a>). All allocations are performed with <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a>s that use the provided memory resource. When rendering on the GPU, this leads to the use of managed memory. </p>
+
+[gpupath-u5] <p>These are some of the key scene objects that are initialized in the constructor. As with the CPU-based <a href="../Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a>s, the infinite lights are stored independently so that they can be efficiently iterated over for rays that escape the scene. </p>
+
+[gpupath-u6] <p>There are a few additional member variables to store what should now be familiar configuration options. </p>
+
+[gpupath-u7] <p>In order to limit memory use, this integrator places a limit on the number of pixel samples that it works on at once. All told, each active pixel sample requires roughly 1,000 bytes of additional storage for its state variables and to ensure that all the queues have sufficient space for the work to be done for the ray. (The actual amount of storage varies based on the scene, as the constructor is careful not to allocate work queues for the volume scattering kernels if there is no participating media in the scene, for example.) </p>
+
+[gpupath-u8] <p>The following fragment from the <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> constructor therefore sets a maximum number of active samples and then determines how many scanlines of pixels that corresponds to. That value in turn determines how many passes (of rendering that many scanlines) are necessary to cover the full image resolution. Finally, <tt>scanlinesPerPass</tt> is set with a new value that evens out the number of scanlines rendered in each pass. This can help with load balancing by avoiding having a small number of scanlines in the final pass. </p>
+
+[gpupath-u9] <p>All the queues that are allocated to buffer work between kernels are also allocated to be able to store <tt>maxQueueSize</tt> individual work items. Thus, all queues are able to store one work item for each of the active pixel samples. This is a sufficient number, as none of the kernels in the current implementation ever push more than one item on a queue for each item processed. However, it may waste a substantial amount of memory. For example, there is a work queue for rays that hit emissive surfaces in the scene. It is rare that all the rays will hit emissive objects, yet there must be storage for all in case of that eventuality. The alternative, dynamically increasing the size of the queues when necessary, would be difficult to implement efficiently in the context of the massive parallelism on GPUs. </p>
+
+[gpupath-u10] <p>The <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> does not use only queues to provide values to kernels and to communicate results. While the queue model is elegant, it can be inefficient if some values are computed early and not used until much later. For example, consider the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> structure that is provided to <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> implementations like the <a href="../Cameras_and_Film/Film_and_Imaging.html#GBufferFilm"><tt>GBufferFilm</tt></a>: it is initialized at the first intersection after the camera, but then its value is not used again until the full ray path has been traced and the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film::AddSample"><tt>Film::AddSample()</tt></a> method is called at the end. <tt>VisibleSurface</tt> is, further, a relatively large structure. In a purely queue-based model, a substantial amount of memory bandwidth would be consumed passing it along from kernel to kernel until the end. </p>
+
+[gpupath-u11] <p>Therefore, the <a href="#PixelSampleState"><tt>PixelSampleState</tt></a> structure is used for storing all such values. Various member variables will be added to it in what follows. </p>
+
+[gpupath-u12] <p>The <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> maintains an SOA-arranged array of <tt>PixelSampleState</tt>s, allocated to have <tt>maxQueueSize</tt> entries. Each sample&rsquo;s index into this array is carried through the rendering computation so that it is easy to determine which entry corresponds to a pixel sample being processed. </p>
+
+[gpupath-u13] <h3>15.3.1 Work Launch</h3>
+
+[gpupath-u14] <p>Because the <tt>WavefrontPathIntegrator</tt> may be running either on the CPU or on the GPU, it provides methods for launching work that use the appropriate processor. Each selects the appropriate type of processor based on the renderer&rsquo;s configuration. </p>
+
+[gpupath-u15] <p>The first, <tt>ParallelFor()</tt>, selects between the types of two parallel <tt>for</tt> loops. </p>
+
+[gpupath-u16] <p>The <tt>Do()</tt> method executes the provided function in a single thread. On the CPU, it is no different than a regular function call; on the GPU, however, it executes the provided function using <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#GPUParallelFor"><tt>GPUParallelFor()</tt></a> with a single-item loop. For reasons that should be clear by now, this not a good way to do a meaningful amount of work on the GPU, but this capability is necessary for resetting counters, clearing queues, and the like. </p>
+
+[gpupath-u17] <h3>15.3.2 The Render() Method</h3>
+
+[gpupath-u18] <p>Rendering is initiated by a call to <tt>Render()</tt>. (Recall Figure&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#fig:gpu-kernels-overview">15.2</a> in Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:pbrt-gpu-system-overview">15.1.3</a>, which summarizes the kernels that this method launches.) Similar to earlier integrators, it progressively takes more samples in all pixels until the requested number of samples have been taken. This method tracks how long rendering takes and returns the number of elapsed seconds; we have not included here the straightforward few lines of code that handle that. </p>
+
+[gpupath-u19] <p>One subtlety is that the initialization of the <tt>pixelBounds</tt> variable at the start is important for rendering performance. It will be necessary to have this value later on in the implementation of <tt>Render()</tt>&mdash;though because the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> is stored in managed memory, calling the <tt>PixelBounds()</tt> method after GPU kernels have been launched could incur the overhead of copying data back to the CPU. </p>
+
+[gpupath-u20] <p>By default, the number of samples taken in each pixel is the number determined by the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>; the value returned by its <tt>SamplesPerPixel()</tt> method is cached in a member variable for the same reason as <tt>pixelBounds</tt> is cached above. It is possible to limit rendering to a single specified sample index using the <tt>&ndash;debugstart</tt> command line option; the code to set <tt>firstSampleIndex</tt> and <tt>lastSampleIndex</tt> in that case is not included here. </p>

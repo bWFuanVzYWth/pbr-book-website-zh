@@ -94,6 +94,12 @@ class TestMarking(unittest.TestCase):
 
 
 class TestValidation(unittest.TestCase):
+    def test_rejects_translation_of_an_inline_fragment_name(self):
+        en = '<p>See <span class="fragmentname">Generate <tt>Ray</tt> sample</span>.</p>'
+        zh = '<p>参见 <span class="fragmentname">生成 <tt>Ray</tt> 样本</span>。</p>'
+        errors, _ = validate.validate(en, zh, [], {})
+        self.assertIn("inline fragment name changed", errors)
+
     tags = ["<svg>x</svg>"]
 
     def test_accepts_faithful_translation(self):

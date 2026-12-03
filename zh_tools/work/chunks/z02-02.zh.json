@@ -1,0 +1,22 @@
+{
+  "gpufound-u21": "<p>现在考虑一个以内核队列中的<tt>SimpleRay</tt>为输入的内核。例如，它可能负责查找每条光线上的最近交点。队列的一种自然表示方式是<tt>SimpleRay</tt>数组。（这种布局称为<em>结构体数组</em>，有时缩写为<em>AOS</em>。）如图&nbsp;<a href=\"#fig:simpleray-aos\">15.4</a>所示，这种队列在内存中的布局是：每个<tt>SimpleRay</tt>占用一段连续内存，其各成员依次存放在相邻位置。 </p>",
+  "gpufound-u22": "<figcaption class=\"caption\">图 15.4：<tt>SimpleRay</tt>结构体数组的内存布局。<span class=\"legend\">每条光线的各个成员在内存中连续存放。</span> </figcaption>",
+  "gpufound-u23": "<p>现在考虑线程组中的线程将各自对应的光线读入内存时会发生什么。若数组指针为<tt>rays</tt>，而传给每个线程 lambda 函数的索引为<tt>i</tt>，那么每个线程都可以先用类似下面的代码读取自己的光线： </p>",
+  "gpufound-u24": "<p>生成的代码通常会分别加载原点和方向的每个分量。图&nbsp;<a href=\"#fig:memory-layout-read-coherence\">15.5</a>(a)展示了线程组中每个线程加载其光线原点的<tt>x</tt>分量时访问的内存位置分布。这些位置跨越许多缓存行，因此会带来性能开销。 </p>",
+  "gpufound-u25": "<figcaption class=\"caption\">图 15.5：内存布局对读取连贯性的影响。<span class=\"legend\">(a)&nbsp;在线程组中的线程{0}以结构体数组布局加载各自光线原点的<tt>x</tt>分量时，每个线程读取的内存位置都比前一个线程偏移<tt>sizeof(SimpleRay)</tt>；此处假设<tt>Float</tt>为 4 字节，该偏移为 24&nbsp;字节。因此必须访问多个缓存行，并产生相应的性能开销。(b)&nbsp;采用数组结构体布局时，线程组中的线程访问连续位置来读取<tt>x</tt>分量；根据数组对齐情况，只需访问 1 个或最多 2 个缓存行。性能通常会好得多。 </span> </figcaption>",
+  "gpufound-u26": "<p>另一种布局称为<em>数组结构体</em>，缩写为<em>SOA</em>。这种方法实际上会转置对象在内存中的布局：将所有原点的<tt>x</tt>分量连续存放在一个<tt>Float</tt>数组中，再将所有原点的<tt>y</tt>分量存放在另一个<tt>Float</tt>数组中，其他分量依此类推。我们可以声明一个专用结构体，以这种布局表示<tt>SimpleRay</tt>数组： </p>",
+  "gpufound-u27": "<p>反过来，若线程组中的线程要加载各自光线原点的<tt>x</tt>分量，只需用表达式<tt>rays.ox[i]</tt>读取即可。访问的位置在内存中连续，跨越的缓存行也少得多{0}（图&nbsp;<a href=\"#fig:memory-layout-read-coherence\">15.5</a>(b)）。 </p>",
+  "gpufound-u28": "<p>不过，这种性能提升的代价是代码更难编写和维护。用这种方式加载整条光线，需要分别索引每个组成数组，例如： </p>",
+  "gpufound-u29": "<p>若要以 SOA 格式将光线写入内存，就需要编写更加冗长的手动索引代码；AOS 数组语法的简洁性也不复存在。 </p>",
+  "gpufound-u30": "<p>为了避免这种复杂性，本章后续代码大量使用<tt>SOA</tt><span class=\"anchor\" id=\"SOA\"></span>模板类型，使我们能够用与结构体数组布局相同的数组索引语法操作 SOA 数据。对于具有<tt>SOA</tt>模板特化的类型（例如<tt>pbrt</tt>常规的<tt>Ray</tt>类），我们可以编写如下代码： </p>",
+  "gpufound-u31": "<p>对数组的读取和写入都使用常规 C++ 数组索引语法表示。 </p>",
+  "gpufound-u32": "<p>实现这类<tt>SOA</tt>类本身并不难，但过程相当繁琐，尤其是要为许多类型实现 SOA 布局时。因此，<tt>pbrt</tt>包含一个小型工具程序<tt>soac</tt>（<em>数组结构体编译器</em>），用于自动完成这一过程。它的源代码位于<tt>pbrt</tt>发行版中的文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cmd/soac.cpp\"><tt>cmd/soac.cpp</tt></a>。其实现没什么特别之处，因此这里不作讨论，但会介绍它的用法以及它生成的<tt>SOA</tt>类型定义形式。 </p>",
+  "gpufound-u33": "<p><tt>soac</tt>使用以下形式的自定义格式接收结构体说明： </p>",
+  "gpufound-u34": "<p>这里，<tt>flat</tt>表示后续类型应直接存储在数组中，而<tt>soa</tt>表示一个结构体。此处未展示的是，<tt>soa</tt>结构体本身还可以包含其他<tt>soa</tt>结构体类型。更多示例见<tt>pbrt</tt>源代码中的文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.soa\"><tt>pbrt.soa</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workitems.soa\"><tt>wavefront/workitems.soa</tt></a>。 </p>",
+  "gpufound-u35": "<p>这种格式易于解析，也足以提供生成<tt>pbrt</tt>的<tt>SOA</tt>类型定义所需的信息。更可靠的方案（也能省去编写自定义格式解析代码的需要）是修改 C++ 编译器，使其能够选择为已解析的类型输出<tt>SOA</tt>类型定义。当然，这种方案的实现比<tt>soac</tt>复杂得多。 </p>",
+  "gpufound-u36": "<p>编译<tt>pbrt</tt>时，会调用<tt>soac</tt>，根据<tt>*.soa</tt>说明文件生成头文件。例如，<tt>pbrt.soa</tt>会转换为<tt>pbrt_soa.h</tt>；系统编译完成后，可以在<tt>pbrt</tt>的构建目录中找到该文件。对于说明文件中定义的每种<tt>soa</tt>类型，<tt>soac</tt>都会生成一个<tt>SOA</tt>模板特化。下面是<tt>Point2f</tt>对应的特化。（这里将自动生成的代码带入正文进行分析，与本书其他代码的处理流程恰好相反。） </p>",
+  "gpufound-u37": "<p>构造函数使用传入的分配器为类成员变量分别分配数组空间。使用<tt>this-&gt;</tt>语法初始化成员变量看起来可能有些多余，但如果某个成员变量与构造函数参数同名，这样就能确保成员变量仍然得到正确初始化。 </p>",
+  "gpufound-u38": "<p><tt>SOA</tt>类的成员保存数组大小以及各个成员指针。<tt>PBRT_RESTRICT</tt><span class=\"anchor\" id=\"PBRT_RESTRICT\"></span>限定符告知编译器没有其他指针会指向这些数组，因此编译器可能据此生成效率更高的代码。 </p>",
+  "gpufound-u39": "<p>很容易生成一个方法，用于通过索引 SOA 数组来读取值。注意，生成的代码要求类具有默认构造函数，并且能够直接初始化类的成员变量。如果成员变量是私有的，类应使用<tt>friend</tt>声明，使其<tt>SOA</tt>特化能够访问这些变量。 </p>",
+  "gpufound-u40": "<p>如何支持使用常规数组索引语法赋值，就不那么显而易见了。<tt>soac</tt>通过辅助类<tt>GetSetIndirector</tt><span class=\"anchor\" id=\"GetSetIndirector\"></span>提供了这一功能。对非<tt>const</tt>的<tt>SOA</tt>对象调用<tt>operator[]</tt>时，会返回该类的一个实例。该实例不仅记录指向<tt>SOA</tt>对象的指针，也记录索引值。 </p>"
+}

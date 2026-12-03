@@ -1,0 +1,510 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>将路径追踪映射到 GPU</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs.html">GPU 上的波前渲染</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">将路径追踪映射到 GPU</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs.html">（上一页：GPU 上的波前渲染）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:mapping-path-tracing-to-gpu"></span><h2>15.1 将路径追踪映射到 GPU</h2><p>
+
+
+
+</p>
+<p>要在 GPU 上获得良好性能，需要谨慎安排计算方式和数据在内存中的布局。我们先概述 GPU 的工作方式及其与 CPU 的差异。了解这些基础后，便可以讨论 GPU 光线追踪器的设计空间。概述若干替代方案后，我们将介绍波前路径积分器的设计，后续小节还会深入讨论。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#BasicGPUArchitecture"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:basic-gpu-model"></span><span id="BasicGPUArchitecture"></span><h3>15.1.1 GPU 基本架构</h3><p>
+
+
+
+</p>
+<p>CPU 与 GPU 的性能差异源于它们面向的计算任务有根本区别。长期以来，CPU 的设计目标是尽量降低<em>延迟</em>——让单个计算线程尽可能高效地运行，尽快完成其工作。（多核 CPU 出现后，情况有所变化，但每个核心仍针对低延迟进行优化。）与之相对，GPU 面向<em>吞吐量</em>：它旨在并行处理大量计算并迅速完成全部计算，这与尽可能快地完成任意一个单独计算并不是一回事。</p>
+<p>由于关注吞吐量，GPU 芯片上用于缓存、分支预测硬件、乱序执行单元以及其他提升 CPU 单线程性能的功能的面积要小得多。因此，在芯片面积固定时，GPU 能提供比 CPU 多得多的算术逻辑单元（ALU），实际计算由这些单元执行。不过，ALU 数量增加并不一定能带来更高性能；必须让它们持续执行有用的工作。</p>
+<p>如果计算所需的输入值尚不可用，ALU 就无法执行计算。在当前处理器上，从内存读取一个值需要数百个处理器周期，因此必须避免处理器等待读取操作完成时闲置；否则会损失大量潜在计算能力。CPU 和 GPU 解决这个问题的方法大不相同。理解两种方法有助于阐明它们在设计理念上的差异。</p>
+<p>CPU 会综合使用一系列技术来应对这一问题。它们配备了相当多的片上内存作为缓存；如果内存请求的目标位置已在缓存中，就能比从动态随机存取存储器（DRAM）读取快得多。访问缓存通常只需几个到几十个周期。需要等待内存读取时，CPU 还会采用乱序执行，继续执行读取指令之后的程序指令。执行过程中会仔细追踪依赖关系，与待完成计算无关的操作可以乱序执行。CPU 也可能推测执行指令；如果之后发现不应执行这些指令，就准备回滚其影响。如果这些措施仍不够，还可能有另一个线程随时准备开始运行——现代 CPU 通常使用<em>超线程</em>，在发生停顿时切换到另一个线程。线程切换无需任何开销，这远胜于让操作系统执行上下文切换所需的数千个处理器周期。</p>
+<p>GPU 则主要依靠一种机制应对这类延迟：在远多于 CPU 超线程所用线程的线程之间，更积极地切换。如果一个线程从内存读取数据，GPU 就切换到另一个线程，从而省去乱序执行逻辑所需的复杂性和芯片面积。如果另一个线程也发出读取请求，就再调度另一个线程。只要线程数量足够，并且内存访问之间有足够的计算，这种方法就能让 ALU 持续执行有用工作，避免长时间闲置。</p>
+<p>这种设计意味着，GPU 要达到峰值性能，需要比 CPU 多得多的并行度。几十个线程（至多几百个）就足以充分利用现代多核 CPU，而 GPU 可能需要数万个线程。幸运的是，路径追踪涉及数百万个独立计算（每个像素样本一个），非常适合 GPU 这类面向吞吐量的架构。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#x1-ThreadExecution"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="x1-ThreadExecution"></span><h4>线程执行</h4><p>
+
+
+</p>
+<p>GPU 包含一组相互独立的处理器；撰写本书时，其数量从几十个到接近一百个不等。后续通常无需关注这些处理器，但需要提及时会称之为<em>处理器</em>。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="它们对应 AMD GPU 的<em>计算单元</em>、Intel GPU 的<em>执行单元</em>以及 NVIDIA GPU 的<em>流式多处理器</em>。">
+      <sup>&dagger;</sup>
+    </button>每个处理器通常会并发执行 32 或 64 个线程，并且最多可有一千个线程等待调度。</p>
+<p>GPU 执行模型的核心概念是<em>内核</em>：面向 GPU、由指定数量线程执行的函数。传给内核的参数会转发给每个线程；<em>线程索引</em>提供区分不同线程所需的信息。<em>启动</em>内核是指通知 GPU 并发执行某个内核函数的操作。这不同于普通函数调用，因为内核会在之后某个时刻异步完成。CUDA 等框架提供了丰富的 API，可用于等待这类异步计算结束，或对多个独立内核启动施加顺序约束。在 GPU 上启动海量线程的效率极高，因此无需像 <tt>pbrt</tt> 的 <a href="/4ed/Utilities/Parallelism.html#ThreadPool"><tt>ThreadPool</tt></a> 类为 CPU 并行处理那样，使用线程池来分摊这项开销。</p>
+<p>内核既可以由 CPU 启动，也可以由 GPU 启动，不过 <tt>pbrt</tt> 只使用前一种方式。与普通函数调用不同，内核启动不能向调用方返回值，因此内核必须在退出前将结果写入内存。</p>
+<p>区分 CPU 和 GPU 的一项重要硬件简化，是 GPU 将多个线程捆绑成我们所称的<em>线程组</em>。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="这个术语对应 OpenCL 和 Vulkan 中的<em>子组</em>、CUDA 模型中的<em>线程束</em>，以及 AMD GPU 中的<em>波前</em>。">
+      <sup>&dagger;</sup>
+    </button>该组（目前大多数 GPU 上有 32 个线程）共同执行指令，这意味着整个线程组可以共享一个指令解码器，而不必为每个执行线程各配一个。因此，原本用于指令解码的硅片面积可以转而用于增加 ALU、提升并行度。多数 GPU 编程模型还会将线程组组织成更大的集合；不过 <tt>pbrt</tt> 的 GPU 实现不使用这些集合，因此此处不再讨论。</p>
+<p>线程组带来的硬件简化有助于提高并行度，但取消每线程的指令解码器也带来限制，可能显著影响性能。要高效地在 GPU 上实现算法，必须充分理解这些限制。虽然线程组中的线程可以独立工作，就像不同 CPU 核心上的线程一样，但它们在程序中遵循的执行路径越相似，性能就越好。这与 CPU 的性能模型不同，也是优化代码时容易忽略的细节：性能不仅取决于单个线程执行了什么计算，也取决于同一线程组内的其他线程有多少次与它同时执行相同计算。</p>
+<p>例如，考虑下面这段简单代码：</p>
+<div class="fragmentcode">    if (condition) a();
+    else b();</div><p>在 CPU 上执行时，处理器会先测试条件，然后根据其值执行 <tt>a()</tt> 或 <tt>b()</tt>。GPU 上的情况更复杂：如果线程组中的所有线程都沿相同控制流路径执行，过程就与 CPU 类似。但如果有些线程需要计算 <tt>a()</tt>，另一些需要计算 <tt>b()</tt>，GPU 就会分别执行两个函数的指令，并在每次执行时禁用其中一部分线程。这些被禁用的线程浪费了执行有用工作的机会。</p>
+<p>在最坏情况下，计算可能会一直串行化到单个线程的粒度，导致性能损失 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.133ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 1779.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">32 times</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-33" d="M457 171c0 -102 -91 -193 -213 -193c-109 0 -202 66 -202 157c0 44 32 58 56 58c29 0 56 -20 56 -56c0 -38 -31 -60 -66 -55c35 -59 110 -76 153 -76c44 0 113 29 113 165c0 98 -37 166 -119 166h-44c-17 0 -24 0 -24 11c0 10 7 11 15 12c7 0 31 2 39 3c25 1 59 4 89 52 c26 44 28 102 28 114c0 90 -55 112 -96 112c-36 0 -102 -13 -133 -62c15 0 62 0 62 -50c0 -29 -20 -51 -51 -51c-29 0 -51 19 -51 52c0 76 76 136 177 136c96 0 184 -56 184 -138c0 -79 -58 -149 -140 -176c104 -21 167 -99 167 -181Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-33"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-32" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="1001" y="0"></use>
+</g>
+</svg>，几乎抵消 GPU 的优势。路径追踪等算法尤其容易遇到这种情况，这是光的物理特性造成的：光束与物体相互作用后会趋于扩散，最终以非零概率到达环境的各个部分。假设线程组正在处理一组光线，由于这一性质，最初相干的计算之后可能会遇到许多不同的形状和材质，而它们由系统的不同部分实现。为避免这种退化情况，需要额外工作，将计算重新排列成相干的组。</p>
+<p>结合线程组来理解第&nbsp;<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatMixTexture::Evaluate"><tt>FloatMixTexture::Evaluate()</tt></a> 方法的实现（该方法在第&nbsp;<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#sec:mix-textures">10.3.3</a> 节介绍）会更容易。其函数体如下：</p>
+<div class="fragmentcode">    Float amt = amount.Evaluate(ctx);
+    Float t1 = 0, t2 = 0;
+    if (amt != 1) t1 = tex1.Evaluate(ctx);
+    if (amt != 0) t2 = tex2.Evaluate(ctx);
+    return (1 - amt) * t1 + amt * t2;</div><p>
+
+
+</p>
+<p>下面这种实现看起来可能更自然，最终计算结果相同：</p>
+<div class="fragmentcode">    Float amt = amount.Evaluate(ctx);
+    if (amt == 0) return tex1.Evaluate(ctx);
+    if (amt == 1) return tex2.Evaluate(ctx);
+    return (1 - amt) * tex1.Evaluate(ctx) + amt * tex2.Evaluate(ctx);</div><p>
+
+
+</p>
+<p>从 GPU 执行的角度来看，第一种实现的优势就很明显了。如果某些线程的 <tt>amt</tt> 值为 0，某些为 1，其余介于两者之间，那么第二种实现会针对不同线程子集，分别执行两次计算 <tt>tex1</tt> 和 <tt>tex2</tt> 的代码。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="这里假定编译器无法自动以同样的方式重组我们手动改写的代码。编译器有时能做到，但根据我们的经验，最好别对这类优化抱太高的期望。">
+      <sup>&dagger;</sup>
+    </button>而采用第一种实现时，所有需要计算 <tt>tex1</tt> 的线程会一起计算；<tt>tex2</tt> 也同理。</p>
+<p>如果线程组中的所有线程都沿程序中相同的控制流路径执行，我们就称线程组的执行是<em>收敛</em>的；如果执行到程序某处时，部分线程沿一条路径执行而其他线程沿另一条路径执行，则称执行发生了<em>发散</em>。有些发散不可避免，但越少越好。可以通过编写代码块来尽量减少独立控制流路径的数量，也可以通过排序工作，使线程块中的线程都执行相同操作，从而改善收敛性。第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:pbrt-gpu-path-tracer">15.3</a> 节讨论 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> 执行的一组内核时，会反复用到后一个思路。</p>
+<p>线程组带来的一个影响是，俄罗斯轮盘赌这类技术在 CPU 和 GPU 上可能产生不同的性能效果。使用 <tt>pbrt</tt> 的 CPU 积分器时，如果俄罗斯轮盘赌终止了一条光线路径，CPU 线程可以立即开始处理一条新路径。但在 GPU 上，具体效果取决于渲染计算到线程的映射方式：如果终止一条光线路径只会让一个空闲线程继续留在仍有活动线程的线程组中，就未必能带来同样的收益。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#x1-MemoryHierarchy"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="x1-MemoryHierarchy"></span><h4>内存层次结构</h4><p>
+
+
+</p>
+<p>CPU 和 GPU 的内存系统架构存在巨大差异，这也会影响如何组织系统，才能在不同处理器上高效运行。表&nbsp;<a href="#table:cpu-gpu-specs">15.1</a> 总结了撰写本书时价格大致相同的一款典型现代 CPU 和 GPU 的一些相关指标。</p>
+<p></p>
+<span class="anchor" id="table:cpu-gpu-specs"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+</p>
+<figcaption class="caption">表 15.1：典型现代 CPU 和 GPU 的主要属性。<span class="legend">撰写本书时，这款 CPU 和 GPU 的价格大致相同，但它们通过截然不同的架构提供计算能力。此表总结了两者的一些重要特性。</span></figcaption><p>
+
+
+<table class="table table-hover table-light table-sm"><thead><tr>
+<th></th><th>AMD 3970x CPU</th><th>NVIDIA 3090 RTX GPU</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>处理器</td><td> 32</td><td> 82</td></tr>
+<tr>
+<td>单精度峰值 TFLOPS</td><td> 3.8</td><td> 36</td></tr>
+<tr>
+<td>峰值内存带宽</td><td><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.929ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2552.8 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">tilde 100</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-223C" d="M717 354c-4 -116 -34 -183 -119 -211c-15 -4 -30 -7 -45 -7c-66 0 -130 46 -184 95c-44 39 -93 81 -146 81c-10 0 -21 -1 -31 -5c-70 -23 -109 -67 -112 -161c0 -7 -6 -12 -12 -12c-7 0 -12 5 -12 12c4 116 34 183 120 211c14 4 29 7 44 7c66 0 130 -46 184 -95 c44 -39 93 -81 146 -81c11 0 21 1 32 5c69 23 108 67 111 161c0 7 6 12 12 12c7 0 12 -5 12 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-223C" x="0" y="0"></use>
+<g transform="translate(1051,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-31"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1001" y="0"></use>
+</g>
+</g>
+</svg>&nbsp;GiB/s</td><td>936&nbsp;GiB/s</td></tr>
+</tbody></table>
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>
+
+
+
+</p>
+<p>有两个明显差异：GPU 的峰值内存带宽和 TFLOPS 数量（每秒万亿次浮点运算）都约为 CPU 的十倍。显然，无论是哪种处理器，都无法仅通过操作存储在内存中的值达到峰值性能。例如，CPU 的计算能力为 3.8 TFLOPS；如果每个参与计算的 4 字节浮点值都从内存读取，就需要 15.2&nbsp;TB/s 的内存带宽。因此，像遍历大型数组、读取每个值、计算其平方再将结果写回内存这样的操作，瓶颈并非处理器的计算能力，而是内存带宽。这类计算称为<em>带宽受限</em>。</p>
+<p>衡量计算的一项有用指标是<em>算术强度</em>，通常按每访问一个字节内存所执行的浮点运算次数来衡量。用峰值 TFLOPS 除以峰值内存带宽，即可估算处理器达到峰值性能所需的算术强度。对于这款 CPU，该值约为每字节 38 次浮点运算（FLOPS），也就是每从内存读取一个 4 字节 <tt>float</tt>，需执行 152 次 FLOPS。GPU 的相应数值为 38.5 和 154，几乎完全相同。达到这样的算术强度要求并不容易，因此很容易受内存带宽限制。</p>
+<p>因此，要达到峰值浮点性能，必须以某种方式复用从内存读取的值，并复用存储在片上内存中的中间计算结果。处理器的寄存器文件和缓存层次结构都至关重要：它们使一些值能够从更快的片上内存中取得，从而帮助处理器持续高效工作；不过，两种架构中它们的影响大不相同。表&nbsp;<a href="#table:cpu-gpu-processor-specs">15.2</a> 给出了示例 CPU 和 GPU 中各个处理器的其他相关指标。</p>
+<p></p>
+<span class="anchor" id="table:cpu-gpu-processor-specs"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+</p>
+<figcaption class="caption">表 15.2：示例 CPU 和 GPU 处理器的主要属性。<span class="legend">此表总结了表&nbsp;<a href="#table:cpu-gpu-specs">15.1</a> 中 CPU 和 GPU 的一些相关单处理器指标。对于 CPU，“最大可用线程数”指无需承担操作系统线程切换开销即可切换到的线程数。此外，这里的 CPU 寄存器数量是可用于乱序执行的寄存器总数，远多于指令集可见的数量。GPU 的 L2 缓存在所有处理器之间共享，CPU 的 L3 缓存在四个处理器之间共享；这里列出的缓存容量已除以共享它们的处理器数量。</span></figcaption><p>
+
+
+<table class="table table-hover table-light table-sm"><thead><tr>
+<th></th><th>AMD 3970x CPU</th><th>NVIDIA 3090 RTX GPU</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>并发执行的线程数</td><td> 1</td><td> 32</td></tr>
+<tr>
+<td>最大可用线程数</td><td> 2</td><td> 1,024</td></tr>
+<tr>
+<td>线程</td><td> 32</td><td> 2</td></tr>
+<tr>
+<td>每个线程每周期的 <tt>float</tt> 运算次数</td><td> 32</td><td> 2</td></tr>
+<tr>
+<td>寄存器</td><td>160（<tt>float</tt>）</td><td> 65,536</td></tr>
+<tr>
+<td>L1 缓存</td><td>32&nbsp;KiB（数据）</td><td>128&nbsp;KiB</td></tr>
+<tr>
+<td>L2 缓存</td><td>512&nbsp;KiB</td><td><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.767ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2052.3 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">tilde 75</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-223C" d="M717 354c-4 -116 -34 -183 -119 -211c-15 -4 -30 -7 -45 -7c-66 0 -130 46 -184 95c-44 39 -93 81 -146 81c-10 0 -21 -1 -31 -5c-70 -23 -109 -67 -112 -161c0 -7 -6 -12 -12 -12c-7 0 -12 5 -12 12c4 116 34 183 120 211c14 4 29 7 44 7c66 0 130 -46 184 -95 c44 -39 93 -81 146 -81c11 0 21 1 32 5c69 23 108 67 111 161c0 7 6 12 12 12c7 0 12 -5 12 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-37" d="M485 644c0 -21 0 -23 -9 -35l-135 -190c-44 -62 -58 -148 -62 -171c-8 -54 -11 -109 -11 -164v-51c0 -10 0 -55 -46 -55s-46 45 -46 55c0 102 33 241 123 376l112 158h-207c-13 0 -91 0 -98 -6c-13 -12 -22 -75 -25 -91h-25l33 206h25c4 -19 6 -32 128 -32h243Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-35" d="M449 201c0 -127 -102 -223 -218 -223c-112 0 -181 97 -181 183c0 46 35 53 49 53c33 0 50 -25 50 -49s-17 -49 -50 -49c-11 0 -14 1 -17 2c17 -59 74 -112 147 -112c46 0 83 26 107 65c24 42 24 102 24 137c0 50 -2 89 -18 126c-8 18 -33 64 -85 64 c-81 0 -118 -54 -129 -70c-4 -6 -6 -9 -13 -9c-14 0 -14 8 -14 26v296c0 16 0 24 10 24c0 0 4 0 12 -3c47 -21 93 -28 133 -28c67 0 116 20 136 29c5 3 8 3 8 3c7 0 10 -5 10 -11c0 -13 -70 -104 -193 -104c-32 0 -65 7 -85 13v-195c36 35 79 51 127 51 c108 0 190 -100 190 -219Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-223C" x="0" y="0"></use>
+<g transform="translate(1051,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-37"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-35" x="500" y="0"></use>
+</g>
+</g>
+</svg>&nbsp;KiB</td></tr>
+<tr>
+<td>L3 缓存</td><td>4&nbsp;MiB</td><td>无</td></tr>
+</tbody></table>
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>为了理解两者的差异，可以比较各自缓存容量与运行线程数之间的关系。（缓存空间并非显式分配给线程，但这样思考仍有帮助。）这款 CPU 的每个核心一次运行一个线程，并有另一个线程随时准备进行超线程切换；因此，两个线程各自可用 16&nbsp;KiB 的 L1 缓存、256&nbsp;KiB 的 L2 缓存和 2&nbsp;MiB 的 L3 缓存。这足以为复用先前的值提供相当大的空间。例如，我们无需担心 <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 结构有多大（略小于 256 字节）；它可以轻松放入靠近处理器的缓存中。如此充裕的缓存层次结构对程序员很有帮助：程序只需确保内存访问具有一定的局部性，通常无需再为此操太多心。</p>
+<p>GPU 运行由 32 个线程组成的线程组，并最多有另外 31 个线程组随时准备切换，总计有 1,024 个活动线程。这样一来，每个线程只有 128 字节 L1 缓存和 75 字节 L2 缓存，分别比 CPU 少 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.296ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2280 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">128 times</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-38" d="M457 168c0 -107 -95 -190 -208 -190c-105 0 -207 67 -207 173c0 99 86 155 144 184c-25 17 -62 42 -73 54c-42 47 -44 92 -44 110c0 93 81 167 181 167c91 0 180 -57 180 -149c0 -66 -49 -118 -121 -155c64 -40 80 -50 99 -71c38 -42 49 -87 49 -123zM386 517 c0 72 -64 124 -137 124c-71 0 -136 -42 -136 -103c0 -17 4 -51 50 -81l124 -80c60 35 99 83 99 140zM407 132c0 61 -47 91 -75 110l-123 78c-85 -47 -117 -111 -117 -169c0 -83 72 -145 158 -145c82 0 157 52 157 126Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-31"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-32" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-38" x="1001" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="1501" y="0"></use>
+</g>
+</svg> 倍和 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.458ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2780.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">3500 times</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-33" d="M457 171c0 -102 -91 -193 -213 -193c-109 0 -202 66 -202 157c0 44 32 58 56 58c29 0 56 -20 56 -56c0 -38 -31 -60 -66 -55c35 -59 110 -76 153 -76c44 0 113 29 113 165c0 98 -37 166 -119 166h-44c-17 0 -24 0 -24 11c0 10 7 11 15 12c7 0 31 2 39 3c25 1 59 4 89 52 c26 44 28 102 28 114c0 90 -55 112 -96 112c-36 0 -102 -13 -133 -62c15 0 62 0 62 -50c0 -29 -20 -51 -51 -51c-29 0 -51 19 -51 52c0 76 76 136 177 136c96 0 184 -56 184 -138c0 -79 -58 -149 -140 -176c104 -21 167 -99 167 -181Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-35" d="M449 201c0 -127 -102 -223 -218 -223c-112 0 -181 97 -181 183c0 46 35 53 49 53c33 0 50 -25 50 -49s-17 -49 -50 -49c-11 0 -14 1 -17 2c17 -59 74 -112 147 -112c46 0 83 26 107 65c24 42 24 102 24 137c0 50 -2 89 -18 126c-8 18 -33 64 -85 64 c-81 0 -118 -54 -129 -70c-4 -6 -6 -9 -13 -9c-14 0 -14 8 -14 26v296c0 16 0 24 10 24c0 0 4 0 12 -3c47 -21 93 -28 133 -28c67 0 116 20 136 29c5 3 8 3 8 3c7 0 10 -5 10 -11c0 -13 -70 -104 -193 -104c-32 0 -65 7 -85 13v-195c36 35 79 51 127 51 c108 0 190 -100 190 -219Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-33"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-35" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1001" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1501" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="2002" y="0"></use>
+</g>
+</svg> 倍。如果 GPU 线程访问互不相关的内存位置，缓存能够利用的数据复用空间就很小。因此，尽量让 GPU 线程访问相同内存位置来组织计算，可以提高缓存效率，显著改善性能。</p>
+<p>GPU 的寄存器文件较大，可以部分弥补缓存容量小的不足。在此比较的 GPU 上，每个 GPU 处理器有 65,536 个 32 位寄存器，因此每个线程可用 64 个或更多寄存器。（请注意，寄存器文件的总存储容量实际上是处理器 L1 缓存的两倍。）如果计算的组织方式能够使数据放入分配给它的寄存器中，并限制内存流量（尤其是与其他线程访问位置不同的读取），就能在 GPU 上实现高性能。</p>
+<p>必须在编译时确定分配给内核的寄存器数量，因此编译器需要权衡。一方面，为内核分配更多寄存器可以增加其片上存储空间，通常会降低所需内存带宽。另一方面，分配给内核的寄存器越多，处理器上可调度的线程就越少。对于示例 GPU，若内核的每个线程分配 64 个寄存器，处理器就能同时运行 1,024 个线程；若每个线程分配 128 个寄存器，则只能运行 512 个线程，依此类推。运行线程越少，就越难通过线程切换隐藏内存延迟；所有线程都停顿等待内存读取时，性能可能会下降。</p>
+<p>这些限制意味着，减小对象大小可以显著提升 GPU 性能：这样既减少从内存读取对象所消耗的带宽（若计算受内存带宽限制，就可能提高性能），也能减少对象加载后存储它们所用的寄存器数量，从而可能允许运行更多线程，更有效地隐藏延迟。本章后文会反复提到这一点。</p>
+<p>线程组中线程所访问内存位置的相干性也会影响性能。可以通过处理器的缓存行来理解这一点。常见的 GPU 缓存行大小为 128 字节。线程组访问内存的开销与它们访问的缓存行总数有关。最佳情况是，所有线程都访问缓存中同一缓存行上的位置。（因此，对于 128 字节缓存行，32 个线程访问连续且按缓存行对齐的 4 字节值（如 <tt>float</tt>）时，只会访问一条缓存行。）如果访问的位置对应少量已在缓存中的缓存行，性能也依然不错。</p>
+<p>
+
+</p>
+<p>缓存未命中时，必须读取整条缓存行。这里，线程访问位置的相干性同样会显著影响性能：如果所有位置都在同一条缓存行中，只需执行一次内存读取。如果 32 个线程分别访问不同缓存行中的位置，则需要 32 次相互独立的内存读取；这不仅要读取大量数据、消耗可观带宽，而且会造成更大的内存延迟，很可能无法有效隐藏。因此，后续实现的另一个重要主题是：组织数据结构和计算，以提高线程组内线程访问的内存位置相干性。</p>
+<p>内存性能的最后一个相关问题，是计算可能会访问多种不同类型的内存。GPU 有自己的<em>设备内存</em>，与 CPU 使用的<em>主机内存</em>不同。每个 GPU 处理器都提供少量高性能的<em>共享内存</em>，供其上运行的线程使用。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="共享内存对应 OpenCL 中的局部内存、DirectX Compute 中的线程组共享内存，以及 CUDA 中的共享内存。">
+      <sup>&dagger;</sup>
+    </button>最好将它看作由程序手动管理的缓存。共享内存以及 L1、L2 缓存的带宽远高于设备内存、延迟也低得多；而主机内存是 GPU 访问成本最高的：每次读写都必须封装为事务，并通过连接 CPU 和 GPU、速度相对较慢的 PCI Express 总线发送。要在计算的多个阶段中合理放置内存数据，并在必要时移动数据，需要专业知识和额外工程投入。</p>
+<p><tt>pbrt</tt> 使用<em>统一内存</em>绕过这一问题。统一内存位于 CPU 和 GPU 都能访问的统一地址空间中，其物理位置无需预先确定，可以按需迁移以提高性能。自动迁移会带来少量额外性能开销，但无需手动精细管理内存分配所带来的便利远胜于此。在 <tt>pbrt</tt> 中，CPU 会在统一内存中初始化场景；GPU 渲染开始时支付一次迁移开销。结束时，还需支付少量开销，从 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 读回最终图像。在下面的实现中，当 CPU 代码正在 GPU 上启动内核时，必须避免意外访问 GPU 内存，否则会影响性能。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#StructuringRenderingComputation"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:gpu-structuring-rendering-computation"></span><span id="StructuringRenderingComputation"></span><h3>15.1.2 组织渲染计算</h3><p>
+
+
+
+</p>
+<p>了解影响 GPU 性能的这些因素后，我们可以考虑如何组织 <tt>pbrt</tt> 的渲染计算，使之适用于 GPU。首先，考虑采用与 <a href="../Introduction/pbrt_System_Overview.html#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 相同的并行分解方式：为图像的每个图块分配一个线程，由它负责求值该图块的像素样本。这种方法从一开始就行不通。它不仅很难提供足够多的线程来填满 GPU，而且线程以线程组形式执行时，图块间负载不均衡的影响会更加严重。（回想图&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:task-time-distribution">1.17</a>，即图&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:intro-raytracing-example">1.11</a> 中渲染图像图块耗时的直方图。）由于线程组必须等所有线程都完成后才能继续，如果耗时较长的线程分散在许多不同线程组中，性能就会比把它们集中在较少线程组中更差。</p>
+<p>另一种看起来很自然的方法，是为每个像素样本分配一个线程，启动与像素样本数相同的线程，并让每个线程执行与 CPU 上相同的代码来求值像素样本。每个线程的任务包括生成相机光线、寻找最近交点、在交点处求值材质和纹理等。这种方法称为<em>巨内核</em>，因为单个大型内核负责光线所需的全部渲染计算。它为 GPU 提供了绰绰有余的并行度，但会受到执行发散的严重影响。在找到交点之前，计算可能仍保持收敛；但如果不同光线击中使用不同材质的物体，或者击中使用不同纹理的同一种材质，执行就会发散，性能迅速下降。</p>
+<p>即使所有相机光线都击中了使用相同材质的物体，追踪第一批间接光线时通常也会失去相干性：有些光线没有找到交点而离开场景，有些击中了使用各种材质的物体，还有些可能在参与介质中散射。每种情况都会造成执行发散。例如，即使所有线程最终都要对光源 BVH 采样，它们也可能并非同时执行，因此相关代码可能执行多次；这与前面讨论的、较差的 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatMixTexture"><tt>FloatMixTexture</tt></a> <tt>Evaluate()</tt> 实现类似。可以预料，随着运行推进，所有线程最终都会完全发散，导致处理效率降低，最坏时可相差一个线程组中的线程数倍。</p>
+<p>可以通过在执行中的内核内调度和重排工作，提升巨内核光线追踪器的性能。这样的巨内核光线追踪器实际上可以看成线程组范围内的状态机，依次选择要执行的操作：“生成相机光线”“寻找最近交点”“求值并采样漫反射 BSDF”“采样光源 BVH”等。它可以根据希望执行相应操作的线程数量来选择操作。</p>
+<p>这种方法可以显著改善执行收敛性。例如，如果只有一个线程等待求值并采样漫反射 BSDF，可以暂缓该操作，让其他线程继续追踪光线并执行其他渲染工作。也许其中一些光线会与漫反射表面相交，于是需要执行该操作的线程数量增加。最终选择执行该操作时，就能惠及更多线程，同时避免重复执行。</p>
+<p>直接实现巨内核方法也有缺点。巨内核本身可能包含大量代码（实际上涵盖渲染器需要完成的所有工作）；根据光线追踪器的复杂程度，这会导致编译时间很长。此外，它只能在一个线程组内、或至多一个 GPU 处理器运行的线程之间寻找可共享的工作。因此，可能无法达到最佳线程收敛程度。尽管如此，这种方法仍然不错，而且是如今实时光线追踪器最常用的方法。</p>
+<p>GPU 光线追踪器的另一种主要架构称为<em>波前</em>。波前光线追踪器将主要操作拆分成独立内核，每个内核并行处理大量像素样本。例如，一个内核生成相机光线，另一个寻找光线交点，还可以分别用内核求值漫反射材质和电介质材质，依此类推。这些内核采用数据流架构组织，每个内核都可以向一个或多个后续内核入队更多待处理工作。</p>
+<p>波前方法的一大优势是，每个内核启动时都可以完全收敛：漫反射材质内核只针对使用漫反射材质的交点调用，以此类推。虽然内核执行期间仍可能发散，但定期从收敛状态开始执行，能显著改善性能，尤其是在材质、BSDF、光源种类繁多的系统中。</p>
+<p>波前方法的另一个优势是，可以为不同内核分配不同数量的寄存器。因此，简单内核可以使用较少寄存器，更有效地隐藏延迟；只有较复杂的内核才需要承担这种权衡的代价。相比之下，巨内核的寄存器分配必须根据整套渲染计算中的最坏情况决定。</p>
+<p>不过，波前光线追踪器需要付出带宽代价。由于内核启动之间数据不会保留在片上，每个内核都必须从内存读取全部输入，并将结果写回内存。相比之下，巨内核通常能将中间信息保留在片上。与巨内核相比，波前光线追踪器更容易受内存带宽而非 GPU 计算能力的限制。这并不理想，因为据预测，未来处理器架构中带宽的增长速度将继续慢于计算能力。</p>
+<p>GPU 近期加入了硬件光线追踪功能，因此图形编程接口也随之发展，允许用户指定光线追踪各阶段运行的内核。这为巨内核和波前方法提供了替代方案，避免了它们各自的许多缺点。使用这些 API 时，用户不仅可以为生成初始光线等操作提供单个内核，还可以指定多个内核在光线求交点处运行；例如，可根据物体材质决定在该点运行哪个内核。用户无需负责调度计算和协调各阶段之间的数据流，GPU 的软硬件可以针对硬件架构优化工作调度。（这些 API 的语义将在第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-intersection-testing">15.3.6</a> 节进一步讨论。）</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#SystemOverview"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:pbrt-gpu-system-overview"></span><span id="SystemOverview"></span><h3>15.1.3 系统概述</h3><p>
+
+
+
+</p>
+<p><tt>pbrt</tt> 的这个版本在 GPU 渲染路径中采用波前方法，不过有些内核会融合多个光线追踪计算阶段，以减少内存流量。考虑到 <tt>pbrt</tt> 支持的材质、<a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> 和光源种类繁多，我们发现这种方法很合适。此外，体积散射等渲染功能也很容易纳入：如果场景中没有这些效果，就可以完全跳过相应内核。</p>
+<p>与面向 CPU 的 <tt>Integrator</tt> 类似，<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> 会解析场景描述并存储表示场景组件的各种实体。使用波前积分器时，解析后的场景会传给 <tt>RenderWavefront()</tt><span class="anchor" id="RenderWavefront"></span> 函数，该函数定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/wavefront.cpp"><tt>wavefront/wavefront.cpp</tt></a> 中。除了少量准备工作，它的主要任务是分配一个 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> 类实例并调用其 <tt>Render()</tt> 方法。准备工作的内容不太值得关注，因此此处不列出其实现。</p>
+<p><tt>WavefrontPathIntegrator</tt> 构造函数会将 <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> 中的许多实体转换为 <tt>pbrt</tt> 对象，方式与 CPU 渲染器相同：将所有光源转换为相应的 <tt>Light</tt> 类实例，相机、胶片、采样器、光源采样器、介质、材质和纹理也同样处理。不过有一项重要差异：传给它们的 <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a> 会分配统一内存，使对象可以由 CPU 初始化并由 GPU 访问。另一项差异是，只有部分形状通过 <tt>pbrt</tt> 的 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 实现处理。对于三角形等由 GPU 光线求交硬件原生支持的形状，则使用该硬件处理。最后，图像贴图纹理采用专用实现，利用 GPU 纹理硬件进行纹理查询。</p>
+<p></p>
+<span class="anchor" id="fig:gpu-kernels-overview"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+  <a href="/4ed/Wavefront_Rendering_on_GPUs/pha15f02.svg" title=""><img src="/4ed/Wavefront_Rendering_on_GPUs/pha15f02.svg" width=985 height=477 style="max-width: 100%;"></a>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 15.2：波前积分器所用内核概览。<span class="legend">箭头表示内核可以将后续内核的工作加入的队列。生成相机光线后，后续内核会针对每个光线深度各执行一次，直到达到最大深度。为简洁起见，此图未列出处理次表面散射的内核。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>场景表示准备就绪后，调用 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator::Render"><tt>WavefrontPathIntegrator::Render()</tt></a> 就会启动渲染。该方法的实现细节将在本章后续小节讨论；图&nbsp;<a href="#fig:gpu-kernels-overview">15.2</a> 概述了它启动的内核。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="本章后面描述 <tt>WavefrontPathIntegrator</tt> 时，经常用「启动内核」来描述它的操作。在 CPU 上运行时，「启动」相当于调用函数，而内核只是普通的类方法。">
+ <sup>&dagger;</sup>
+    </button>其计算顺序与 <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::Li"><tt>VolPathIntegrator::Li()</tt></a> 方法类似，但被拆分到不同内核中。内核之间通过队列缓冲工作：每个内核都可以将工作推入一个或多个队列，供后续内核处理。</p>
+<p>渲染从一个内核开始，它为若干像素样本生成相机光线（通常约有一百万个）。生成相机光线后，就可以开始循环，一直运行到达到最大光线深度为止。每次循环都会执行以下内核：</p>
+<ul>
+<li>首先，使用 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 生成供光线使用的样本，并将其存入内存，供后续内核使用。
+
+<li>求出每条光线与场景几何体的最近交点。求交内核会将工作推入多个队列，供其他内核处理，其中包括光线逃离场景的队列、光线击中发光几何体的队列，以及光线穿过参与介质的队列。与表面相交的光线则会根据材质类型划分后推入相应队列。
+
+<li>接下来处理穿过参与介质的光线；如果发生散射，可能会将一条阴影光线和一条间接光线加入队列。先前已确定与表面相交、但未发生散射的光线，则会被推入求交内核处理未穿过介质光线时使用的同一组队列。
+
+<li>两个内核分别处理与发光几何体相交的光线和已离开场景的光线，并更新它们的辐亮度估计值，以计入这类光线所发现的发射贡献。
+
+<li>随后逐一处理每种材质，并使用针对材质类型专门化的内核。求值纹理以初始化 <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a>，并对光源采样。这一步同样会将间接光线和阴影光线加入队列。
+
+
+
+<li>最后，一个内核会追踪阴影光线，并将其贡献计入光线的辐亮度估计值；这也包括考虑光线在参与介质中传播时的吸收。</ul><p>
+
+
+</p>
+<p>在达到最大光线深度之前，循环会重新开始，此时队列中的间接光线将取代相机光线，成为下一轮要追踪的光线。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html">GPU 上的波前渲染 / 实现基础</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+== Page: Wavefront_Rendering_on_GPUs/Implementation_Foundations.html
+== Chunk z02-04: 6 units, ~395 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpufound-u61] <p>Note the ellipsis (<tt>...</tt>) in the code fragment above, which is a C++ <em>template pack expansion</em>. Such an expansion is only valid when it contains a template pack (<tt>Ts</tt> in this case), and it simply inserts the preceding element once for each specified template argument while replacing <tt>Ts</tt> with the corresponding type. For example, a hypothetical <tt>MultiWorkQueue&lt;TypePack&lt;A, B&gt;&gt;</tt> would contain a tuple of the form <tt>pstd::tuple&lt;WorkQueue&lt;A&gt;, WorkQueue&lt;B&gt;&gt;</tt>. This and the following template-based transformations significantly reduce the amount of repetitive code that would otherwise be needed to implement equivalent functionality. </p>
+
+[gpufound-u62] <p>The following template method returns a queue for a particular work item that must be one of the <a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> template arguments. The search through tuple items is resolved at compile time and so incurs no additional runtime cost. </p>
+
+[gpufound-u63] <p>The <tt>MultiWorkQueue</tt> constructor takes the maximum number of items to store in the queue and an allocator. The third argument is a span of Boolean values that indicates whether each type is actually present. Saving memory for types that are not required in a given execution of the renderer is worthwhile when both the maximum number of items is large and the work item types themselves are large. </p>
+
+[gpufound-u64] <p>Once more, note the use of the ellipsis in the above fragment, which is a more advanced case of a template pack expansion following the pattern <tt>((expr), ...)</tt>. As before, this expansion will simply repeat the element <tt>(expr)</tt> preceding the ellipsis once for every <tt>Ts</tt> with appropriate substitutions. In contrast to the previous case, we are now expanding expressions rather than types. The actual values of these expressions are ignored because they will be joined by the comma operator that ignores the value of the preceding expression. Finally, the actual expression being repeated has side effects: it initializes each tuple entry with a suitable instance, and it also advances a counter <tt>index</tt> that is used to access corresponding elements of the <tt>haveType</tt> span. </p>
+
+[gpufound-u65] <p>The <tt>Size()</tt> method returns the size of a queue, and <tt>Push()</tt> appends an element. Both methods require that the caller specify the concrete type <tt>T</tt> of work item, which allows it to directly call the corresponding method of the appropriate queue. </p>
+
+[gpufound-u66] <p>Finally, all queues are reset via a call to <tt>Reset()</tt>. Once again, template pack expansion generates calls to all the individual queues&rsquo; <tt>Reset()</tt> methods via the following terse code. </p>

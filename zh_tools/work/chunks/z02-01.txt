@@ -1,0 +1,85 @@
+== Page: Wavefront_Rendering_on_GPUs/Implementation_Foundations.html
+== Chunk z02-01: 20 units, ~1080 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpufound-u1] <h2>15.2 Implementation Foundations</h2>
+
+[gpufound-u2] <p>Before we discuss the implementation of the wavefront integrator and the details of its kernels, we will start by discussing some of the lower-level capabilities that it is built upon, as well as the abstractions that we use to hide the details of platform-specific APIs. </p>
+
+[gpufound-u3] <h3>15.2.1 Execution and Memory Space Specification</h3>
+
+[gpufound-u4] <p>If you have perused the <tt>pbrt</tt> source code, you will have noticed that the signatures of many functions include a <tt>PBRT_CPU_GPU</tt><span class="anchor" id="PBRT_CPU_GPU"></span>. We have elided all of these from the book text thus far in the interests of avoiding distraction. Now we must pay closer attention to them. </p>
+
+[gpufound-u5] <p>When <tt>pbrt</tt> is compiled with GPU support, the compiler must know whether each function in the system is intended for CPU execution only, GPU execution only, or execution on both types of processor. In some cases, a function may only be able to run on one of the two&mdash;for example, if it uses low-level functionality that the other type of processor does not support. In other cases, it may be possible for it to run on both, though it may not make sense to do so. For example, an object constructor that does extensive serial processing would be unsuited to the GPU. </p>
+
+[gpufound-u6] <p><tt>PBRT_CPU_GPU</tt> hides the platform-specific details of how these characteristics are indicated. (With CUDA, it turns into a <tt>__host__</tt> <tt>__device__</tt> specifier.) There is also a <tt>PBRT_GPU</tt><span class="anchor" id="PBRT_GPU"></span> macro, which signifies that a function can only be called from GPU code. These macros are all defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h"><tt>pbrt.h</tt></a>. If no specifier is provided, a function can only be called from code that is running on the CPU. </p>
+
+[gpufound-u7] <p>These specifiers can be used with variable declarations as well, to similar effect. <tt>pbrt</tt> only makes occasional use of them for that, mostly using managed memory for such purposes. (There is also a <tt>PBRT_CONST</tt><span class="anchor" id="PBRT_CONST"></span> variable qualifier that is used to define large constant arrays in a way that makes them accessible from both CPU and GPU.) </p>
+
+[gpufound-u8] <p>In addition to informing the compiler of which processors to compile functions for, having these specifiers in the signatures of functions allows the compiler to determine whether a function call is valid: a CPU-only function that directly calls a GPU-only function, or vice versa, leads to a compile time error. </p>
+
+[gpufound-u9] <h3>15.2.2 Launching Kernels on the GPU</h3>
+
+[gpufound-u10] <p><tt>pbrt</tt> also provides functions that abstract the platform-specific details of launching kernels on the GPU. These are all defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.h"><tt>gpu/util.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.cpp"><tt>gpu/util.cpp</tt></a>. </p>
+
+[gpufound-u11] <p>The most important of them is <tt>GPUParallelFor()</tt>, which launches a specified number of GPU threads and invokes the provided kernel function for each one, passing it an index ranging from zero up to the total number of threads. The index values passed always span a contiguous range for all of the threads in a thread group. This is an important property in that, for example, indexing into a <tt>float</tt> array using the index leads to contiguous memory accesses. </p>
+
+[gpufound-u12] <p>This function is the GPU analog to <a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>, with the differences that it always starts iteration from zero, rather than taking a 1D range, and that it takes a description string that describes the kernel&rsquo;s functionality. Its implementation includes code that tracks the total time each kernel spends executing on the GPU, which makes it possible to print a performance breakdown after rendering completes using the provided description string. </p>
+
+[gpufound-u13] <p>Similar to <tt>ParallelFor()</tt>, all the work from one call to <a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a> finishes before any work from a subsequent call to <a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a> begins, and it, too, is also generally used with lambda functions. A simple example of its usage is below: the callback function <tt>func</tt> is invoked with a single integer argument, corresponding to the item index that it is responsible for. Note also that a <tt>PBRT_GPU</tt> specifier is necessary for the lambda function to indicate that it will be invoked from GPU code. </p>
+
+[gpufound-u14] <p>We provide a macro for specifying lambda functions for <tt>GPUParallelFor()</tt> and related functions that adds the <tt>PBRT_GPU</tt> specifier and also hides some platform-system specific details (which are not included in the text here). </p>
+
+[gpufound-u15] <p>We do not provide a variant analogous to <a href="../Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a> for iterating over a 2D array, though it would be easy to do so; <tt>pbrt</tt> just has no need for such functionality. </p>
+
+[gpufound-u16] <p>Although execution is serialized between successive calls to <tt>GPUParallelFor()</tt>, it is important to be aware that the execution of the CPU and GPU are decoupled. When a call to <tt>GPUParallelFor()</tt> returns on the CPU, the corresponding threads on the GPU often will not even have been launched, let alone completed. Work on the GPU proceeds asynchronously. While this execution model thus requires explicit synchronization operations between the two processors, it is important for achieving high performance. Consider the two alternatives illustrated in Figure&nbsp;<a href="#fig:cpu-gpu-sync-async">15.3</a>; automatically synchronizing execution of the two processors would mean that only one of them could be running at a given time. </p>
+
+[gpufound-u17] <figcaption class="caption">Figure 15.3: Comparison of Synchronous and Asynchronous CPU/GPU Execution. <span class="legend"> (a)&nbsp;If the two processors are synchronous, only one is ever executing. The CPU stalls after launching a kernel on the GPU, and then the GPU is idle after a kernel finishes until the CPU resumes and launches another one. (b)&nbsp;With the asynchronous model, the CPU continues execution after launching each kernel and is able to enqueue more of them while the GPU is working on earlier ones. In turn, the GPU does not need to wait for the next batch of work to do.</span> </figcaption>
+
+[gpufound-u18] <p>An implication of this model is that the CPU must be careful about when it reads values from managed memory that were computed on the GPU. For example, if the implementation had code that tried to read the final image immediately after launching the last rendering kernel, it would almost certainly read an incomplete result. We therefore require a mechanism so that the CPU can wait for all the previous kernel launches to complete. This capability is provided by <tt>GPUWait()</tt>. Again, the implementation is not included here, as it is based on platform-specific functionality. </p>
+
+[gpufound-u19] <h3>15.2.3 Structure-of-Arrays Layout</h3>
+
+[gpufound-u20] <p>As discussed earlier, the thread group execution model of GPUs affects the pattern of memory accesses that program execution generates. A consequence is that the way in which data is laid out in memory can have a meaningful effect on performance. To understand the issue, consider the following definition of a ray structure: </p>

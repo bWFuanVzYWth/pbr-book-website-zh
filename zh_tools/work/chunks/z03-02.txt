@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-02: 20 units, ~1198 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u21] <p>Given a sample index, the next step is to loop over the one or more chunks of scanlines and to evaluate a sample in each of their pixels. This code is also similar to the corresponding code in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>: evaluating each sample starts with generating a camera ray and then following it through multiple intersections until it is terminated or the maximum depth is reached. The key difference is that, here, these tasks are being performed for as many as a million or so pixel samples at a time. </p>
+
+[gpupath-u22] <p>Before the rays are generated, it is necessary to reset the work queue that will store them. We will need to maintain more than one ray queue: one for the set of rays currently being traced and another for the indirect rays that have been spawned to be traced at the next depth. The <tt>CurrentRayQueue()</tt> method, defined shortly, returns the queue for the specified depth. </p>
+
+[gpupath-u23] <p>When the GPU is being used for rendering, it is critically important that the <tt>Reset()</tt> method is called from the GPU and not the CPU; <tt>Do()</tt> is thus used here. Not only could resetting it from the CPU be inefficient, as doing so would involve the CPU writing to managed memory, but&mdash;given the asynchronous execution of the GPU&mdash;it would almost certainly be incorrect, potentially resetting a queue that was still in use by the code that was executing on the GPU. </p>
+
+[gpupath-u24] <p>The <tt>RayQueue</tt> class adds a few convenience methods to <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#WorkQueue"><tt>WorkQueue</tt></a> that we will discuss in the following pages. (<a href="#RayWorkItem"><tt>RayWorkItem</tt></a> will also be defined in a few pages, closer to where it is first used.) </p>
+
+[gpupath-u25] <p>The <tt>WavefrontPathIntegrator</tt> maintains a pair of ray queues, rather than allocating one for each ray depth up to the maximum. It manages them using <em>double buffering</em>: one stores the current active set of rays and should only be read from, while the other stores the rays enqueued to trace at the next depth and should only be written to. At each successive ray depth, the roles of the two queues are switched. </p>
+
+[gpupath-u26] <p>Two convenience methods return pointers to the <a href="#RayQueue"><tt>RayQueue</tt></a>s given a depth. The double buffering logic is effectively encapsulated in their implementations. </p>
+
+[gpupath-u27] <h3>15.3.3 Generating Camera Rays</h3>
+
+[gpupath-u28] <p>The two methods related to generating camera rays are implemented in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/camera.cpp"><tt>wavefront/camera.cpp</tt></a>, not in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/integrator.cpp"><tt>wavefront/integrator.cpp</tt></a>, because we have used C++ templates to generate multiple specialized instances of the methods, each one specialized based on some of the object types involved. As mentioned earlier, techniques like this can cause lengthy compile times, so it is worthwhile to isolate the camera method implementations in their own source file. </p>
+
+[gpupath-u29] <p>There are two <tt>GenerateCameraRays()</tt> methods. The first, which is called by <a href="#WavefrontPathIntegrator::Render"><tt>WavefrontPathIntegrator::Render()</tt></a>, determines the concrete type of the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> being used and then calls the second <tt>GenerateCameraRays()</tt> method, which is templated on the type of the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>. This idea is something that we will see again in other methods: CPU code making a runtime determination of the types of objects involved in a computation, which allows the execution of code that is specialized for those types. This is especially beneficial to performance when running on the GPU. </p>
+
+[gpupath-u30] <p>The first method defines a lambda function, <tt>generateRays</tt>, and then invokes the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>&rsquo;s dynamic dispatch mechanism, which will end up calling the lambda function using the concrete type of the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>. (In this case, we use the <tt>DispatchCPU()</tt> variant, which must be used for code that can only execute on the CPU.) </p>
+
+[gpupath-u31] <p>Using <tt>auto</tt> in the parameter declaration for the following lambda function causes it to be parameterized by the type of <tt>sampler</tt>, like a template function. (C++20 provides a less obscure syntax for templated lambda functions, though this version of <tt>pbrt</tt> limits itself to C++17.) Thus, the type of <tt>sampler</tt> will be a concrete instance of one of the sampler types provided in the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> declaration in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#sec:sampling-interface">8.3</a>. </p>
+
+[gpupath-u32] <p>There is a nit in that <tt>sampler</tt> is passed as a reference to a pointer to the specific <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> type; a bit of work in the <tt>using</tt> declaration gives us the actual <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> type. A second nit is that we must filter out the <tt>MLTSampler</tt>, which is only used by the <tt>MLTIntegrator</tt>, and <tt>DebugMLTSampler</tt>, a variant of it that is used for debugging. Those classes use <tt>vector</tt> methods like <tt>push_back()</tt> that are not supported in GPU code, and therefore we must make clear to the compiler what we know in any case: those samplers will not be used here. </p>
+
+[gpupath-u33] <p>With the concrete sampler type in hand, the second <tt>GenerateCameraRays()</tt> method can be called, with the sampler type provided for the template specialization. </p>
+
+[gpupath-u34] <p>We can now move on to the second <tt>GenerateCameraRays()</tt> method, which calls <a href="#WavefrontPathIntegrator::ParallelFor"><tt>WavefrontPathIntegrator::ParallelFor()</tt></a> to generate all of the rays in parallel. </p>
+
+[gpupath-u35] <p>The sequence of operations performed for each camera ray again generally matches what we have seen before: after computing the pixel coordinates for the provided loop index, samples are generated, a set of wavelengths are sampled, and then the <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> generates the ray. </p>
+
+[gpupath-u36] <p>Given the pixel bounds of the film, the <tt>pixelIndex</tt> value is mapped to pixel coordinates, starting from the {0} lower bound given by the pixel bounds and <tt>y0</tt> value, respectively. Threads are then assigned to pixels in scanline order. Because the <tt>PBRT_GPU_LAMBDA</tt> macro includes <tt>*this</tt> in the lambda capture, various <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> member variables such as <tt>film</tt>, which is used here, can be directly accessed in the lambda function. </p>
+      {0}: math: ( x , y )
+
+[gpupath-u37] <p>The pixel coordinates are then stored in <a href="#PixelSampleState"><tt>PixelSampleState</tt></a>. Note that if we are just setting a single member variable of an <tt>SOA</tt> structure rather than assigning an entire structure value, then the member variable must be indexed and not the <tt>pixelSampleState</tt> structure itself; our automatically generated <tt>SOA</tt> classes are not able to provide the same syntax as would be used for an array of structures layout in that case. </p>
+
+[gpupath-u38] <p>The pixel coordinates corresponding to a sample are our first addition to the <a href="#PixelSampleState"><tt>PixelSampleState</tt></a> structure. </p>
+
+[gpupath-u39] <p>If the image has been split into multiple spans of scanlines, then the number of parallel loop iterations in the final pass may be a few more than there are pixels left to be sampled. Rather than worry about this when specifying the number of threads to launch in the call to <a href="#WavefrontPathIntegrator::ParallelFor"><tt>WavefrontPathIntegrator::ParallelFor()</tt></a>, we just check this condition in the kernel. Indices for out of bounds pixels return after initializing <a href="#PixelSampleState::pPixel"><tt>PixelSampleState::pPixel</tt></a> and do not enqueue any rays. </p>
+
+[gpupath-u40] <p>Next, samples are needed to generate the camera ray. Here we can see the value of specializing this method based on the <tt>ConcreteSampler</tt> type. The following fragment is perhaps best understood by reading it with the <tt>ConcreteSampler</tt> in the following replaced with, say, <tt>HaltonSampler</tt> in your head. <tt>pixelSampler</tt> then is a stack-allocated <tt>HaltonSampler</tt>, and the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Cast"><tt>TaggedPointer::Cast()</tt></a> call gives us a pointer of that type; dereferencing it lets each thread initialize its own sampler from the exemplar of the one that the <tt>WavefrontPathIntegrator</tt> stores. All threads access the same memory locations, so reading the <tt>Sampler</tt> from memory does not consume much bandwidth. </p>

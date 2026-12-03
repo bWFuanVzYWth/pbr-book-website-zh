@@ -1,0 +1,204 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>习题</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs.html">GPU 上的波前渲染</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">习题</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Wavefront_Rendering_on_GPUs/Exercises.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs/Further_Reading.html">（上一页：延伸阅读）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<h2>习题</h2><p>
+
+
+</p>
+<p></p>
+<ol>
+
+ <li class="exercise"><span class="exerciseicon">&#9312;</span> 修改 <tt>soac</tt>，使它生成的代码在内存里以 AOS 布局存放对象，然后重新编译 <tt>pbrt</tt>。还需要手动更新 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> 中只读取结构体某个字段的几处代码。这项改动如何影响性能？
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> <tt>pbrt</tt> 的 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> 类为每个波长存两个 <tt>Float</tt>，一个是波长值，另一个是其概率密度。几乎所有内核之间都传递这个类的对象。在 GPU 上渲染一个场景，估计在内核之间传递这些值消耗了多少带宽，为此可能需要作一些假设。然后为 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> 实现一种替代的 <tt>SOA</tt> 表示，只存两个值：最初用于对波长采样的 <tt>Float</tt> 样本，以及表示次要波长是否已终止的布尔值。可以用符号位编码布尔值，甚至可以尝试 16 位编码，将样本值 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-5B" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="278" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="779" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
+</g>
+</svg> 量化到 15 位，用第 16 位表示终止。编写代码，在把 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> 入队时将其编码成上述表示。从队列中读取任务时，先调用 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film::SampleWavelengths"><tt>Film::SampleWavelengths()</tt></a>，再视需要调用 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary"><tt>SampledWavelengths::TerminateSecondary()</tt></a>，以解码回 <tt>SampledWavelengths</tt>。估计改进的表示节省了多少带宽。运行时性能如何变化？能否据此判断 GPU 运行这些内核时是否受内存或带宽限制？
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 如果场景有多种类型的光源，<tt>EvaluateMaterialsAndBSDFs()</tt> 内核中的直接光照代码调用 <a href="../Light_Sources/Light_Interface.html#Light::SampleLi"><tt>Light::SampleLi()</tt></a> 时可能产生发散。构造这样一个场景，再尝试把光源采样移到单独的内核，从工作队列为其提供任务，并将所得光源样本放入另一个队列，供直接光照计算的其余步骤使用。测试场景的性能怎样变化？只含一种光源类型的场景的性能会下降吗？
+
+
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 让 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> 支持光线微分，包括为相机光线生成微分，以及计算反射与折射光线的新微分。可以复用第&nbsp;<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#sec:raydiff-reflect-transmit">10.1.3</a>&nbsp;节 <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 的 <tt>SpawnRay()</tt> 方法中的代码。确认纹理滤波结果与 <tt>pbrt</tt> 在 CPU 上运行时一致，再测量这些改动对性能的影响。在内核之间传递光线微分所占的带宽使性能下降了多少？有内核的性能反而变得更好吗？如果有，可以解释原因吗？然后实现 Akenine-M&ouml;ller 等人（<a href="Further_Reading.html#cite:AkenineMoller2019">2019</a>）描述的、更节省空间的随光线保存导数信息的方法之一。与使用光线微分相比，性能和滤波质量有什么差异？
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 最大光线深度很高的场景可能降低 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> 的性能。在较大的深度上只剩少数活跃光线，并行任务不足，GPU 就无法达到峰值性能。Nov&aacute;k 等人（<a href="Further_Reading.html#cite:Novak2010">2010</a>）提出了用<em>路径再生</em>解决此问题的方法。按照这一方法修改 <tt>pbrt</tt>，每条被追踪的光线达到最大深度时各自终止。在渲染主循环的每一轮都运行修改后的相机光线生成内核，采集更多像素样本并生成相机光线，直到填满当前的 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#RayQueue"><tt>RayQueue</tt></a> 或没有更多样本可取。你需要用不同于当前实现的方式更新 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>，例如在光线终止时通过工作队列更新。可能还需要处理多个线程更新同一像素样本的情况。最后，实现一个机制，使所有光线都已终止后 GPU 能通知 CPU 停止启动内核。完成这些修改后，用最大光线深度很高的场景测量 <tt>pbrt</tt> 的性能，含有高反照率散射介质的场景适合此项测量。你的方法让性能提高了多少？对于所需最大深度较小、没有这个问题的简单场景，性能受到了怎样的影响？
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 在 <tt>pbrt</tt> 当前的实现中，波前路径追踪器在 CPU 上运行时通常比 <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> 慢。用两种方法渲染几个场景，并对 <tt>pbrt</tt> 做性能测试。能否找到提高 CPU 波前渲染性能的机会？然后，增大或减小队列的大小（并行求值的像素样本数也会随之变化），测量性能变化。当前的 <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator::maxQueueSize"><tt>WavefrontPathIntegrator::maxQueueSize</tt></a> 使队列远大于片上缓存的容量，性能可能不理想。另一方面，队列过小又可能导致并行工作不足，或者每次调用 <a href="/4ed/Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a> 时处理的工作量太少，同样会损害性能。对于 CPU，是否有比当前值更好的默认队列大小？
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> <tt>WavefrontPathIntegrator</tt> 在 CPU 上运行时，当前按队列组织任务几乎不带来性能优势。不过，队列可以让 CPU 上的 SIMD 指令更容易使用。例如，内核可以一次取出 8 个工作项，用一个 256 位 SIMD 寄存器的 8 个元素一起处理。实现这种方法，研究 <tt>pbrt</tt> 的性能。可以考虑使用 <tt>ispc</tt>（<a href="Further_Reading.html#cite:Pharr2012">Pharr 和 Mark 2012</a>）这类语言，以免手写 SIMD 内建函数代码。
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 基于前面各章介绍的 <tt>pbrt</tt> 类实现，编写一个 GPU 光线追踪器。用 GPU 的光线追踪 API 调度渲染工作，取代本章采用的波前架构。可以先只支持 <tt>WavefrontPathIntegrator</tt> 的部分功能。测量两种实现的性能并讨论差异。可以用性能分析器测量两种实现消耗的带宽。能否找到波前积分器的性能受内存带宽限制，而你的实现不受限的情况？ </ol><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="/4ed/Retrospective_and_the_Future.html">回顾与展望</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

@@ -151,6 +151,13 @@ PAGE_KEYS = {
     "Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html": "layered",
     "Light_Transport_II_Volume_Rendering/Further_Reading.html": "volrenderread",
     "Light_Transport_II_Volume_Rendering/Exercises.html": "volrenderex",
+    # Wavefront Rendering on GPUs
+    "Wavefront_Rendering_on_GPUs.html": "gpuch",
+    "Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html": "gpumap",
+    "Wavefront_Rendering_on_GPUs/Implementation_Foundations.html": "gpufound",
+    "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": "gpupath",
+    "Wavefront_Rendering_on_GPUs/Further_Reading.html": "gpuread",
+    "Wavefront_Rendering_on_GPUs/Exercises.html": "gpuex",
 }
 
 # The mapping preserves the source book order.

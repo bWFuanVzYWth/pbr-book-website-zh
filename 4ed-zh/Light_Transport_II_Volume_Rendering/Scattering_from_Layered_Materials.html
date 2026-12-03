@@ -2367,7 +2367,7 @@ for (int s = 0; s &lt; <a href="#LayeredBxDF::nSamples" class="code">nSamples</a
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-6F" x="880" y="-213"></use>
 </g>
-</svg>指向表面下方且材质为双面，就将两个方向取反并递归调用<tt>f()</tt>。然而，这种方案不适合 GPU，因为很可能导致线程分歧。（第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a>节将详细讨论这一问题。）因此，该方法一开始就将两个方向取反，在这种情况下不进行递归调用，也能得到等价结果。</p>
+</svg>指向表面下方且材质为双面，就将两个方向取反并递归调用<tt>f()</tt>。然而，这种方案不适合 GPU，因为很可能导致线程分歧。（第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a>节将详细讨论这一问题。）因此，该方法一开始就将两个方向取反，在这种情况下不进行递归调用，也能得到等价结果。</p>
 <p></p>
 <span class="anchor" id="fragment-SetmonowoandmonowiforlayeredBSDFevaluation-0"></span><div class="fragmentname">&lt;&lt;Set <tt>wo</tt> and <tt>wi</tt> for layered BSDF evaluation&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (<a href="#LayeredBxDF::twoSided" class="code">twoSided</a> &amp;&amp; wo.z &lt; 0) {
     wo = -wo;
@@ -3554,7 +3554,7 @@ w = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::wi
 
 
 </p>
-<p>代码片段&lt;&lt;<span class="fragmentname">处理 <tt>nonExitInterface</tt> 处的散射</span>&gt;&gt;负责处理另一界面的散射。它使用 MIS 计算虚拟光源的贡献，并以与介质内部散射非常相似的方式采样新方向，只是将相函数替换为用于求值和采样的 BRDF。因此此处不再列出实现代码。</p>
+<p>代码片段&lt;&lt;<span class="fragmentname">Account for scattering at <tt>nonExitInterface</tt></span>&gt;&gt;负责处理另一界面的散射。它使用 MIS 计算虚拟光源的贡献，并以与介质内部散射非常相似的方式采样新方向，只是将相函数替换为用于求值和采样的 BRDF。因此此处不再列出实现代码。</p>
 <p>
 
 </p>
@@ -3589,7 +3589,7 @@ w = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::wi
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-6F" x="880" y="-213"></use>
 </g>
 </svg>，沿层和介质中的散射事件进行随机游走，并同时维护路径吞吐量以及各个采样决策的概率密度乘积。随机游走离开介质时，出射方向就是采样得到并在<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a>中返回的方向。</p>
-<p>可以证明，采用此方法时，路径吞吐量与概率密度之比，等于实际 BSDF 值与采样方向对应概率密度之比（详情见“延伸阅读”一节）。因此，将加权后的路径吞吐量乘以<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::f"><tt>BSDFSample::f</tt></a>与<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::pdf"><tt>BSDFSample::pdf</tt></a>之比，就会得到正确的权重项。（例如，回顾<a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>中的代码片段&lt;&lt;<span class="fragmentname"><a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#fragment-Updatepathstatevariablesaftersurfacescattering-0">表面散射后更新路径状态变量</a></span>&gt;&gt;。）</p>
+<p>可以证明，采用此方法时，路径吞吐量与概率密度之比，等于实际 BSDF 值与采样方向对应概率密度之比（详情见“延伸阅读”一节）。因此，将加权后的路径吞吐量乘以<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::f"><tt>BSDFSample::f</tt></a>与<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::pdf"><tt>BSDFSample::pdf</tt></a>之比，就会得到正确的权重项。（例如，回顾<a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>中的代码片段&lt;&lt;<span class="fragmentname"><a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#fragment-Updatepathstatevariablesaftersurfacescattering-0">Update path state variables after surface scattering</a></span>&gt;&gt;。）</p>
 <p>不过，这意味着如果采样光线击中发光表面，就不能用<tt>Sample_f()</tt>返回的概率密度值计算多重重要性采样权重；此时必须调用<tt>PDF()</tt>方法独立估计概率密度。<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::pdfIsProportional"><tt>BSDFSample::pdfIsProportional</tt></a>成员变量用于标记这种情况，这里由<tt>Sample_f()</tt>设置。</p>
 <p>
 

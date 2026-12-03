@@ -88,7 +88,7 @@
 </p>
 <p>传输方程的零散射路径空间表达式允许在光传输问题中应用多种采样技术。本节定义了两个从相机出发、基于路径追踪的积分器。</p>
 <p>首先是 <tt>SimpleVolPathIntegrator</tt>，它采用简单的采样技术，因此实现简短且易于验证。调试更复杂的体积采样和积分算法时，该积分器尤其适合计算基准真值结果。</p>
-<p>接下来定义 <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>。这个积分器较为复杂，但在处理表面散射时与 <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 类似，同时将先进的采样技术用于体积光传输。它是 <tt>pbrt</tt> 的默认积分器，也是第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章波前积分器的模板。</p>
+<p>接下来定义 <a href="#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>。这个积分器较为复杂，但在处理表面散射时与 <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 类似，同时将先进的采样技术用于体积光传输。它是 <tt>pbrt</tt> 的默认积分器，也是第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章波前积分器的模板。</p>
 <p>
 
 </p>
@@ -5821,7 +5821,7 @@ r_l *= T_maj / T_maj[0];</div><p>
 
 
 </p>
-<p>对于逃离场景，或在介质中没有发生散射或吸收就与表面相交的光线，还有许多工作要做。我们暂缓讨论下面首先出现的代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatvolumepathvertexorfromtheenvironment-0">在体积路径顶点处或从环境中加入发射光</a></span>&gt;&gt;，等本节后面讨论直接光照计算时再说明。其他几个片段则通过重用早先积分器中的代码片段来实现。</p>
+<p>对于逃离场景，或在介质中没有发生散射或吸收就与表面相交的光线，还有许多工作要做。我们暂缓讨论下面首先出现的代码片段 &lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatvolumepathvertexorfromtheenvironment-0">Add emitted light at volume path vertex or from the environment</a></span>&gt;&gt;，等本节后面讨论直接光照计算时再说明。其他几个片段则通过重用早先积分器中的代码片段来实现。</p>
 <p></p>
 <span class="anchor" id="fragment-Handlesurvivingunscatteredrays-0"></span><div class="fragmentname">&lt;&lt;Handle surviving unscattered rays&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatvolumepathvertexorfromtheenvironment-0">Add emitted light at volume path vertex or from the environment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2142" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2142"><i></i></a><div id="fragbit-2142" class="collapse"><div class="fragmentcode">   if (!si) {
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Accumulatecontributionsfrominfinitelightsources-0">Accumulate contributions from infinite light sources</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2143" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2143"><i></i></a><div id="fragbit-2143" class="collapse"><div class="fragmentcode">          for (const auto &amp;light : <a href="../Introduction/pbrt_System_Overview.html#Integrator::infiniteLights" class="code">infiniteLights</a>) {

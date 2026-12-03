@@ -320,6 +320,10 @@ CHROME = {
     "Volume Scattering Integrators": "体积散射积分器",
     "Scattering from Layered Materials": "分层材质的散射",
     "Wavefront Rendering on GPUs": "GPU 上的波前渲染",
+    "Mapping Path Tracing to the GPU": "将路径追踪映射到 GPU",
+    "Implementation Foundations": "实现基础",
+    "Path Tracer Implementation": "路径追踪器的实现",
+    "Retrospective and the Future": "回顾与展望",
     "(a)_Without_spectral_MIS59": "光谱多重重要性采样对比",
     "(a) Without spectral MIS": "（a）未使用光谱 MIS",
     "(b) With spectral MIS": "（b）使用光谱 MIS",
@@ -423,6 +427,55 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "For these measurements, the GPU was an NVIDIA RTX 3090. The 8-core CPU was a 3.6GHz Intel "
+    "Core i9, and the 32-core CPU was a 3.7GHz AMD Ryzen Threadripper 3970X.":
+        "这些数据使用 NVIDIA RTX 3090 GPU 测得。8 核 CPU 为 3.6 GHz 的 Intel Core i9，"
+        "32 核 CPU 为 3.7 GHz 的 AMD Ryzen Threadripper 3970X。",
+    "These correspond to <em>compute units</em> on AMD GPUs, <em>execution units</em> on Intel GPUs, "
+    "and <em>streaming multiprocessors</em> on NVIDIA GPUs.":
+        "它们对应 AMD GPU 的<em>计算单元</em>、Intel GPU 的<em>执行单元</em>以及 NVIDIA GPU 的<em>流式多处理器</em>。",
+    "This term corresponds to a <em>subgroup</em> in OpenCL and Vulkan, a <em>warp</em> in CUDA&rsquo;s "
+    "model, and a <em>wavefront</em> on AMD GPUs.":
+        "这个术语对应 OpenCL 和 Vulkan 中的<em>子组</em>、CUDA 模型中的<em>线程束</em>，"
+        "以及 AMD GPU 中的<em>波前</em>。",
+    "This assumes that the compiler is unable to automatically restructure the code in the way that "
+    "we have done manually. It might, but it might not; our experience has been that it is best not "
+    "to expect too much of compilers in such ways, lest they disappoint.":
+        "这里假定编译器无法自动以同样的方式重组我们手动改写的代码。编译器有时能做到，"
+        "但根据我们的经验，最好别对这类优化抱太高的期望。",
+    "Shared memory corresponds to local memory in OpenCL, thread group shared memory in DirectX "
+    "Compute, and shared memory in CUDA.":
+        "共享内存对应 OpenCL 中的局部内存、DirectX Compute 中的线程组共享内存，以及 CUDA 中的共享内存。",
+    "In describing the <tt>WavefrontPathIntegrator</tt> in the remainder of this chapter, we will "
+    "frequently use the terminology of &ldquo;launching kernels&rdquo; to describe its operation, "
+    "even though when it is running on the CPU, &ldquo;launch&rdquo; is just a function call, "
+    "and a kernel is a regular class method.":
+        "本章后面描述 <tt>WavefrontPathIntegrator</tt> 时，经常用「启动内核」来描述它的操作。"
+        "在 CPU 上运行时，「启动」相当于调用函数，而内核只是普通的类方法。",
+    "Another alternative, <em>array of structures of arrays</em>, or <em>AOSOA</em>, offers a middle "
+    "ground between AOS and SOA by repeatedly applying SOA with fixed-size (e.g., 32-element) arrays, "
+    "collecting those in structures. This provides many of SOA&rsquo;s benefits while further improving "
+    "memory access locality.":
+        "另一种选择是<em>数组结构体的数组</em>，即 <em>AOSOA</em>。这是 AOS 与 SOA 之间的一种折中方式。"
+        "它以固定长度的数组（例如每组 32 个元素）来组织 SOA，再把各组汇入一个结构体数组。"
+        "这样既保留了 SOA 的不少好处，又能进一步改善内存访问的局部性。",
+    "We have found that this partitioning of texture evaluation work can give as much as a 20% "
+    "improvement in rendering performance on current GPUs.":
+        "我们发现，这种划分纹理求值任务的方法在当时的 GPU 上可使渲染性能提升多达 20%。",
+    "The explicit <tt>SampledSpectrum</tt> cast of the <tt>L</tt> value read from <tt>pixelSampleState</tt> "
+    "is an unfortunate artifact of the <tt>GetSetIndirector</tt> used in the <tt>SOA</tt> classes. If "
+    "the value read from the array is not immediately converted to a <tt>SampledSpectrum</tt>, then "
+    "the compiler is left with what seems to be an attempt to multiply a <tt>GetSetIndirector</tt> type "
+    'with a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum">'
+    "<tt>SampledSpectrum</tt></a>, leading to a syntax error.":
+        "从 <tt>pixelSampleState</tt> 读出的 <tt>L</tt> 值需要显式转换为 <tt>SampledSpectrum</tt>，"
+        "这是 <tt>SOA</tt> 类使用 <tt>GetSetIndirector</tt> 带来的问题。如果从数组读出的值不立即转为 "
+        "<tt>SampledSpectrum</tt>，编译器就会把后续运算理解为将 <tt>GetSetIndirector</tt> 类型与 "
+        '<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum">'
+        "<tt>SampledSpectrum</tt></a> 相乘，从而报语法错误。",
+    "Similar issues apply with packet or stream tracing on the CPU; see Section&nbsp;16.2.3 for "
+    "discussion of work on that topic.":
+        "在 CPU 上进行分包或流式追踪也有类似的问题，相关研究见第&nbsp;16.2.3 节。",
     "It is an integro-differential equation due to the integral over the sphere in the source function.":
         "由于源函数含有在球面上的积分，这是一个积分微分方程。",
     "Strictly speaking, two such paths ending at the same point on a light may have a different "

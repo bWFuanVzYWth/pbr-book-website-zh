@@ -1,0 +1,22 @@
+{
+  "gpumap-u21": "<p>从 GPU 执行的角度来看，第一种实现的优势就很明显了。如果某些线程的 <tt>amt</tt> 值为 0，某些为 1，其余介于两者之间，那么第二种实现会针对不同线程子集，分别执行两次计算 <tt>tex1</tt> 和 <tt>tex2</tt> 的代码。{0}而采用第一种实现时，所有需要计算 <tt>tex1</tt> 的线程会一起计算；<tt>tex2</tt> 也同理。</p>",
+  "gpumap-u22": "<p>如果线程组中的所有线程都沿程序中相同的控制流路径执行，我们就称线程组的执行是<em>收敛</em>的；如果执行到程序某处时，部分线程沿一条路径执行而其他线程沿另一条路径执行，则称执行发生了<em>发散</em>。有些发散不可避免，但越少越好。可以通过编写代码块来尽量减少独立控制流路径的数量，也可以通过排序工作，使线程块中的线程都执行相同操作，从而改善收敛性。第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:pbrt-gpu-path-tracer\">15.3</a> 节讨论 <a href=\"../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator\"><tt>WavefrontPathIntegrator</tt></a> 执行的一组内核时，会反复用到后一个思路。</p>",
+  "gpumap-u23": "<p>线程组带来的一个影响是，俄罗斯轮盘赌这类技术在 CPU 和 GPU 上可能产生不同的性能效果。使用 <tt>pbrt</tt> 的 CPU 积分器时，如果俄罗斯轮盘赌终止了一条光线路径，CPU 线程可以立即开始处理一条新路径。但在 GPU 上，具体效果取决于渲染计算到线程的映射方式：如果终止一条光线路径只会让一个空闲线程继续留在仍有活动线程的线程组中，就未必能带来同样的收益。</p>",
+  "gpumap-u24": "<h4>内存层次结构</h4>",
+  "gpumap-u25": "<p>CPU 和 GPU 的内存系统架构存在巨大差异，这也会影响如何组织系统，才能在不同处理器上高效运行。表&nbsp;<a href=\"#table:cpu-gpu-specs\">15.1</a> 总结了撰写本书时价格大致相同的一款典型现代 CPU 和 GPU 的一些相关指标。</p>",
+  "gpumap-u26": "<figcaption class=\"caption\">表 15.1：典型现代 CPU 和 GPU 的主要属性。<span class=\"legend\">撰写本书时，这款 CPU 和 GPU 的价格大致相同，但它们通过截然不同的架构提供计算能力。此表总结了两者的一些重要特性。</span> </figcaption>",
+  "gpumap-u27": "<th>AMD 3970x CPU</th>",
+  "gpumap-u28": "<th>NVIDIA 3090 RTX GPU</th>",
+  "gpumap-u29": "<td>处理器</td>",
+  "gpumap-u30": "<td>单精度峰值 TFLOPS</td>",
+  "gpumap-u31": "<td>峰值内存带宽</td>",
+  "gpumap-u32": "<td>{0}&nbsp;GiB/s </td>",
+  "gpumap-u33": "<td>936&nbsp;GiB/s </td>",
+  "gpumap-u34": "<p>有两个明显差异：GPU 的峰值内存带宽和 TFLOPS 数量（每秒万亿次浮点运算）都约为 CPU 的十倍。显然，无论是哪种处理器，都无法仅通过操作存储在内存中的值达到峰值性能。例如，CPU 的计算能力为 3.8 TFLOPS；如果每个参与计算的 4 字节浮点值都从内存读取，就需要 15.2&nbsp;TB/s 的内存带宽。因此，像遍历大型数组、读取每个值、计算其平方再将结果写回内存这样的操作，瓶颈并非处理器的计算能力，而是内存带宽。这类计算称为<em>带宽受限</em>。</p>",
+  "gpumap-u35": "<p>衡量计算的一项有用指标是<em>算术强度</em>，通常按每访问一个字节内存所执行的浮点运算次数来衡量。用峰值 TFLOPS 除以峰值内存带宽，即可估算处理器达到峰值性能所需的算术强度。对于这款 CPU，该值约为每字节 38 次浮点运算（FLOPS），也就是每从内存读取一个 4 字节 <tt>float</tt>，需执行 152 次 FLOPS。GPU 的相应数值为 38.5 和 154，几乎完全相同。达到这样的算术强度要求并不容易，因此很容易受内存带宽限制。</p>",
+  "gpumap-u36": "<p>因此，要达到峰值浮点性能，必须以某种方式复用从内存读取的值，并复用存储在片上内存中的中间计算结果。处理器的寄存器文件和缓存层次结构都至关重要：它们使一些值能够从更快的片上内存中取得，从而帮助处理器持续高效工作；不过，两种架构中它们的影响大不相同。表&nbsp;<a href=\"#table:cpu-gpu-processor-specs\">15.2</a> 给出了示例 CPU 和 GPU 中各个处理器的其他相关指标。</p>",
+  "gpumap-u37": "<figcaption class=\"caption\">表 15.2：示例 CPU 和 GPU 处理器的主要属性。<span class=\"legend\">此表总结了表&nbsp;<a href=\"#table:cpu-gpu-specs\">15.1</a> 中 CPU 和 GPU 的一些相关单处理器指标。对于 CPU，“最大可用线程数”指无需承担操作系统线程切换开销即可切换到的线程数。此外，这里的 CPU 寄存器数量是可用于乱序执行的寄存器总数，远多于指令集可见的数量。GPU 的 L2 缓存在所有处理器之间共享，CPU 的 L3 缓存在四个处理器之间共享；这里列出的缓存容量已除以共享它们的处理器数量。</span> </figcaption>",
+  "gpumap-u38": "<th>AMD 3970x CPU</th>",
+  "gpumap-u39": "<th>NVIDIA 3090 RTX GPU</th>",
+  "gpumap-u40": "<td>并发执行的线程数</td>"
+}

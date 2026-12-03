@@ -140,7 +140,7 @@ ConcreteBxDF GetBxDF(TextureEvaluator texEval, MaterialEvalContext ctx,
 <p>
 </p>
 <div class="fragmentcode">using BxDF = DiffuseBxDF;</div><p> 它位于材质的定义体中。</p>
-<p>这样定义接口的好处是，可以编写以材质类型为模板参数的通用 BSDF 评估代码。此类代码随后可以在栈上为 <tt>BxDF</tt> 分配存储空间，无论该材质使用哪种类型的 <tt>BxDF</tt>。第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章介绍的 <tt>pbrt</tt> 波前渲染器就利用了这一优势。（第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a> 节进一步讨论了这一用法。）这种设计的缺点是，材质不能根据参数值返回不同类型的 <tt>BxDF</tt>；每种材质只能返回其声明的那一种。</p>
+<p>这样定义接口的好处是，可以编写以材质类型为模板参数的通用 BSDF 评估代码。此类代码随后可以在栈上为 <tt>BxDF</tt> 分配存储空间，无论该材质使用哪种类型的 <tt>BxDF</tt>。第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章介绍的 <tt>pbrt</tt> 波前渲染器就利用了这一优势。（第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a> 节进一步讨论了这一用法。）这种设计的缺点是，材质不能根据参数值返回不同类型的 <tt>BxDF</tt>；每种材质只能返回其声明的那一种。</p>
 <p>
 
 </p>
@@ -235,8 +235,8 @@ BSSRDF <span class="anchor" id="Material::GetBSSRDF"></span>GetBSSRDF(<a href="#
 
 
 </p>
-<p><tt>TextureEvaluator</tt><span class="anchor" id="TextureEvaluator"></span> 是一种能够评估 <tt>pbrt</tt> 部分或全部纹理类型的类。它的一个方法接收一组纹理并判断能否评估它们，其他方法则实际执行纹理评估。乍看之下，这种类并无明显必要：为什么不让 <a href="#Material"><tt>Material</tt></a> 直接调用 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 的 <tt>Evaluate()</tt> 方法？这一额外抽象层有助于提升波前积分器的性能；它可以把材质分为使用轻量纹理和重量级纹理的两类，并分别处理。这有利于 GPU 上的性能，更多讨论见第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a> 节。</p>
-<p>目前只定义 <a href="#UniversalTextureEvaluator"><tt>UniversalTextureEvaluator</tt></a>，它可以评估所有纹理。实际上，编译器会优化掉它引入的间接调用，因此不会产生运行时开销。除第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章所述的积分器外，<tt>pbrt</tt> 的所有积分器都使用它。</p>
+<p><tt>TextureEvaluator</tt><span class="anchor" id="TextureEvaluator"></span> 是一种能够评估 <tt>pbrt</tt> 部分或全部纹理类型的类。它的一个方法接收一组纹理并判断能否评估它们，其他方法则实际执行纹理评估。乍看之下，这种类并无明显必要：为什么不让 <a href="#Material"><tt>Material</tt></a> 直接调用 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 的 <tt>Evaluate()</tt> 方法？这一额外抽象层有助于提升波前积分器的性能；它可以把材质分为使用轻量纹理和重量级纹理的两类，并分别处理。这有利于 GPU 上的性能，更多讨论见第&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a> 节。</p>
+<p>目前只定义 <a href="#UniversalTextureEvaluator"><tt>UniversalTextureEvaluator</tt></a>，它可以评估所有纹理。实际上，编译器会优化掉它引入的间接调用，因此不会产生运行时开销。除第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章所述的积分器外，<tt>pbrt</tt> 的所有积分器都使用它。</p>
 <p></p>
 <span class="anchor" id="fragment-UniversalTextureEvaluatorDefinition-0"></span><div class="fragmentname">&lt;&lt;UniversalTextureEvaluator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="UniversalTextureEvaluator"></span>UniversalTextureEvaluator {
   public:
@@ -2677,7 +2677,7 @@ shiftedCtx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a> = ctx.<a hre
 
 
 </p>
-<p>片段 &lt;&lt;<span class="fragmentname">沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.128ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 485.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>片段 &lt;&lt;<span class="fragmentname">Shift <tt>shiftedCtx</tt> <tt>dv</tt> in the <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.128ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 485.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">v</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D463" d="M468 372c0 -52 -57 -383 -225 -383c-46 0 -134 16 -134 124c0 43 13 89 57 205c7 18 17 45 17 70c0 32 -17 32 -25 32c-29 0 -72 -23 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 38 154 132 154c50 0 82 -37 82 -82c0 -19 -5 -33 -12 -50 c-31 -83 -58 -156 -58 -212c0 -52 23 -87 74 -87c117 0 178 229 178 271c0 36 -13 62 -34 82c-11 11 -16 17 -16 30c0 22 24 48 49 48c18 0 44 -16 44 -70Z"></path>
@@ -2685,7 +2685,7 @@ shiftedCtx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a> = ctx.<a hre
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="0" y="0"></use>
 </g>
-</svg> 方向将 <tt>shiftedCtx</tt> 的 <tt>dv</tt> 平移</span>&gt;&gt; 与平移 <tt>du</tt> 的片段几乎相同，因此此处不再列出。</p>
+</svg> direction</span>&gt;&gt; 与平移 <tt>du</tt> 的片段几乎相同，因此此处不再列出。</p>
 <p>
 
 </p>

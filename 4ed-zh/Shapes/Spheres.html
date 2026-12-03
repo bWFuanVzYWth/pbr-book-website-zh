@@ -1911,7 +1911,7 @@ bool <span class="anchor" id="Sphere::reverseOrientation"></span>reverseOrientat
 
 
 </p>
-<p>代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computespherequadraticdiscriminantmonodiscrim-0">计算球面二次方程判别式 <tt>discrim</tt></a></span>&gt;&gt; 会以保持数值精度的方式，在棘手情形下计算判别式 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.291ex" height="2.676ex" style="vertical-align: -0.505ex;" viewBox="0 -934.9 3569.9 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computespherequadraticdiscriminantmonodiscrim-0">Compute sphere quadratic discriminant <tt>discrim</tt></a></span>&gt;&gt; 会以保持数值精度的方式，在棘手情形下计算判别式 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.291ex" height="2.676ex" style="vertical-align: -0.505ex;" viewBox="0 -934.9 3569.9 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">b squared minus 4 a c</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D44F" d="M415 282c0 -144 -123 -293 -241 -293c-74 0 -127 62 -127 157c0 35 4 51 16 101l82 326c5 21 14 55 14 62c0 10 -2 17 -50 17c-15 0 -24 0 -24 12c0 18 11 19 19 20c26 2 99 10 122 10c13 0 13 -11 13 -11l-74 -301c30 31 71 60 117 60c80 0 133 -69 133 -160zM343 326 c0 64 -27 94 -63 94c-26 0 -71 -15 -120 -80c-9 -11 -9 -13 -15 -35l-22 -92c-16 -63 -16 -82 -16 -101c0 -74 33 -101 67 -101c39 0 85 36 118 103c18 38 51 153 51 212Z"></path>
@@ -2041,7 +2041,7 @@ if (tShapeHit.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval:
 
 
 </p>
-<p>已知光线与完整球体交点沿光线的参数距离后，就可以将交点 <tt>pHit</tt> 计算为沿光线相应偏移的位置。初始化时，所有区间类型都会转换回非区间类型，从而取其中点。（求交测试的其余部分不再需要区间所提供的信息。）由于浮点精度有限，计算得到的交点 <tt>pHit</tt> 可能略微偏离实际球面；代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Refinesphereintersectionpoint-0">细化球面交点</a></span>&gt;&gt; 在第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#x5-Reprojection:Quadrics">6.8.5</a> 节定义，可提高该值的精度。</p>
+<p>已知光线与完整球体交点沿光线的参数距离后，就可以将交点 <tt>pHit</tt> 计算为沿光线相应偏移的位置。初始化时，所有区间类型都会转换回非区间类型，从而取其中点。（求交测试的其余部分不再需要区间所提供的信息。）由于浮点精度有限，计算得到的交点 <tt>pHit</tt> 可能略微偏离实际球面；代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Refinesphereintersectionpoint-0">Refine sphere intersection point</a></span>&gt;&gt; 在第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#x5-Reprojection:Quadrics">6.8.5</a> 节定义，可提高该值的精度。</p>
 <p>接下来需要处理被截去 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.086ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 467.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">z</title>
 <defs aria-hidden="true">
@@ -4244,7 +4244,7 @@ Float invEGF2 = (EGF2 == 0) ? Float(0) : 1 / EGF2;
 </p>
 <p>完成曲面参数化及所有相关偏导数的计算后，就可以返回包含此交点所需全部几何信息的 <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 结构体。传给 <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 构造函数的参数有三点需要注意。</p>
 <ol>
-<li>交点以 <a href="../Geometry_and_Transformations/Points.html#Point3i"><tt>Point3i</tt></a> 的形式提供，它接收前面计算的交点 <tt>pHit</tt> 和误差界 <tt>pError</tt>；后者在代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computeerrorboundsforsphereintersection-0">计算球面求交的误差界</a></span>&gt;&gt; 中初始化，该代码片段将在第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#x5-Reprojection:Quadrics">6.8.5</a> 节定义。
+<li>交点以 <a href="../Geometry_and_Transformations/Points.html#Point3i"><tt>Point3i</tt></a> 的形式提供，它接收前面计算的交点 <tt>pHit</tt> 和误差界 <tt>pError</tt>；后者在代码片段 &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computeerrorboundsforsphereintersection-0">Compute error bounds for sphere intersection</a></span>&gt;&gt; 中初始化，该代码片段将在第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#x5-Reprojection:Quadrics">6.8.5</a> 节定义。
 
 <li><tt>SurfaceInteraction</tt> 先用物体空间中的几何量（<tt>pHit</tt>、<tt>dpdu</tt> 等）初始化，返回时再变换到渲染空间。不过，其中一个参数是出射方向 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.5ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 1076.4 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega Subscript normal o</title>
@@ -6560,7 +6560,7 @@ if (<a href="#Sphere::reverseOrientation" class="code">reverseOrientation</a>)
 
 
 </p>
-<p>代码片段 &lt;&lt;<span class="fragmentname">计算球面采样点的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>代码片段 &lt;&lt;<span class="fragmentname">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis u comma v right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
@@ -6576,7 +6576,7 @@ if (<a href="#Sphere::reverseOrientation" class="code">reverseOrientation</a>)
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="1407" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
-</svg> 坐标</span>&gt;&gt; 使用物体空间中的采样点，应用与 <tt>Intersect()</tt> 方法相同的映射，因此这里省略。圆锥内均匀采样的 PDF 为 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="20.314ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 8746.1 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> coordinates for sampled point on sphere</span>&gt;&gt; 使用物体空间中的采样点，应用与 <tt>Intersect()</tt> 方法相同的映射，因此这里省略。圆锥内均匀采样的 PDF 为 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="20.314ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 8746.1 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">1 slash left-parenthesis 2 pi left-parenthesis 1 minus cosine theta Subscript normal m normal a normal x Baseline right-parenthesis right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>

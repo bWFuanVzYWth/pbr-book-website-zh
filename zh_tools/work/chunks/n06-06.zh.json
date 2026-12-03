@@ -1,9 +1,9 @@
 {
-  "microfacet-u101": "<p>注意，Fresnel 项依据的是相对于微面元（即 {0}）的入射角，而不是相对于宏观表面的入射角。 </p>",
-  "microfacet-u102": "<h4>Torrance&ndash;Sparrow 采样</h4>",
-  "microfacet-u103": "<p>采样过程遵循本小节开头概述的步骤顺序。首先使用 <tt>Sample_wm()</tt> 确定微面元朝向，再将出射方向绕微面元法线反射以求得 {0}，随后计算 BRDF 和密度函数。 </p>",
-  "microfacet-u104": "<p>当采样得到的微面元法线使计算出的方向落在宏观表面<em>下方</em>时，会出现一种值得注意的情况。在真实微观结构中，这意味着光线会进一步进入凹槽，并发生第二次或第三次散射。然而，这里介绍的 <tt>ConductorBxDF</tt> 只模拟一次相互作用，因此会将此类样本标记为无效。这暴露了该模型的一个主要缺陷：由于缺少多重散射，粗糙度较大的物体可能显得过暗。解决能量损失相关问题仍是活跃的研究课题；更多信息请参阅“延伸阅读”一节。 </p>",
-  "microfacet-u105": "<p>我们省略了紧接在 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF::PDF\"><tt>ConductorBxDF::PDF()</tt></a> 之后的代码片段 &lt;&lt;<span class=\"fragmentname\">计算微面元反射中 <tt>wi</tt> 的 PDF</span>&gt;&gt;。 </p>",
-  "microfacet-u106": "<p>可见法线采样仍是一项相对较新的进展：数十年来，微面元模型一直按微面元分布直接采样 {0}，这往往会导致渲染噪声更大，因为 BRDF 的某些项没有被精确采样。图&nbsp;<a href=\"#fig:microfacet-visible-area-renders\">9.31</a> 对比了这种经典方法与当前 <tt>pbrt</tt> 中实现的方法。 </p>",
-  "microfacet-u107": "<figcaption class=\"caption\">图 9.31：微面元采样技术的比较。<span class=\"legend\">球体下方的地面采用金属材质，并以粗糙度为 {0} 的 Torrance&ndash;Sparrow BRDF 建模。即使微表面相对光滑，(a) 对完整微面元分布 {1} 采样时，背向微面元产生的无效样本仍会造成明显更大的误差；而 (b) 直接对可见微面元分布 {2} 采样则不会如此。</span> </figcaption>"
+ "microfacet-u101": "<p>注意，Fresnel 项依据的是相对于微面元（即 {0}）的入射角，而不是相对于宏观表面的入射角。 </p>",
+ "microfacet-u102": "<h4>Torrance&ndash;Sparrow 采样</h4>",
+ "microfacet-u103": "<p>采样过程遵循本小节开头概述的步骤顺序。首先使用 <tt>Sample_wm()</tt> 确定微面元朝向，再将出射方向绕微面元法线反射以求得 {0}，随后计算 BRDF 和密度函数。 </p>",
+ "microfacet-u104": "<p>当采样得到的微面元法线使计算出的方向落在宏观表面<em>下方</em>时，会出现一种值得注意的情况。在真实微观结构中，这意味着光线会进一步进入凹槽，并发生第二次或第三次散射。然而，这里介绍的 <tt>ConductorBxDF</tt> 只模拟一次相互作用，因此会将此类样本标记为无效。这暴露了该模型的一个主要缺陷：由于缺少多重散射，粗糙度较大的物体可能显得过暗。解决能量损失相关问题仍是活跃的研究课题；更多信息请参阅“延伸阅读”一节。 </p>",
+ "microfacet-u105": "<p>我们省略了紧接在 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF::PDF\"><tt>ConductorBxDF::PDF()</tt></a> 之后的代码片段 &lt;&lt;<span class=\"fragmentname\">Compute PDF of <tt>wi</tt> for microfacet reflection</span>&gt;&gt;。 </p>",
+ "microfacet-u106": "<p>可见法线采样仍是一项相对较新的进展：数十年来，微面元模型一直按微面元分布直接采样 {0}，这往往会导致渲染噪声更大，因为 BRDF 的某些项没有被精确采样。图&nbsp;<a href=\"#fig:microfacet-visible-area-renders\">9.31</a> 对比了这种经典方法与当前 <tt>pbrt</tt> 中实现的方法。 </p>",
+ "microfacet-u107": "<figcaption class=\"caption\">图 9.31：微面元采样技术的比较。<span class=\"legend\">球体下方的地面采用金属材质，并以粗糙度为 {0} 的 Torrance&ndash;Sparrow BRDF 建模。即使微表面相对光滑，(a) 对完整微面元分布 {1} 采样时，背向微面元产生的无效样本仍会造成明显更大的误差；而 (b) 直接对可见微面元分布 {2} 采样则不会如此。</span> </figcaption>"
 }

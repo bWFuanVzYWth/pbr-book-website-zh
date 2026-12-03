@@ -1,0 +1,22 @@
+{
+  "gpufound-u41": "<p>赋值由<tt>GetSetIndirector</tt>的<tt>operator=</tt>方法处理。给定一个<tt>Point2f</tt>值后，它会使用<tt>SOA *</tt>和索引执行相应赋值。 </p>",
+  "gpufound-u42": "<p>不应显式声明<tt>GetSetIndirector</tt>类型的变量。相反，这个结构体的作用是将<tt>p[i] = Point2f(...)</tt>形式的赋值转换为以下代码：开头括号中的表达式对应于调用<tt>SOA</tt>类的<tt>operator[]</tt>以获取临时的<tt>GetSetIndirector</tt>；随后由它的<tt>operator=</tt>方法处理赋值。 </p>",
+  "gpufound-u43": "<p><tt>GetSetIndirector</tt>还提供转换运算符<tt>operator Point2f()</tt>（此处未列出），用于处理通过非<tt>const</tt><tt>SOA</tt>对象读取 SOA 数组的情况。 </p>",
+  "gpufound-u44": "<p>最后提醒一点：如果访问连贯，SOA 布局很有效；如果访问不连贯，则可能有害。若线程以不连贯的方式访问某种结构体类型的数组，AOS 可能是更好的选择：虽然每个线程首次访问结构体时可能会发生缓存未命中，但如果结构体中邻近的值仍在缓存中，后续访问就可能很高效。反过来，不连贯地访问 SOA 数据时，访问每个结构体成员都可能发生缓存未命中；这会将许多其他线程不会访问的不必要值载入缓存，造成缓存污染。 </p>",
+  "gpufound-u45": "<h3>15.2.4 工作队列</h3>",
+  "gpufound-u46": "<p>回到渲染之前，最后要介绍两种类，用于管理光线追踪流水线中内核的输入和输出。二者都定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workqueue.h\"><tt>wavefront/workqueue.h</tt></a>中。 </p>",
+  "gpufound-u47": "<p>首先是<tt>WorkQueue</tt>，它表示一个队列，存放指定类型<tt>WorkItem</tt>的对象。队列项采用 SOA 布局存储，具体做法是公开继承该项类型对应的<tt>SOA</tt>模板类。这样也就能通过<tt>SOA</tt>的公有方法，使用常规数组索引语法访问工作队列中的项。 </p>",
+  "gpufound-u48": "<p>构造函数接收队列可存储对象的最大数量和一个分配器，但实际的内存分配交由<tt>SOA</tt>基类完成。 </p>",
+  "gpufound-u49": "<p>该类只有一个私有成员变量：队列中存储的对象数量。它使用平台专用的原子类型表示。在 CPU 上使用<tt>WorkQueue</tt>时，<tt>std::atomic</tt>就足够了；此处展示的正是这种情况。 </p>",
+  "gpufound-u50": "<p>一些简单方法用于返回队列大小，以及重置队列使其不包含任何项。 </p>",
+  "gpufound-u51": "<p>添加队列项时，会调用<tt>AllocateEntry()</tt>为它找到一个槽位。我们将这一功能单独实现，以便<tt>WorkQueue</tt>子类在添加项时若需进一步处理，可以实现自己的添加方法。在此处，只需使用<tt>SOA</tt>索引运算符将提供的值存入指定位置。 </p>",
+  "gpufound-u52": "<p>为新队列项占用槽位时，会通过原子操作递增<tt>size</tt>成员变量。因此，即使多个线程同时向队列添加项，也无需额外协调。 </p>",
+  "gpufound-u53": "<p>回到线程访问内存的问题，最好为线程组中所有向队列添加项的线程分配连续槽位。由于队列采用 SOA 布局，这种分配会使写入位置连续，进而提升性能。此处使用的<tt>fetch_add</tt>无法保证这一点，因为每个线程都是独立调用它的。不过，有一种常见的线程组原子加法实现方式：将组内所有活跃线程的操作合并起来，只执行一次加法，再把相应的单独结果分配给各个线程。此处代码假设采用了这种实现；若某个平台不满足这一假设，最好使用其他能提供这一结果的机制。 </p>",
+  "gpufound-u54": "<p><tt>ForAllQueued()</tt>可以方便地并行地对<tt>WorkQueue()</tt>中存储的所有项应用一个函数。传入的回调函数会接收它负责处理的<tt>WorkItem</tt>。 </p>",
+  "gpufound-u55": "<p>如果使用 GPU，启动的线程数是队列可存储的最大项数，而不是队列中实际存储的项数。这是因为内核由 CPU 启动，而队列中实际的对象数存储在统一内存中。为调用<a href=\"#GPUParallelFor\"><tt>GPUParallelFor()</tt></a>而将队列的实际大小从 GPU 内存读回 CPU，不仅效率低，还需要与 GPU 同步才能获得正确值，从而进一步损害性能。 </p>",
+  "gpufound-u56": "<p>因此会启动一个足够大的线程数，并让没有队列项可处理的线程立即退出。由于 GPU 上创建线程的开销很小，这种方法不会带来显著的额外开销。若该开销确实成为问题，也可以直接从 GPU 启动内核，此时就能启动数量恰好的线程。这里选择始终从 CPU 启动内核，以换取更简单的实现。 </p>",
+  "gpufound-u57": "<p>对于 CPU 处理，读取<tt>size</tt>字段没有问题，因此可以将恰好需要处理的项数传给<a href=\"../Utilities/Parallelism.html#ParallelFor\"><tt>ParallelFor()</tt></a>。 </p>",
+  "gpufound-u58": "<p>我们还需要支持多种对象类型的工作队列，并为每种类型分别维护一个队列。<a href=\"#MultiWorkQueue\"><tt>MultiWorkQueue</tt></a>提供了这一功能。 </p>",
+  "gpufound-u59": "<p>该类定义为一个<em>可变参数模板</em>特化，通过<a href=\"../Utilities/Containers_and_Memory_Management.html#TypePack\"><tt>TypePack</tt></a>接收它要管理的所有类型<tt>Ts</tt>。 </p>",
+  "gpufound-u60": "<p><a href=\"#MultiWorkQueue\"><tt>MultiWorkQueue</tt></a>在内部展开为一组按类型区分的<a href=\"#WorkQueue\"><tt>WorkQueue</tt></a>实例，并将它们存储在一个 tuple 中。 </p>"
+}

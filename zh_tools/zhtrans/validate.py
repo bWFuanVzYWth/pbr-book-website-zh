@@ -4,6 +4,7 @@ A translation is only accepted if it cannot damage the page:
 
 * literal tags and their attributes must survive, with inline nesting and
   block boundaries preserved;
+* inline code and fragment names must retain their source spelling;
 * the multiset of `{n}` placeholders must be unchanged, so no formula, footnote or
   code listing is lost or duplicated;
 * all `@@S@@` references must be preserved and defined by the page;
@@ -28,6 +29,7 @@ _VOID_ELEMENTS = frozenset(
     "area base br col embed hr img input link meta param source track wbr".split()
 )
 _CODE = re.compile(r"<(tt|code)\b[^>]*>(.*?)</\1>", re.S)
+_FRAGMENT_NAME = re.compile(r'<span class="fragmentname">.*?</span>', re.S)
 
 
 def _literal_tags(marked):
@@ -88,6 +90,8 @@ def validate(en, zh, tags, known_strings):
         errors.append("tag nesting or block order changed")
     if Counter(_CODE.findall(en)) != Counter(_CODE.findall(zh)):
         errors.append("inline code changed")
+    if Counter(_FRAGMENT_NAME.findall(en)) != Counter(_FRAGMENT_NAME.findall(zh)):
+        errors.append("inline fragment name changed")
 
     en_placeholders = Counter(marking.PH.findall(en))
     zh_placeholders = Counter(marking.PH.findall(zh))
@@ -110,6 +114,7 @@ def validate(en, zh, tags, known_strings):
     # Strip the places where English is intentional *before* dropping tags,
     # otherwise `<tt>Foo()</tt>` is already gone and reads as leftover prose.
     plain = marking.PH.sub(" ", marking.STRING_PH.sub(" ", zh))
+    plain = _FRAGMENT_NAME.sub(" ", plain)
     plain = _ALLOWED_ENGLISH_HINT.sub(" ", plain)
     plain = re.sub(r"<[^>]*>", " ", plain)
     plain = re.sub(r"&#?\w+;", " ", plain)

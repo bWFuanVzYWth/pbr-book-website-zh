@@ -1,0 +1,87 @@
+== Page: Wavefront_Rendering_on_GPUs/Implementation_Foundations.html
+== Chunk z02-02: 20 units, ~1122 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpufound-u21] <p>Now consider a kernel that takes a queue of <tt>SimpleRay</tt>s as input. Such a kernel might be responsible for finding the closest intersection along each ray, for example. A natural representation of the queue would be an array of <tt>SimpleRay</tt>s. (This layout is termed <em>array of structures</em>, and is sometimes abbreviated as <em>AOS</em>.) Such a queue would be laid out in memory as shown in Figure&nbsp;<a href="#fig:simpleray-aos">15.4</a>, where each <tt>SimpleRay</tt> occupies a contiguous region of memory with its elements stored in consecutive locations in memory. </p>
+
+[gpufound-u22] <figcaption class="caption">Figure 15.4: Memory Layout of an Array of <tt>SimpleRay</tt> Structures. <span class="legend"> The elements of each ray are consecutive in memory.</span> </figcaption>
+
+[gpufound-u23] <p>Now consider what happens when the threads in a thread group read their corresponding ray into memory. If the pointer to the array is <tt>rays</tt> and the index passed to each thread&rsquo;s lambda function is <tt>i</tt>, then each thread might start out by reading its ray using code like </p>
+
+[gpufound-u24] <p> The generated code would typically load each component of the origins and directions individually. Figure&nbsp;<a href="#fig:memory-layout-read-coherence">15.5</a>(a) illustrates the distribution of memory locations accessed when each thread in a thread group loads the <tt>x</tt> component of its ray origin. The locations span many cache lines, which in turn incurs a performance cost. </p>
+
+[gpufound-u25] <figcaption class="caption">Figure 15.5: Effect of Memory Layout on Read Coherence. <span class="legend"> (a)&nbsp;When the threads in a thread group {0} load the <tt>x</tt> component of their ray origin with an array of structures layout, each thread reads from a memory location that is offset by <tt>sizeof(SimpleRay)</tt> from the previous one; in this case, 24&nbsp;bytes, assuming 4-byte <tt>Float</tt>s. Consequently, multiple cache lines must be accessed, with corresponding performance cost. (b)&nbsp;With structure of arrays layout, the threads in a thread group access contiguous locations to read the <tt>x</tt> component, corresponding to&nbsp;1 or at most&nbsp;2 cache-line accesses, depending on the alignment of the array. Performance is generally much better. </span> </figcaption>
+      {0}: math:  t Subscript i
+
+[gpufound-u26] <p>An alternative layout is termed <em>structure of arrays</em>, or <em>SOA</em>. The idea behind this approach is to effectively transpose the layout of the object in memory, storing all the origins&rsquo; <tt>x</tt> components contiguously in an array of <tt>Float</tt>s, then all of its origins&rsquo; <tt>y</tt> components in another <tt>Float</tt> array, and so forth. We might declare a specialized structure to represent arrays of <tt>SimpleRay</tt>s laid out like this: </p>
+
+[gpufound-u27] <p> In turn, if the threads in a thread group want to load the <tt>x</tt> component of their ray&rsquo;s origin, the expression <tt>rays.ox[i]</tt> suffices to load that value. The locations accessed are contiguous in memory and span many fewer cache lines{0} (Figure&nbsp;<a href="#fig:memory-layout-read-coherence">15.5</a>(b)). </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpufound-u28] <p>However, this performance benefit comes at a cost of making the code more unwieldy. Loading an entire ray with this approach requires indexing into each of the constituent arrays&mdash;for example, </p>
+
+[gpufound-u29] <p> Even more verbose manual indexing is required for the task of writing a ray out to memory in SOA format; the cleanliness of the AOS array syntax has been lost. </p>
+
+[gpufound-u30] <p>In order to avoid such complexity, the code in the remainder of this chapter makes extensive use of <tt>SOA</tt><span class="anchor" id="SOA"></span> template types that make it possible to work with SOA data using syntax that is the same as array indexing with an array of structures data layout. For any type that has an <tt>SOA</tt> template specialization (e.g., <tt>pbrt</tt>&rsquo;s regular <tt>Ray</tt> class), we are able to write code like the following: </p>
+
+[gpufound-u31] <p> Both loads from and stores to the array are expressed using regular C++ array indexing syntax. </p>
+
+[gpufound-u32] <p>While it is straightforward programming to implement such <tt>SOA</tt> classes, doing so is rather tedious, especially if one has many types to lay out in SOA. Therefore, <tt>pbrt</tt> includes a small utility program, <tt>soac</tt> (<em>structure of arrays compiler</em>), that automates this process. Its source code is in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cmd/soac.cpp"><tt>cmd/soac.cpp</tt></a> in the <tt>pbrt</tt> distribution. There is not much to be proud of in its implementation, so we will not discuss that here, but we will describe its usage as well as the form of the <tt>SOA</tt> type definitions that it generates. </p>
+
+[gpufound-u33] <p><tt>soac</tt> takes structure specifications in a custom format of the following form: </p>
+
+[gpufound-u34] <p> Here, <tt>flat</tt> specifies that the following type should be stored directly in arrays, while <tt>soa</tt> specifies a structure. Although not shown here, <tt>soa</tt> structures can themselves hold other <tt>soa</tt> structure types. See the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.soa"><tt>pbrt.soa</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workitems.soa"><tt>wavefront/workitems.soa</tt></a> in the <tt>pbrt</tt> source code for more examples. </p>
+
+[gpufound-u35] <p>This format is easy to parse and is sufficient to provide the information necessary to generate <tt>pbrt</tt>&rsquo;s <tt>SOA</tt> type definitions. A more bulletproof solution (and one that would avoid the need for writing the code to parse a custom format) would be to modify a C++ compiler to optionally emit <tt>SOA</tt> type definitions for types it has already parsed. Of course, that is a more complex approach to implement than <tt>soac</tt> was. </p>
+
+[gpufound-u36] <p>When <tt>pbrt</tt> is compiled, <tt>soac</tt> is invoked to generate header files based on the <tt>*.soa</tt> specifications. For example, <tt>pbrt.soa</tt> is turned into <tt>pbrt_soa.h</tt>, which can be found in <tt>pbrt</tt>&rsquo;s build directory after the system has been compiled. For each <tt>soa</tt> type defined in a specification file, <tt>soac</tt> generates an <tt>SOA</tt> template specialization. Here is the one for <tt>Point2f</tt>. (Here we have taken automatically generated code and brought it into the book text for dissection, which is the opposite flow from all the other code in the text.) </p>
+
+[gpufound-u37] <p>The constructor uses a provided allocator to allocate space for individual arrays for the class member variables. The use of the <tt>this-&gt;</tt> syntax for initializing the member variables may seem gratuitous, though it ensures that if one of the member variables has the same name as one of the constructor parameters, it is still initialized correctly. </p>
+
+[gpufound-u38] <p>The <tt>SOA</tt> class&rsquo;s members store the array size and the individual member pointers. The <tt>PBRT_RESTRICT</tt><span class="anchor" id="PBRT_RESTRICT"></span> qualifier informs the compiler that no other pointer will point to these arrays, which can allow it to generate more efficient code. </p>
+
+[gpufound-u39] <p>It is easy to generate a method that allows indexing into the SOA arrays to read values. Note that the generated code requires that the class has a default constructor and that it can directly initialize the class&rsquo;s member variables. In the event that they are private, the class should use a <tt>friend</tt> declaration to make them available to its <tt>SOA</tt> specialization. </p>
+
+[gpufound-u40] <p>It is less obvious how to support assignment of values using the regular array indexing syntax. <tt>soac</tt> provides this capability through the indirection of an auxiliary class, <tt>GetSetIndirector</tt><span class="anchor" id="GetSetIndirector"></span>. When <tt>operator[]</tt> is called with a non-<tt>const</tt> <tt>SOA</tt> object, it returns an instance of that class. It records not only a pointer to the <tt>SOA</tt> object but also the index value. </p>

@@ -1,0 +1,72 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-10: 13 units, ~692 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u181] <p>A single <a href="#ShadowRayQueue"><tt>ShadowRayQueue</tt></a> is maintained by the <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a>. </p>
+
+[gpupath-u182] <p> The work items in the queue store values that include the ray to be traced, its wavelengths, and tentative contribution <tt>Ld</tt>, as well as the rescaled path probabilities up to the ray&rsquo;s origin. </p>
+
+[gpupath-u183] <p>The <a href="#WavefrontAggregate"><tt>WavefrontAggregate</tt></a> interface includes two methods for tracing shadow rays: <tt>IntersectShadow()</tt>, which is called for scenes that have no participating media where only a binary visibility test is needed, and <tt>IntersectShadowTr()</tt> for scenes that do have media and where transmittance must be computed. A call to the <tt>WavefrontPathIntegrator::TraceShadowRays()</tt><span class="anchor" id="WavefrontPathIntegrator::TraceShadowRays"></span> method leads to a call of the appropriate method; the shadow ray queue is reset immediately afterward. </p>
+
+[gpupath-u184] <p>The CPU implementation of <tt>IntersectShadow()</tt> processes items from the queue in parallel and calls its aggregate&rsquo;s <tt>IntersectP()</tt> method to determine if each ray is occluded. A call to <tt>RecordShadowRayResult()</tt>, another utility function shared by both CPU and GPU aggregates that is defined in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/intersect.h"><tt>wavefront/intersect.h</tt></a>, takes care of the additional work to be done after the intersection test has been resolved. </p>
+
+[gpupath-u185] <p>If the ray was occluded, then no further work is necessary. Otherwise, the final MIS-weighted radiance is found by dividing by the two rescaled path probabilities and is then added to the running sum of the radiance estimate in the <tt>PixelSampleState</tt> for the ray. </p>
+
+[gpupath-u186] <p>In the presence of participating media, there is more work to do for shadow rays. The computation proceeds just as in the latter two thirds of the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::SampleLd"><tt>VolPathIntegrator::SampleLd()</tt></a> method: the ray is successively intersected against the scene geometry, terminating if it hits an opaque surface. Otherwise a call to <a href="../Light_Transport_II_Volume_Rendering/The_Equation_of_Transfer.html#SampleT_maj"><tt>SampleT_maj()</tt></a> samples the medium, so that transmittance can be estimated using ratio tracking just as in &lt;&lt;<span class="fragmentname"><a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#fragment-Updatetransmittanceforcurrentraysegment-0">Update transmittance for current ray segment</a></span>&gt;&gt; in that method. Given the close similarities, we will not include that code for the wavefront integrator here. </p>
+
+[gpupath-u187] <h3>15.3.11 Updating the Film</h3>
+
+[gpupath-u188] <p>Each pixel sample&rsquo;s value is provided to the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> only after all of them are finished. One might wonder: why not push samples on to a queue whenever their ray paths terminate and add film samples sooner by periodically running a kernel that processes the items on the queue? There are two costs to such an approach: the first is that samples would be added to the film in an arbitrary order, so the accesses to values like <a href="#PixelSampleState::L"><tt>PixelSampleState::L</tt></a> would be irregular across threads in thread groups, which could harm performance. </p>
+
+[gpupath-u189] <p>The second cost is the unnecessary bandwidth that would be used to push work onto the queue and to process it. We know that every pixel sample taken at the start of tracing each path will eventually be added to the film, so there is no need to separately enumerate them. For both of these reasons, it is more efficient to use a plain <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#GPUParallelFor"><tt>GPUParallelFor()</tt></a> loop and process the <a href="#PixelSampleState"><tt>PixelSampleState</tt></a> structures in order. </p>
+
+[gpupath-u190] <p>Recall that the <tt>GenerateCameraRays()</tt> method sets the <a href="#PixelSampleState::pPixel"><tt>PixelSampleState::pPixel</tt></a> coordinates for all the threads, but that it then exits immediately for threads corresponding to extra scanlines beyond the end of the image. Therefore, we must perform the same check of the pixel coordinates against the film bounds here, and not do any further processing for such pixels. </p>
+
+[gpupath-u191] <p>The final radiance value is scaled by the camera ray weight returned by the <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> before it is provided to the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpupath-u192] <p>A few more values read from <tt>pixelSampleState</tt> and we have everything that we need to call the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>&rsquo;s <tt>AddSample()</tt> method. The implementation uses the <tt>initializeVisibleSurface</tt> member variable, set in the constructor, to distinguish between <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> implementations that make use of the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> and those that do not in order to save the memory bandwidth of reading it if it will not be used. </p>
+
+[gpupath-u193] <p>One interesting detail is that the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> must be loaded from SOA format into the regular <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> structure layout so that a pointer to it can be passed to the <tt>AddSample()</tt> method; a pointer to its current in-memory representation does not correspond to the layout that this method expects. </p>

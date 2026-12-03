@@ -1,0 +1,22 @@
+{
+  "gpupath-u61": "<p>对于样本辐亮度值，发光表面的贡献也只会在介质采样之后加入，因为如果介质使光线发生散射或被介质吸收，就不应计入该贡献。 </p>",
+  "gpupath-u62": "<p>只有在计入发光表面的贡献之后，才能终止波前深度循环，因为基于 MIS 的直接光照计算会考虑这些表面的贡献。 </p>",
+  "gpupath-u63": "<p>如果循环尚未终止，此时才处理表面求交：<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 会求值其纹理并返回 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDF\"><tt>BSDF</tt></a>，随后对光源进行采样，并将间接光线加入队列。 </p>",
+  "gpupath-u64": "<p>接下来，追踪材质求值内核加入队列的阴影光线；未被遮挡的阴影光线所贡献的辐亮度会累积到 <a href=\"#PixelSampleState\"><tt>PixelSampleState</tt></a> 中。 </p>",
+  "gpupath-u65": "<p>以下各节将更详细地介绍这些步骤。 </p>",
+  "gpupath-u66": "<h3>15.3.5 样本生成</h3>",
+  "gpupath-u67": "<p>每次循环迭代的第一步，是为所有可能需要的样本维度生成取值，以便在光线沿途（无论是在参与介质中还是在表面上）发生散射事件时采样光照。提前在独立内核中生成所有这些样本，就能根据采样器类型对该内核进行特化，从而获得与 <tt>GenerateCameraRays()</tt> 中相同的性能优势。 </p>",
+  "gpupath-u68": "<p><tt>GenerateRaySamples()</tt> 方法定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/samples.cpp\"><tt>wavefront/samples.cpp</tt></a> 中。与相机光线类似，主渲染循环会先调用一个初始的 <tt>GenerateRaySamples()</tt> 方法，以确定实际的 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 类型并调用相应的特化版本。由于这个分派方法与 <tt>GenerateCameraRays()</tt> 中对应的方法几乎相同，这里省略它，直接介绍特化方法。 </p>",
+  "gpupath-u69": "<p>与仅用于 CPU 的积分器不同，后者根据运行时 <tt>Get1D()</tt> 和 <tt>Get2D()</tt> 方法调用的顺序隐式分配样本维度；这里会显式分配维度，确保不同用途的样本被分配到不同维度。这样做使该内核与后续内核中的样本使用方式耦合起来，也意味着可能会生成实际并未使用的样本（例如，与完美镜面表面相交时）。为了获得在特化内核中生成样本的性能优势，这些代价是值得的。 </p>",
+  "gpupath-u70": "<p>首先要确定为这条光线的样本分配的起始维度。前 5&nbsp;个样本维度用于生成相机光线，之后 1&nbsp;个维度用于采样波长。每个光线深度至少需要 7&nbsp;个样本：调用 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDF::Sample_f\"><tt>BSDF::Sample_f()</tt></a> 需要 3&nbsp;个，采样光源需要 1&nbsp;个，随后在光源上采样位置需要 2&nbsp;个，而间接光线的俄罗斯轮盘赌还需要 1&nbsp;个。采样参与介质还会额外消耗两个维度。（<tt>WavefrontPathIntegrator</tt> 的成员变量 <tt>haveMedia</tt> 会在其构造函数中根据场景设置。） </p>",
+  "gpupath-u71": "<p>该内核使用与相机光线相同的技巧来获得栈分配的 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>。在这里，要确定光线对应哪个像素，需要读取 <a href=\"#PixelSampleState\"><tt>PixelSampleState</tt></a>。 </p>",
+  "gpupath-u72": "<p><tt>RaySamples</tt> 结构体打包了一条光线所需的样本。一系列 <tt>Get1D()</tt> 和 <tt>Get2D()</tt> 调用会初始化其成员变量。间接光线的初始化片段与前面类似，因此这里省略。我们特意安排了下面生成样本的方法调用顺序，使其与 <a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator\"><tt>VolPathIntegrator</tt></a> 中的顺序一致，从而让两个积分器在每个像素样本处为各项采样任务使用相同的样本值。 </p>",
+  "gpupath-u73": "<p>用于采样光源的三个样本维度位于 <tt>direct</tt> 子结构中。 </p>",
+  "gpupath-u74": "<p>类似地，用于 BSDF 采样和俄罗斯轮盘赌的维度位于 <tt>indirect</tt> 中。 </p>",
+  "gpupath-u75": "<p><tt>haveMedia</tt> 表示是否已存储介质样本；若未存储，就可以节省带宽。 </p>",
+  "gpupath-u76": "<p>样本值被存放在 <a href=\"#PixelSampleState\"><tt>PixelSampleState</tt></a> 中，而不是通过工作队列传递。这样做意味着，在此处存储样本值以及在后续内核中读取它们时，内存访问都不连续，因为相机光线初始化之后，同一线程组的 <tt>pixelIndex</tt> 值未必连续。不过，由于这些样本只在少数内核中使用，通过工作队列传递它们就需要多次先从一个队列读取、再写入另一个队列，白白浪费带宽。实践中我们发现，当前做法的性能略好一些。 </p>",
+  "gpupath-u77": "<p>本节实现方案的一个缺点是：即使光线没有与任何物体相交，仍会为其生成样本。更优化的实现或许可以等到明确需要哪些样本时再生成，不过收益可能很小：在 GPU 上，如果同一线程组中各条光线所需的样本不同，那么考虑到 GPU 的线程组执行模型，只要其他线程仍需要执行这项工作，跳过部分线程的工作就可能毫无收益。此外，样本生成通常只占总渲染时间的百分之几，因此至少对于 <tt>pbrt</tt> 的需求而言，不值得为此采用更复杂的方案。 </p>",
+  "gpupath-u78": "<h3>15.3.6 求交测试</h3>",
+  "gpupath-u79": "<p>波前积分器运行在 CPU 还是 GPU 上，会决定采用不同的光线求交处理方式。在 CPU 上，使用 <a href=\"../Utilities/Parallelism.html#ParallelFor\"><tt>ParallelFor()</tt></a> 调用来处理光线队列，并使用第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> 章中的<tt>pbrt</tt>常规加速结构查找交点。在 GPU 上，则使用特定于平台的功能。为了抽象这些方法之间的差异（并便于增加对其他 GPU 架构的支持），由 <a href=\"#WavefrontPathIntegrator\"><tt>WavefrontPathIntegrator</tt></a> 执行的光线求交工作交由 <a href=\"#WavefrontAggregate\"><tt>WavefrontAggregate</tt></a> 类的一个实现来处理；该类定义了反映积分器需求的接口。 </p>",
+  "gpupath-u80": "<p><tt>WavefrontPathIntegrator</tt> 在其成员变量 <tt>aggregate</tt> 中存储一个 <tt>WavefrontAggregate</tt>。CPU 实现 <tt>CPUAggregate</tt><span class=\"anchor\" id=\"CPUAggregate\"></span> 位于源文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/[EntityList: wavefront/cmd: -: aggregate.h]\"><tt>[EntityList: wavefront/cmd: -: aggregate.h]</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/aggregate.cpp\"><tt>wavefront/aggregate.cpp</tt></a> 中。NVIDIA GPU 的实现 <tt>OptiXAggregate</tt><span class=\"anchor\" id=\"OptiXAggregate\"></span> 位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/aggregate.h\"><tt>gpu/aggregate.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/aggregate.cpp\"><tt>gpu/aggregate.cpp</tt></a> 中。 </p>"
+}

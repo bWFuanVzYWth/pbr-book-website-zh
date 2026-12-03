@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-05: 20 units, ~1157 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u81] <p>All <tt>WavefrontAggregate</tt>s must provide a method that returns the bounds of the entire scene. </p>
+
+[gpupath-u82] <p><tt>IntersectClosest()</tt> traces a set of rays and finds their closest surface intersections. Beyond the queue that provides the rays to be traced, a number of additional queues must be provided to it. Further work for a ray may be added to multiple queues depending on the specifics of its surface intersection. </p>
+
+[gpupath-u83] <p>The <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a>&rsquo;s call to <tt>IntersectClosest()</tt> mostly passes the corresponding queues from its member variables, though calls to <tt>GetCurrentQueue()</tt> and <tt>NextRayQueue()</tt> are necessary to get the appropriate instances of those queues. </p>
+
+[gpupath-u84] <p>In order to discuss the responsibilities of <tt>IntersectClosest()</tt> implementations, we will focus on its implementation in <a href="#CPUAggregate"><tt>CPUAggregate</tt></a>. Rather than once again repeating the unwieldy list of arguments here, we will proceed directly to the method implementation, which starts with a parallel <tt>for</tt> loop over the items in the queue. </p>
+
+[gpupath-u85] <p>A regular aggregate stored in <a href="#CPUAggregate"><tt>CPUAggregate</tt></a> handles the ray intersection test, with different cases afterward for rays that have an intersection with a surface and rays that do not. </p>
+
+[gpupath-u86] <p>The details of enqueuing further work for rays that have no intersections are handled by the <tt>EnqueueWorkAfterMiss()</tt> function, which is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/intersect.h"><tt>wavefront/intersect.h</tt></a>. That header file provides a number of functions that are used by both the CPU- and GPU-based ray intersection code. Gathering them there allows a single implementation to be used by both, which in turn reduces the complexity of those <tt>WavefrontAggregate</tt> implementations. </p>
+
+[gpupath-u87] <p>Unlike many of the other functions in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/wavefront/intersect.h"><tt>wavefront/intersect.h</tt></a>, <tt>EnqueueWorkAfterMiss()</tt> is simple enough that it barely merits its own function&mdash;if the ray is passing through participating media, it is enqueued for medium sampling, and otherwise it is enqueued for evaluating infinite light sources&rsquo; contribution to its radiance, if there are any in the scene. </p>
+
+[gpupath-u88] <p>For rays that do intersect a surface, there is more to be done. The <tt>EnqueueWorkAfterIntersection()</tt><span class="anchor" id="EnqueueWorkAfterIntersection"></span> function, which is not included in the text, handles all the following details. </p>
+
+[gpupath-u89] <p>If the ray is passing through participating media, it is enqueued for medium sampling. Only if the ray is not absorbed or scattered in the medium sampling kernel is work then queued for the surface intersection to be processed. </p>
+
+[gpupath-u90] <p>If a ray with an associated intersection is not scattered or absorbed by participating media and hits an emissive surface, it is added to a queue so that the surface&rsquo;s scattered radiance will be added to the ray&rsquo;s radiance estimate. Rays hitting surfaces are also sorted by the surfaces&rsquo; materials and the complexity of their textures into <tt>basicEvalMaterialQueue</tt> or <tt>universalEvalMaterialQueue</tt>, both of which are <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#MultiWorkQueue"><tt>MultiWorkQueue</tt></a>s. (Section&nbsp;<a href="#sec:gpu-surface-scatter">15.3.9</a> describes how the material queues are organized.) Finally, rays that hit surfaces with no materials that represent medium transitions are pushed on to the <tt>nextRayQueue</tt> to be continued in the next iteration, on the other side of the surface intersection with their <tt>medium</tt> member variable updated accordingly. </p>
+
+[gpupath-u91] <h4>GPU Ray Intersections</h4>
+
+[gpupath-u92] <p>Following our custom of not including platform-specific code in the book text, we will not discuss the details of <tt>pbrt</tt>&rsquo;s use of CUDA and the OptiX API for its GPU ray-tracing implementation, but we will summarize the abstractions currently used for GPU ray tracing. See the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/optix.h"><tt>gpu/optix.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/optix.cu"><tt>gpu/optix.cu</tt></a> for details, however. </p>
+
+[gpupath-u93] <p>Current GPU ray intersection APIs follow a different model than the CPU-focused accelerators in Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a>. Those accelerators provide a fully procedural model, where the user calls functions that take a single ray and execute synchronously before returning their results. GPU ray tracing is based on a programmable pipeline, where some functionality is provided by the GPU vendor (either in hardware or in software), and some is provided by the user in the form of code that is executed at particular points in the pipeline. </p>
+
+[gpupath-u94] <p>The user-supplied code is in the form of a series of <em>shaders</em>, each of which is a function that is invoked in specific cases. In practice, many instances of these shaders run concurrently, following the GPU&rsquo;s thread group execution model. Ray tracing starts with a <em>ray generation shader</em> that is responsible for generating a ray and submitting it to the GPU ray-tracing function. In <tt>pbrt</tt>&rsquo;s implementation, the ray generation shader retrieves the ray from the <a href="#RayQueue"><tt>RayQueue</tt></a>. </p>
+
+[gpupath-u95] <p>GPUs currently only have native support for intersecting rays with triangles. If a scene has no other types of shapes, then the intersection tests are handled entirely by the GPU&rsquo;s ray-tracing implementation. For other types of shapes, custom <em>intersection shaders</em> can be provided by the user. The user specifies a shape&rsquo;s axis-aligned bounding box and associates an intersection shader with it. When a ray intersects that box, the intersection shader is invoked to determine if there is an intersection. If there is, both the parametric {0} value along the ray and a handful of additional user-defined values can be returned to associate with the intersection. </p>
+      {0}: math: t
+
+[gpupath-u96] <p><tt>pbrt</tt> uses custom intersection shaders for all the quadric shapes as well as for the <a href="../Shapes/Bilinear_Patches.html#BilinearPatch"><tt>BilinearPatch</tt></a>. All follow the same pattern. For example, for bilinear patches, the intersection shader calls the previously defined <a href="../Shapes/Bilinear_Patches.html#IntersectBilinearPatch"><tt>IntersectBilinearPatch()</tt></a> function. Recall that in the event of an intersection, it returns a <a href="../Shapes/Bilinear_Patches.html#BilinearIntersection"><tt>BilinearIntersection</tt></a>, not a full <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>. This design is intentional, as a <a href="../Shapes/Bilinear_Patches.html#BilinearIntersection"><tt>BilinearIntersection</tt></a> is much smaller&mdash;just 3 <tt>Float</tt>s. Returning a small representation of the intersection is beneficial for performance, as it reduces how much information must be written to memory. </p>
+
+[gpupath-u97] <p>Alpha testing adds an additional complication to intersection testing (recall the discussion of alpha textures in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:gprim">7.1.1</a>). An <em>any hit shader</em> is applied to any primitives with alpha textures, such as leaves with alpha masks. The any hit shader executes for all intersections with such primitives, before it is known if an intersection is the closest. Our implementation uses the any hit shader to evaluate the alpha texture and apply a stochastic test, just like the &lt;&lt;<span class="fragmentname"><a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fragment-Possiblyignoreintersectionbasedonstochasticalphatest-0">Possibly ignore intersection based on stochastic alpha test</a></span>&gt;&gt; fragment in the <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> class used by the CPU. If the test fails, then the GPU is instructed to ignore the intersection completely. </p>
+
+[gpupath-u98] <p>Once ray intersection testing has been completed, one of two shaders is invoked. For rays that have no intersections, a <em>miss shader</em> is called. Otherwise, a <em>closest hit shader</em> is invoked for processing at the intersection point. Now a full <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> is needed. All the shapes that are handled with custom intersection shaders have a method that converts their compact intersection representation to a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>; for example, it is <a href="../Shapes/Bilinear_Patches.html#BilinearPatch::InteractionFromIntersection"><tt>BilinearPatch::InteractionFromIntersection()</tt></a> for bilinear patches. The GPU reports the barycentric coordinates of triangle intersections, which are sufficient for the <a href="../Shapes/Triangle_Meshes.html#Triangle::InteractionFromIntersection"><tt>Triangle::InteractionFromIntersection()</tt></a> method to do its work. </p>
+
+[gpupath-u99] <p>Given final intersections (or the determination that a ray does not intersect anything), additional work is enqueued using functions from <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/intersection.h"><tt>wavefront/intersection.h</tt></a>, as is the case for the wavefront CPU ray-tracing aggregate. </p>
+
+[gpupath-u100] <h3>15.3.7 Participating Media</h3>

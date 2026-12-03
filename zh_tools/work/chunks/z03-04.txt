@@ -1,0 +1,85 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-04: 20 units, ~995 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u61] <p>The contribution of emissive surfaces to a sample&rsquo;s radiance value is also only added after medium sampling, since it should not be included if the medium scattered or absorbed the ray. </p>
+
+[gpupath-u62] <p>The loop over wavefront depth can only be terminated after emissive surfaces have been accounted for, since the MIS-based direct lighting calculation accounts for their contribution. </p>
+
+[gpupath-u63] <p>If the loop does not terminate, only now are surface intersections handled, with the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>s evaluating their textures and returning <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a>s, lights sampled, and indirect rays enqueued. </p>
+
+[gpupath-u64] <p>Next, the shadow rays enqueued by the material evaluation kernel are traced; the radiance contributions of the unoccluded ones are accumulated in <a href="#PixelSampleState"><tt>PixelSampleState</tt></a>. </p>
+
+[gpupath-u65] <p>The following sections go into these steps in more detail. </p>
+
+[gpupath-u66] <h3>15.3.5 Sample Generation</h3>
+
+[gpupath-u67] <p>The first step in each loop iteration is to generate values for all the sample dimensions that may be required for sampling lighting if a scattering event is found along the ray, either in a participating medium or on a surface. Generating all of these samples ahead of time in a separate kernel allows for specializing that kernel based on the sampler type, giving the same performance benefits as were found in <tt>GenerateCameraRays()</tt>. </p>
+
+[gpupath-u68] <p>The <tt>GenerateRaySamples()</tt> method is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/samples.cpp"><tt>wavefront/samples.cpp</tt></a>. Similar to camera rays, there is an initial <tt>GenerateRaySamples()</tt> method called in the main rendering loop that determines the actual <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> type and invokes the appropriate specialization. Because this dispatch method is nearly the same as the analog in <tt>GenerateCameraRays()</tt>, we omit it here and turn directly to the specialized method. </p>
+
+[gpupath-u69] <p>Unlike the CPU-only integrators, where sample dimensions are allocated implicitly based on the runtime sequence of <tt>Get1D()</tt> and <tt>Get2D()</tt> method calls, here dimensions are explicitly allocated, ensuring that unique dimensions are assigned to different uses of samples. Doing so imposes a coupling between this kernel and the use of samples in following ones and also means that samples may be generated that are not actually used (e.g., if a perfect specular surface is intersected). These costs are worth paying in return for the performance benefits of generating samples in a specialized kernel. </p>
+
+[gpupath-u70] <p>The first task is to find the first dimension to allocate for this ray&rsquo;s samples. The first 5&nbsp;sample dimensions are used to generate the camera ray, and then 1&nbsp;is used to sample the wavelengths. At least 7&nbsp;samples are needed for each ray depth: 3&nbsp;for the call to <a href="../Reflection_Models/BSDF_Representation.html#BSDF::Sample_f"><tt>BSDF::Sample_f()</tt></a>, 1&nbsp;to sample a light source and then 2&nbsp;to sample a position on it, and then 1&nbsp;more for Russian roulette for the indirect ray. Two additional dimensions are consumed for sampling participating media. (The <tt>haveMedia</tt> <tt>WavefrontPathIntegrator</tt> member variable is set in its constructor based on the scene.) </p>
+
+[gpupath-u71] <p>This kernel uses the same trick to get a stack-allocated <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> as was done for camera rays. In this case, figuring out which pixel the ray is associated with requires a read from the <a href="#PixelSampleState"><tt>PixelSampleState</tt></a>. </p>
+
+[gpupath-u72] <p>The <tt>RaySamples</tt> structure bundles up the samples needed for a ray. A series of <tt>Get1D()</tt> and <tt>Get2D()</tt> calls initializes its member variables. We omit the fragment that initializes the indirect as it is more of the same. We have carefully ordered the sample generation method calls below to match their use in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> so that the two integrators use the same sample values for their sampling tasks at each pixel sample. </p>
+
+[gpupath-u73] <p>The three sample dimensions for sampling the light source are available in the <tt>direct</tt> substructure. </p>
+
+[gpupath-u74] <p>Similarly, the dimensions for BSDF sampling and Russian roulette are available in <tt>indirect</tt>. </p>
+
+[gpupath-u75] <p><tt>haveMedia</tt> indicates whether medium samples have been stored, which makes it possible to save bandwidth when they are unset. </p>
+
+[gpupath-u76] <p> Sample values are squirreled away in <a href="#PixelSampleState"><tt>PixelSampleState</tt></a> rather than being passed along via work queues. This does mean that both storing sample values here and reading them in subsequent kernels is not done with coherent memory accesses, since a thread group&rsquo;s <tt>pixelIndex</tt> values will not necessarily be contiguous after the initial camera rays. However, because they are not used in many kernels, passing them along through work queues would entail multiple instances of reading them from one queue just to write them to another, which would be a waste of bandwidth. We have found that the current approach gives marginally better performance in practice. </p>
+
+[gpupath-u77] <p>One shortcoming of the approach implemented in this section is that samples are still generated for rays that do not intersect anything. A more optimized implementation might try to defer sample generation until the specific samples required were known, though the benefits are likely to be marginal: on the GPU, if the samples needed vary over the rays in a thread group, then&mdash;given the GPU&rsquo;s thread group execution model&mdash;there may be no savings from skipping the work for some threads if it is still needed by others. Further, sample generation is normally just a few percent of overall rendering time, and so anything more sophisticated is not worth bothering with, at least for <tt>pbrt</tt>&rsquo;s requirements. </p>
+
+[gpupath-u78] <h3>15.3.6 Intersection Testing</h3>
+
+[gpupath-u79] <p>Ray intersections are handled differently depending on whether the wavefront integrator is running on the CPU or the GPU. On the CPU, the ray queues are consumed using <a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a> calls and <tt>pbrt</tt>&rsquo;s regular acceleration structures from Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> are used to find intersections. On the GPU, platform-specific functionality is used to do so. In order to abstract the differences between these approaches (and to make it easier to add support for additional GPU architectures), ray intersection work done by the <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> is handled by an implementation of the <a href="#WavefrontAggregate"><tt>WavefrontAggregate</tt></a> class, which defines an interface that reflects the integrator&rsquo;s needs. </p>
+
+[gpupath-u80] <p>The <tt>WavefrontPathIntegrator</tt> stores a <tt>WavefrontAggregate</tt> in its <tt>aggregate</tt> member variable. The CPU implementation, <tt>CPUAggregate</tt><span class="anchor" id="CPUAggregate"></span>, is found in the source files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/[EntityList: wavefront/cmd: -: aggregate.h]"><tt>[EntityList: wavefront/cmd: -: aggregate.h]</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/aggregate.cpp"><tt>wavefront/aggregate.cpp</tt></a>. The implementation for NVIDIA GPUs, <tt>OptiXAggregate</tt><span class="anchor" id="OptiXAggregate"></span>, is found in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/aggregate.h"><tt>gpu/aggregate.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/aggregate.cpp"><tt>gpu/aggregate.cpp</tt></a>. </p>

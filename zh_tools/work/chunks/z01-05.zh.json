@@ -1,0 +1,11 @@
+{
+  "gpumap-u81": "<p>场景表示准备就绪后，调用 <a href=\"../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator::Render\"><tt>WavefrontPathIntegrator::Render()</tt></a> 就会启动渲染。该方法的实现细节将在本章后续小节讨论；图&nbsp;<a href=\"#fig:gpu-kernels-overview\">15.2</a> 概述了它启动的内核。{0}其计算顺序与 <a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::Li\"><tt>VolPathIntegrator::Li()</tt></a> 方法类似，但被拆分到不同内核中。内核之间通过队列缓冲工作：每个内核都可以将工作推入一个或多个队列，供后续内核处理。</p>",
+  "gpumap-u82": "<p>渲染从一个内核开始，它为若干像素样本生成相机光线（通常约有一百万个）。生成相机光线后，就可以开始循环，一直运行到达到最大光线深度为止。每次循环都会执行以下内核：</p>",
+  "gpumap-u83": "<li>首先，使用 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 生成供光线使用的样本，并将其存入内存，供后续内核使用。",
+  "gpumap-u84": "<li>求出每条光线与场景几何体的最近交点。求交内核会将工作推入多个队列，供其他内核处理，其中包括光线逃离场景的队列、光线击中发光几何体的队列，以及光线穿过参与介质的队列。与表面相交的光线则会根据材质类型划分后推入相应队列。",
+  "gpumap-u85": "<li>接下来处理穿过参与介质的光线；如果发生散射，可能会将一条阴影光线和一条间接光线加入队列。先前已确定与表面相交、但未发生散射的光线，则会被推入求交内核处理未穿过介质光线时使用的同一组队列。",
+  "gpumap-u86": "<li>两个内核分别处理与发光几何体相交的光线和已离开场景的光线，并更新它们的辐亮度估计值，以计入这类光线所发现的发射贡献。",
+  "gpumap-u87": "<li>随后逐一处理每种材质，并使用针对材质类型专门化的内核。求值纹理以初始化 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDF\"><tt>BSDF</tt></a>，并对光源采样。这一步同样会将间接光线和阴影光线加入队列。",
+  "gpumap-u88": "<li>最后，一个内核会追踪阴影光线，并将其贡献计入光线的辐亮度估计值；这也包括考虑光线在参与介质中传播时的吸收。</ul>",
+  "gpumap-u89": "<p>在达到最大光线深度之前，循环会重新开始，此时队列中的间接光线将取代相机光线，成为下一轮要追踪的光线。</p>"
+}

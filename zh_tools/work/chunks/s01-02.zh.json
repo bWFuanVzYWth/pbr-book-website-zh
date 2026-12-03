@@ -2,7 +2,7 @@
  "shapeif-u21": "<p>此版本的方法还接收预先计算的值，用于指示每个方向分量是否为负。这样便可省去原例程中对计算所得 <tt>tNear</tt> 和 <tt>tFar</tt> 值的比较，直接计算各自的近端值和远端值。原代码中将这些值从小到大排序的比较依赖计算结果，因此处理器执行时可能效率较低，因为必须先完成这些值的计算，才能进行比较。渲染期间可能会执行大量光线与范围相交测试，因此值得采用这一小优化。 </p>",
  "shapeif-u22": "<p>即使交点不在光线的 {0} 范围内，只要整段光线都位于包围盒内，此例程仍返回 <tt>true</tt>。 </p>",
  "shapeif-u23": "<p>如果光线方向向量为负，那么参数意义上的“近端”交点位于包围值较大的薄片上，而远端交点位于包围值较小的薄片上。实现可利用这一点，直接计算各方向上的近端和远端参数值。 </p>",
- "shapeif-u24": "<p>代码片段 &lt;&lt;<span class=\"fragmentname\">检查光线与 {0} 薄片是否相交</span>&gt;&gt; 与此类似，此处不再列出。 </p>",
+ "shapeif-u24": "<p>代码片段 &lt;&lt;<span class=\"fragmentname\">Check for ray intersection against {0} slab</span>&gt;&gt; 与此类似，此处不再列出。 </p>",
  "shapeif-u25": "<p>这一相交测试是遍历 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 加速结构的核心，该结构将在第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh\">7.3</a> 节介绍。遍历 BVH 树时会执行大量光线与包围盒相交测试；与不接收预先计算的方向倒数和符号的 <a href=\"#Bounds3::IntersectP\"><tt>Bounds3::IntersectP()</tt></a> 版本相比，我们发现这一优化方法使整体渲染时间的性能提升约 15%。 </p>",
  "shapeif-u26": "<h3>6.1.3 相交测试</h3>",
  "shapeif-u27": "<p><a href=\"#Shape\"><tt>Shape</tt></a> 实现必须提供两个方法，用于测试光线与形状是否相交。第一个方法 <tt>Intersect()</tt> 返回一次光线与形状相交的几何信息；若有交点，则返回给定光线沿参数区间 <tt>(0, tMax)</tt> 遇到的第一个交点。 </p>",

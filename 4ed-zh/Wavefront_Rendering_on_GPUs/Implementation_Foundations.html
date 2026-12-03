@@ -1,0 +1,652 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>实现基础</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs.html">GPU 上的波前渲染</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">实现基础</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Wavefront_Rendering_on_GPUs/Implementation_Foundations.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html">（上一页：将路径追踪映射到 GPU）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<h2>15.2 实现基础</h2><p>
+
+
+</p>
+<p>在讨论波前积分器的实现及其内核细节之前，我们先介绍它所依赖的一些底层功能，以及用于隐藏平台专用 API 细节的抽象。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#ExecutionandMemorySpaceSpecification"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:gpu-exec-memory-qualifiers"></span><span id="ExecutionandMemorySpaceSpecification"></span><h3>15.2.1 执行与内存空间指定</h3><p>
+
+
+
+</p>
+<p>如果你浏览过<tt>pbrt</tt>源代码，应该会注意到许多函数签名中都包含<tt>PBRT_CPU_GPU</tt><span class="anchor" id="PBRT_CPU_GPU"></span>。为了避免分散读者注意力，本书此前省略了这些内容。现在我们需要仔细了解它们。</p>
+<p>使用 GPU 支持编译<tt>pbrt</tt>时，编译器必须知道系统中的每个函数是只在 CPU 上执行、只在 GPU 上执行，还是两种处理器都可执行。有些函数只能在其中一种处理器上运行，例如它使用了另一种处理器不支持的底层功能。另一些函数虽然两种处理器都能运行，但放在其中一种处理器上执行可能并不合理。例如，执行大量串行处理的对象构造函数就不适合放在 GPU 上运行。</p>
+<p><tt>PBRT_CPU_GPU</tt>隐藏了标明这些特性的平台专用细节。（使用 CUDA 时，它会展开为<tt>__host__</tt>和<tt>__device__</tt>说明符。）此外还有宏<tt>PBRT_GPU</tt><span class="anchor" id="PBRT_GPU"></span>，表示函数只能从 GPU 代码中调用。这些宏都定义在文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h"><tt>pbrt.h</tt></a>中。如果没有指定说明符，则函数只能从 CPU 上运行的代码中调用。</p>
+<p>这些说明符也可以用于变量声明，作用类似。<tt>pbrt</tt>偶尔会这样使用它们，但多数情况下会为此使用统一内存。（此外还有变量限定符<tt>PBRT_CONST</tt><span class="anchor" id="PBRT_CONST"></span>，用于定义可供 CPU 和 GPU 共同访问的大型常量数组。）</p>
+<p>这些说明符不仅能告知编译器要为哪些处理器编译函数，也能让编译器判断函数调用是否合法：仅限 CPU 执行的函数若直接调用仅限 GPU 执行的函数（反之亦然），就会产生编译错误。</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#LaunchingKernelsontheGPU"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="LaunchingKernelsontheGPU"></span><h3>15.2.2 在 GPU 上启动内核</h3><p>
+
+
+</p>
+<p><tt>pbrt</tt>还提供了一些函数，用于抽象在 GPU 上启动内核时的平台专用细节。这些函数都定义在文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.h"><tt>gpu/util.h</tt></a>和<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.cpp"><tt>gpu/util.cpp</tt></a>中。</p>
+<p>其中最重要的是<tt>GPUParallelFor()</tt>：它会启动指定数量的 GPU 线程，并为每个线程调用提供的内核函数，同时传入从零到线程总数之间的一个索引。所有线程组中各线程收到的索引值总是构成一个连续区间。这个性质很重要，例如，使用这些索引访问<tt>float</tt>数组时就会产生连续的内存访问。</p>
+<p>该函数相当于 GPU 版本的<a href="/4ed/Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>，但有两处不同：它总是从零开始迭代，而不是接收一维范围；另外，它还接收一个描述内核功能的字符串。其实现会跟踪每个内核在 GPU 上执行的总时间，因此渲染结束后可以根据提供的描述字符串打印性能细分结果。</p>
+<p></p>
+<span class="anchor" id="fragment-GPULaunchFunctionDeclarations-0"></span><div class="fragmentname">&lt;&lt;GPU Launch Function Declarations&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename F&gt;
+void <span class="anchor" id="GPUParallelFor"></span>GPUParallelFor(const char *description, int nItems, F func);</div><p>
+
+
+</p>
+<p>与<tt>ParallelFor()</tt>类似，一次<a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a>调用中的所有工作完成后，后续<a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a>调用的工作才会开始；它通常也与 lambda 函数一起使用。下面是一个简单例子：回调函数<tt>func</tt>会接收一个整数参数，对应于它负责处理的项索引。还要注意，lambda 函数需要添加<tt>PBRT_GPU</tt>说明符，以表明它将从 GPU 代码中调用。</p>
+<div class="fragmentcode">float *array = /* allocate managed memory */;
+GPUParallelFor("Initialize array", 100,
+               [=] PBRT_GPU (int i) { array[i] = i; });</div><p>
+
+
+</p>
+<p>我们提供了一个宏，用于指定<tt>GPUParallelFor()</tt>及相关函数所用的 lambda 函数。该宏会添加<tt>PBRT_GPU</tt>说明符，并隐藏一些平台系统专用细节（正文未列出）。</p>
+<p></p>
+<span class="anchor" id="fragment-GPUMacroDefinitions-0"></span><div class="fragmentname">&lt;&lt;GPU Macro Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">#define <span class="anchor" id="PBRT_CPU_GPU_LAMBDA"></span>PBRT_CPU_GPU_LAMBDA(...) [=] PBRT_CPU_GPU (__VA_ARGS__)
+</div><p>
+
+
+</p>
+<p>我们没有提供类似<a href="/4ed/Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a>的变体来遍历二维数组，尽管实现起来很简单；<tt>pbrt</tt>目前并不需要此功能。</p>
+<p>尽管连续的<tt>GPUParallelFor()</tt>调用之间会按序执行，但要注意，CPU 与 GPU 的执行彼此解耦。CPU 上的<tt>GPUParallelFor()</tt>调用返回时，GPU 上对应的线程往往还没有启动，更不用说执行完毕了。GPU 上的工作是异步进行的。这种执行模型需要在两个处理器之间显式同步操作，但对实现高性能至关重要。考虑图&nbsp;<a href="#fig:cpu-gpu-sync-async">15.3</a>所示的两种方案：若两个处理器的执行自动同步，就意味着任一时刻只能有一个处理器运行。</p>
+<p></p>
+<span class="anchor" id="fig:cpu-gpu-sync-async"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+  <a href="/4ed/Wavefront_Rendering_on_GPUs/pha15f03.svg" title=""><img src="/4ed/Wavefront_Rendering_on_GPUs/pha15f03.svg" width=488 height=392 style="max-width: 100%;"></a>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 15.3：CPU/GPU 同步与异步执行的比较。<span class="legend">(a)&nbsp;如果两个处理器同步执行，那么任一时刻都只有一个在运行。CPU 在 GPU 上启动内核后会停顿；内核执行完毕后，GPU 又会空闲，直到 CPU 恢复运行并启动下一个内核。(b)&nbsp;采用异步模型时，CPU 在启动每个内核后继续执行，并能在 GPU 处理先前任务时将更多内核加入工作队列。反过来，GPU 也无需等待下一批任务到来。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>这种模型意味着，CPU 必须谨慎决定何时读取 GPU 计算得到的统一内存中的值。例如，如果实现在启动最后一个渲染内核后立即读取最终图像，几乎肯定会读到尚未完成的结果。因此，我们需要一种机制，让 CPU 等待此前启动的所有内核执行完毕。<tt>GPUWait()</tt>提供了这一功能。同样，此处不列出其实现，因为它依赖平台专用功能。</p>
+<p></p>
+<span class="anchor" id="fragment-GPUSynchronizationFunctionDeclarations-0"></span><div class="fragmentname">&lt;&lt;GPU Synchronization Function Declarations&gt;&gt;=&nbsp;</div><div class="fragmentcode">void <span class="anchor" id="GPUWait"></span>GPUWait();</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#Structure-of-ArraysLayout"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="Structure-of-ArraysLayout"></span><h3>15.2.3 数组结构体布局</h3><p>
+
+
+</p>
+<p>如前所述，GPU 的线程组执行模型会影响程序运行时产生的内存访问模式。因此，数据在内存中的布局方式可能显著影响性能。为理解这一问题，先看下面的光线结构体定义：</p>
+<div class="fragmentcode">struct SimpleRay {
+    Point3f o;
+    Vector3f d;
+};</div><p>
+
+
+</p>
+<p>现在考虑一个以内核队列中的<tt>SimpleRay</tt>为输入的内核。例如，它可能负责查找每条光线上的最近交点。队列的一种自然表示方式是<tt>SimpleRay</tt>数组。（这种布局称为<em>结构体数组</em>，有时缩写为<em>AOS</em>。）如图&nbsp;<a href="#fig:simpleray-aos">15.4</a>所示，这种队列在内存中的布局是：每个<tt>SimpleRay</tt>占用一段连续内存，其各成员依次存放在相邻位置。</p>
+<p></p>
+<span class="anchor" id="fig:simpleray-aos"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+  <a href="/4ed/Wavefront_Rendering_on_GPUs/pha15f04.svg" title=""><img src="/4ed/Wavefront_Rendering_on_GPUs/pha15f04.svg" width=651 height=92 style="max-width: 100%;"></a>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 15.4：<tt>SimpleRay</tt>结构体数组的内存布局。<span class="legend">每条光线的各个成员在内存中连续存放。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>现在考虑线程组中的线程将各自对应的光线读入内存时会发生什么。若数组指针为<tt>rays</tt>，而传给每个线程 lambda 函数的索引为<tt>i</tt>，那么每个线程都可以先用类似下面的代码读取自己的光线：</p>
+<div class="fragmentcode">SimpleRay r = rays[i];</div><p>生成的代码通常会分别加载原点和方向的每个分量。图&nbsp;<a href="#fig:memory-layout-read-coherence">15.5</a>(a)展示了线程组中每个线程加载其光线原点的<tt>x</tt>分量时访问的内存位置分布。这些位置跨越许多缓存行，因此会带来性能开销。</p>
+<p></p>
+<span class="anchor" id="fig:memory-layout-read-coherence"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+<img src="/4ed/Wavefront_Rendering_on_GPUs/pha15f05.png" style="max-width: 100%; height: auto;" width=1527 height=872>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 15.5：内存布局对读取连贯性的影响。<span class="legend">(a)&nbsp;在线程组中的线程<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.704ex" height="2.343ex" style="vertical-align: -0.671ex;" viewBox="0 -719.6 733.8 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal t Subscript i</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-74" d="M332 124c0 -64 -28 -135 -99 -135c-36 0 -129 12 -129 135v276h-85v22c98 4 128 111 129 193h25v-184h143v-31h-143v-278c0 -17 0 -108 67 -108c37 0 67 38 67 112v55h25v-57Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D456" d="M284 625c0 -30 -30 -53 -53 -53c-24 0 -38 17 -38 36c0 27 27 53 54 53c23 0 37 -16 37 -36zM293 143c0 -9 -37 -154 -131 -154c-48 0 -82 35 -82 82c0 21 13 54 23 80c16 43 61 159 69 185c4 10 11 31 11 52c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124 c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 38 154 132 154c50 0 82 -37 82 -82c0 -19 -5 -33 -13 -53c-10 -27 -10 -29 -22 -58l-39 -105c-23 -61 -29 -75 -29 -100c0 -23 7 -33 24 -33c51 0 84 61 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-74" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D456" x="550" y="-213"></use>
+</g>
+</svg>以结构体数组布局加载各自光线原点的<tt>x</tt>分量时，每个线程读取的内存位置都比前一个线程偏移<tt>sizeof(SimpleRay)</tt>；此处假设<tt>Float</tt>为 4 字节，该偏移为 24&nbsp;字节。因此必须访问多个缓存行，并产生相应的性能开销。(b)&nbsp;采用数组结构体布局时，线程组中的线程访问连续位置来读取<tt>x</tt>分量；根据数组对齐情况，只需访问 1 个或最多 2 个缓存行。性能通常会好得多。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>另一种布局称为<em>数组结构体</em>，缩写为<em>SOA</em>。这种方法实际上会转置对象在内存中的布局：将所有原点的<tt>x</tt>分量连续存放在一个<tt>Float</tt>数组中，再将所有原点的<tt>y</tt>分量存放在另一个<tt>Float</tt>数组中，其他分量依此类推。我们可以声明一个专用结构体，以这种布局表示<tt>SimpleRay</tt>数组：</p>
+<div class="fragmentcode">struct SimpleRayArray {
+    Float *ox, *oy, *oz;
+    Float *dx, *dy, *dz;
+};</div><p>反过来，若线程组中的线程要加载各自光线原点的<tt>x</tt>分量，只需用表达式<tt>rays.ox[i]</tt>读取即可。访问的位置在内存中连续，跨越的缓存行也少得多<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="另一种选择是<em>数组结构体的数组</em>，即 <em>AOSOA</em>。这是 AOS 与 SOA 之间的一种折中方式。它以固定长度的数组（例如每组 32 个元素）来组织 SOA，再把各组汇入一个结构体数组。这样既保留了 SOA 的不少好处，又能进一步改善内存访问的局部性。">
+ <sup>&dagger;</sup>
+    </button>（图&nbsp;<a href="#fig:memory-layout-read-coherence">15.5</a>(b)）。</p>
+<p>不过，这种性能提升的代价是代码更难编写和维护。用这种方式加载整条光线，需要分别索引每个组成数组，例如：</p>
+<div class="fragmentcode">SimpleRay r(Point3f(rays.ox[i], rays.oy[i], rays.oz[i]),
+            Vector3f(rays.dx[i], rays.dy[i], rays.dz[i]));</div><p>若要以 SOA 格式将光线写入内存，就需要编写更加冗长的手动索引代码；AOS 数组语法的简洁性也不复存在。</p>
+<p>为了避免这种复杂性，本章后续代码大量使用<tt>SOA</tt><span class="anchor" id="SOA"></span>模板类型，使我们能够用与结构体数组布局相同的数组索引语法操作 SOA 数据。对于具有<tt>SOA</tt>模板特化的类型（例如<tt>pbrt</tt>常规的<tt>Ray</tt>类），我们可以编写如下代码：</p>
+<div class="fragmentcode">SOA&lt;Ray&gt; rays(1024, Allocator());
+int index = ...;
+Ray r = rays[index];
+Transform transform = ...;
+rays[index] = transform(r);</div><p>对数组的读取和写入都使用常规 C++ 数组索引语法表示。</p>
+<p>实现这类<tt>SOA</tt>类本身并不难，但过程相当繁琐，尤其是要为许多类型实现 SOA 布局时。因此，<tt>pbrt</tt>包含一个小型工具程序<tt>soac</tt>（<em>数组结构体编译器</em>），用于自动完成这一过程。它的源代码位于<tt>pbrt</tt>发行版中的文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cmd/soac.cpp"><tt>cmd/soac.cpp</tt></a>。其实现没什么特别之处，因此这里不作讨论，但会介绍它的用法以及它生成的<tt>SOA</tt>类型定义形式。</p>
+<p><tt>soac</tt>使用以下形式的自定义格式接收结构体说明：</p>
+<div class="fragmentcode">flat Float;
+soa Point2f { Float x, y; };</div><p>这里，<tt>flat</tt>表示后续类型应直接存储在数组中，而<tt>soa</tt>表示一个结构体。此处未展示的是，<tt>soa</tt>结构体本身还可以包含其他<tt>soa</tt>结构体类型。更多示例见<tt>pbrt</tt>源代码中的文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.soa"><tt>pbrt.soa</tt></a>和<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workitems.soa"><tt>wavefront/workitems.soa</tt></a>。</p>
+<p>这种格式易于解析，也足以提供生成<tt>pbrt</tt>的<tt>SOA</tt>类型定义所需的信息。更可靠的方案（也能省去编写自定义格式解析代码的需要）是修改 C++ 编译器，使其能够选择为已解析的类型输出<tt>SOA</tt>类型定义。当然，这种方案的实现比<tt>soac</tt>复杂得多。</p>
+<p>编译<tt>pbrt</tt>时，会调用<tt>soac</tt>，根据<tt>*.soa</tt>说明文件生成头文件。例如，<tt>pbrt.soa</tt>会转换为<tt>pbrt_soa.h</tt>；系统编译完成后，可以在<tt>pbrt</tt>的构建目录中找到该文件。对于说明文件中定义的每种<tt>soa</tt>类型，<tt>soac</tt>都会生成一个<tt>SOA</tt>模板特化。下面是<tt>Point2f</tt>对应的特化。（这里将自动生成的代码带入正文进行分析，与本书其他代码的处理流程恰好相反。）</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOADefinition-0"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;&gt; struct SOA&lt;<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>&gt; {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Point2fmonoSOATypes-0">Point2f <tt>SOA</tt> Types</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2412" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2412"><i></i></a><div id="fragbit-2412" class="collapse"><div class="fragmentcode">       struct GetSetIndirector {
+           void operator=(const <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> &amp;a) {
+               soa-&gt;<a href="#SOAPoint2f::x" class="code">x</a>[i] = a.<a href="#SOAPoint2f::x" class="code">x</a>;
+               soa-&gt;<a href="#SOAPoint2f::y" class="code">y</a>[i] = a.<a href="#SOAPoint2f::y" class="code">y</a>;
+           }
+           SOA *soa;
+           int i;
+       };</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Point2fmonoSOAPublicMethods-0">Point2f <tt>SOA</tt> Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2413" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2413"><i></i></a><div id="fragbit-2413" class="collapse"><div class="fragmentcode">       SOA(int n, Allocator alloc) : nAlloc(n) {
+           this-&gt;<a href="#SOAPoint2f::x" class="code">x</a> = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;Float&gt;(n);
+           this-&gt;<a href="#SOAPoint2f::y" class="code">y</a> = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;Float&gt;(n);
+       }
+       <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> operator[](int i) const {
+           <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> r;
+           r.<a href="#SOAPoint2f::x" class="code">x</a> = this-&gt;<a href="#SOAPoint2f::x" class="code">x</a>[i];
+           r.<a href="#SOAPoint2f::y" class="code">y</a> = this-&gt;<a href="#SOAPoint2f::y" class="code">y</a>[i];
+           return r;
+       }
+       GetSetIndirector operator[](int i) {
+           return GetSetIndirector{this, i};
+       }</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Point2fmonoSOAPublicMembers-0">Point2f <tt>SOA</tt> Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2414" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2414"><i></i></a><div id="fragbit-2414" class="collapse"><div class="fragmentcode">       int nAlloc;
+       Float * PBRT_RESTRICT x;
+       Float * PBRT_RESTRICT y;</div></div>
+};</div><p>
+
+
+</p>
+<p>构造函数使用传入的分配器为类成员变量分别分配数组空间。使用<tt>this-&gt;</tt>语法初始化成员变量看起来可能有些多余，但如果某个成员变量与构造函数参数同名，这样就能确保成员变量仍然得到正确初始化。</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOAPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Public Methods&gt;&gt;=&nbsp;<a href="#fragment-Point2fmonoSOAPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">SOA(int n, Allocator alloc) : nAlloc(n) {
+    this-&gt;x = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;Float&gt;(n);
+    this-&gt;y = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;Float&gt;(n);
+}</div><p>
+
+
+</p>
+<p><tt>SOA</tt>类的成员保存数组大小以及各个成员指针。<tt>PBRT_RESTRICT</tt><span class="anchor" id="PBRT_RESTRICT"></span>限定符告知编译器没有其他指针会指向这些数组，因此编译器可能据此生成效率更高的代码。</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOAPublicMembers-0"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Public Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">int <span class="anchor" id="SOAPoint2f::nAlloc"></span>nAlloc;
+Float * PBRT_RESTRICT <span class="anchor" id="SOAPoint2f::x"></span>x;
+Float * PBRT_RESTRICT <span class="anchor" id="SOAPoint2f::y"></span>y;</div><p>
+
+
+</p>
+<p>很容易生成一个方法，用于通过索引 SOA 数组来读取值。注意，生成的代码要求类具有默认构造函数，并且能够直接初始化类的成员变量。如果成员变量是私有的，类应使用<tt>friend</tt>声明，使其<tt>SOA</tt>特化能够访问这些变量。</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOAPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Point2fmonoSOAPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Point2fmonoSOAPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> operator[](int i) const {
+    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> r;
+    r.<a href="#SOAPoint2f::x" class="code">x</a> = this-&gt;<a href="#SOAPoint2f::x" class="code">x</a>[i];
+    r.<a href="#SOAPoint2f::y" class="code">y</a> = this-&gt;<a href="#SOAPoint2f::y" class="code">y</a>[i];
+    return r;
+}</div><p>
+
+
+</p>
+<p>如何支持使用常规数组索引语法赋值，就不那么显而易见了。<tt>soac</tt>通过辅助类<tt>GetSetIndirector</tt><span class="anchor" id="GetSetIndirector"></span>提供了这一功能。对非<tt>const</tt>的<tt>SOA</tt>对象调用<tt>operator[]</tt>时，会返回该类的一个实例。该实例不仅记录指向<tt>SOA</tt>对象的指针，也记录索引值。</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOAPublicMethods-2"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Point2fmonoSOAPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">GetSetIndirector operator[](int i) {
+    return GetSetIndirector{this, i};
+}</div><p>
+
+
+</p>
+<p>赋值由<tt>GetSetIndirector</tt>的<tt>operator=</tt>方法处理。给定一个<tt>Point2f</tt>值后，它会使用<tt>SOA *</tt>和索引执行相应赋值。</p>
+<p></p>
+<span class="anchor" id="fragment-Point2fmonoSOATypes-0"></span><div class="fragmentname">&lt;&lt;Point2f <tt>SOA</tt> Types&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct GetSetIndirector {
+    void operator=(const <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> &amp;a) {
+        soa-&gt;<a href="#SOAPoint2f::x" class="code">x</a>[i] = a.<a href="#SOAPoint2f::x" class="code">x</a>;
+        soa-&gt;<a href="#SOAPoint2f::y" class="code">y</a>[i] = a.<a href="#SOAPoint2f::y" class="code">y</a>;
+    }
+    SOA *soa;
+    int i;
+};</div><p>
+
+
+</p>
+<p>不应显式声明<tt>GetSetIndirector</tt>类型的变量。相反，这个结构体的作用是将<tt>p[i] = Point2f(...)</tt>形式的赋值转换为以下代码：开头括号中的表达式对应于调用<tt>SOA</tt>类的<tt>operator[]</tt>以获取临时的<tt>GetSetIndirector</tt>；随后由它的<tt>operator=</tt>方法处理赋值。</p>
+<div class="fragmentcode">(p.operator[](i)).operator=(Point2f(...));</div><p>
+
+
+</p>
+<p><tt>GetSetIndirector</tt>还提供转换运算符<tt>operator Point2f()</tt>（此处未列出），用于处理通过非<tt>const</tt><tt>SOA</tt>对象读取 SOA 数组的情况。</p>
+<p>最后提醒一点：如果访问连贯，SOA 布局很有效；如果访问不连贯，则可能有害。若线程以不连贯的方式访问某种结构体类型的数组，AOS 可能是更好的选择：虽然每个线程首次访问结构体时可能会发生缓存未命中，但如果结构体中邻近的值仍在缓存中，后续访问就可能很高效。反过来，不连贯地访问 SOA 数据时，访问每个结构体成员都可能发生缓存未命中；这会将许多其他线程不会访问的不必要值载入缓存，造成缓存污染。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#WorkQueues"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="WorkQueues"></span><h3>15.2.4 工作队列</h3><p>
+
+
+</p>
+<p>回到渲染之前，最后要介绍两种类，用于管理光线追踪流水线中内核的输入和输出。二者都定义在文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/workqueue.h"><tt>wavefront/workqueue.h</tt></a>中。</p>
+<p>首先是<tt>WorkQueue</tt>，它表示一个队列，存放指定类型<tt>WorkItem</tt>的对象。队列项采用 SOA 布局存储，具体做法是公开继承该项类型对应的<tt>SOA</tt>模板类。这样也就能通过<tt>SOA</tt>的公有方法，使用常规数组索引语法访问工作队列中的项。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueueDefinition-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename WorkItem&gt;
+class <span class="anchor" id="WorkQueue"></span>WorkQueue : public <a href="#SOA" class="code">SOA</a>&lt;WorkItem&gt; {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-WorkQueuePublicMethods-0">WorkQueue Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2415" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2415"><i></i></a><div id="fragbit-2415" class="collapse"><div class="fragmentcode">       WorkQueue(int n, Allocator alloc) : SOA&lt;WorkItem&gt;(n, alloc) {}
+       int Size() const {
+           return <a href="#WorkQueue::size" class="code">size</a>.load(std::memory_order_relaxed);
+       }
+       void Reset() {
+           <a href="#WorkQueue::size" class="code">size</a>.store(0, std::memory_order_relaxed);
+       }
+       int Push(WorkItem w) {
+           int index = <a href="#WorkQueue::AllocateEntry" class="code">AllocateEntry</a>();
+           (*this)[index] = w;
+           return index;
+       }</div></div>
+  protected:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-WorkQueueProtectedMethods-0">WorkQueue Protected Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2416" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2416"><i></i></a><div id="fragbit-2416" class="collapse"><div class="fragmentcode">       int AllocateEntry() {
+             return <a href="#WorkQueue::size" class="code">size</a>.fetch_add(1, std::memory_order_relaxed);
+       }</div></div>
+  private:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-WorkQueuePrivateMembers-0">WorkQueue Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2417" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2417"><i></i></a><div id="fragbit-2417" class="collapse"><div class="fragmentcode">       std::atomic&lt;int&gt; size{0};
+</div></div>
+};</div><p>
+
+
+</p>
+<p>构造函数接收队列可存储对象的最大数量和一个分配器，但实际的内存分配交由<tt>SOA</tt>基类完成。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueuePublicMethods-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Public Methods&gt;&gt;=&nbsp;<a href="#fragment-WorkQueuePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">WorkQueue(int n, Allocator alloc) : SOA&lt;WorkItem&gt;(n, alloc) {}
+</div><p>
+
+
+</p>
+<p>该类只有一个私有成员变量：队列中存储的对象数量。它使用平台专用的原子类型表示。在 CPU 上使用<tt>WorkQueue</tt>时，<tt>std::atomic</tt>就足够了；此处展示的正是这种情况。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueuePrivateMembers-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">std::atomic&lt;int&gt; <span class="anchor" id="WorkQueue::size"></span>size{0};
+</div><p>
+
+
+</p>
+<p>一些简单方法用于返回队列大小，以及重置队列使其不包含任何项。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueuePublicMethods-1"></span><div class="fragmentname">&lt;&lt;WorkQueue Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-WorkQueuePublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-WorkQueuePublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">int <span class="anchor" id="WorkQueue::Size"></span>Size() const {
+    return <a href="#WorkQueue::size" class="code">size</a>.load(std::memory_order_relaxed);
+}
+void <span class="anchor" id="WorkQueue::Reset"></span>Reset() {
+    <a href="#WorkQueue::size" class="code">size</a>.store(0, std::memory_order_relaxed);
+}</div><p>
+
+
+</p>
+<p>添加队列项时，会调用<tt>AllocateEntry()</tt>为它找到一个槽位。我们将这一功能单独实现，以便<tt>WorkQueue</tt>子类在添加项时若需进一步处理，可以实现自己的添加方法。在此处，只需使用<tt>SOA</tt>索引运算符将提供的值存入指定位置。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueuePublicMethods-2"></span><div class="fragmentname">&lt;&lt;WorkQueue Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-WorkQueuePublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">int <span class="anchor" id="WorkQueue::Push"></span>Push(WorkItem w) {
+    int index = <a href="#WorkQueue::AllocateEntry" class="code">AllocateEntry</a>();
+    (*this)[index] = w;
+    return index;
+}</div><p>
+
+
+</p>
+<p>为新队列项占用槽位时，会通过原子操作递增<tt>size</tt>成员变量。因此，即使多个线程同时向队列添加项，也无需额外协调。</p>
+<p>回到线程访问内存的问题，最好为线程组中所有向队列添加项的线程分配连续槽位。由于队列采用 SOA 布局，这种分配会使写入位置连续，进而提升性能。此处使用的<tt>fetch_add</tt>无法保证这一点，因为每个线程都是独立调用它的。不过，有一种常见的线程组原子加法实现方式：将组内所有活跃线程的操作合并起来，只执行一次加法，再把相应的单独结果分配给各个线程。此处代码假设采用了这种实现；若某个平台不满足这一假设，最好使用其他能提供这一结果的机制。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueueProtectedMethods-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Protected Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode">int <span class="anchor" id="WorkQueue::AllocateEntry"></span>AllocateEntry() {
+      return <a href="#WorkQueue::size" class="code">size</a>.fetch_add(1, std::memory_order_relaxed);
+}</div><p>
+
+
+</p>
+<p><tt>ForAllQueued()</tt>可以方便地并行地对<tt>WorkQueue()</tt>中存储的所有项应用一个函数。传入的回调函数会接收它负责处理的<tt>WorkItem</tt>。</p>
+<p></p>
+<span class="anchor" id="fragment-WorkQueueInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Inline Functions&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename F, typename WorkItem&gt;
+void <span class="anchor" id="ForAllQueued"></span>ForAllQueued(const char *desc, const WorkQueue&lt;WorkItem&gt; *q,
+                  int maxQueued, F &amp;&amp;func) {
+    if (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a>) {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-LaunchGPUthreadstoprocessmonoqusingmonofunc-0">Launch GPU threads to process <tt>q</tt> using <tt>func</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2418" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2418"><i></i></a><div id="fragbit-2418" class="collapse"><div class="fragmentcode">           <a href="#GPUParallelFor" class="code">GPUParallelFor</a>(desc, maxQueued, [=] PBRT_GPU (int index) mutable {
+               if (index &gt;= q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>())
+                   return;
+               func((*q)[index]);
+           });
+</div></div>
+    } else {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ProcessmonoqusingmonofuncwithCPUthreads-0">Process <tt>q</tt> using <tt>func</tt> with CPU threads</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2419" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2419"><i></i></a><div id="fragbit-2419" class="collapse"><div class="fragmentcode">           <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div></div>
+    }
+}</div><p>
+
+
+</p>
+<p>如果使用 GPU，启动的线程数是队列可存储的最大项数，而不是队列中实际存储的项数。这是因为内核由 CPU 启动，而队列中实际的对象数存储在统一内存中。为调用<a href="#GPUParallelFor"><tt>GPUParallelFor()</tt></a>而将队列的实际大小从 GPU 内存读回 CPU，不仅效率低，还需要与 GPU 同步才能获得正确值，从而进一步损害性能。</p>
+<p>因此会启动一个足够大的线程数，并让没有队列项可处理的线程立即退出。由于 GPU 上创建线程的开销很小，这种方法不会带来显著的额外开销。若该开销确实成为问题，也可以直接从 GPU 启动内核，此时就能启动数量恰好的线程。这里选择始终从 CPU 启动内核，以换取更简单的实现。</p>
+<p></p>
+<span class="anchor" id="fragment-LaunchGPUthreadstoprocessmonoqusingmonofunc-0"></span><div class="fragmentname">&lt;&lt;Launch GPU threads to process <tt>q</tt> using <tt>func</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#GPUParallelFor" class="code">GPUParallelFor</a>(desc, maxQueued, [=] PBRT_GPU (int index) mutable {
+    if (index &gt;= q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>())
+        return;
+    func((*q)[index]);
+});
+</div><p>
+
+
+</p>
+<p>对于 CPU 处理，读取<tt>size</tt>字段没有问题，因此可以将恰好需要处理的项数传给<a href="/4ed/Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>。</p>
+<p></p>
+<span class="anchor" id="fragment-ProcessmonoqusingmonofuncwithCPUthreads-0"></span><div class="fragmentname">&lt;&lt;Process <tt>q</tt> using <tt>func</tt> with CPU threads&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div><p>
+
+
+</p>
+<p>我们还需要支持多种对象类型的工作队列，并为每种类型分别维护一个队列。<a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a>提供了这一功能。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueueDefinition-0"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Definition&gt;&gt;=&nbsp;<a href="#fragment-MultiWorkQueueDefinition-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt; class <span class="anchor" id="MultiWorkQueue"></span>MultiWorkQueue;</div><p>
+
+
+</p>
+<p>该类定义为一个<em>可变参数模板</em>特化，通过<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a>接收它要管理的所有类型<tt>Ts</tt>。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueueDefinition-1"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Definition&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueueDefinition-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename... Ts&gt; class MultiWorkQueue&lt;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TypePack" class="code">TypePack</a>&lt;Ts...&gt;&gt; {
+public:
+  &lt;&lt;<span class="fragmentname"><a href="#fragment-MultiWorkQueuePublicMethods-0">MultiWorkQueue Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2420" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2420"><i></i></a><div id="fragbit-2420" class="collapse"><div class="fragmentcode">     template &lt;typename T&gt;
+     WorkQueue&lt;T&gt; *<a href="#MultiWorkQueue::Get" class="code">Get</a>() {
+         return &amp;pstd::get&lt;WorkQueue&lt;T&gt;&gt;(<a href="#MultiWorkQueue::queues" class="code">queues</a>);
+     }
+     MultiWorkQueue(int n, Allocator alloc, pstd::span&lt;const bool&gt; haveType) {
+         int index = 0;
+         ((*<a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;Ts&gt;() = WorkQueue&lt;Ts&gt;(haveType[index++] ? n : 1, alloc)), ...);
+     }
+     template &lt;typename T&gt;
+     int <a href="#WorkQueue::Size" class="code">Size</a>() const { return <a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;T&gt;()-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(); }
+     template &lt;typename T&gt;
+     int <a href="#WorkQueue::Push" class="code">Push</a>(const T &amp;value) { return <a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;T&gt;()-&gt;<a href="#WorkQueue::Push" class="code">Push</a>(value); }
+     void <a href="#WorkQueue::Reset" class="code">Reset</a>() { (<a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;Ts&gt;()-&gt;<a href="#WorkQueue::Reset" class="code">Reset</a>(), ...); }</div></div>
+private:
+  &lt;&lt;<span class="fragmentname"><a href="#fragment-MultiWorkQueuePrivateMembers-0">MultiWorkQueue Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2421" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2421"><i></i></a><div id="fragbit-2421" class="collapse"><div class="fragmentcode">     pstd::tuple&lt;WorkQueue&lt;Ts&gt;...&gt; queues;</div></div>
+};</div><p>
+
+
+</p>
+<p><a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a>在内部展开为一组按类型区分的<a href="#WorkQueue"><tt>WorkQueue</tt></a>实例，并将它们存储在一个 tuple 中。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueuePrivateMembers-0"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::tuple&lt;WorkQueue&lt;Ts&gt;...&gt; <span class="anchor" id="MultiWorkQueue::queues"></span>queues;</div><p>
+
+
+</p>
+<p>注意上面代码片段中的省略号（<tt>...</tt>），它是 C++ 的<em>模板参数包展开</em>。这类展开只有在包含模板参数包时才有效，此处是 <tt>Ts</tt>。对于每个指定的模板实参，它都会插入一次省略号前面的元素，并把 <tt>Ts</tt> 替换为对应的类型。例如，假设有一个 <tt>MultiWorkQueue&lt;TypePack&lt;A, B&gt;&gt;</tt>，它会包含形如 <tt>pstd::tuple&lt;WorkQueue&lt;A&gt;, WorkQueue&lt;B&gt;&gt;</tt> 的元组。这种转换和后面基于模板的转换，大幅减少了实现相同功能原本所需的重复代码。</p>
+<p>下面的模板方法返回特定工作项类型对应的队列，该类型必须是 <a href="#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> 的模板实参之一。查找元组元素的工作在编译时完成，不会增加运行时开销。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueuePublicMethods-0"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Public Methods&gt;&gt;=&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
+WorkQueue&lt;T&gt; *<span class="anchor" id="MultiWorkQueue::Get"></span>Get() {
+    return &amp;pstd::get&lt;WorkQueue&lt;T&gt;&gt;(<a href="#MultiWorkQueue::queues" class="code">queues</a>);
+}</div><p>
+
+
+</p>
+<p><tt>MultiWorkQueue</tt> 构造函数接受队列中存储的最大项数及一个分配器。第三个实参是布尔值序列，指示各类型是否实际出现。当最大项数较多、工作项类型本身也大时，为某次渲染中用不到的类型省去分配是有益的。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueuePublicMethods-1"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">MultiWorkQueue(int n, Allocator alloc, pstd::span&lt;const bool&gt; haveType) {
+    int index = 0;
+    ((*<a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;Ts&gt;() = WorkQueue&lt;Ts&gt;(haveType[index++] ? n : 1, alloc)), ...);
+}</div><p>
+
+
+</p>
+<p>上面的片段也用了省略号，构成一种更复杂的模板参数包展开，形式为 <tt>((expr), ...)</tt>。与前面一样，展开会针对每个 <tt>Ts</tt> 重复一次省略号前的 <tt>(expr)</tt>，并作相应替换。这里展开的是表达式，前面展开的是类型。这些表达式由逗号运算符连接，丢弃前一个表达式的值，因此我们不需要它们的求值结果。最后，被重复执行的表达式具有副作用：它用合适的实例初始化各元组项，同时递增计数器 <tt>index</tt>，以访问 <tt>haveType</tt> 序列中的对应元素。</p>
+<p><tt>Size()</tt> 方法返回队列大小，<tt>Push()</tt> 追加元素。两个方法都要求调用方指定工作项的具体类型 <tt>T</tt>，从而能够直接调用对应队列的方法。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueuePublicMethods-2"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
+int <span class="anchor" id="MultiWorkQueue::Size"></span><a href="#WorkQueue::Size" class="code">Size</a>() const { return <a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;T&gt;()-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(); }
+template &lt;typename T&gt;
+int <span class="anchor" id="MultiWorkQueue::Push"></span><a href="#WorkQueue::Push" class="code">Push</a>(const T &amp;value) { return <a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;T&gt;()-&gt;<a href="#WorkQueue::Push" class="code">Push</a>(value); }</div><p>
+
+
+</p>
+<p>最后，调用 <tt>Reset()</tt> 会重置所有队列。下面这段简短的代码再次利用模板参数包展开，调用各个队列的 <tt>Reset()</tt> 方法。</p>
+<p></p>
+<span class="anchor" id="fragment-MultiWorkQueuePublicMethods-3"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueuePublicMethods-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">void <span class="anchor" id="MultiWorkQueue::Reset"></span><a href="#WorkQueue::Reset" class="code">Reset</a>() { (<a href="#MultiWorkQueue::Get" class="code">Get</a>&lt;Ts&gt;()-&gt;<a href="#WorkQueue::Reset" class="code">Reset</a>(), ...); }</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html">GPU 上的波前渲染 / 路径追踪器的实现</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

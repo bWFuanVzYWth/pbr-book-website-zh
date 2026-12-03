@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-06: 20 units, ~931 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u101] <p>In the interest of space, we will not walk through the code for the kernels launched by the medium sampling method, <tt>SampleMediumInteraction()</tt><span class="anchor" id="WavefrontPathIntegrator::SampleMediumInteraction"></span>. Algorithmically, it matches the corresponding code in <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, so we will just summarize the queues and types of work involved. </p>
+
+[gpupath-u102] <p>For any ray with a non-<tt>nullptr</tt> <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>, the ray intersection code enqueues a <tt>MediumSampleWorkItem</tt><span class="anchor" id="MediumSampleWorkItem"></span> in the <tt>mediumSampleQueue</tt><span class="anchor" id="WavefrontPathIntegrator::mediumSampleQueue"></span>. A first medium-related kernel processes all the entries on this queue. Its task is to call the ray medium&rsquo;s <tt>SampleT_maj()</tt> method, adding emission at each sampled point before sampling one of absorption, real scattering, or null scattering. Absorption causes path termination; real scattering causes work to be added to another queue, <tt>mediumScatterQueue</tt><span class="anchor" id="WavefrontPathIntegrator::mediumScatterQueue"></span>, that holds <tt>MediumScatterWorkItem</tt><span class="anchor" id="MediumScatterWorkItem"></span>s; and null scattering causes medium sampling to continue. The path throughput {0} and path sampling PDFs are updated along the way. In the end, if the ray is neither scattered nor absorbed, then work is added to queues in the same manner as for rays that are not passing through media in the closest hit shader. </p>
+      {0}: math: ModifyingAbove upper T With caret
+
+[gpupath-u103] <p>A second kernel is then launched to process all the medium scattering events in the <tt>mediumScatterQueue</tt>. The usual sampling process ensues: a light and then a point on it are sampled, path sampling PDFs are computed, and a shadow ray is enqueued. Next, the phase function is sampled to generate an indirect ray direction. Work for that ray is then added to the next wavefront depth&rsquo;s <a href="#RayQueue"><tt>RayQueue</tt></a> via a call to <tt>PushIndirectRay()</tt>. </p>
+
+[gpupath-u104] <h3>15.3.8 Ray-Found Emission</h3>
+
+[gpupath-u105] <p>Two kernels handle rays that may add emission to their radiance estimates due to their interaction with emissive entities. The first processes rays that have left the scene and the second handles rays that intersect emissive surfaces. </p>
+
+[gpupath-u106] <p><tt>escapedRayQueue</tt> is only allocated if the scene has one or more infinite area lights; there is otherwise no work to be done for such rays. </p>
+
+[gpupath-u107] <p>Note that <tt>HandleEscapedRays()</tt> returns immediately if there is no queue and thus no infinite area lights, saving the cost of an unnecessary kernel launch in that case. </p>
+
+[gpupath-u108] <p><tt>EscapedRayQueue</tt><span class="anchor" id="EscapedRayQueue"></span>, not included here, is a <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#WorkQueue"><tt>WorkQueue</tt></a> of <a href="#EscapedRayWorkItem"><tt>EscapedRayWorkItem</tt></a>s. It provides a <tt>Push()</tt><span class="anchor" id="EscapedRayQueue::Push"></span> method that takes a <a href="#RayWorkItem"><tt>RayWorkItem</tt></a> and copies the values from it that are needed in the kernel. </p>
+
+[gpupath-u109] <p>The work item for escaped rays stores the ray origin, direction, and depth as well as its wavelengths. The ray&rsquo;s associated pixel index makes it possible to add any found emission to its radiance estimate. </p>
+
+[gpupath-u110] <p>The kernel&rsquo;s implementation parallels the &lt;&lt;<span class="fragmentname">Accumulate contributions from infinite light sources</span>&gt;&gt; fragment in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, just using the information about the ray from the <tt>EscapedRayWorkItem</tt>. </p>
+
+[gpupath-u111] <p>The final result is then added to the ray&rsquo;s associated <a href="#PixelSampleState::L"><tt>PixelSampleState::L</tt></a> value, so long as <tt>L</tt> is nonzero. If it is zero, skipping the unnecessary update may not lead to fewer instructions being executed, given the GPU&rsquo;s execution model, but it will save memory bandwidth, which can be just as important to performance. </p>
+
+[gpupath-u112] <p>For infinite area lights that are directly visible or are encountered through specular reflection, MIS is performed using only the unidirectional path PDF, since that is the only way the path could have been sampled. </p>
+
+[gpupath-u113] <p>The path throughput <tt>beta</tt> is needed to weight the light&rsquo;s contribution. Further, whether or not the previous bounce was due to specular reflection must be tracked. Note that this value only requires a single bit; using a full 32-bit <tt>int</tt> is wasteful. A more optimized implementation might save some bandwidth by stealing one of the bits from <tt>pixelIndex</tt>, which does not need all 32 of them. </p>
+
+[gpupath-u114] <p>If other types of scattering preceded the ray&rsquo;s escape, MIS weights are computed using both the light and unidirectional sampling PDFs, following the same approach as is implemented in the &lt;&lt;<span class="fragmentname"><a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#fragment-AddinfinitelightcontributionusingbothPDFswithMIS-0">Add infinite light contribution using both PDFs with MIS</a></span>&gt;&gt; fragment in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. </p>
+
+[gpupath-u115] <p>In order to compute MIS weights, the <a href="#EscapedRayWorkItem"><tt>EscapedRayWorkItem</tt></a> must provide not only rescaled path probabilities but also geometric information about the previous path scattering vertex. </p>
+
+[gpupath-u116] <p>The second kernel handles rays that intersect emissive surfaces. </p>
+
+[gpupath-u117] <p>The <tt>HitAreaLightQueue</tt> stores <tt>HitAreaLightWorkItem</tt>s. </p>
+
+[gpupath-u118] <p>The first step in the kernel is to compute the emitted radiance at the ray&rsquo;s intersection point. If there is none, the kernel can return immediately. Note that it thus could be beneficial if a <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> method was added that did a quick conservative test for this case. Such a method could make it possible not to pay the cost of enqueuing work for cases such as a one-sided light source that was intersected on its non-emissive side. With the current implementation, that case is detected only here, costing both bandwidth for the queue work and execution divergence from the threads that return. (Such a method should be simple, deferring more complex tasks like performing texture lookups for surfaces that use image maps to modulate their emission, in order not to harm performance.) </p>
+
+[gpupath-u119] <p>We also note that the call to <a href="../Light_Sources/Light_Interface.html#Light::L"><tt>Light::L()</tt></a> would be a potential source of execution divergence if <tt>pbrt</tt> had more than one <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> implementation that could be used for emissive surfaces. Currently, there is only <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight"><tt>DiffuseAreaLight</tt></a>, so this is not a concern, but if there were more, it might be worthwhile to have a separate queue for each type of area light in order to avoid this divergence. </p>
+
+[gpupath-u120] <p>The following <tt>HitAreaLightWorkItem</tt> member variables provide the information necessary to compute the emitted radiance from the intersection point back along the ray. </p>

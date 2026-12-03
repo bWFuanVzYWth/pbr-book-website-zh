@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html
+== Chunk z01-04: 20 units, ~1933 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpumap-u61] <p>An entire cache line must be read for a cache miss. Here as well, the coherence of the locations accessed by the threads has a big impact on performance: if all locations are in a single cache line, then a single memory read can be performed. If all 32 threads access locations that lie in different cache lines, then 32 independent memory reads are required; not only is there a significant bandwidth cost to reading so much data, but there is much more memory latency&mdash;likely more than can be effectively hidden. Thus, another important theme in the following implementation will be organizing data structures and computation in order to improve the coherence of memory locations accessed by the threads in a thread group. </p>
+
+[gpumap-u62] <p>A final issue related to memory performance arises due to the various different types of memory that can be referenced by a computation. The GPU has its own <em>device memory</em>, distinct from the <em>host memory</em> used by the CPU. Each GPU processor offers a small high-performance <em>shared memory</em> that can be used by the threads running on it.{0} It is best interpreted as a manually managed cache. Shared memory and L1 and L2 caches provide much higher bandwidth and lower latency than device memory, while host memory is the most expensive for the GPU to access: any read or write must be encapsulated into a transaction that is sent over the comparably slow PCI Express bus connecting the CPU and GPU. Optimally placing and, if necessary, moving data in memory during multiple phases of a computation requires expertise and extra engineering effort. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpumap-u63] <p><tt>pbrt</tt> sidesteps this issue using <em>managed memory</em>, which exists in a unified address space that can be accessed from both CPU and GPU. Its physical location is undecided and can migrate on demand to improve performance. This automatic migration comes at a small additional performance cost, but this is well worth the convenience of not having to micromanage memory allocations. In <tt>pbrt</tt>, the CPU initializes the scene in managed memory, and this migration cost is paid once when rendering on the GPU begins. There is then a small cost to read back the final image from the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> at the end. In the following implementation, as CPU code is launching kernels on the GPU, it is important that it does not inadvertently access GPU memory, which would harm performance. </p>
+
+[gpumap-u64] <h3>15.1.2 Structuring Rendering Computation</h3>
+
+[gpumap-u65] <p>With these factors that affect GPU performance in mind, we can consider various ways of structuring <tt>pbrt</tt>&rsquo;s rendering computation so that it is suitable for the GPU. First, consider applying the same parallelism decomposition that is used in the <a href="../Introduction/pbrt_System_Overview.html#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a>: assigning each tile of the image to a thread that is then responsible for evaluating its pixel samples. Such an approach is hopeless from the start. Not only is it unlikely to provide a sufficient number of threads to fill the GPU, but the effect of the load imbalance among tiles is exacerbated when the threads execute in groups. (Recall Figure&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:task-time-distribution">1.17</a>, the histogram of time spent rendering image tiles in Figure&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:intro-raytracing-example">1.11</a>.) Since a thread group continues executing until all of its threads have finished, performance is worse if the long-running threads are spread across many different thread groups versus all together in fewer. </p>
+
+[gpumap-u66] <p>Another natural approach might be to assign each pixel sample to a thread, launching as many threads as there are pixel samples, and to have each thread execute the same code as runs on the CPU to evaluate a pixel sample. Each thread&rsquo;s task then would be to generate a camera ray, find the closest intersection, evaluate the material and textures at the intersection point, and so forth. This is known as the <em>megakernel</em> approach, since a single large kernel is responsible for all rendering computation for a ray. This approach provides more than sufficient parallelism to the GPU, but suffers greatly from execution divergence. While the computation may remain converged until intersections are found, if different rays hit objects with different materials, or the same material but with different textures, their execution will diverge and performance will quickly deteriorate. </p>
+
+[gpumap-u67] <p>Even if the camera rays all hit objects with the same material, coherence will generally be lost with tracing the first batch of indirect rays: some may find no intersection and leave the scene, others may hit objects with various materials, and yet others may end up scattering in participating media. Each different case leads to execution divergence. Even if all the threads end up sampling a light BVH, for instance, they may not do so at the same time and thus that code may be executed multiple times, just as was the case for the inferior approach of implementing the <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatMixTexture"><tt>FloatMixTexture</tt></a> <tt>Evaluate()</tt> method. We can expect that over time all of the threads will fully diverge, leading to processing that is less efficient than it could be by a factor of the number of threads in a thread group. </p>
+
+[gpumap-u68] <p>The performance of a megakernel ray tracer can be improved with the addition of work scheduling and reordering within the executing kernels. Such a megakernel ray tracer can be seen as what is effectively a thread group&ndash;wide state machine that successively chooses an operation to perform: &ldquo;generate camera rays,&rdquo; &ldquo;find closest intersections,&rdquo; &ldquo;evaluate and sample diffuse BSDFs,&rdquo; &ldquo;sample the light BVH,&rdquo; and so forth. It might choose among operations based on how many threads would like to perform the corresponding operation. </p>
+
+[gpumap-u69] <p>This approach can greatly improve execution convergence. For example, if only a single thread is waiting to evaluate and sample diffuse BSDFs, that work can be deferred while other threads trace rays and do other rendering work. Perhaps some of those rays will intersect diffuse surfaces, adding themselves to the tally of threads that need to do that operation. When that operation is eventually selected, it can be done for the benefit of more threads, redundant executions saved. </p>
+
+[gpumap-u70] <p>Direct implementation of the megakernel approach does have disadvantages. The megakernels themselves may be comprised of a large amount of code (effectively, everything that the renderer needs to do), which can lead to long compilation times depending on the sophistication of the ray tracer. They are further limited to finding shared work among the threads in a thread group or, at most, the threads running on a single GPU processor. It therefore may not be possible to achieve an optimal degree of thread convergence. Nevertheless, the approach is a good one, and is the most common one for real-time ray tracers today. </p>
+
+[gpumap-u71] <p>The other main GPU ray tracer architecture is termed <em>wavefront</em>. A wavefront ray tracer separates the main operations into separate kernels, each one operating on many pixel samples in parallel: for example, there might be one kernel that generates camera rays, another that finds ray intersections, perhaps one to evaluate diffuse materials and another to evaluate dielectrics, and so forth. The kernels are organized in a dataflow architecture, where each one may enqueue additional work to be performed in one or more subsequent kernels. </p>
+
+[gpumap-u72] <p>A significant advantage of the wavefront approach is that execution in each kernel can start out fully converged: the diffuse-material kernel is invoked for only the intersection points with a diffuse material, and so forth. While the execution may diverge within the kernel, regularly starting out with converged execution can greatly aid performance, especially for systems with a wide variety of materials, BSDFs, lights, and so forth. </p>
+
+[gpumap-u73] <p>Another advantage of the wavefront approach is that different numbers of registers can be allocated to different kernels. Thus, simple kernels can use fewer registers and reap benefits in more effective latency hiding, and it is only the more complex kernels that incur the costs of that trade-off. In contrast, the register allocation for a megakernel must be made according to the worst case across the entire set of rendering computation. </p>
+
+[gpumap-u74] <p>However, wavefront ray tracers pay a cost in bandwidth. Because data does not persist on-chip between kernel launches, each kernel must read all of its inputs from memory and then write its results back to it. In contrast, megakernels can often keep intermediate information on-chip. The performance of a wavefront ray tracer is more likely than a megakernel to be limited by the amount of memory bandwidth and not the GPU&rsquo;s computational capabilities. This is an undesirable state of affairs since it is projected that bandwidth will continue to grow more slowly than computation in future processor architectures. </p>
+
+[gpumap-u75] <p>The recent addition of hardware ray-tracing capabilities to GPUs has led to the development of graphics programming interfaces that allow the user to specify which kernels to run at various stages of ray tracing. This gives an alternative to the megakernel and wavefront approaches that avoids many of their respective disadvantages. With these APIs, the user not only provides single kernels for operations like generating initial rays, but can also specify multiple kernels to run at ray intersection points&mdash;where the kernel that runs at a given point might be determined based on an object&rsquo;s material, for example. Scheduling computation and orchestrating the flow of data between stages is not the user&rsquo;s concern, and the GPU&rsquo;s hardware and software has the opportunity to schedule work in a way that is tuned to the hardware architecture. (The semantics of these APIs are discussed further in Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-intersection-testing">15.3.6</a>.) </p>
+
+[gpumap-u76] <h3>15.1.3 System Overview</h3>
+
+[gpumap-u77] <p>This version of <tt>pbrt</tt> adopts the wavefront approach for its GPU rendering path, although some of its kernels fuse together multiple stages of the ray-tracing computation in order to reduce the amount of memory traffic that is used. We found this approach to be a good fit given the variety of materials, <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>s, and light sources that <tt>pbrt</tt> supports. Further, rendering features like volume scattering fit in nicely: we can skip the corresponding kernels entirely if the scene does not include those effects. </p>
+
+[gpumap-u78] <p> As with the CPU-targeted <tt>Integrator</tt>s, a <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> parses the scene description and stores various entities that represent scene components. When the wavefront integrator is being used, the parsed scene is then passed to the <tt>RenderWavefront()</tt><span class="anchor" id="RenderWavefront"></span> function, which is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/wavefront.cpp"><tt>wavefront/wavefront.cpp</tt></a>. Beyond some housekeeping, its main task is to allocate an instance of the <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> class and to call its <tt>Render()</tt> method. Since the housekeeping is not very interesting, we will not include its implementation here. </p>
+
+[gpumap-u79] <p>The <tt>WavefrontPathIntegrator</tt> constructor converts many of the entities in the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> to <tt>pbrt</tt> objects in the same way as is done for the CPU renderer: all the lights are converted to corresponding instances of the <tt>Light</tt> classes, and similarly for the camera, film, sampler, light sampler, media, materials, and textures. One important difference, however, is that the <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a> that is provided for them allocates managed memory so that it can be initialized on the CPU and accessed by the GPU. Another difference is that only some shapes are handled with <tt>pbrt</tt>&rsquo;s <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> implementations. Shapes like triangles that have native support from the GPU&rsquo;s ray intersection hardware are instead handled using that hardware. Finally, image map textures use a specialized implementation that uses the GPU&rsquo;s texturing hardware for texture lookups. </p>
+
+[gpumap-u80] <figcaption class="caption">Figure 15.2: Overview of Kernels Used in the Wavefront Integrator. <span class="legend"> Arrows correspond to queues on which kernels may enqueue work for subsequent kernels. After camera rays have been generated, the subsequent kernels execute one time for each ray depth up to the maximum depth. For simplicity, the kernels that handle subsurface scattering are not included here. </span> </figcaption>

@@ -1,0 +1,22 @@
+{
+  "gpufound-u1": "<h2>15.2 实现基础</h2>",
+  "gpufound-u2": "<p>在讨论波前积分器的实现及其内核细节之前，我们先介绍它所依赖的一些底层功能，以及用于隐藏平台专用 API 细节的抽象。 </p>",
+  "gpufound-u3": "<h3>15.2.1 执行与内存空间指定</h3>",
+  "gpufound-u4": "<p>如果你浏览过<tt>pbrt</tt>源代码，应该会注意到许多函数签名中都包含<tt>PBRT_CPU_GPU</tt><span class=\"anchor\" id=\"PBRT_CPU_GPU\"></span>。为了避免分散读者注意力，本书此前省略了这些内容。现在我们需要仔细了解它们。 </p>",
+  "gpufound-u5": "<p>使用 GPU 支持编译<tt>pbrt</tt>时，编译器必须知道系统中的每个函数是只在 CPU 上执行、只在 GPU 上执行，还是两种处理器都可执行。有些函数只能在其中一种处理器上运行，例如它使用了另一种处理器不支持的底层功能。另一些函数虽然两种处理器都能运行，但放在其中一种处理器上执行可能并不合理。例如，执行大量串行处理的对象构造函数就不适合放在 GPU 上运行。 </p>",
+  "gpufound-u6": "<p><tt>PBRT_CPU_GPU</tt>隐藏了标明这些特性的平台专用细节。（使用 CUDA 时，它会展开为<tt>__host__</tt>和<tt>__device__</tt>说明符。）此外还有宏<tt>PBRT_GPU</tt><span class=\"anchor\" id=\"PBRT_GPU\"></span>，表示函数只能从 GPU 代码中调用。这些宏都定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h\"><tt>pbrt.h</tt></a>中。如果没有指定说明符，则函数只能从 CPU 上运行的代码中调用。 </p>",
+  "gpufound-u7": "<p>这些说明符也可以用于变量声明，作用类似。<tt>pbrt</tt>偶尔会这样使用它们，但多数情况下会为此使用统一内存。（此外还有变量限定符<tt>PBRT_CONST</tt><span class=\"anchor\" id=\"PBRT_CONST\"></span>，用于定义可供 CPU 和 GPU 共同访问的大型常量数组。） </p>",
+  "gpufound-u8": "<p>这些说明符不仅能告知编译器要为哪些处理器编译函数，也能让编译器判断函数调用是否合法：仅限 CPU 执行的函数若直接调用仅限 GPU 执行的函数（反之亦然），就会产生编译错误。 </p>",
+  "gpufound-u9": "<h3>15.2.2 在 GPU 上启动内核</h3>",
+  "gpufound-u10": "<p><tt>pbrt</tt>还提供了一些函数，用于抽象在 GPU 上启动内核时的平台专用细节。这些函数都定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.h\"><tt>gpu/util.h</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.cpp\"><tt>gpu/util.cpp</tt></a>中。 </p>",
+  "gpufound-u11": "<p>其中最重要的是<tt>GPUParallelFor()</tt>：它会启动指定数量的 GPU 线程，并为每个线程调用提供的内核函数，同时传入从零到线程总数之间的一个索引。所有线程组中各线程收到的索引值总是构成一个连续区间。这个性质很重要，例如，使用这些索引访问<tt>float</tt>数组时就会产生连续的内存访问。 </p>",
+  "gpufound-u12": "<p>该函数相当于 GPU 版本的<a href=\"../Utilities/Parallelism.html#ParallelFor\"><tt>ParallelFor()</tt></a>，但有两处不同：它总是从零开始迭代，而不是接收一维范围；另外，它还接收一个描述内核功能的字符串。其实现会跟踪每个内核在 GPU 上执行的总时间，因此渲染结束后可以根据提供的描述字符串打印性能细分结果。 </p>",
+  "gpufound-u13": "<p>与<tt>ParallelFor()</tt>类似，一次<a href=\"#GPUParallelFor\"><tt>GPUParallelFor()</tt></a>调用中的所有工作完成后，后续<a href=\"#GPUParallelFor\"><tt>GPUParallelFor()</tt></a>调用的工作才会开始；它通常也与 lambda 函数一起使用。下面是一个简单例子：回调函数<tt>func</tt>会接收一个整数参数，对应于它负责处理的项索引。还要注意，lambda 函数需要添加<tt>PBRT_GPU</tt>说明符，以表明它将从 GPU 代码中调用。 </p>",
+  "gpufound-u14": "<p>我们提供了一个宏，用于指定<tt>GPUParallelFor()</tt>及相关函数所用的 lambda 函数。该宏会添加<tt>PBRT_GPU</tt>说明符，并隐藏一些平台系统专用细节（正文未列出）。 </p>",
+  "gpufound-u15": "<p>我们没有提供类似<a href=\"../Utilities/Parallelism.html#ParallelFor2D\"><tt>ParallelFor2D()</tt></a>的变体来遍历二维数组，尽管实现起来很简单；<tt>pbrt</tt>目前并不需要此功能。 </p>",
+  "gpufound-u16": "<p>尽管连续的<tt>GPUParallelFor()</tt>调用之间会按序执行，但要注意，CPU 与 GPU 的执行彼此解耦。CPU 上的<tt>GPUParallelFor()</tt>调用返回时，GPU 上对应的线程往往还没有启动，更不用说执行完毕了。GPU 上的工作是异步进行的。这种执行模型需要在两个处理器之间显式同步操作，但对实现高性能至关重要。考虑图&nbsp;<a href=\"#fig:cpu-gpu-sync-async\">15.3</a>所示的两种方案：若两个处理器的执行自动同步，就意味着任一时刻只能有一个处理器运行。 </p>",
+  "gpufound-u17": "<figcaption class=\"caption\">图 15.3：CPU/GPU 同步与异步执行的比较。<span class=\"legend\">(a)&nbsp;如果两个处理器同步执行，那么任一时刻都只有一个在运行。CPU 在 GPU 上启动内核后会停顿；内核执行完毕后，GPU 又会空闲，直到 CPU 恢复运行并启动下一个内核。(b)&nbsp;采用异步模型时，CPU 在启动每个内核后继续执行，并能在 GPU 处理先前任务时将更多内核加入工作队列。反过来，GPU 也无需等待下一批任务到来。</span> </figcaption>",
+  "gpufound-u18": "<p>这种模型意味着，CPU 必须谨慎决定何时读取 GPU 计算得到的统一内存中的值。例如，如果实现在启动最后一个渲染内核后立即读取最终图像，几乎肯定会读到尚未完成的结果。因此，我们需要一种机制，让 CPU 等待此前启动的所有内核执行完毕。<tt>GPUWait()</tt>提供了这一功能。同样，此处不列出其实现，因为它依赖平台专用功能。 </p>",
+  "gpufound-u19": "<h3>15.2.3 数组结构体布局</h3>",
+  "gpufound-u20": "<p>如前所述，GPU 的线程组执行模型会影响程序运行时产生的内存访问模式。因此，数据在内存中的布局方式可能显著影响性能。为理解这一问题，先看下面的光线结构体定义： </p>"
+}

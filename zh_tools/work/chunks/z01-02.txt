@@ -1,0 +1,87 @@
+== Page: Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html
+== Chunk z01-02: 20 units, ~884 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpumap-u21] <p>Considered under the lens of GPU execution, we can see the benefit of the first implementation. If some of the threads have a value of&nbsp;0 for <tt>amt</tt>, some have a value of&nbsp;1, and the rest have a value in between, then the second implementation will execute the code for evaluating <tt>tex1</tt> and <tt>tex2</tt> twice, for a different subset of threads for each time.{0} With the first implementation, all of the threads that need to evaluate <tt>tex1</tt> do so together, and similarly for <tt>tex2</tt>. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpumap-u22] <p>We will say that execution across a thread group is <em>converged</em> when all of the threads follow the same control flow path through the program, and that it has become <em>divergent</em> at points in the program execution where some threads follow one path and others follow another through the program code. Some divergence is inevitable, but the less there is the better. Convergence can be improved both by writing individual blocks of code to minimize the number of separate control paths and by sorting work so that all of the threads in a thread block do the same thing. This latter idea will come up repeatedly in Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:pbrt-gpu-path-tracer">15.3</a> when we discuss the set of kernels that the <a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> executes. </p>
+
+[gpumap-u23] <p>One implication of thread groups is that techniques like Russian roulette may have a different performance impact on a CPU than on a GPU. With <tt>pbrt</tt>&rsquo;s CPU integrators, if a ray path is terminated with Russian roulette, the CPU thread can immediately go on to start work on a new path. Depending on how the rendering computation is mapped to threads on a GPU, terminating one ray path may not have the same benefit if it just leads to an idle thread being carried along with an otherwise still-active thread group. </p>
+
+[gpumap-u24] <h4>Memory Hierarchy</h4>
+
+[gpumap-u25] <p>Large differences in the memory system architectures of CPUs and GPUs further affect how a system should be structured to run efficiently on each type of processor. Table&nbsp;<a href="#table:cpu-gpu-specs">15.1</a> summarizes some relevant quantities for a representative modern CPU and GPU that at the time of this writing have roughly the same cost. </p>
+
+[gpumap-u26] <figcaption class="caption">Table 15.1: Key Properties of a Representative Modern CPU and GPU. <span class="legend"> This CPU and GPU have approximately the same cost at time of writing but provide their computational capabilities using very different architectures. This table summarizes some of their most important characteristics. </span> </figcaption>
+
+[gpumap-u27] <th> AMD 3970x CPU</th>
+
+[gpumap-u28] <th> NVIDIA 3090 RTX GPU</th>
+
+[gpumap-u29] <td> Processors</td>
+
+[gpumap-u30] <td> Peak single-precision TFLOPS</td>
+
+[gpumap-u31] <td> Peak memory bandwidth </td>
+
+[gpumap-u32] <td> {0}&nbsp;GiB/s </td>
+      {0}: math: tilde 100
+
+[gpumap-u33] <td> 936&nbsp;GiB/s </td>
+
+[gpumap-u34] <p>Two differences are immediately apparent: the peak memory bandwidth and number of TFLOPS (trillions of floating point operations per second) are both approximately ten times higher on the GPU. It is also clear that neither processor is able to reach its peak performance solely by operating on values stored in memory. For example, the 3.8 TFLOPS that the CPU is capable of would require 15.2&nbsp;TB/s of memory bandwidth if each 4-byte floating-point value operated on was to be read from memory. Consequently, we can see that the performance of a computation such as iterating over a large array, reading each value, squaring it, and writing the result back to memory would not be limited by the processor&rsquo;s computational capabilities but would be limited by the memory bandwidth. We say that such computations are <em>bandwidth limited</em>. </p>
+
+[gpumap-u35] <p>A useful measurement of a computation is its <em>arithmetic intensity</em>, which is usually measured as the number of floating-point operations performed per byte of memory accessed. Dividing peak TFLOPS by peak memory bandwidth gives a measurement of how much arithmetic intensity a processor requires to achieve its peak performance. For this CPU, we can see that it is roughly 38 floating-point operations (FLOPS) per byte, or 152 FLOPS for every 4-byte <tt>float</tt> read from memory. For the GPU, the values are 38.5 and 154, respectively&mdash;remarkably, almost exactly the same. Given such arithmetic intensity requirements, it is easy to become bandwidth limited. </p>
+
+[gpumap-u36] <p>Therefore, there must be some combination of reuse of each value read from memory and reuse of intermediate computed values that are stored in on-chip memory in order to reach peak floating-point performance. Both the processors&rsquo; register files and cache hierarchies are integral to keeping them working productively by making some values available from faster on-chip memory, though their effect is quite different on the two types of architecture. See Table&nbsp;<a href="#table:cpu-gpu-processor-specs">15.2</a>, which presents additional quantities related to the individual processors on the example CPU and GPU. </p>
+
+[gpumap-u37] <figcaption class="caption">Table 15.2: Key Properties of the Example CPU and GPU Processors. <span class="legend"> This table summarizes a few relevant per-processor quantities for the CPU and GPU in Table&nbsp;<a href="#table:cpu-gpu-specs">15.1</a>. For the CPU, &ldquo;maximum available threads&rdquo; is the number that can be switched to without incurring the cost of an operating system thread switch. Furthermore, the number of CPU registers here is the total available for out-of-order execution, which is many more than are visible through the instruction set. The L2 cache on the GPU is shared across all processors and the L3 cache on the CPU is shared across four processors; here we report those cache sizes divided by the number of processors that share them. </span> </figcaption>
+
+[gpumap-u38] <th> AMD 3970x CPU</th>
+
+[gpumap-u39] <th> NVIDIA 3090 RTX GPU</th>
+
+[gpumap-u40] <td> Concurrently executing threads</td>

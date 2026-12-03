@@ -401,7 +401,7 @@
 
 
 </p>
-<p><tt>pbrt</tt> 中的 <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 实现计算相机射出光线的微分时，假设相邻相机光线间隔一个像素。积分器通常会为每个像素生成多条相机光线，此时样本之间的实际间距更小，因此应相应更新微分；若未考虑这一因素，图像中的纹理通常会显得过于模糊。下面的 <tt>ScaleDifferentials()</tt> 方法根据估计的样本间距 <tt>s</tt> 完成此项调整。例如，第&nbsp;<a href="../Introduction.html#chap:overview">1</a> 章代码片段 &lt;&lt;<span class="fragmentname"><a href="../Introduction/pbrt_System_Overview.html#fragment-Generatecamerarayforcurrentsample-0">为当前样本生成相机光线</a></span>&gt;&gt; 就会调用它。</p>
+<p><tt>pbrt</tt> 中的 <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 实现计算相机射出光线的微分时，假设相邻相机光线间隔一个像素。积分器通常会为每个像素生成多条相机光线，此时样本之间的实际间距更小，因此应相应更新微分；若未考虑这一因素，图像中的纹理通常会显得过于模糊。下面的 <tt>ScaleDifferentials()</tt> 方法根据估计的样本间距 <tt>s</tt> 完成此项调整。例如，第&nbsp;<a href="../Introduction.html#chap:overview">1</a> 章代码片段 &lt;&lt;<span class="fragmentname"><a href="../Introduction/pbrt_System_Overview.html#fragment-Generatecamerarayforcurrentsample-0">Generate camera ray for current sample</a></span>&gt;&gt; 就会调用它。</p>
 <p></p>
 <span class="anchor" id="fragment-RayDifferentialPublicMethods-2"></span><div class="fragmentname">&lt;&lt;RayDifferential Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-RayDifferentialPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">void <span class="anchor" id="RayDifferential::ScaleDifferentials"></span>ScaleDifferentials(Float s) {
     <a href="#RayDifferential::rxOrigin" class="code">rxOrigin</a> = <a href="#Ray::o" class="code">o</a> + (<a href="#RayDifferential::rxOrigin" class="code">rxOrigin</a> - <a href="#Ray::o" class="code">o</a>) * s;

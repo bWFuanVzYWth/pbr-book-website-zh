@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 14 章中文译本
+# 4ed-zh：前言至第 15 章中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 14 章的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 15 章的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -30,6 +30,7 @@
 | [Light_Sources.html](Light_Sources.html) | 第 12 章 光源 |
 | [Light_Transport_I_Surface_Reflection.html](Light_Transport_I_Surface_Reflection.html) | 第 13 章 光传输 I：表面反射 |
 | [Light_Transport_II_Volume_Rendering.html](Light_Transport_II_Volume_Rendering.html) | 第 14 章 光传输 II：体积渲染 |
+| [Wavefront_Rendering_on_GPUs.html](Wavefront_Rendering_on_GPUs.html) | 第 15 章 GPU 上的波前渲染 |
 
 ## 本地浏览
 

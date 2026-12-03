@@ -1,0 +1,88 @@
+== Page: Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html
+== Chunk z01-01: 20 units, ~1487 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpumap-u1] <h2>15.1 Mapping Path Tracing to the GPU</h2>
+
+[gpumap-u2] <p>Achieving good performance on GPUs requires some care in how computation is organized and how data is laid out in memory. We will start with an overview of how GPUs work and the ways in which they differ from CPUs. This foundation makes it possible to discuss the design space of GPU ray tracers. After summarizing some of the alternatives, we give an overview of the design of the wavefront path integrator, which subsequent sections will delve into more deeply. </p>
+
+[gpumap-u3] <h3>15.1.1 Basic GPU Architecture</h3>
+
+[gpumap-u4] <p>The performance difference between CPUs and GPUs stems from a fundamental difference in the computations that they are designed for. CPUs have long been designed to minimize <em>latency</em>&mdash;to run a single thread of computation as efficiently as possible, finishing its work as quickly as possible. (This has somewhat changed with the advent of multicore CPUs, though each core remains latency optimized.) In contrast, GPUs target <em>throughput</em>: they are designed to work on many computations in parallel and finish all of them quickly, which is a different thing than finishing any one of them as quickly as possible. </p>
+
+[gpumap-u5] <p>The focus on throughput allows GPUs to devote much less space on the chip for caches, branch prediction hardware, out-of-order execution units, and other features that have been invented to improve single-thread performance on CPUs. Thus, given a fixed amount of chip area, GPUs are able to provide many more of the arithmetic logic units (ALUs) that actually perform computation than a CPU provides. Yet, more ALUs do not necessarily deliver more performance: they must be kept occupied doing useful work. </p>
+
+[gpumap-u6] <p>An ALU cannot perform computation if the input values it requires are not available. On current processors, reading a value from memory consumes a few hundred processor cycles, and so it is important to avoid the situation where a processor remains idle while it waits for the completion of such read operations&mdash;substantial amounts of potential computation might be lost. CPUs and GPUs approach this problem quite differently. Understanding each helps illuminate their philosophical differences. </p>
+
+[gpumap-u7] <p>CPUs apply a barrage of techniques to this task. They feature a relatively large amount of on-chip memory in the form of caches; if a memory request targets a location that is already present in a cache, the result can be returned much more quickly than reading from dynamic random access memory (DRAM). Cache memory access typically takes from a handful of cycles to at most a few tens of them. When it is necessary to wait for a memory read, CPUs also use out-of-order execution, continuing to execute the program&rsquo;s instructions past the read instruction. Dependencies are carefully tracked during this process, and operations that are independent of pending computations can execute out of order. The CPU may also execute instructions speculatively, ready to roll back their effects if it turns out they should not have run. If all of that does not suffice, another thread may be available, ready to start executing&mdash;modern CPUs generally use <em>hyperthreading</em> to switch to another thread in the event of a stall. This thread switch can be performed without any overhead, which is much better than the thousands of processor cycles it takes for the operating system to perform a context switch. </p>
+
+[gpumap-u8] <p>GPUs instead focus on a single mechanism to address such latencies: much more aggressive thread switching, over many more threads than are used for hyperthreading on CPUs. If one thread reads from memory, a GPU will just switch to another, saving all of the complexity and chip area required for out-of-order execution logic. If that other thread issues a read, then yet another is scheduled. Given enough threads and computation between memory accesses, such an approach is sufficient to keep the ALUs fed with useful work while avoiding long periods of inactivity. </p>
+
+[gpumap-u9] <p>An implication of this design is that GPUs require much more parallelism than CPUs to run at their peak potential. While tens of threads&mdash;or at most a few hundred&mdash;suffice to fully utilize a modern multicore CPU, a GPU may require tens of thousands of them. Path tracing fortunately involves millions of independent calculations (one per pixel sample), which makes it a good fit for throughput-oriented architectures like GPUs. </p>
+
+[gpumap-u10] <h4>Thread Execution</h4>
+
+[gpumap-u11] <p>GPUs contain an array of independent processors, numbered from the tens up to nearly a hundred at writing. We will not often need to consider these in the following, but will denote them as <em>processors</em> when we do.{0} Each one typically executes 32 or 64 threads concurrently, with as many as a thousand threads available to be scheduled. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpumap-u12] <p>The execution model of GPUs centers around the concept of a <em>kernel</em>, which refers to a GPU-targeted function that is executed by a specified number of threads. Parameters passed to the kernel are forwarded to each thread; a <em>thread index</em> provides the information needed to distinguish one thread from another. <em>Launching</em> a kernel refers to the operation that informs the GPU that a particular kernel function should be executed concurrently. This differs from an ordinary function call in the sense that the kernel will complete asynchronously at some later point. Frameworks like CUDA provide extensive API functionality to wait for the conclusion of such asynchronous computation, or to enforce ordering constraints between multiple separate kernel launches. Launching vast numbers of threads on the GPU is extremely efficient, so there is no need to amortize this cost using a thread pool, as is done in <tt>pbrt</tt>&rsquo;s <a href="../Utilities/Parallelism.html#ThreadPool"><tt>ThreadPool</tt></a> class for CPU parallelism. </p>
+
+[gpumap-u13] <p>Kernels may be launched both from the CPU and from the GPU, though <tt>pbrt</tt> only does the former. In contrast to an ordinary function call, a kernel launch cannot return any values to the caller. Kernels therefore must write their results to memory before exiting. </p>
+
+[gpumap-u14] <p>An important hardware simplification that distinguishes CPUs and GPUs is that GPUs bundle multiple threads into what we will refer to as a <em>thread group</em>.{0} This group (32 threads on most current GPUs) executes instructions together, which means that a single instruction decoder can be shared by the group instead of requiring one for each executing thread. Consequently, silicon die area that would ordinarily be needed for instruction decoding can be dedicated to improving parallelism in the form of additional ALUs. Most GPU programming models further organize thread groups into larger aggregations&mdash;though these are not used in <tt>pbrt</tt>&rsquo;s GPU implementation, so we will not discuss them further here. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpumap-u15] <p>While the hardware simplifications enabled by thread groups allow for additional parallelism, the elimination of per-thread instruction decoders also brings limitations that can have substantial performance implications. Efficient GPU implementation of algorithms requires a thorough understanding of them. Although the threads in a thread group are free to work independently, just as the threads on different CPU cores are, the more that they follow similar paths through the program, the better performance will be achieved. This is a different performance model than for CPUs and can be a subtle point to consider when optimizing code: performance is not just a consequence of the computation performed by an individual thread, but also how often that same computation is performed at the same time with other threads within the same group. </p>
+
+[gpumap-u16] <p>For example, consider this simple block of code: </p>
+
+[gpumap-u17] <p> Executed on a CPU, the processor will test the condition and then execute either <tt>a()</tt> or <tt>b()</tt> depending on the condition&rsquo;s value. On a GPU, the situation is more complex: if all the threads in a thread group follow the same control flow path, then execution proceeds as it does on a CPU. However, if some threads need to evaluate <tt>a()</tt> and some <tt>b()</tt>, then the GPU will execute both functions&rsquo; instructions with a subset of the threads disabled for each one. These disabled threads represent a wasted opportunity to perform useful work. </p>
+
+[gpumap-u18] <p>In the worst case, a computation could be serialized all the way down to the level of individual threads, resulting in a {0} loss of performance that would largely negate the benefits of the GPU. Algorithms like path tracing are especially susceptible to this type of behavior, which is a consequence of the physical characteristics of light: when a beam of light interacts with an object, it will tend to spread out and eventually reach every part of the environment with nonzero probability. Suppose that a bundle of rays is processed by a thread group: due to this property, an initially coherent computation could later encounter many different shapes and materials that are implemented in different parts of the system. Additional work is necessary to reorder computation into coherent groups to avoid such degenerate behavior. </p>
+      {0}: math: 32 times
+
+[gpumap-u19] <p>The implementation of the <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatMixTexture::Evaluate"><tt>FloatMixTexture::Evaluate()</tt></a> method from Section&nbsp;<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#sec:mix-textures">10.3.3</a> can be better understood with thread groups in mind. Its body was: </p>
+
+[gpumap-u20] <p>A more natural implementation might have been the following, which computes the same result in the end: </p>

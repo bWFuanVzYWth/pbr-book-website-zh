@@ -1,6 +1,6 @@
 {
  "bvh-u103": "<p><tt>emitLBVH()</tt> 按最后一位对图元分区后，便无法再继续拆分，于是创建叶节点。如果图元数量已降到较小值，它也会停止并创建叶节点。 </p>",
- "bvh-u104": "<p>回顾一下，<tt>orderedPrimsOffset</tt> 是 <tt>orderedPrims</tt> 数组中下一个可用元素的偏移量。这里调用 <tt>fetch_add()</tt> 会以原子方式将 <tt>nPrimitives</tt> 加到 <tt>orderedPrimsOffset</tt> 上，并返回加法前的旧值。数组中有了可用空间后，叶节点的构建方式与前面 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-CreateleafmonoBVHBuildNode-0\">创建叶 <tt>BVHBuildNode</tt></a></span>&gt;&gt; 中实现的方法类似。 </p>",
+ "bvh-u104": "<p>回顾一下，<tt>orderedPrimsOffset</tt> 是 <tt>orderedPrims</tt> 数组中下一个可用元素的偏移量。这里调用 <tt>fetch_add()</tt> 会以原子方式将 <tt>nPrimitives</tt> 加到 <tt>orderedPrimsOffset</tt> 上，并返回加法前的旧值。数组中有了可用空间后，叶节点的构建方式与前面 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-CreateleafmonoBVHBuildNode-0\">Create leaf <tt>BVHBuildNode</tt></a></span>&gt;&gt; 中实现的方法类似。 </p>",
  "bvh-u105": "<p>所有图元可能都位于分割平面的同一侧。由于图元按 Morton 索引排序，可以检查范围内第一个和最后一个图元在该平面对应的位值是否相同，从而高效判断这种情况。若确实如此，<tt>emitLBVH()</tt> 会直接处理下一位，不会无谓地创建节点。 </p>",
  "bvh-u106": "<p>如果分割平面两侧都有图元，就可以通过二分查找，在当前图元集合中高效找到分界位置：<tt>bitIndex</tt> 位在这里由&nbsp;0 变为&nbsp;1。 </p>",
  "bvh-u107": "<p>得到分割偏移量后，该方法便可申请一个节点作为内部节点，并递归地为分区后的两组图元构建 LBVH。Morton 编码还带来另一项效率优势：无需复制或重新排列 <tt>mortonPrims</tt> 数组中的条目。因为它们按 Morton 编码值排序，而且处理顺序是从高位到低位，两段图元已经处于分割平面的正确两侧。 </p>",

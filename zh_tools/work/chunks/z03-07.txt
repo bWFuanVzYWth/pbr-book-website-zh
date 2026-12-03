@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-07: 20 units, ~1175 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u121] <p>The final path contribution is found similarly to how it is for escaped rays and infinite area lights. </p>
+
+[gpupath-u122] <p>Once again, the <tt>specularBounce</tt> member could be packed in elsewhere in order to save storage and reduce bandwidth requirements. </p>
+
+[gpupath-u123] <p>We will not include the &lt;&lt;<span class="fragmentname">Compute MIS-weighted radiance contribution from area light</span>&gt;&gt; fragment here, which closely parallels the corresponding case in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> as well as the earlier fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeMIS-weightedradiancecontributionfrominfinitelight-0">Compute MIS-weighted radiance contribution from infinite light</a></span>&gt;&gt;. </p>
+
+[gpupath-u124] <p>The final weighted radiance value is then accumulated in the ray&rsquo;s <a href="#PixelSampleState"><tt>PixelSampleState</tt></a>. </p>
+
+[gpupath-u125] <p>The queues for both of these kernels need to be reset at the start of each ray depth iteration, so we will add the corresponding <tt>Reset()</tt> calls to the queue-resetting fragment defined earlier. </p>
+
+[gpupath-u126] <p>Having seen these two kernels, it is fair to ask: why not handle these cases immediately in the ray intersection and medium sampling kernels, rather than incurring the bandwidth costs of queuing up work there and then consuming it here? This is yet another trade-off of bandwidth versus execution convergence. Doing this work in separate kernels for only the cases where it is required means that the kernels both start execution fully converged, with all threads doing useful work. In the intersection and medium scattering kernels, we would generally expect that only a subset of the rays would leave the scene or intersect emissive surfaces. In that case, we would have control divergence and all rays in the thread group that did not intersect an emissive surface would incur a performance cost if even one of the others did. The optimal trade-off depends on both the complexity of the computation to be done in those cases and the amount of bandwidth offered by the GPU. </p>
+
+[gpupath-u127] <h3>15.3.9 Surface Scattering</h3>
+
+[gpupath-u128] <p>With the <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a>, the majority of rendering time is usually spent in the kernels responsible for surface scattering. These kernels are specialized by the surfaces&rsquo; materials and, in turn, the type of <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> that each material uses for the <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> it returns. Starting from a ray&ndash;shape intersection, a surface-scattering kernel handles everything from normal and bump mapping to material evaluation, light and BSDF sampling, and queuing up shadow and indirect rays for later processing. </p>
+
+[gpupath-u129] <p>All of this starts with the <tt>Render()</tt> method calling <tt>EvaluateMaterialsAndBSDFs()</tt>, which is implemented in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/wavefront/surfscatter.cpp"><tt>wavefront/surfscatter.cpp</tt></a>. With this method&rsquo;s implementation, we encounter a new idiom that orchestrates the kernel launches: a call to <a href="../Utilities/Containers_and_Memory_Management.html#ForEachType"><tt>ForEachType()</tt></a>. In its use here, that function iterates over all of the types that a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> could be and calls a callback function for each one of them. Thus, if <tt>pbrt</tt> is extended with an additional material, adding that one to the list of materials that <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> passes to the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> that it inherits from in its declaration in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/material.h"><tt>base/material.h</tt></a> automatically leads to a specialized kernel for that material being generated here. </p>
+
+[gpupath-u130] <p>A lambda function is not sufficient to pass to <tt>ForEachType()</tt>, as it does not pass a value of the given type to the callback but instead invokes its function call operator, passing the type for use in a template specialization. Therefore, we wrap the values needed for the material evaluation method call in a small structure. </p>
+
+[gpupath-u131] <p><tt>ForEachType()</tt> invokes the following method for each type of material. We skip over the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#MixMaterial"><tt>MixMaterial</tt></a> here, since all instances of it are resolved to one of the other material types before being enqueued for the surface-shading kernels. (See Section&nbsp;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#sec:material-implementations">10.5.1</a> for a discussion of this detail of <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#MixMaterial"><tt>MixMaterial</tt></a>&rsquo;s usage.) </p>
+
+[gpupath-u132] <p>The <tt>EvaluateMaterialAndBSDF()</tt> method does not yet bring us to the point of launching kernels&mdash;two considerations are handled beforehand. First, the implementation skips launching the specialized <tt>EvaluateMaterialAndBSDF()</tt> method for any material types that are not present in the scene. Such work queues will have no entries, so there is no reason to bother with them. This is handled using two arrays, <tt>haveBasicEvalMaterial</tt><span class="anchor" id="WavefrontPathIntegrator::haveBasicEvalMaterial"></span> and <tt>haveUniversalEvalMaterial</tt><span class="anchor" id="WavefrontPathIntegrator::haveUniversalEvalMaterial"></span>, that are initialized in the <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> constructor. (The two further distinguish the materials based on the complexity of their textures, which is a topic that will be discussed immediately after the following fragment.) Both arrays are indexed using the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> <tt>TypeIndex()</tt> method, which returns an integer index for each representable type. </p>
+
+[gpupath-u133] <p>The <a href="#WavefrontPathIntegrator"><tt>WavefrontPathIntegrator</tt></a> maintains two work queues for materials, partitioning them based on the complexity of their textures. Each queue is a <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> with one entry for each material type. </p>
+
+[gpupath-u134] <p>These give two more queues to add to the ones that are reset at the start of tracing rays at each wavefront depth. </p>
+
+[gpupath-u135] <p>Before continuing into the <tt>EvaluateMaterialAndBSDF()</tt> template specialization, we will detour to discuss texture evaluation in the wavefront integrator in more detail. Recall that when the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> interface was introduced in Section&nbsp;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#sec:material-interface">10.5</a>, it included the notion of a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#TextureEvaluator"><tt>TextureEvaluator</tt></a>. Methods like <tt>GetBxDF()</tt> and <tt>GetBSSRDF()</tt> were templated on this type, took an instance of it as a parameter, and used it to evaluate textures rather than calling their <tt>Evaluate()</tt> methods directly. </p>
+
+[gpupath-u136] <p>There was no point in doing that for CPU rendering: there, a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#UniversalTextureEvaluator"><tt>UniversalTextureEvaluator</tt></a> is always used. It immediately forwards texture evaluation requests on to the textures. <tt>pbrt</tt>&rsquo;s full set of textures spans a wide range of complexity, however, ranging from trivial constant textures that return a fixed value to complex textures that evaluate noise functions to ones like <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumMixTexture"><tt>SpectrumMixTexture</tt></a> that themselves recursively evaluate other textures. </p>
+
+[gpupath-u137] <p>Not only do more complex textures require more registers on the GPU, but the potential for unbounded recursion from the mixture textures requires that the compiler allocate resources to be prepared for that case. In turn, the performance of evaluating the simpler textures can be harmed due to choices the compiler has made for the more complex ones. Because the simpler textures are common, it is thus worthwhile to separate materials according to the complexity of their textures and to have separate kernels for the materials that only use the simpler ones.{0} Doing so can give further benefits from reducing control flow divergence. The following <a href="#BasicTextureEvaluator"><tt>BasicTextureEvaluator</tt></a> class helps with this task. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[gpupath-u138] <p>We will categorize constant textures and plain image map textures as &ldquo;basic.&rdquo; Thus, the <tt>BasicTextureEvaluator</tt>&rsquo;s <tt>CanEvaluate()</tt> method iterates over all provided textures and checks that each is one of those types. When material evaluation work is to be enqueued in the <a href="#EnqueueWorkAfterIntersection"><tt>EnqueueWorkAfterIntersection()</tt></a> function, the material&rsquo;s <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material::CanEvaluateTextures"><tt>Material::CanEvaluateTextures()</tt></a> method is called with a <a href="#BasicTextureEvaluator"><tt>BasicTextureEvaluator</tt></a> to determine whether the work is valid for the basic material evaluation queues. If not, it goes on the appropriate <tt>universalEvalMaterialQueue</tt>. </p>
+
+[gpupath-u139] <p>The texture types are easily checked with the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is"><tt>TaggedPointer::Is()</tt></a> method. (The scene initialization code creates instances of <tt>GPUFloatImageTexture</tt><span class="anchor" id="GPUFloatImageTexture"></span> in place of <a href="../Textures_and_Materials/Image_Texture.html#FloatImageTexture"><tt>FloatImageTexture</tt></a>s when GPU rendering is being used. That class uses platform-specific functionality to perform filtered texture look-ups more efficiently than executing <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> methods would. <a href="#GPUSpectrumImageTexture"><tt>GPUSpectrumImageTexture</tt></a><span class="anchor" id="GPUSpectrumImageTexture"></span> follows equivalently.) </p>
+
+[gpupath-u140] <p>The corresponding fragment for <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a>s is equivalent and is therefore not included here. </p>

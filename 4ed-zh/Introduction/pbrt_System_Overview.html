@@ -143,7 +143,7 @@
 <p>本版 <tt>pbrt</tt> 能够运行在支持 C++17 并提供光线求交测试 API 的 GPU 上。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> 移植到提供这些能力的其他体系结构上并不困难。">
  <sup>&dagger;</sup>
     </button>我们精心设计了系统，使得 <tt>pbrt</tt> 几乎全部实现都能同时运行在 CPU 和 GPU 上，正如第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章至第&nbsp;<a href="../Light_Sources.html#chap:lights">12</a> 章所呈现的那样。因此在下文的大部分内容中，我们对 CPU 与 GPU 的区别一般不多作区分。</p>
-<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
+<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
 <p>虽然 <tt>pbrt</tt> 以当前的实现就能渲染好许多场景，但学生、研究者与开发者一直在频繁地扩展它。本节各处出现了若干来自这些工作的出色图像。图&nbsp;<a href="#fig:competition-snow">1.13</a>、图&nbsp;<a href="#fig:ice-cave">1.14</a> 与图&nbsp;<a href="#fig:cotton-candy">1.15</a> 都出自同一门渲染课程的期末作业，该作业要求用新功能扩展 <tt>pbrt</tt>，以渲染出它此前无法渲染的图像。这些图像是那门课程中的佳作。</p>
 <p>
 
@@ -369,7 +369,7 @@
        <a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder" class="code">BasicSceneBuilder</a> builder(&amp;scene);
        <a href="/4ed/Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParseFiles" class="code">ParseFiles</a>(&amp;builder, filenames);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Renderthescene-0">Render the scene</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-10" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-10"><i></i></a><div id="fragbit-10" class="collapse"><div class="fragmentcode">       if (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a> || <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::wavefront" class="code">wavefront</a>)
-           <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront" class="code">RenderWavefront</a>(scene);
+           <a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront" class="code">RenderWavefront</a>(scene);
        else
            <a href="#RenderCPU" class="code">RenderCPU</a>(scene);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Cleanupafterrenderingthescene-0">Clean up after rendering the scene</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-11" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-11"><i></i></a><div id="fragbit-11" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#CleanupPBRT" class="code">CleanupPBRT</a>();</div></div>
@@ -412,11 +412,11 @@ std::vector&lt;std::string&gt; filenames;
 
 
 </p>
-<p>场景描述解析完毕之后，会调用两个函数之一来渲染场景。<a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a> 同时支持 CPU 与 GPU 渲染路径，并行地处理约上百万个图像样本。它是第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章的主题。<tt>RenderCPU()</tt><span class="anchor" id="RenderCPU"></span> 使用一个 <a href="#Integrator"><tt>Integrator</tt></a> 实现来渲染场景，且仅在 CPU 上运行时可用。它的并行度远低于 <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a>，只并行渲染与 CPU 线程数同样多的图像样本。</p>
+<p>场景描述解析完毕之后，会调用两个函数之一来渲染场景。<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a> 同时支持 CPU 与 GPU 渲染路径，并行地处理约上百万个图像样本。它是第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章的主题。<tt>RenderCPU()</tt><span class="anchor" id="RenderCPU"></span> 使用一个 <a href="#Integrator"><tt>Integrator</tt></a> 实现来渲染场景，且仅在 CPU 上运行时可用。它的并行度远低于 <a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a>，只并行渲染与 CPU 线程数同样多的图像样本。</p>
 <p>这两个函数都先把 <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> 转换成适合高效渲染的形式，然后把控制权交给相应的处理器专用积分器。（关于这一过程的更多信息见第&nbsp;<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a> 节。）这里我们先略过这一转换的细节，把注意力放在 <tt>RenderCPU()</tt> 中的主渲染循环上，因为那要有趣得多。为此，我们把这种高效的场景表示当作已知条件。</p>
 <p></p>
 <span class="anchor" id="fragment-Renderthescene-0"></span><div class="fragmentname">&lt;&lt;Render the scene&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a> || <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::wavefront" class="code">wavefront</a>)
-    <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront" class="code">RenderWavefront</a>(scene);
+    <a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront" class="code">RenderWavefront</a>(scene);
 else
     <a href="#RenderCPU" class="code">RenderCPU</a>(scene);</div><p>
 
@@ -1592,7 +1592,7 @@ return Le  + fcos * <a href="#RandomWalkIntegrator::LiRandomWalk" class="code">L
 
 </p>
 <p>这种简单做法有许多缺陷。例如，若发光表面很小，多数光线路径都找不到光源，需要追踪大量光线才能形成准确的图像。在点光源这一极限情形下，图像将是全黑的，因为与该光源相交的概率为零。对于把光散射到一组集中的方向上的 BSDF 模型，也存在类似问题。在完美镜面沿单一方向散射入射光这一极限情形下，<a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 永远无法随机采样到那个方向。</p>
-<p>上述问题以及其他问题，都可以通过更精细地运用蒙特卡洛积分技术来解决。在后续各章中，我们将陆续引入一系列改进，从而得到准确得多的结果。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章至第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章定义的积分器正是这些发展的结晶。它们仍然建立在 <tt>RandomWalkIntegrator</tt> 所用的基本思想之上，但比它高效、稳健得多。图&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> 把 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 与改进后的积分器之一作了对比，可借此体会改进空间有多大。</p>
+<p>上述问题以及其他问题，都可以通过更精细地运用蒙特卡洛积分技术来解决。在后续各章中，我们将陆续引入一系列改进，从而得到准确得多的结果。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章至第&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章定义的积分器正是这些发展的结晶。它们仍然建立在 <tt>RandomWalkIntegrator</tt> 所用的基本思想之上，但比它高效、稳健得多。图&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> 把 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 与改进后的积分器之一作了对比，可借此体会改进空间有多大。</p>
 <p></p>
 <span class="anchor" id="fig:randomwalk-vs-path-integrator"></span><div class="card outerfigure"><div class="card-body figure"><p>
 

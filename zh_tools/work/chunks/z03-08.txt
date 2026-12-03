@@ -1,0 +1,87 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-08: 20 units, ~1246 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u141] <p>The implementation of the <tt>TextureEvaluator</tt> evaluation method is key to the efficiency benefits provided by this approach. It would do no good to sort materials based on their textures but to then use <tt>pbrt</tt>&rsquo;s regular dynamic dispatch mechanism for texture evaluation: in that case, the compiler would have no insight into the fact that the texture being passed to it must be one of the simple types accepted by <tt>CanEvaluate()</tt>. </p>
+
+[gpupath-u142] <p>Therefore, the evaluation method instead tries casting the texture to each of the supported types until it finds the correct one. It then calls the corresponding evaluation method directly. In this way, the compiler can easily tell that the only texture evaluation methods that might be called are those for <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatConstantTexture"><tt>FloatConstantTexture</tt></a>, <a href="../Textures_and_Materials/Image_Texture.html#FloatImageTexture"><tt>FloatImageTexture</tt></a>, and <a href="#GPUFloatImageTexture"><tt>GPUFloatImageTexture</tt></a>, and it does not need to worry about resource allocation for evaluating the more complex texture types. </p>
+
+[gpupath-u143] <p>The evaluation method for spectrum textures is similar and therefore not included here. </p>
+
+[gpupath-u144] <p>With the motivation for the <a href="#BasicTextureEvaluator"><tt>BasicTextureEvaluator</tt></a> explained, it is possible to better understand why <a href="../Textures_and_Materials/Image_Texture.html#ImageTextureBase"><tt>ImageTextureBase</tt></a> in Section&nbsp;<a href="../Textures_and_Materials/Image_Texture.html#sec:texture-caching">10.4.1</a> offers <tt>scale</tt> and <tt>invert</tt> parameters even though scale and mix textures could be used to achieve the same results. With that capability directly available in textures that can be evaluated by the <a href="#BasicTextureEvaluator"><tt>BasicTextureEvaluator</tt></a>, the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#UniversalTextureEvaluator"><tt>UniversalTextureEvaluator</tt></a> can be invoked less often. <tt>pbrt</tt> actually has a texture rewriting pass that, for example, converts a scale texture with a constant scale applied to an image texture to just an image texture, configured to apply that scale itself. (See, for example, the <tt>SpectrumScaledTexture::Create()</tt> method implementation for details.) </p>
+
+[gpupath-u145] <p>The following definition of the <tt>MaterialEvalQueue</tt> type is admittedly complex. However, it is another key to <tt>pbrt</tt>&rsquo;s extensibility. For material and BSDF evaluation, we would like to have a <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> where there is a separate queue for each type of <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> that <tt>pbrt</tt> supports, where the type of the work items is the template class <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a>, specialized with each material type. While we could enumerate all the currently supported materials in template parameters, to do so would mean that adding a new material to the system would require editing an obscure part of the wavefront integrator implementation for it to be available there as well. </p>
+
+[gpupath-u146] <p>Therefore, we go through some gymnastics in order to define the type of the <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#MultiWorkQueue"><tt>MultiWorkQueue</tt></a> automatically. First, the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> type that <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> inherits from includes a type declaration, <tt>Types</tt>, that holds a <a href="../Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a> of all types that the pointer can represent. We then use the <a href="../Utilities/Containers_and_Memory_Management.html#MapType"><tt>MapType</tt></a> functionality from Section&nbsp;<a href="../Utilities/Containers_and_Memory_Management.html#sec:type-pack">B.4.3</a> to wrap each material type inside the forthcoming <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a> template class. This gives us the final <a href="../Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a> of types to provide to <tt>MultiWorkQueue</tt>. </p>
+
+[gpupath-u147] <p>It is crucial to have a pointer to the material in <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a>. Note that this can be a pointer to a concrete material type such as <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#DiffuseMaterial"><tt>DiffuseMaterial</tt></a> due to <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a> being a template class on the <tt>ConcreteMaterial</tt> type. (We will introduce the rest of the member variables of the <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a> as they are used in code in the remainder of the section.) </p>
+
+[gpupath-u148] <p>With this context in hand, we can proceed to the implementation of the <tt>EvaluateMaterialAndBSDF()</tt> method. It is parameterized both by the concrete type of material that is being evaluated and by a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#TextureEvaluator"><tt>TextureEvaluator</tt></a>, which allows us to generate specializations based not only on material but also on the two types of <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#TextureEvaluator"><tt>TextureEvaluator</tt></a>. </p>
+
+[gpupath-u149] <p>After some initialization work that includes getting a pointer to the <a href="../Wavefront_Rendering_on_GPUs/Implementation_Foundations.html#WorkQueue"><tt>WorkQueue</tt></a> for material evaluation of <tt>ConcreteMaterial</tt>, the work items in the queue are processed in parallel. </p>
+
+[gpupath-u150] <p>The structure of the material evaluation and sampling kernel parallels that of the surface-scattering&ndash;focused part of <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::Li"><tt>VolPathIntegrator::Li()</tt></a>. </p>
+
+[gpupath-u151] <p>One difference from the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> is that the wavefront integrator does not carry ray differentials with the rays it traces. Therefore, in order to compute filter widths for texture filtering, the <tt>Camera</tt>&rsquo;s <tt>Approximate_dp_dxy()</tt> method is used to compute approximate differentials at the intersection point. While the resulting filter width estimates are less accurate if there has been specular reflection or transmission from curved surfaces, they usually work well in practice. Note that by declaring local variables <tt>dpdu</tt> and <tt>dpdv</tt> at the end of this fragment that store the surface&rsquo;s partial derivatives, we are able to reuse the earlier fragment &lt;&lt;<span class="fragmentname"><a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-Estimatescreen-spacechangeinuv-0">Estimate screen-space change in {0}</a></span>&gt;&gt; to compute the {1} texture derivatives. </p>
+      {0}: math: ( u , v )
+      {1}: math: ( u , v )
+
+[gpupath-u152] <p><a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a> also carries a variety of information about the local geometry of the ray&ndash;shape intersection that is copied from the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> when material evaluation work is enqueued. </p>
+
+[gpupath-u153] <p>Before any further work is done, the effect of normal or bump mapping on the local shading geometry is found, if appropriate. </p>
+
+[gpupath-u154] <p><tt>MaterialEvalWorkItem</tt> carries along information about the initial shading geometry from the intersected shape for a starting point for calls to <tt>NormalMap()</tt> or <tt>BumpMap()</tt> and for direct use if there is no normal or bump mapping at the intersection point. </p>
+
+[gpupath-u155] <p>As before, all work related to normal mapping is performed in the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#NormalMap"><tt>NormalMap()</tt></a> function and bump mapping is handled by <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#BumpMap"><tt>BumpMap()</tt></a>. Note that here we are able to avoid dynamic dispatch in the calling of the material&rsquo;s <tt>GetDisplacement()</tt> and <tt>GetNormalMap()</tt> methods thanks to <tt>ConcreteMaterial</tt> being a known specific material type. If a displacement texture or normal map is present, the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#NormalBumpEvalContext"><tt>NormalBumpEvalContext</tt></a> for the call to <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#BumpMap"><tt>BumpMap()</tt></a> comes from a <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a> utility function<span class="anchor" id="MaterialEvalWorkItem::GetNormalBumpEvalContext"></span> that we do not include here; it just initializes a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#NormalBumpEvalContext"><tt>NormalBumpEvalContext</tt></a> using appropriate values from its member variables. </p>
+
+[gpupath-u156] <p>On the GPU, there are a few ways that there may be execution divergence here. First, if some of the threads in the thread group have normal maps or displacement textures and some do not, then all of them will pay the cost of executing the <tt>NormalMap()</tt> and <tt>BumpMap()</tt> functions. Second, some threads may have displacement textures and others may have normal maps, which will lead to execution divergence. Finally, the types of the <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture"><tt>FloatTexture</tt></a>s used for defining displacements may vary across the threads. Each of these factors could be used to sort work more finely, though we have not found this divergence to be too much of a problem in practice. </p>
+
+[gpupath-u157] <p>The fragment that calls <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#BumpMap"><tt>BumpMap()</tt></a> for bump mapping parallels the one for normal mapping, so it is not included here. </p>
+
+[gpupath-u158] <p>The <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> is initialized here in a different way than in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. Because the <tt>EvaluateMaterialAndBSDF()</tt> method is specialized on the material type, and because <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>s in <tt>pbrt</tt> must provide a type definition for their associated <tt>BxDF</tt>, it is possible to stack-allocate the <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> here rather than use an instance of the <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> class to allocate space for it. It is then possible to call the material&rsquo;s <tt>GetBxDF()</tt> method directly rather than using dynamic dispatch through a call to <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material::GetBSDF"><tt>Material::GetBSDF()</tt></a> to do so. </p>
+
+[gpupath-u159] <p>The benefit from avoiding use of the <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> for <tt>BxDF</tt>s is significant: just as stack-allocating the concrete <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> type in the camera ray generation and sample generation kernels made it possible for the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>&rsquo;s member variables to be stored in GPU registers, this approach does the same for the <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>, giving a substantial performance benefit compared to storing them in device memory. </p>
+
+[gpupath-u160] <p>The <tt>MaterialEvalWorkItem</tt> <tt>GetMaterialEvalContext()</tt><span class="anchor" id="MaterialEvalWorkItem::GetMaterialEvalContext"></span> method, which is also not included here, initializes a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#MaterialEvalContext"><tt>MaterialEvalContext</tt></a> from its corresponding member variables. </p>

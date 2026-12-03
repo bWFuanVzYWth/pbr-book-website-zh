@@ -1,0 +1,86 @@
+== Page: Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html
+== Chunk z03-09: 20 units, ~772 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[gpupath-u161] <p>The call to <tt>GetBxDF()</tt> above may cause secondary wavelengths to be terminated&mdash;for example, in case of dispersion. It is therefore important that the stack-allocated <tt>lambda</tt> value both be used here in this kernel and also be passed along to subsequent rendering kernels, rather than the initial <tt>SampledWavelengths</tt> value from the <tt>MaterialEvalWorkItem</tt>. If the secondary wavelengths in <tt>lambda</tt> have been terminated, the copy of the <tt>SampledWavelengths</tt> for the path in <a href="#PixelSampleState"><tt>PixelSampleState</tt></a> must be updated. Note that the implementation here may end up writing <tt>lambda</tt> multiple times redundantly at subsequent intersections in that case. </p>
+
+[gpupath-u162] <p>BSDF regularization proceeds as before, only happening if the option has been enabled and a ray has undergone a non-specular scattering event. </p>
+
+[gpupath-u163] <p>The <tt>anyNonSpecularBounces</tt> member variable is yet another single-bit quantity taking up 32 bits. A more bandwidth-efficient implementation would pack this value into a free bit elsewhere in the <a href="#MaterialEvalWorkItem"><tt>MaterialEvalWorkItem</tt></a>. </p>
+
+[gpupath-u164] <p>We will omit the fragment that initializes the <tt>VisibleSurface</tt> at the first intersection, as it is not especially interesting or different than the corresponding code in the CPU-based rendering path. </p>
+
+[gpupath-u165] <p>There are two new things to see in the fragment that samples the BSDF. First, the sample values used come from the <a href="#RaySamples"><tt>RaySamples</tt></a> object rather than from <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> method calls. Second, because the <tt>ConcreteBxDF</tt> type is known here at compile time, it is possible to call the templated <a href="../Reflection_Models/BSDF_Representation.html#BSDF::Sample_f"><tt>BSDF::Sample_f()</tt></a> variant that takes the <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> type and thus avoids dynamic dispatch, calling the appropriate <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> method implementation directly. </p>
+
+[gpupath-u166] <p>The path throughput and rescaled path probabilities are updated in the same manner as in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> &lt;&lt;<span class="fragmentname"><a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#fragment-Updatevolumetricintegratorpathstateaftersurfacescattering-0">Update volumetric integrator path state after surface scattering</a></span>&gt;&gt; fragment. </p>
+
+[gpupath-u167] <p>Only the unidirectional rescaled path probability needs to be passed in to this kernel, since the light path probability is initialized during its execution. </p>
+
+[gpupath-u168] <p>The logic for updating the unidirectional rescaled path probability also follows that of the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>, including how proportional BSDF samples such as those from the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> are handled. The call to the <a href="../Reflection_Models/BSDF_Representation.html#BSDF::PDF"><tt>BSDF::PDF()</tt></a> method presents another opportunity to avoid dynamic dispatch given a compile-time known <tt>BxDF</tt>, however. </p>
+
+[gpupath-u169] <p>The <tt>etaScale</tt> factor used in Russian roulette is also updated in the same manner as before. </p>
+
+[gpupath-u170] <p>We will omit the &lt;&lt;<span class="fragmentname">Apply Russian roulette to indirect ray based on weighted path throughput</span>&gt;&gt; fragment, which is almost exactly the same as the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>&rsquo;s &lt;&lt;<span class="fragmentname"><a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#fragment-PossiblyterminatevolumetricpathwithRussianroulette-0">Possibly terminate volumetric path with Russian roulette</a></span>&gt;&gt;, other than the fact that in this case the sample value for the Russian roulette test comes from <tt>RaySamples.indirect.rr</tt>. </p>
+
+[gpupath-u171] <p>For indirect rays, a ray is initialized and pushed on to the <a href="#RayQueue"><tt>RayQueue</tt></a> for the next level of the ray tree. (We omit the implementation of the <tt>RayQueue::PushIndirectRay()</tt><span class="anchor" id="RayQueue::PushIndirectRay"></span> method, which stores the provided values in the corresponding member variables.) </p>
+
+[gpupath-u172] <p>The <tt>medium</tt> member of the <a href="../Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a> must be set manually based on which side of the surface the ray starts in. </p>
+
+[gpupath-u173] <p>The <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> at the intersection point is thus needed in <tt>MaterialEvalWorkItem</tt>. </p>
+
+[gpupath-u174] <p>Indirect rays require a few additions to the <a href="#RayWorkItem"><tt>RayWorkItem</tt></a> class including the current path throughput {0}, rescaled path probabilities, and the information necessary to compute MIS weights if the ray encounters emission. </p>
+      {0}: math: beta
+
+[gpupath-u175] <p>The direct lighting calculation follows a similar path as in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a>. </p>
+
+[gpupath-u176] <p>We will omit the &lt;&lt;<span class="fragmentname">Choose a light source using the <tt>LightSampler</tt></span>&gt;&gt; and &lt;&lt;<span class="fragmentname">Sample light source and evaluate BSDF for direct lighting</span>&gt;&gt; fragments, as they are essentially the same as corresponding fragments that we have seen in earlier integrators. The first fragment gives us the <tt>sampledLight</tt> variable that stores a <a href="../Light_Sources/Light_Sampling.html#SampledLight"><tt>SampledLight</tt></a> and the second calls <a href="../Light_Sources/Light_Interface.html#Light::SampleLi"><tt>Light::SampleLi()</tt></a> with that light, giving an <tt>ls</tt> variable that stores the <a href="../Light_Sources/Light_Interface.html#LightLiSample"><tt>LightLiSample</tt></a>. </p>
+
+[gpupath-u177] <p>The path throughput and path sampling weights are computed in the same way as they are in the <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator::SampleLd"><tt>VolPathIntegrator::SampleLd()</tt></a> method, though here it is again possible to use the templated <tt>BSDF::PDF()</tt> method that avoids the dynamic dispatch overhead to compute the BSDF&rsquo;s PDF. </p>
+
+[gpupath-u178] <p>We go ahead and compute <tt>Ld</tt>, which is the final weighted contribution that the shadow ray would give to the pixel sample&rsquo;s radiance estimate if it is unoccluded. If the ray is unoccluded and there are participating media in the scene, <tt>Ld</tt> may still be reduced due to the effect of extinction along the shadow ray; that factor is handled when the shadow ray is traced. </p>
+
+[gpupath-u179] <h3>15.3.10 Shadow Rays</h3>
+
+[gpupath-u180] <p>The set of shadow rays to be traced after material evaluation and the direct lighting calculation in the <tt>EvaluateMaterialAndBSDF()</tt> method are stored in a <a href="#ShadowRayQueue"><tt>ShadowRayQueue</tt></a>. </p>

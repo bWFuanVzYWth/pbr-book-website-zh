@@ -217,6 +217,12 @@ SPLITS = {
         ("y04-bib", (39, None)),
     ],
     "Light_Transport_II_Volume_Rendering/Exercises.html": [("y05", None)],
+    "Wavefront_Rendering_on_GPUs.html": [("z00", None)],
+    "Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html": _fixed_spans("z01", 89),
+    "Wavefront_Rendering_on_GPUs/Implementation_Foundations.html": _fixed_spans("z02", 66),
+    "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": _fixed_spans("z03", 193),
+    "Wavefront_Rendering_on_GPUs/Further_Reading.html": [("z04", (0, 17)), ("z04-bib", (17, None))],
+    "Wavefront_Rendering_on_GPUs/Exercises.html": [("z05", None)],
 }
 
 GLOSSARY = """\
@@ -430,6 +436,18 @@ Light Transport terminology:
 """
 
 
+GPU_GLOSSARY = """\
+Wavefront Rendering terminology:
+  wavefront 波前                            kernel 内核
+  thread group 线程组                       warp 线程束
+  divergence 发散                           shared memory 共享内存
+  work queue 工作队列                        unified memory 统一内存
+  array of structures (AOS) 结构体数组        structure of arrays (SOA) 数组结构体
+  array of structures of arrays (AOSOA) 数组结构体的数组
+  path throughput 路径吞吐量                  shadow ray 阴影光线
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -495,6 +513,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + LIGHT_GLOSSARY
     elif page.startswith("Light_Transport"):
         glossary += "\n" + TRANSPORT_GLOSSARY
+    elif page.startswith("Wavefront_Rendering_on_GPUs"):
+        glossary += "\n" + GPU_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),
