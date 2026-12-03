@@ -1,0 +1,46 @@
+== Page: Monte_Carlo_Integration/Exercises.html
+== Chunk c09: 4 units, ~233 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[exerc-u1] <h2>Exercises</h2>
+
+[exerc-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> Write a program that compares Monte Carlo and one or more alternative numerical integration techniques. Structure this program so that it is easy to replace the particular function being integrated. Verify that the different techniques compute the same result (given a sufficient number of samples for each of them). Modify your program so that it draws samples from distributions other than the uniform distribution for the Monte Carlo estimate, and verify that it still computes the correct result when the correct estimator, Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:MC-estimator">2.7</a>), is used. (Make sure that any alternative distributions you use have nonzero probability of choosing any value of {0} where {1}.)
+      {0}: math: x
+      {1}: math: f ( x ) greater-than 0
+
+[exerc-u3] <li class="exercise"><span class="exerciseicon">&#9312;</span> Write a program that computes unbiased Monte Carlo estimates of the integral of a given function. Compute an estimate of the variance of the estimates by performing a series of trials with successively more samples and computing the mean squared error for each one. Demonstrate numerically that variance decreases at a rate of {0}.
+      {0}: math: upper O ( n )
+
+[exerc-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> The algorithm for sampling the linear interpolation function in Section&nbsp;<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method-continuous">2.3.2</a> implicitly assumes that {0} and that thus {1}. If {2} is negative, then the importance sampling PDF should be proportional to {3}. Generalize <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear"><tt>SampleLinear()</tt></a> and the associated PDF and inversion functions to handle the case where {4} is always negative as well as the case where it crosses zero due to {5} and {6} having different signs. </ol>
+      {0}: math: a , b >= 0
+      {1}: math: f ( x ) >= 0
+      {2}: math: f
+      {3}: math: StartAbsoluteValue f ( x ) EndAbsoluteValue
+      {4}: math: f
+      {5}: math: a
+      {6}: math: b

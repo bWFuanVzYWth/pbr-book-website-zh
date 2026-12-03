@@ -1,0 +1,176 @@
+== Page: Monte_Carlo_Integration/Transforming_between_Distributions.html
+== Chunk c07: 36 units, ~978 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[trans-u1] <h2>2.4 Transforming between Distributions</h2>
+
+[trans-u2] <p>In describing the inversion method, we introduced a technique that generates samples according to some distribution by transforming canonical uniform random variables in a particular manner. Here, we will investigate the more general question of which distribution results when we transform samples from an arbitrary distribution to some other distribution with a function&nbsp;{0}. Understanding the effect of such transformations is useful for a few reasons, though here we will focus on how they allow us to derive multidimensional sampling algorithms. </p>
+      {0}: math: f
+
+[trans-u3] <p>Suppose we are given a random variable {0} drawn from some PDF {1} with CDF {2}. Given a function {3} with {4}, if we compute {5}, we would like to find the distribution of the new random variable&nbsp;{6}. In this case, the function {7} must be a one-to-one transformation; if multiple values of {8} mapped to the same {9} value, then it would be impossible to unambiguously describe the probability density of a particular {10} value. A direct consequence of {11} being one-to-one is that its derivative must either be strictly greater than&nbsp;0 or strictly less than&nbsp;0, which implies that for a given {12}, </p>
+      {0}: math: upper X
+      {1}: math: p ( x )
+      {2}: math: upper P ( x )
+      {3}: math: f ( x )
+      {4}: math: y equals f ( x )
+      {5}: math: upper Y equals f ( upper X )
+      {6}: math: upper Y
+      {7}: math: f ( x )
+      {8}: math: x
+      {9}: math: y
+      {10}: math: y
+      {11}: math: f
+      {12}: math: x
+
+[trans-u4] <p> From the definition of the CDF, Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:cdf-definition">2.3</a>), we can see that </p>
+
+[trans-u5] <p> This relationship between CDFs leads directly to the relationship between their PDFs. If we assume that {0}&rsquo;s derivative is greater than&nbsp;0, differentiating gives </p>
+      {0}: math: f
+
+[trans-u6] <p> and so </p>
+
+[trans-u7] <p> In general, {0}&rsquo;s derivative is either strictly positive or strictly negative, and the relationship between the densities&nbsp;is </p>
+      {0}: math: f
+
+[trans-u8] <p>How can we use this formula? Suppose that {0} over the domain {1}, and let {2}. What is the PDF of the random variable {3}? Because we know that {4}, </p>
+      {0}: math: p ( x ) equals 2 x
+      {1}: math: [ 0 , 1 ]
+      {2}: math: f ( x ) equals sine x
+      {3}: math: upper Y equals f ( upper X )
+      {4}: math:  d f slash d x equals cosine x
+
+[trans-u9] <p>This procedure may seem backward&mdash;usually we have some PDF that we want to sample from, not a given transformation. For example, we might have {0} drawn from some {1} and would like to compute {2} from some distribution {3}. What transformation should we use? All we need is for the CDFs to be equal, or {4}, which immediately gives the transformation </p>
+      {0}: math: upper X
+      {1}: math: p ( x )
+      {2}: math: upper Y
+      {3}: math: p Subscript f Baseline ( y )
+      {4}: math: upper P Subscript f Baseline ( y ) equals upper P ( x )
+
+[trans-u10] <p> This is a generalization of the inversion method, since if {0} were uniformly distributed over {1} then {2}, and we have the same procedure as was introduced previously. </p>
+      {0}: math: upper X
+      {1}: math: [ 0 , 1 )
+      {2}: math: upper P ( x ) equals x
+
+[trans-u11] <h3>2.4.1 Transformation in Multiple Dimensions</h3>
+
+[trans-u12] <p>In the general {0}-dimensional case, a similar derivation gives the analogous relationship between different densities. We will not show the derivation here; it follows the same form as the 1D case. Suppose we have a {1}-dimensional random variable {2} with density function {3}. Now let {4}, where {5} is a bijection. In this case, the densities are related&nbsp;by </p>
+      {0}: math: d
+      {1}: math: d
+      {2}: math: upper X
+      {3}: math: p ( x )
+      {4}: math: upper Y equals upper T ( upper X )
+      {5}: math: upper T
+
+[trans-u13] <p> where {0} is the absolute value of the determinant of {1}&rsquo;s Jacobian matrix, which&nbsp;is </p>
+      {0}: math: StartAbsoluteValue upper J Subscript upper T Baseline EndAbsoluteValue
+      {1}: math: upper T
+
+[trans-u14] <p> where subscripts index dimensions of {0} and {1}. </p>
+      {0}: math: upper T ( x )
+      {1}: math: x
+
+[trans-u15] <p>For a 2D example of the use of Equation&nbsp;(<a href="#eq:multidimensional-xform-pdf">2.21</a>), the polar transformation relates Cartesian {0} coordinates to a polar radius and angle, </p>
+      {0}: math: ( x , y )
+
+[trans-u16] <p> Suppose we draw samples from some density {0}. What is the corresponding density {1}? The Jacobian of this transformation is </p>
+      {0}: math: p ( r , theta )
+      {1}: math: p ( x , y )
+
+[trans-u17] <p> and the determinant is {0}. So, {1}. Of course, this is backward from what we usually want&mdash;typically we start with a sampling strategy in Cartesian coordinates and want to transform it to one in polar coordinates. In that case, we would have </p>
+      {0}: math: r ( cosine squared theta plus sine squared theta ) equals r
+      {1}: math: p ( x , y ) equals p ( r , theta ) slash r
+
+[trans-u18] <p>In 3D, given the spherical coordinate representation of directions, Equation&nbsp;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#eq:spherical-coordinates">3.7</a>), the Jacobian of this transformation has determinant {0}, so the corresponding density function&nbsp;is </p>
+      {0}: math: StartAbsoluteValue upper J Subscript upper T Baseline EndAbsoluteValue equals r squared si
+
+[trans-u19] <p> This transformation is important since it helps us represent directions as points {0} on the unit sphere. </p>
+      {0}: math: ( x , y , z )
+
+[trans-u20] <h3>2.4.2 Sampling with Multidimensional Transformations</h3>
+
+[trans-u21] <p>Suppose we have a 2D joint density function {0} that we wish to draw samples {1} from. If the densities are independent, they can be expressed as the product of 1D densities </p>
+      {0}: math: p ( x , y )
+      {1}: math: ( upper X , upper Y )
+
+[trans-u22] <p> and random variables {0} can be found by independently sampling {1} from {2} and {3} from {4}. Many useful densities are not separable, however, so we will introduce the theory of how to sample from multidimensional distributions in the general case. </p>
+      {0}: math: ( upper X , upper Y )
+      {1}: math: upper X
+      {2}: math: p Subscript x
+      {3}: math: upper Y
+      {4}: math: p Subscript y
+
+[trans-u23] <p>Given a 2D density function, the <em>marginal density function</em> {0} is obtained by &ldquo;integrating out&rdquo; one of the dimensions: </p>
+      {0}: math: p ( x )
+
+[trans-u24] <p> This can be thought of as the density function for {0} alone. More precisely, it is the average density for a particular {1} over <em>all</em> possible {2} values. </p>
+      {0}: math: upper X
+      {1}: math: x
+      {2}: math: y
+
+[trans-u25] <p>If we can draw a sample {0}, then&mdash;using Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:conditional-2d-density">2.1</a>)&mdash;we can see that in order to sample {1}, we need to sample from the conditional probability density, {2}, which is given by: </p>
+      {0}: math: upper X tilde p ( x )
+      {1}: math: upper Y
+      {2}: math: upper Y tilde p ( y vertical-bar x )
+
+[trans-u26] <p>Sampling from higher-dimensional distributions can be performed in a similar fashion, integrating out all but one of the dimensions, sampling that one, and then applying the same technique to the remaining conditional distribution, which has one fewer dimension. </p>
+
+[trans-u27] <h4>Sampling the Bilinear Function</h4>
+
+[trans-u28] <p>The bilinear function </p>
+
+[trans-u29] <p> interpolates between four values {0} at the four corners of {1}. ({2} is at {3}, {4} is at {5}, {6} at {7}, and {8} at {9}.) After integration and normalization, we can find that its PDF is </p>
+      {0}: math: w Subscript i
+      {1}: math: [ 0 , 1 ] squared
+      {2}: math: w 0
+      {3}: math: ( 0 , 0 )
+      {4}: math: w 1
+      {5}: math: ( 1 , 0 )
+      {6}: math: w 2
+      {7}: math: ( 0 , 1 )
+      {8}: math: w 3
+      {9}: math: ( 1 , 1 )
+
+[trans-u30] <p>The two dimensions of this function are not independent, so the sampling method samples a marginal distribution before sampling the resulting conditional distribution. </p>
+
+[trans-u31] <p>We can choose either {0} or {1} to be the marginal distribution. If we choose {2} and integrate out {3}, we find that </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: y
+      {3}: math: x
+
+[trans-u32] <p> {0} performs linear interpolation between two constant values, and so we can use <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear"><tt>SampleLinear()</tt></a> to sample from the simplified proportional function since it normalizes the associated PDF. </p>
+      {0}: math: p ( y )
+
+[trans-u33] <p>Applying Equation (<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:conditional-2d-density">2.1</a>) and again canceling out common factors, we have </p>
+
+[trans-u34] <p> which can also be sampled in {0} using <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear"><tt>SampleLinear()</tt></a>. </p>
+      {0}: math: x
+
+[trans-u35] <p>Because the bilinear sampling routine is based on the composition of two 1D linear sampling operations, it can be inverted by applying the inverses of those two operations in reverse order. </p>
+
+[trans-u36] <p>See Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:mc-sampling-multi-dimensional">A.5</a> for further examples of multidimensional sampling algorithms, including techniques for sampling directions on the unit sphere and hemisphere, sampling unit disks, and other useful distributions for rendering. </p>

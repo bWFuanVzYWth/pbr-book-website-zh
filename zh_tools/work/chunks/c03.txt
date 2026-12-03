@@ -1,0 +1,132 @@
+== Page: Monte_Carlo_Integration/Monte_Carlo_Basics.html
+== Chunk c03: 31 units, ~1246 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[basics-u31] <p> {0}, is equal to the integral. This fact can be demonstrated with just a few steps. First, note that the PDF {1} corresponding to the random variable {2} must be equal to {3}, since {4} must not only be a constant but also integrate to&nbsp;1 over the domain {5}. Algebraic manipulation using the properties from Equations&nbsp;(<a href="#eq:expected-value">2.4</a>) and&nbsp;(<a href="#eq:expected-value-properties">2.5</a>) then shows that </p>
+      {0}: math: upper E [ upper F Subscript n Baseline ]
+      {1}: math: p ( x )
+      {2}: math: upper X Subscript i
+      {3}: math: 1 slash ( b minus a )
+      {4}: math: p
+      {5}: math: [ a , b ]
+
+[basics-u32] <p>Extending this estimator to multiple dimensions or complex integration domains is straightforward: {0} independent samples {1} are taken from a uniform multidimensional PDF, and the estimator is applied in the same way. For example, consider the 3D integral </p>
+      {0}: math: n
+      {1}: math: upper X Subscript i
+
+[basics-u33] <p> If samples {0} are chosen uniformly from the cube from {1}, then the PDF {2} is the constant value </p>
+      {0}: math: upper X Subscript i Baseline equals ( x Subscript i Baseline , y Subscript i Baseline , z 
+      {1}: math: [ x 0 , x 1 ] times [ y 0 , y 1 ] times [ z 0 , z 1 ]
+      {2}: math: p ( upper X )
+
+[basics-u34] <p> and the estimator is </p>
+
+[basics-u35] <p>The restriction to uniform random variables can be relaxed with a small generalization. This is an important step, since carefully choosing the PDF from which samples are drawn leads to a key technique for reducing error in Monte Carlo that will be introduced in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:importance-sampling">2.2.2</a>. If the random variables {0} are drawn from a PDF {1}, then the estimator </p>
+      {0}: math: upper X Subscript i
+      {1}: math: p ( x )
+
+[basics-u36] <p> can be used to estimate the integral instead. The only limitation on {0} is that it must be nonzero for all&nbsp;{1} where {2}. </p>
+      {0}: math: p ( x )
+      {1}: math: x
+      {2}: math: StartAbsoluteValue f ( x ) EndAbsoluteValue greater-than 0
+
+[basics-u37] <p>It is similarly not too hard to see that the expected value of this estimator is the desired integral of&nbsp;{0}: </p>
+      {0}: math: f
+
+[basics-u38] <p>We can now understand the factor of {0} in the implementation of the <tt>RandomWalkIntegrator</tt>: directions are uniformly sampled over the unit sphere, which has area {1}. Because the PDF is normalized over the sampling domain, it must have the constant value {2}. When the estimator of Equation&nbsp;(<a href="#eq:MC-estimator">2.7</a>) is applied, that value appears in the divisor. </p>
+      {0}: math: 1 slash ( 4 pi )
+      {1}: math: 4 pi
+      {2}: math: 1 slash ( 4 pi )
+
+[basics-u39] <p>With Monte Carlo, the number of samples {0} can be chosen arbitrarily, regardless of the dimensionality of the integrand. This is another important advantage of Monte Carlo over traditional deterministic quadrature techniques, which typically require a number of samples that is exponential in the dimension. </p>
+      {0}: math: n
+
+[basics-u40] <h3>2.1.4 Error in Monte Carlo Estimators</h3>
+
+[basics-u41] <p>Showing that the Monte Carlo estimator converges to the right answer is not enough to justify its use; its rate of convergence is important too. <em>Variance</em>, the expected squared deviation of a function from its expected value, is a useful way to characterize Monte Carlo estimators&rsquo; convergence. The variance of an estimator&nbsp;{0} is defined&nbsp;as </p>
+      {0}: math: upper F
+
+[basics-u42] <p> from which it follows that </p>
+
+[basics-u43] <p> This property and Equation&nbsp;(<a href="#eq:expected-value-properties">2.5</a>) yield an alternative expression for the variance: </p>
+
+[basics-u44] <p> Thus, the variance is the expected value of the square minus the square of the expected value. </p>
+
+[basics-u45] <p>If the estimator is a sum of independent random variables (like the Monte Carlo estimator {0}), then the variance of the sum is the sum of the individual random variables&rsquo; variances: </p>
+      {0}: math: upper F Subscript n
+
+[basics-u46] <p>From Equation&nbsp;(<a href="#eq:variance-properties">2.10</a>) it is easy to show that variance decreases linearly with the number of samples {0}. Because variance is squared error, the error in a Monte Carlo estimate therefore only goes down at a rate of {1} in the number of samples. Although standard quadrature techniques converge at a faster rate in one dimension, their performance becomes exponentially worse as the dimensionality of the integrand increases, while Monte Carlo&rsquo;s convergence rate is independent of the dimension, making Monte Carlo the only practical numerical integration algorithm for high-dimensional integrals. </p>
+      {0}: math: n
+      {1}: math: upper O ( n Superscript negative 1 slash 2 Baseline )
+
+[basics-u47] <p>The {0} characteristic of Monte Carlo&rsquo;s rate of error reduction is apparent when watching a progressive rendering of a scene where additional samples are incrementally taken in all pixels. The image improves rapidly for the first few samples when doubling the number of samples is relatively little additional work. Later on, once tens or hundreds of samples have been taken, each additional sample doubling takes much longer and remaining error in the image takes a long time to disappear. </p>
+      {0}: math: upper O ( n Superscript negative 1 slash 2 Baseline )
+
+[basics-u48] <p>The linear decrease in variance with increasing numbers of samples makes it easy to compare different Monte Carlo estimators. Consider two estimators, where the second has half the variance of the first but takes three times as long to compute an estimate; which of the two is better? In that case, the first is preferable: it could take three times as many samples in the time consumed by the second, in which case it would achieve a {0} variance reduction. This concept can be encapsulated in the <em>efficiency</em> of an estimator {1}, which is defined as </p>
+      {0}: math: 3 times
+      {1}: math: upper F
+
+[basics-u49] <p> where {0} is its variance and {1} is the running time to compute its value. </p>
+      {0}: math: upper V [ upper F ]
+      {1}: math: upper T [ upper F ]
+
+[basics-u50] <p>Not all estimators of integrals have expected values that are equal to the value of the integral. Such estimators are said to be <em>biased</em>, where the difference </p>
+
+[basics-u51] <p> is the amount of bias. Biased estimators may still be desirable if they are able to get close to the correct result more quickly than unbiased estimators. Kalos and Whitlock (<a href="Further_Reading.html#cite:Kalos86">1986</a>, pp.&nbsp;36&ndash;37) gave the following example: consider the problem of computing an estimate of the mean value of a uniform distribution {0} over the interval from&nbsp;0 to&nbsp;1. One could use the estimator </p>
+      {0}: math: upper X Subscript i Baseline tilde p
+
+[basics-u52] <p> or one could use the biased estimator </p>
+
+[basics-u53] <p> The first estimator is unbiased but has variance with order {0}. The second estimator&rsquo;s expected value is </p>
+      {0}: math: upper O ( n Superscript negative 1 Baseline )
+
+[basics-u54] <p> so it is biased, although its variance is {0}, which is much better. This estimator has the useful property that its error goes to&nbsp;0 in the limit as the number of samples {1} goes to infinity; such estimators are <em>consistent</em>.{2} Most of the Monte Carlo estimators used in <tt>pbrt</tt> are unbiased, with the notable exception of the <tt>SPPMIntegrator</tt>, which implements a photon mapping algorithm. </p>
+      {0}: math: upper O ( n Superscript negative 2 Baseline )
+      {1}: math: n
+      {2}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S4@@
+
+[basics-u55] <p>Closely related to the variance is the <em>mean squared error</em> (MSE), which is defined as the expectation of the squared difference of an estimator and the true value, </p>
+
+[basics-u56] <p> For an unbiased estimator, MSE is equal to the variance; otherwise it is the sum of variance and the squared bias of the estimator. </p>
+
+[basics-u57] <p>It is possible to work out the variance and MSE of some simple estimators in closed form, but for most of the ones of interest in rendering, this is not possible. Yet it is still useful to be able to quantify these values. For this purpose, the <em>sample variance</em> can be computed using a set of independent random variables {0}. Equation (<a href="#eq:variance-initial">2.8</a>) points at one way to compute the sample variance for a set of {1} random variables {2}. If the <em>sample mean</em> is computed as their average, {3}, then the sample variance is </p>
+      {0}: math: upper X Subscript i
+      {1}: math: n
+      {2}: math: upper X Subscript i
+      {3}: math: upper X overbar equals ( 1 slash n ) sum upper X Subscript i
+
+[basics-u58] <p> The division by {0} rather than {1} is <em>Bessel&rsquo;s correction</em>, and ensures that the sample variance is an unbiased estimate of the variance. (See also Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:robust-variance-estimation">B.2.11</a>, where a numerically stable approach for computing the sample variance is introduced.) </p>
+      {0}: math: n minus 1
+      {1}: math: n
+
+[basics-u59] <p>The sample variance is itself an estimate of the variance, so it has variance itself. Consider, for example, a random variable that has a value of&nbsp;1 99.99% of the time, and a value of one million 0.01% of the time. If we took ten random samples of it that all had the value&nbsp;1, the sample variance would suggest that the random variable had zero variance even though its variance is actually much higher. </p>
+
+[basics-u60] <p>If an accurate estimate of the integral {0} can be computed (for example, using a large number of samples), then the mean squared error can be estimated by </p>
+      {0}: math: upper F overTilde ~= integral f ( x ) d x
+
+[basics-u61] <p> The <tt>imgtool</tt> utility program that is provided in <tt>pbrt</tt>&rsquo;s distribution can compute an image&rsquo;s MSE with respect to a reference image via its <tt>diff</tt> option. </p>

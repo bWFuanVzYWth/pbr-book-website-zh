@@ -1,0 +1,165 @@
+== Page: Monte_Carlo_Integration/Improving_Efficiency.html
+== Chunk c05: 36 units, ~1523 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[eff-u37] <p>Unfortunately, the obvious solution of taking some samples from each distribution and averaging the two estimators is not much better. Because variance is additive, once variance has crept into an estimator, we cannot eliminate it by adding it to another low-variance estimator. </p>
+
+[eff-u38] <p>Multiple importance sampling (MIS) addresses exactly this issue, with an easy-to-implement variance reduction technique. The basic idea is that, when estimating an integral, we should draw samples from multiple sampling distributions, chosen in the hope that at least one of them will match the shape of the integrand reasonably well, even if we do not know which one this will be. MIS then provides a method to weight the samples from each technique that can eliminate large variance spikes due to mismatches between the integrand&rsquo;s value and the sampling density. Specialized sampling routines that only account for unusual special cases are even encouraged, as they reduce variance when those cases occur, with relatively little cost in general. </p>
+
+[eff-u39] <p>With two sampling distributions {0} and {1} and a single sample taken from each one, {2} and {3}, the MIS Monte Carlo estimator is </p>
+      {0}: math: p Subscript a
+      {1}: math: p Subscript b
+      {2}: math: upper X tilde p Subscript a
+      {3}: math: upper Y tilde p Subscript b
+
+[eff-u40] <p> where {0} and {1} are weighting functions chosen such that the expected value of this estimator is the value of the integral of {2}. </p>
+      {0}: math: w Subscript a
+      {1}: math: w Subscript b
+      {2}: math: f ( x )
+
+[eff-u41] <p>More generally, given {0} sampling distributions {1} with {2} samples {3} taken from the {4}th distribution, the MIS Monte Carlo estimator is </p>
+      {0}: math: n
+      {1}: math: p Subscript i
+      {2}: math: n Subscript i
+      {3}: math: upper X Subscript i , j
+      {4}: math: i
+
+[eff-u42] <p> (The full set of conditions on the weighting functions for the estimator to be unbiased are that they sum to&nbsp;1 when {0}, {1} and that {2} if {3}.) </p>
+      {0}: math: f ( x ) not-equals 0
+      {1}: math: sum _ i equals 1 ^ n w Subscript i Baseline ( x ) equals 1 ,
+      {2}: math: w Subscript i Baseline ( x ) equals 0
+      {3}: math: p Subscript i Baseline ( x ) equals 0
+
+[eff-u43] <p>Setting {0} corresponds to the case of summing the various estimators, which we have already seen is an ineffective way to reduce variance. It would be better if the weighting functions were relatively large when the corresponding sampling technique was a good match to the integrand and relatively small when it was not, thus reducing the contribution of high-variance samples. </p>
+      {0}: math: w Subscript i Baseline ( upper X ) equals 1 slash n
+
+[eff-u44] <p>In practice, a good choice for the weighting functions is given by the <em>balance heuristic</em>, which attempts to fulfill this goal by taking into account all the different ways that a sample could have been generated, rather than just the particular one that was used to do so. The balance heuristic&rsquo;s weighting function for the {0}th sampling technique is </p>
+      {0}: math: i
+
+[eff-u45] <p>With the balance heuristic and our example of taking a single sample from each of two sampling techniques, the estimator of Equation&nbsp;(<a href="#eq:mis-single-simple-two">2.13</a>) works out to&nbsp;be </p>
+
+[eff-u46] <p> Each evaluation of {0} is divided by the sum of all PDFs for the corresponding sample rather than just the one that generated the sample. Thus, if {1} generates a sample with low probability at a point where the {2} has a higher probability, then dividing by {3} reduces the sample&rsquo;s contribution. Effectively, such samples are downweighted when sampled from {4}, recognizing that the sampling technique associated with {5} is more effective at the corresponding point in the integration domain. As long as just one of the sampling techniques has a reasonable probability of sampling a point where the function&rsquo;s value is large, the MIS weights can lead to a significant reduction in variance. </p>
+      {0}: math: f
+      {1}: math: p Subscript a
+      {2}: math: p Subscript b
+      {3}: math: p Subscript a Baseline ( upper X ) plus p Subscript b Baseline ( upper X )
+      {4}: math: p Subscript a
+      {5}: math: p Subscript b
+
+[eff-u47] <p><tt>BalanceHeuristic()</tt> computes Equation&nbsp;(<a href="#eq:balance-heuristic">2.14</a>) for the specific case of two distributions {0} and {1}. We will not need a more general multidistribution case in <tt>pbrt</tt>. </p>
+      {0}: math: p Subscript a
+      {1}: math: p Subscript b
+
+[eff-u48] <p>In practice, the <em>power heuristic</em> often reduces variance even further. For an exponent {0}, the power heuristic is </p>
+      {0}: math: beta
+
+[eff-u49] <p> Note that the power heuristic has a similar form to the balance heuristic, though it further reduces the contribution of relatively low probabilities. Our implementation has {0} hard-coded in its implementation; that parameter value usually works well in practice. </p>
+      {0}: math: beta equals 2
+
+[eff-u50] <p>Multiple importance sampling can be applied even without sampling from all the distributions. This approach is known as the <em>single sample model</em>. We will not include the derivation here, but it can be shown that given an integrand {0}, if a sampling technique {1} is chosen from a set of techniques with probability {2} and a sample {3} is drawn from {4}, then the <em>single sample estimator</em> </p>
+      {0}: math: f ( x )
+      {1}: math: p Subscript i
+      {2}: math: q Subscript i
+      {3}: math: upper X
+      {4}: math: p Subscript i
+
+[eff-u51] <p> gives an unbiased estimate of the integral. For the single sample model, the balance heuristic is provably optimal. </p>
+
+[eff-u52] <p>One shortcoming of multiple importance sampling is that if one of the sampling techniques is a very good match to the integrand, MIS can slightly increase variance. For rendering applications, MIS is almost always worthwhile for the variance reduction it provides in cases that can otherwise have high variance. </p>
+
+[eff-u53] <h4>MIS Compensation</h4>
+
+[eff-u54] <p>Multiple importance sampling is generally applied using probability distributions that are all individually valid for importance sampling the integrand, with nonzero probability of generating a sample anywhere that the integrand is nonzero. However, when MIS is being used, it is not a requirement that all PDFs are nonzero where the function&rsquo;s value is nonzero; only one of them must be. </p>
+
+[eff-u55] <p>This observation led to the development of a technique called <em>MIS compensation</em>, which can further reduce variance. It is motivated by the fact that if all the sampling distributions allocate some probability to sampling regions where the integrand&rsquo;s value is small, it is often the case that that region of the integrand ends up being oversampled, leaving the region where the integrand is high undersampled. </p>
+
+[eff-u56] <p>MIS compensation is based on the idea of sharpening one or more (but not all) the probability distributions&mdash;for example, by adjusting them to have zero probability in areas where they earlier had low probability. A new sampling distribution {0} can, for example, be defined&nbsp;by </p>
+      {0}: math: p prime
+
+[eff-u57] <p> for some fixed value {0}. </p>
+      {0}: math: delta
+
+[eff-u58] <p>This technique is especially easy to apply in the case of tabularized sampling distributions. In Section&nbsp;<a href="../Light_Sources/Infinite_Area_Lights.html#sec:infinite-area-lights">12.5</a>, it is used to good effect for sampling environment map light sources. </p>
+
+[eff-u59] <h3>2.2.4 Russian Roulette</h3>
+
+[eff-u60] <p>Russian roulette is a technique that can improve the efficiency of Monte Carlo estimates by skipping the evaluation of samples that would make a small contribution to the final result. In rendering, we often have estimators of the form </p>
+
+[eff-u61] <p> where the integrand consists of some factors {0} that are easily evaluated (e.g., those that relate to how the surface scatters light) and others that are more expensive to evaluate, such as a binary visibility factor {1} that requires tracing a ray. In these cases, most of the computational expense of evaluating the estimator lies in {2}. </p>
+      {0}: math: f ( upper X )
+      {1}: math: v ( upper X )
+      {2}: math: v
+
+[eff-u62] <p>If {0} is zero, it is obviously worth skipping the work of evaluating {1}, since its value will not affect the value of the estimator. However, if we also skipped evaluating estimators where {2} was small but nonzero, then we would introduce bias into the estimator and would systemically underestimate the value of the integrand. Russian roulette solves this problem, making it possible to also skip tracing rays when {3}&rsquo;s value is small but not necessarily&nbsp;0, while still computing the correct value on average. </p>
+      {0}: math: f ( upper X )
+      {1}: math: v ( upper X )
+      {2}: math: f ( upper X )
+      {3}: math: f ( upper X )
+
+[eff-u63] <p>To apply Russian roulette, we select some termination probability {0}. This value can be chosen in almost any manner; for example, it could be based on an estimate of the value of the integrand for the particular sample chosen, increasing as the integrand&rsquo;s value becomes smaller. With probability {1}, the estimator is not evaluated for the particular sample, and some constant value {2} is used in its place ({3} is often used). With probability {4}, the estimator is still evaluated but is weighted by the factor {5}, which effectively compensates for the samples that were skipped. </p>
+      {0}: math: q
+      {1}: math: q
+      {2}: math: c
+      {3}: math: c equals 0
+      {4}: math: 1 minus q
+      {5}: math: 1 slash ( 1 minus q )
+
+[eff-u64] <p>We have the new estimator </p>
+
+[eff-u65] <p> It is easy to see that its expected value is the same as the expected value of the original estimator: </p>
+
+[eff-u66] <p>Russian roulette never reduces variance. In fact, unless somehow {0}, it will always increase variance. However, it does improve Monte Carlo efficiency if the probabilities are chosen so that samples that are likely to make a small contribution to the final result are skipped. </p>
+      {0}: math: c equals upper F
+
+[eff-u67] <h3>2.2.5 Splitting</h3>
+
+[eff-u68] <p>While Russian roulette reduces the number of samples, splitting increases the number of samples in some dimensions of multidimensional integrals in order to improve efficiency. As an example, consider an integral of the general form </p>
+
+[eff-u69] <p> With the standard importance sampling estimator, we might draw {0} samples from independent distributions, {1} and {2}, and compute </p>
+      {0}: math: n
+      {1}: math: upper X Subscript i Baseline tilde p Subscript x
+      {2}: math: upper Y Subscript i Baseline tilde p Subscript y
+
+[eff-u70] <p>Splitting allows us to formalize the idea of taking more than one sample for the integral over {0} for each sample taken in {1}. With splitting, we might take {2} samples {3} for each sample {4}, giving the estimator </p>
+      {0}: math: upper B
+      {1}: math: upper A
+      {2}: math: m
+      {3}: math: upper Y Subscript i , j
+      {4}: math: upper X Subscript i
+
+[eff-u71] <p> If it is possible to partially evaluate {0} for each {1}, then we can compute a total of {2} samples more efficiently than we had taken {3} independent {4} values using Equation&nbsp;(<a href="#eq:splitting-std-estimator">2.18</a>). </p>
+      {0}: math: f ( upper X Subscript i Baseline , dot )
+      {1}: math: upper X Subscript i
+      {2}: math: n m
+      {3}: math: n m
+      {4}: math: upper X Subscript i
+
+[eff-u72] <p>For an example from rendering, an integral of the form of Equation&nbsp;(<a href="#eq:splitting-candidate-integral">2.17</a>) is evaluated to compute the color of pixels in an image: an integral is taken over the area of the pixel {0} where at each point in the pixel {1}, a ray is traced into the scene and the reflected radiance at the intersection point is computed using an integral over the hemisphere (denoted here by {2}) for which one or more rays are traced. With splitting, we can take multiple samples for each lighting integral, improving efficiency by amortizing the cost of tracing the initial ray from the camera over them. </p>
+      {0}: math: upper A
+      {1}: math: x
+      {2}: math: upper B

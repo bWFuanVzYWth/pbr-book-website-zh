@@ -1,0 +1,41 @@
+== Page: Monte_Carlo_Integration.html
+== Chunk c01: 5 units, ~395 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[ch2-u1] <h1>2 Monte Carlo Integration</h1>
+
+[ch2-u2] <p>Rendering is full of integration problems. In addition to the light transport equation (<a href="Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>), in the following chapters we will see that integral equations also describe a variety of additional quantities related to light, including the sensor response in a camera, the attenuation and scattering of light in participating media, and scattering from materials like skin. These integral equations generally do not have analytic solutions, so we must turn to numerical methods. Although standard numerical integration techniques like trapezoidal integration or Gaussian quadrature are effective at solving low-dimensional smooth integrals, their rate of convergence is poor for the higher dimensional and discontinuous integrals that are common in rendering. Monte Carlo integration techniques provide one solution to this problem. They use random sampling to evaluate integrals with a convergence rate that is independent of the dimensionality of the integrand. </p>
+
+[ch2-u3] <p>Monte Carlo integration{0} has the useful property that it only requires the ability to evaluate an integrand {1} at arbitrary points in the domain in order to estimate the value of its integral {2}. This property not only makes Monte Carlo easy to implement but also makes the technique applicable to a broad variety of integrands. It has a natural extension to multidimensional functions; in Chapter&nbsp;<a href="Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a>, we will see that the light transport algorithm implemented in the <a href="Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> can be shown to be estimating the value of an infinite-dimensional integral. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S2@@
+      {1}: math: f ( x )
+      {2}: math: integral f ( x ) d x
+
+[ch2-u4] <p>Judicious use of randomness has revolutionized the field of algorithm design. Randomized algorithms fall broadly into two classes: <em>Las Vegas</em> and <em>Monte Carlo</em>. Las Vegas algorithms are those that use randomness but always give the same result in the end (e.g., choosing a random array entry as the pivot element in Quicksort). Monte Carlo algorithms, on the other hand, give different results depending on the particular random numbers used along the way but give the right answer <em>on average</em>. So, by averaging the results of several runs of a Monte Carlo algorithm (on the same input), it is possible to find a result that is statistically very likely to be close to the true answer. </p>
+
+[ch2-u5] <p>The following sections discuss the basic principles of Monte Carlo integration, focusing on those that are widely used in <tt>pbrt</tt>. See also Appendix&nbsp;<a href="Sampling_Algorithms.html#chap:sampling-algorithms">A</a>, which has the implementations of additional Monte Carlo sampling functions that are more rarely used in the system. </p>

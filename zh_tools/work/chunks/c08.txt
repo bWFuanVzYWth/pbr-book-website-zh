@@ -1,0 +1,120 @@
+== Page: Monte_Carlo_Integration/Further_Reading.html
+== Chunk c08: 45 units, ~1441 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[reading-u1] <h2>Further Reading</h2>
+
+[reading-u2] <p>The Monte Carlo method was introduced soon after the development of the digital computer by Stanislaw Ulam and John von Neumann (<a href="#cite:Ulam1947">Ulam et al. 1947</a>), though it also seems to have been independently invented by Enrico Fermi (<a href="#cite:Metropolis1987">Metropolis 1987</a>). An early paper on Monte Carlo was written by Metropolis and Ulam (<a href="#cite:Metropolis1949">1949</a>). </p>
+
+[reading-u3] <p>Many books have been written on Monte Carlo integration. Hammersley and Handscomb (<a href="#cite:Hammersley64">1964</a>), Spanier and Gelbard (<a href="#cite:Spanier69">1969</a>), and Kalos and Whitlock (<a href="#cite:Kalos86">1986</a>) are classic references. More recent books on the topic include those by Sobol{0} (<a href="#cite:Sobol1994">1994</a>), Fishman (<a href="#cite:Fishman96">1996</a>), and Liu (<a href="#cite:Liu01">2001</a>). We have also found Owen&rsquo;s in-progress book (<a href="#cite:Owen2019">2019</a>) to be an invaluable resource. Motwani and Raghavan (<a href="#cite:Motwani:RandomizedAlgorithms">1995</a>) have written an excellent introduction to the broader topic of randomized algorithms. </p>
+      {0}: math: prime
+
+[reading-u4] <p>Most of the functions of interest in rendering are nonnegative; applying importance sampling to negative functions requires special care. A straightforward option is to define a sampling distribution that is proportional to the absolute value of the function. See also Owen and Zhou (<a href="#cite:Owen2000">2000</a>) for a more effective sampling approach for such functions. </p>
+
+[reading-u5] <p>Multiple importance sampling was developed by Veach and Guibas (<a href="#cite:Veach95">Veach and Guibas 1995</a>; <a href="#cite:VeachThesis">Veach 1997</a>). Normally, a predetermined number of samples are taken using each sampling technique; see Pajot et&nbsp;al. (<a href="#cite:Pajot2011">2011</a>) and Lu et&nbsp;al. (<a href="#cite:Lu2013">2013</a>) for approaches to adaptively distributing the samples over strategies in an effort to reduce variance by choosing those that are the best match to the integrand. Grittmann et&nbsp;al. (<a href="#cite:Grittmann2019">2019</a>) tracked the variance of each sampling technique and then dynamically adjusted the MIS weights accordingly. The MIS compensation approach was developed by Karl&iacute;k et&nbsp;al. (<a href="#cite:Karlik2019">2019</a>). </p>
+
+[reading-u6] <p>Sbert and collaborators (<a href="#cite:Sbert2016">2016</a>, <a href="#cite:Sbert2017">2017</a>, <a href="#cite:Sbert2018">2018</a>) have performed further variance analysis on MIS estimators and have developed improved methods based on allocating samples according to the variance and cost of each technique. Kondapaneni et&nbsp;al. (<a href="#cite:Kondapaneni2019">2019</a>) considered the generalization of MIS to include negative weights and derived optimal estimators in that setting. West et&nbsp;al. (<a href="#cite:West2020">2020</a>) considered the case where a continuum of sampling techniques are available and derived an optimal MIS estimator for that case, and Grittmann et al. (<a href="#cite:Grittmann2021">2021</a>) have developed improved MIS estimators when correlation is present among samples (as is the case, for example, with bidirectional light transport algorithms). </p>
+
+[reading-u7] <p>Heitz (<a href="#cite:Heitz2020">2020</a>) described an inversion-based sampling method that can be applied when CDF inversion of a 1D function is not possible. It is based on sampling from a second function that approximates the first and then using a second random variable to adjust the sample to match the original function&rsquo;s distribution. An interesting alternative to manually deriving sampling techniques was described by Anderson et&nbsp;al. (<a href="#cite:Anderson2017">2017</a>), who developed a domain-specific language for sampling where probabilities are automatically computed, given the implementation of a sampling algorithm. They showed the effectiveness of their approach with succinct implementations of a number of tricky sampling techniques. </p>
+
+[reading-u8] <p>The numerically stable sampling technique used in <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear"><tt>SampleLinear()</tt></a> is an application of Muller&rsquo;s method (<a href="#cite:Muller56">1956</a>) due to Heitz (<a href="#cite:Heitz2020">2020</a>). </p>
+
+[reading-u9] <p>In applications of Monte Carlo in graphics, the integrand is often a product of factors, where no sampling distribution is available that fits the full product. While multiple importance sampling can give reasonable results in this case, at least minimizing variance from ineffective sampling techniques, sampling the full product is still preferable. Talbot et&nbsp;al. (<a href="#cite:Talbot2005">2005</a>) applied <em>importance resampling</em> to this problem, taking multiple samples from some distribution and then choosing among them with probability proportional to the full integrand. More recently, Hart et&nbsp;al. (<a href="#cite:Hart2020">2020</a>) presented a simple technique based on warping uniform samples that can be used to approximate product sampling. For more information on this topic, see also the &ldquo;Further Reading&rdquo; sections of Chapters&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> and&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>, which discuss product sampling approaches in the context of specific light transport algorithms. </p>
+
+[reading-u10] <p>Debugging Monte Carlo algorithms can be challenging, since it is their behavior in expectation that determines their correctness: it may be difficult to tell if the program execution for a particular sample is correct. Statistical tests can be an effective approach for checking their correctness. See the papers by Subr and Arvo (<a href="#cite:Subr2007a">2007a</a>) and by Jung et&nbsp;al. (<a href="#cite:Jung2020">2020</a>) for applicable techniques. </p>
+
+[reading-u11] <p>See also the &ldquo;Further Reading&rdquo; section in Appendix&nbsp;<a href="../Sampling_Algorithms.html#chap:sampling-algorithms">A</a>, which has information about the sampling algorithms implemented there as well as related approaches. </p>
+
+[reading-u12] <h3>References</h3>
+
+[reading-u13] <li class="bibitem" id="cite:Anderson2017">Anderson, L., T.-M.&nbsp;Li, J.&nbsp;Lehtinen, and F.&nbsp;Durand. 2017. Aether: An embedded domain specific sampling language for Monte Carlo rendering. <em>ACM Transactions on Graphics (Proceedings of SIGGRAPH 2017)</em>&nbsp;<em>36</em>&thinsp;(4), 99:1&ndash;16. </li>
+
+[reading-u14] <li class="bibitem" id="cite:Fishman96">Fishman, G.&nbsp;S. 1996. <em>Monte Carlo: Concepts, Algorithms, and Applications</em>. New York: Springer-Verlag. </li>
+
+[reading-u15] <li class="bibitem" id="cite:Grittmann2021">Grittmann, P., I.&nbsp;Georgiev, and P.&nbsp;Slusallek. 2021. Correlation-aware multiple importance sampling for bidirectional rendering algorithms. <em>Computer Graphics Forum (Proceedings of Eurographics)</em>&nbsp;<em>40</em>&thinsp;(2), 231&ndash;38. </li>
+
+[reading-u16] <li class="bibitem" id="cite:Grittmann2019">Grittmann, P., I.&nbsp;Georgiev, P.&nbsp;Slusallek, and J.&nbsp;K<span>&#345;</span>iv&aacute;nek. 2019. Variance-aware multiple importance sampling. <em>ACM Transactions on Graphics (Proceedings of SIGGRAPH Asia 2019)</em>&nbsp;<em>38</em>&thinsp;(6), 152:1&ndash;9. </li>
+
+[reading-u17] <li class="bibitem" id="cite:Hammersley64">Hammersley, J., and D.&nbsp;Handscomb. 1964. <em>Monte Carlo Methods</em>. New York: John Wiley. </li>
+
+[reading-u18] <li class="bibitem" id="cite:Hart2020">Hart, D., M.&nbsp;Pharr, T.&nbsp;M&uuml;ller, W.&nbsp;Lopes, M.&nbsp;McGuire, and P.&nbsp;Shirley. 2020. Practical product sampling by fitting and composing warps. <em>Computer Graphics Forum</em>&nbsp;<em>39</em>&thinsp;(4), 149&ndash;58. </li>
+
+[reading-u19] <li class="bibitem" id="cite:Heitz2020">Heitz, E. 2020. Can&rsquo;t invert the CDF? The triangle-cut parameterization of the region under the curve. <em>Computer Graphics Forum</em>&nbsp;<em>39</em>&thinsp;(4), 121&ndash;32. </li>
+
+[reading-u20] <li class="bibitem" id="cite:Jung2020">Jung, A., J.&nbsp;Hanika, and C.&nbsp;Dachsbacher. 2020. Detecting bias in Monte Carlo renderers using Welch&rsquo;s t-test. <em>Journal of Computer Graphics Techniques (JCGT)</em>&nbsp;<em>9</em>&thinsp;(2), 1&ndash;25. </li>
+
+[reading-u21] <li class="bibitem" id="cite:Kalos86">Kalos, M.&nbsp;H., and P.&nbsp;A. Whitlock. 1986. <em>Monte Carlo Methods: Volume I: Basics</em>. New York: Wiley. </li>
+
+[reading-u22] <li class="bibitem" id="cite:Karlik2019">Karl&iacute;k, O., M.&nbsp;<span>&#352;</span>ik, P.&nbsp;V&eacute;voda, T.&nbsp;Sk<span>&#345;</span>ivan, and J.&nbsp;K<span>&#345;</span>iv&aacute;nek. 2019. MIS compensation: Optimizing sampling techniques in multiple importance sampling. <em>ACM Transactions on Graphics (Proceedings of SIGGRAPH Asia)</em>&nbsp;<em>38</em>&thinsp;(6), 151:1&ndash;12. </li>
+
+[reading-u23] <li class="bibitem" id="cite:Kondapaneni2019">Kondapaneni, I., P.&nbsp;V&eacute;voda, P.&nbsp;Grittmann, T.&nbsp;Sk<span>&#345;</span>ivan, P.&nbsp;Slusallek, and J.&nbsp;K<span>&#345;</span>iv&aacute;nek. 2019. Optimal multiple importance sampling. <em>ACM Transactions on Graphics (Proceedings of SIGGRAPH)</em>&nbsp;<em>37</em>&thinsp;(4), 37:1&ndash;14. </li>
+
+[reading-u24] <li class="bibitem" id="cite:Liu01">Liu, J.&nbsp;S. 2001. <em>Monte Carlo Strategies in Scientific Computing</em>. New York: Springer-Verlag. </li>
+
+[reading-u25] <li class="bibitem" id="cite:Lu2013">Lu, H., R.&nbsp;Pacanowski, and X.&nbsp;Granier. 2013. Second-order approximation for variance reduction in multiple importance sampling. <em>Computer Graphics Forum</em>&nbsp;<em>32</em>&thinsp;(7), 131&ndash;36. </li>
+
+[reading-u26] <li class="bibitem" id="cite:Metropolis1987">Metropolis, N. 1987. The beginning of the Monte Carlo method. <em>Los Alamos Science Special Issue</em>&nbsp;<em>15</em>, 125&ndash;30. </li>
+
+[reading-u27] <li class="bibitem" id="cite:Metropolis1949">Metropolis, N., and S.&nbsp;Ulam. 1949. The Monte Carlo method. <em>Journal of the American Statistical Association</em>&nbsp;<em>44</em>&thinsp;(247), 335&ndash;41. </li>
+
+[reading-u28] <li class="bibitem" id="cite:Motwani:RandomizedAlgorithms">Motwani, R., and P.&nbsp;Raghavan. 1995. <em>Randomized Algorithms</em>. Cambridge, U.K.: Cambridge University Press. </li>
+
+[reading-u29] <li class="bibitem" id="cite:Muller56">Muller, D.&nbsp;E. 1956. A method for solving algebraic equations using an automatic computer. <em>Mathematical Tables and Other Aids to Computation</em>&nbsp;<em>10</em>&thinsp;(56), 208&ndash;15. </li>
+
+[reading-u30] <li class="bibitem" id="cite:owen98latin">Owen, A.&nbsp;B. 1998. Latin supercube sampling for very high-dimensional simulations. <em>Modeling and Computer Simulation</em>&nbsp;<em>8</em>&thinsp;(1), 71&ndash;102. </li>
+
+[reading-u31] <li class="bibitem" id="cite:Owen2019">Owen, A.&nbsp;B. 2019. Monte Carlo theory, methods and examples. <a href="https://statweb.stanford.edu/&nbsp;owen/mc/">https://statweb.stanford.edu/&nbsp;owen/mc/</a>. </li>
+
+[reading-u32] <li class="bibitem" id="cite:Owen2000">Owen, A., and Y.&nbsp;Zhou. 2000. Safe and effective importance sampling. <em>Journal of the American Statistical Association</em>&nbsp;<em>95</em>&thinsp;(449), 135&ndash;43. </li>
+
+[reading-u33] <li class="bibitem" id="cite:Pajot2011">Pajot, A., L.&nbsp;Barthe, M.&nbsp;Paulin, and P.&nbsp;Poulin. 2011. Representativity for robust and adaptive multiple importance sampling. <em>IEEE Transactions on Visualization and Computer Graphics</em>&nbsp;<em>17</em>&thinsp;(8), 1108&ndash;21. </li>
+
+[reading-u34] <li class="bibitem" id="cite:Ross:ProbabilityModels">Ross, S.&nbsp;M. 2002. <em>Introduction to Probability Models</em> (8th ed.). San Diego: Academic Press. </li>
+
+[reading-u35] <li class="bibitem" id="cite:Sbert2017">Sbert, M., and V.&nbsp;Havran. 2017. Adaptive multiple importance sampling for general functions. <em>The Visual Computer</em>&nbsp;<em>33</em>, 845&ndash;55. </li>
+
+[reading-u36] <li class="bibitem" id="cite:Sbert2016">Sbert, M., V.&nbsp;Havran, and L.&nbsp;Szirmay-Kalos. 2016. Variance analysis of multi-sample and one-sample multiple importance sampling. <em>Computer Graphics Forum</em>&nbsp;<em>35</em>&thinsp;(7), 451&ndash;60. </li>
+
+[reading-u37] <li class="bibitem" id="cite:Sbert2018">Sbert, M., V.&nbsp;Havran, and L.&nbsp;Szirmay-Kalos. 2018. Multiple importance sampling revisited: Breaking the bounds. <em>EURASIP Journal on Advances in Signal Processing</em>&nbsp;<em>15</em>, 1&ndash;15. </li>
+
+[reading-u38] <li class="bibitem" id="cite:Sobol1994">Sobol{0}, I.&nbsp;M. 1994. <em>A Primer for the Monte Carlo Method</em>. Boca Raton: CRC Press. </li>
+      {0}: math: prime
+
+[reading-u39] <li class="bibitem" id="cite:Spanier69">Spanier, J., and E.&nbsp;M. Gelbard. 1969. <em>Monte Carlo Principles and Neutron Transport Problems</em>. Reading, Massachusetts: Addison-Wesley. </li>
+
+[reading-u40] <li class="bibitem" id="cite:Subr2007a">Subr, K., and J.&nbsp;Arvo. 2007a. Statistical hypothesis testing for assessing Monte Carlo estimators: Applications to image synthesis. In <em>Pacific Graphics &rsquo;97</em>, 106&ndash;15. </li>
+
+[reading-u41] <li class="bibitem" id="cite:Talbot2005">Talbot, J., D.&nbsp;Cline, and P.&nbsp;Egbert. 2005. Importance resampling for global illumination. <em>Rendering Techniques 2005: 16th Eurographics Workshop on Rendering</em>, 139&ndash;46. </li>
+
+[reading-u42] <li class="bibitem" id="cite:Ulam1947">Ulam, S., R.&nbsp;D.&nbsp;Richtmyer, and J.&nbsp;von Neumann. 1947. Statistical methods in neutron diffusion. <em></em> Los Alamos Scientific Laboratory Report LAMS-551. </li>
+
+[reading-u43] <li class="bibitem" id="cite:VeachThesis">Veach, E. 1997. Robust Monte Carlo methods for light transport simulation. Ph.D. thesis, Stanford University. </li>
+
+[reading-u44] <li class="bibitem" id="cite:Veach95">Veach, E., and L.&nbsp;J. Guibas. 1995. Optimally combining sampling techniques for Monte Carlo rendering. In <em>Computer Graphics (SIGGRAPH &rsquo;95 Proceedings)</em>, 419&ndash;28. </li>
+
+[reading-u45] <li class="bibitem" id="cite:West2020">West, W., I.&nbsp;Georgiev, A.&nbsp;Gruson, and T.&nbsp;Hachisuka. 2020. Continuous multiple importance sampling. <em>ACM Transactions on Graphics (Proceedings of SIGGRAPH)</em>&nbsp;<em>39</em>&thinsp;(4), 136:1&ndash;12. </li>

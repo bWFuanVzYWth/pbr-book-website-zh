@@ -1,0 +1,137 @@
+== Page: Monte_Carlo_Integration/Monte_Carlo_Basics.html
+== Chunk c02: 30 units, ~1093 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[basics-u1] <h2>2.1 Monte Carlo: Basics</h2>
+
+[basics-u2] <p>Because Monte Carlo integration is based on randomization, we will start this chapter with a brief review of ideas from probability and statistics that provide the foundations of the approach. Doing so will allow us to introduce the basic Monte Carlo algorithm as well as mathematical tools for evaluating its error. </p>
+
+[basics-u3] <h3>2.1.1 Background and Probability Review</h3>
+
+[basics-u4] <p>We will start by defining some terms and reviewing basic ideas from probability. We assume that the reader is already familiar with basic probability concepts; readers needing a more complete introduction to this topic should consult a textbook such as Sheldon Ross&rsquo;s <em>Introduction to Probability Models</em> (<a href="Further_Reading.html#cite:Ross:ProbabilityModels">2002</a>). </p>
+
+[basics-u5] <p>A <em>random variable</em> {0} is a value chosen by some random process. We will generally use capital letters to denote random variables, with exceptions made for a few Greek symbols that represent special random variables. Random variables are always drawn from some domain, which can be either discrete (e.g., a fixed, finite set of possibilities) or continuous (e.g., the real numbers {1}). Applying a function&nbsp;{2} to a random variable&nbsp;{3} results in a new random variable {4}. </p>
+      {0}: math: upper X
+      {1}: math: bold upper R Superscript
+      {2}: math: f
+      {3}: math: upper X
+      {4}: math: upper Y equals f ( upper X )
+
+[basics-u6] <p>For example, the result of a roll of a die is a discrete random variable sampled from the set of events {0}. Each event has a probability {1}, and the sum of probabilities {2} is necessarily one. A random variable like this one that has the same probability for all potential values of it is said to be <em>uniform</em>. A function {3} that gives a discrete random variable&rsquo;s probability is termed a <em>probability mass function</em> (PMF), and so we could equivalently write {4} in this case. </p>
+      {0}: math: upper X Subscript i Baseline in StartSet 1 , 2 , 3 , 4 , 5 , 6 EndSet
+      {1}: math: p Subscript i Baseline equals one-sixth
+      {2}: math: sum p Subscript i
+      {3}: math: p ( upper X )
+      {4}: math: p ( upper X ) equals one-sixth
+
+[basics-u7] <p>Two random variables are <em>independent</em> if the probability of one does not affect the probability of the other. In this case, the <em>joint probability</em> {0} of two random variables is given by the product of their probabilities: </p>
+      {0}: math: p ( upper X , upper Y )
+
+[basics-u8] <p> For example, two random variables representing random samples of the six sides of a die are independent. </p>
+
+[basics-u9] <p>For <em>dependent</em> random variables, one&rsquo;s probability affects the other&rsquo;s. Consider a bag filled with some number of black balls and some number of white balls. If we randomly choose two balls from the bag, the probability of the second ball being white is affected by the color of the first ball since its choice changes the number of balls of one type left in the bag. We will say that the second ball&rsquo;s probability is <em>conditioned</em> on the choice of the first one. In this case, the joint probability for choosing two balls {0} and {1} is given by </p>
+      {0}: math: upper X
+      {1}: math: upper Y
+
+[basics-u10] <p> where {0} is the <em>conditional probability</em> of {1} given a value of {2}. </p>
+      {0}: math: p ( upper Y vertical-bar upper X )
+      {1}: math: upper Y
+      {2}: math: upper X
+
+[basics-u11] <p>In the following, it will often be the case that a random variable&rsquo;s probability is conditioned on many values; for example, when choosing a light source from which to sample illumination, the <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> in Section&nbsp;<a href="../Light_Sources/Light_Sampling.html#sec:bvh-light-sampling">12.6.3</a> considers the 3D position of the receiving point and its surface normal, and so the choice of light is conditioned on them. However, we will often omit the variables that a random variable is conditioned on in cases where there are many of them and where enumerating them would obscure notation. </p>
+
+[basics-u12] <p>A particularly important random variable is the <em>canonical uniform random variable</em>, which we will write as&nbsp;{0}. This variable takes on all values in its domain {1} independently and with uniform probability. This particular variable is important for two reasons. First, it is easy to generate a variable with this distribution in software&mdash;most runtime libraries have a pseudo-random number generator that does just that.{2} Second, we can take the canonical uniform random variable {3} and map it to a discrete random variable, choosing {4} if </p>
+      {0}: math: xi Subscript
+      {1}: math: [ 0 , 1 )
+      {2}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S2@@
+      {3}: math: xi Subscript
+      {4}: math: upper X Subscript i
+
+[basics-u13] <p> For lighting applications, we might want to define the probability of sampling illumination from each light in the scene based on its power {0} relative to the total power from all sources: </p>
+      {0}: math:  upper Phi Subscript i
+
+[basics-u14] <p> Notice that these {0} values also sum to&nbsp;1. Given such per-light probabilities, {1} could be used to select a light source from which to sample illumination. </p>
+      {0}: math: p Subscript i
+      {1}: math: xi Subscript
+
+[basics-u15] <p>The <em>cumulative distribution function</em> (CDF) {0} of a random variable is the probability that a value from the variable&rsquo;s distribution is less than or equal to some value {1}: </p>
+      {0}: math: upper P ( x )
+      {1}: math: x
+
+[basics-u16] <p> For the die example, {0}, since two of the six possibilities are less than or equal to&nbsp;2. </p>
+      {0}: math: upper P ( 2 ) equals one-third
+
+[basics-u17] <p><em>Continuous random variables</em> take on values over ranges of continuous domains (e.g., the real numbers, directions on the unit sphere, or the surfaces of shapes in the scene). Beyond {0}, another example of a continuous random variable is the random variable that ranges over the real numbers between&nbsp;0 and&nbsp;2, where the probability of its taking on any particular value {1} is proportional to the value {2}: it is twice as likely for this random variable to take on a value around&nbsp;0 as it is to take one around&nbsp;1, and so forth. </p>
+      {0}: math: xi Subscript
+      {1}: math: x
+      {2}: math: 2 minus x
+
+[basics-u18] <p>The <em>probability density function</em> (PDF) formalizes this idea: it describes the relative probability of a random variable taking on a particular value and is the continuous analog of the PMF. The PDF {0} is the derivative of the random variable&rsquo;s CDF, </p>
+      {0}: math: p ( x )
+
+[basics-u19] <p> For uniform random variables, {0} is a constant; this is a direct consequence of uniformity. For {1} we have </p>
+      {0}: math: p ( x )
+      {1}: math: xi Subscript
+
+[basics-u20] <p> PDFs are necessarily nonnegative and always integrate to&nbsp;1 over their domains. Note that their value at a point {0} is <em>not</em> necessarily less than&nbsp;1, however. </p>
+      {0}: math: x
+
+[basics-u21] <p>Given an interval {0} in the domain, integrating the PDF gives the probability that a random variable lies inside the interval: </p>
+      {0}: math: [ a , b ]
+
+[basics-u22] <p> This follows directly from the first fundamental theorem of calculus and the definition of the&nbsp;PDF. </p>
+
+[basics-u23] <h3>2.1.2 Expected Values</h3>
+
+[basics-u24] <p>The <em>expected value</em> {0} of a function {1} is defined as the average value of the function over some distribution of values {2} over its domain {3}. It is defined as </p>
+      {0}: math: upper E Subscript p Baseline [ f ( x ) ]
+      {1}: math: f
+      {2}: math: p ( x )
+      {3}: math: upper D
+
+[basics-u25] <p> As an example, consider finding the expected value of the cosine function between {0} and {1}, where {2} is uniform. Because the PDF {3} must integrate to&nbsp;1 over the domain, {4},&nbsp;so{5} </p>
+      {0}: math: 0
+      {1}: math: pi
+      {2}: math: p
+      {3}: math: p ( x )
+      {4}: math: p ( x ) equals 1 slash pi
+      {5}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S3@@
+
+[basics-u26] <p> which is precisely the expected result. (Consider the graph of {0} over {1} to see why this is so.) </p>
+      {0}: math: cosine x
+      {1}: math: [ 0 , pi ]
+
+[basics-u27] <p>The expected value has a few useful properties that follow from its definition: </p>
+
+[basics-u28] <p> We will repeatedly use these properties in derivations in the following sections. </p>
+
+[basics-u29] <h3>2.1.3 The Monte Carlo Estimator</h3>
+
+[basics-u30] <p>We can now define the Monte Carlo estimator, which approximates the value of an arbitrary integral. Suppose that we want to evaluate a 1D integral {0}. Given a supply of independent uniform random variables {1}, the Monte Carlo estimator says that the expected value of the estimator </p>
+      {0}: math: integral Subscript a Superscript b Baseline f ( x ) d x
+      {1}: math: upper X Subscript i Baseline in [ a , b ]

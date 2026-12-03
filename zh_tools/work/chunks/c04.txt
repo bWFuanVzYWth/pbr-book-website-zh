@@ -1,0 +1,176 @@
+== Page: Monte_Carlo_Integration/Improving_Efficiency.html
+== Chunk c04: 36 units, ~1656 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[eff-u1] <h2>2.2 Improving Efficiency</h2>
+
+[eff-u2] <p>Given an unbiased Monte Carlo estimator, we are in the fortunate position of having a reliable relationship between the number of samples taken and variance (and thus, error). If we have an unacceptably noisy rendered image, increasing the number of samples will reduce error in a predictable way, and&mdash;given enough computation&mdash;an image of sufficient quality can be generated. </p>
+
+[eff-u3] <p>However, computation takes time, and often there is not enough of it. The deadline for a movie may be at hand, or the sixtieth-of-a-second time slice in a real-time renderer may be coming to an end. Given the consequentially limited number of samples, the only option for variance reduction is to find ways to make more of the samples that can be taken. Fortunately, a variety of techniques have been developed to improve the basic Monte Carlo estimator by making the most of the samples that are taken; here we will discuss the most important ones that are used in <tt>pbrt</tt>. </p>
+
+[eff-u4] <h3>2.2.1 Stratified Sampling</h3>
+
+[eff-u5] <p>A classic and effective family of techniques for variance reduction is based on the careful placement of samples in order to better capture the features of the integrand (or, more accurately, to be less likely to miss important features). These techniques are used extensively in <tt>pbrt</tt>. Stratified sampling decomposes the integration domain into regions and places samples in each one; here we will analyze that approach in terms of its variance reduction properties. Later, in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:fourier-analysis-variance">8.2.1</a>, we will return with machinery based on Fourier analysis that provides further insights about it. </p>
+
+[eff-u6] <p>Stratified sampling subdivides the integration domain {0} into {1} nonoverlapping regions {2}. Each region is called a <em>stratum</em>, and they must completely cover the original domain: </p>
+      {0}: math:  upper Lamda
+      {1}: math: n
+      {2}: math:  upper Lamda 1 , upper Lamda 2 , ellipsis , upper Lamda Subscript n Baseline
+
+[eff-u7] <p>To draw samples from {0}, we will draw {1} samples from each {2}, according to densities {3} inside each stratum. A simple example is supersampling a pixel. With stratified sampling, the area around a pixel is divided into a {4} grid, and a sample is drawn uniformly within each grid cell. This is better than taking {5} random samples, since the sample locations are less likely to clump together. Here we will show why this technique reduces variance. </p>
+      {0}: math:  upper Lamda
+      {1}: math: n Subscript i
+      {2}: math:  upper Lamda Subscript i
+      {3}: math: p Subscript i
+      {4}: math: k times k
+      {5}: math: k squared
+
+[eff-u8] <p>Within a single stratum {0}, the Monte Carlo estimate is </p>
+      {0}: math:  upper Lamda Subscript i
+
+[eff-u9] <p> where {0} is the {1}th sample drawn from density {2}. The overall estimate is {3}, where {4} is the fractional volume of stratum {5} ({6}). </p>
+      {0}: math: upper X Subscript i , j
+      {1}: math: j
+      {2}: math: p Subscript i
+      {3}: math: upper F equals sum _ i v Subscript i Baseline upper F Subscript i
+      {4}: math: v Subscript i
+      {5}: math: i
+      {6}: math: v Subscript i Baseline in ( 0 , 1 ]
+
+[eff-u10] <p>The true value of the integrand in stratum {0} is </p>
+      {0}: math: i
+
+[eff-u11] <p> and the variance in this stratum is </p>
+
+[eff-u12] <p> Thus, with {0} samples in the stratum, the variance of the per-stratum estimator is {1}. This shows that the variance of the overall estimator is </p>
+      {0}: math: n Subscript i
+      {1}: math: sigma Subscript i Superscript 2 Baseline slash n Subscript i
+
+[eff-u13] <p>If we make the reasonable assumption that the number of samples {0} is proportional to the volume {1}, then we have {2}, and the variance of the overall estimator&nbsp;is </p>
+      {0}: math: n Subscript i
+      {1}: math: v Subscript i
+      {2}: math: n Subscript i Baseline equals v Subscript i Baseline n
+
+[eff-u14] <p>To compare this result to the variance without stratification, we note that choosing an unstratified sample is equivalent to choosing a random stratum {0} according to the discrete probability distribution defined by the volumes {1} and then choosing a random sample {2} in {3}. In this sense, {4} is chosen <em>conditionally</em> on {5},&nbsp;so it can be shown using conditional probability that </p>
+      {0}: math: upper I
+      {1}: math: v Subscript i
+      {2}: math: upper X
+      {3}: math:  upper Lamda Subscript upper I
+      {4}: math: upper X
+      {5}: math: upper I
+
+[eff-u15] <p> where {0} is the mean of {1} over the whole domain {2}.{3} </p>
+      {0}: math: upper Q
+      {1}: math: f
+      {2}: math:  upper Lamda
+      {3}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S2@@
+
+[eff-u16] <p>There are two things to notice about Equation&nbsp;(<a href="#eq:strat-variance">2.12</a>). First, we know that the right-hand sum must be nonnegative, since variance is always nonnegative. Second, it demonstrates that stratified sampling can never increase variance. Stratification always reduces variance unless the right-hand sum is exactly&nbsp;0. It can only be&nbsp;0 when the function&nbsp;{0} has the same mean over each stratum&nbsp;{1}. For stratified sampling to work best, we would like to maximize the right-hand sum, so it is best to make the strata have means that are as unequal as possible. This explains why <em>compact</em> strata are desirable if one does not know anything about the function {2}. If the strata are wide, they will contain more variation and will have&nbsp;{3} closer to the true mean&nbsp;{4}. </p>
+      {0}: math: f
+      {1}: math:  upper Lamda Subscript i
+      {2}: math: f
+      {3}: math: mu Subscript i
+      {4}: math: upper Q
+
+[eff-u17] <p>Figure&nbsp;<a href="#fig:mc-strat-images">2.1</a> shows the effect of using stratified sampling versus an independent random distribution for sampling when rendering an image that includes glossy reflection. There is a reasonable reduction in variance at essentially no cost in running time. </p>
+
+[eff-u18] <figcaption class="caption">Figure 2.1: <span class="legend"> Variance is higher and the image noisier (a)&nbsp;when independent random sampling is used than (b)&nbsp;when a stratified distribution of sample directions is used instead. <em>(Bunny model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[eff-u19] <p>The main downside of stratified sampling is that it suffers from the same &ldquo;curse of dimensionality&rdquo; as standard numerical quadrature. Full stratification in&nbsp;{0} dimensions with&nbsp;{1} strata per dimension requires&nbsp;{2} samples, which quickly becomes prohibitive. Fortunately, it is often possible to stratify some of the dimensions independently and then randomly associate samples from different dimensions; this approach will be used in Section&nbsp;<a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#sec:stratified-sampling">8.5</a>. Choosing which dimensions are stratified should be done in a way that stratifies dimensions that tend to be most highly correlated in their effect on the value of the integrand (<a href="Further_Reading.html#cite:owen98latin">Owen 1998</a>). </p>
+      {0}: math: upper D
+      {1}: math: upper S
+      {2}: math: upper S Superscript upper D
+
+[eff-u20] <h3>2.2.2 Importance Sampling</h3>
+
+[eff-u21] <p>Importance sampling is a powerful variance reduction technique that exploits the fact that the Monte Carlo estimator </p>
+
+[eff-u22] <p> converges more quickly if the samples are taken from a distribution {0} that is similar to the function {1} in the integrand. In this case, samples are more likely to be taken when the magnitude of the integrand is relatively large. Importance sampling is one of the most frequently used variance reduction techniques in rendering, since it is easy to apply and is very effective when good sampling distributions are used. </p>
+      {0}: math: p ( x )
+      {1}: math: f ( x )
+
+[eff-u23] <p> To see why such sampling distributions reduce error, first consider the effect of using a distribution {0}, or {1}.{2} It is trivial to show that normalization of the PDF requires that </p>
+      {0}: math: p ( x ) proportional-to f ( x )
+      {1}: math: p ( x ) equals c f ( x )
+      {2}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S7@@
+
+[eff-u24] <p> Finding such a PDF requires that we know the value of the integral, which is what we were trying to estimate in the first place. Nonetheless, if we <em>could</em> sample from this distribution, each term of the sum in the estimator would have the value </p>
+
+[eff-u25] <p> The variance of the estimator is zero! Of course, this is ludicrous since we would not bother using Monte Carlo if we could integrate {0} directly. However, if a density {1} can be found that is similar in shape to {2}, variance is reduced. </p>
+      {0}: math: f
+      {1}: math: p ( x )
+      {2}: math: f ( x )
+
+[eff-u26] <p>As a more realistic example, consider the Gaussian function {0}, which is plotted in Figure&nbsp;<a href="#fig:gaussian-pdf-and-samples">2.2</a>(a) over {1}. Its value is close to zero over most of the domain. Samples {2} with {3} or {4} are of little help in estimating the value of the integral since they give no information about the magnitude of the bump in the function&rsquo;s value around {5}. With uniform sampling and the basic Monte Carlo estimator, variance is approximately {6}. </p>
+      {0}: math: f ( x ) equals e Superscript minus 1000 ( x minus 1 slash 2 ) squared
+      {1}: math: [ 0 , 1 ]
+      {2}: math: upper X
+      {3}: math: upper X less-than 0.2
+      {4}: math: upper X greater-than 0.3
+      {5}: math: 1 slash 4
+      {6}: math: 0.0365
+
+[eff-u27] <p>If samples are instead drawn from the piecewise-constant distribution </p>
+
+[eff-u28] <p> which is plotted in Figure&nbsp;<a href="#fig:gaussian-pdf-and-samples">2.2</a>(b), and the estimator from Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:MC-estimator">2.7</a>) is used instead, then variance is reduced by a factor of approximately {0}. A representative set of 6&nbsp;points from this distribution is shown in Figure&nbsp;<a href="#fig:gaussian-pdf-and-samples">2.2</a>(c); we can see that most of the evaluations of {1} are in the interesting region where it is not nearly zero. </p>
+      {0}: math: 6.7 times
+      {1}: math: f ( x )
+
+[eff-u29] <figcaption class="caption">Figure 2.2: <span class="legend"> (a)&nbsp;A narrow Gaussian function that is close to zero over most of the range {0}. The basic Monte Carlo estimator of Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:mc-uniform-estimator">2.6</a>)&nbsp;has relatively high variance if it is used to integrate this function, since most samples have values that are close to zero. (b)&nbsp;A PDF that roughly approximates the function&rsquo;s distribution. If this PDF is used to generate samples, variance is reduced substantially. (c)&nbsp;A representative distribution of samples generated according to (b).</span> </figcaption>
+      {0}: math: [ 0 , 1 ]
+
+[eff-u30] <p>Importance sampling can increase variance if a poorly chosen distribution is used, however. Consider instead using the distribution </p>
+
+[eff-u31] <p> for estimating the integral of the Gaussian function. This PDF increases the probability of sampling the function where its value is close to zero and decreases the probability of sampling it where its magnitude is larger. </p>
+
+[eff-u32] <p>Not only does this PDF generate fewer samples where the integrand is large, but when it does, the magnitude of {0} in the Monte Carlo estimator will be especially high since {1} in that region. The result is approximately {2} higher variance than uniform sampling, and nearly {3} higher variance than the better PDF above. In the context of Monte Carlo integration for rendering where evaluating the integrand generally involves the expense of tracing a ray, it is desirable to minimize the number of samples taken; using an inferior sampling distribution and making up for it by evaluating more samples is an unappealing option. </p>
+      {0}: math: f ( x ) slash p ( x )
+      {1}: math: p ( x ) equals 0.4
+      {2}: math: 5.4 times
+      {3}: math: 36 times
+
+[eff-u33] <h3>2.2.3 Multiple Importance Sampling</h3>
+
+[eff-u34] <p>We are frequently faced with integrals that are the product of two or more functions: {0}. It is often possible to derive separate importance sampling strategies for individual factors individually, though not one that is similar to their product. This situation is especially common in the integrals involved with light transport, such as in the product of BSDF, incident radiance, and a cosine factor in the light transport equation (<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>). </p>
+      {0}: math: integral f Subscript a Baseline ( x ) f Subscript b Baseline ( x ) d x
+
+[eff-u35] <p>To understand the challenges involved with applying Monte Carlo to such products, assume for now the good fortune of having two sampling distributions {0} and {1} that match the distributions of {2} and {3} exactly. (In practice, this will not normally be the case.) With the Monte Carlo estimator of Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:MC-estimator">2.7</a>), we have two options: we might draw samples using {4}, which gives the estimator </p>
+      {0}: math: p Subscript a
+      {1}: math: p Subscript b
+      {2}: math: f Subscript a
+      {3}: math: f Subscript b
+      {4}: math: p Subscript a
+
+[eff-u36] <p> where {0} is a constant equal to the integral of {1}, since {2}. The variance of this estimator is proportional to the variance of {3}, which may itself be high.{4} Conversely, we might sample from {5}, though doing so gives us an estimator with variance proportional to the variance of {6}, which may similarly be high. In the more common case where the sampling distributions only approximately match one of the factors, the situation is usually even worse. </p>
+      {0}: math: c
+      {1}: math: f Subscript a
+      {2}: math: p Subscript a Baseline ( x ) proportional-to f Subscript a Baseline ( x )
+      {3}: math: f Subscript b
+      {4}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S8@@
+      {5}: math: p Subscript b
+      {6}: math: f Subscript a
