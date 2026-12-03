@@ -1,0 +1,722 @@
+{
+ "page": "Retrospective_and_the_Future/Design_Alternatives.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S2@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Retrospective_and_the_Future.html\">@@S3@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S2@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Retrospective_and_the_Future/pbrt_over_the_Years.html\">@@S4@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>16.2 Design Alternatives</h2>",
+     "en": "<h2>16.2 Design Alternatives</h2>",
+     "zh": "<h2>16.2 设计方案</h2>",
+     "tags": [],
+     "id": "alternatives-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>pbrt</tt> represents a single point in the space of rendering system designs. The basic decisions we made early on&mdash;that ray tracing would be the geometric visibility algorithm used, that physical correctness would be a cornerstone of the system, that Monte Carlo would be the main approach used for numerical integration&mdash;all had pervasive implications for the system&rsquo;s design. </p>",
+     "en": "<p><tt>pbrt</tt> represents a single point in the space of rendering system designs. The basic decisions we made early on&mdash;that ray tracing would be the geometric visibility algorithm used, that physical correctness would be a cornerstone of the system, that Monte Carlo would be the main approach used for numerical integration&mdash;all had pervasive implications for the system&rsquo;s design. </p>",
+     "zh": "<p><tt>pbrt</tt>代表了渲染系统设计空间中的一种选择。我们早期做出的基本决定——采用光线追踪作为几何可见性算法、将物理正确性作为系统的基石、以蒙特卡洛方法作为数值积分的主要手段——都对系统设计产生了广泛影响。</p>",
+     "tags": [],
+     "id": "alternatives-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>There are many ways to write a renderer, and the best approach depends on many factors: is portability important, or can the system target a single type of computer system? Is interaction a requirement, or is the renderer a batch-mode system? Is time a constraint (e.g., a requirement to maintain a fixed frame rate), or must rendering continue until a particular quality level is reached? Must the system be able to render any scene no matter how complex, or can it impose limitations on the input? </p>",
+     "en": "<p>There are many ways to write a renderer, and the best approach depends on many factors: is portability important, or can the system target a single type of computer system? Is interaction a requirement, or is the renderer a batch-mode system? Is time a constraint (e.g., a requirement to maintain a fixed frame rate), or must rendering continue until a particular quality level is reached? Must the system be able to render any scene no matter how complex, or can it impose limitations on the input? </p>",
+     "zh": "<p>编写渲染器的方法有很多，最佳方案取决于许多因素：可移植性是否重要，还是系统可以针对某一类计算机？是否需要交互，还是渲染器以批处理模式运行？时间是否受限（例如，必须维持固定帧率），还是渲染必须持续到达到特定质量？系统是否必须能够渲染任何复杂度的场景，还是可以限制输入？</p>",
+     "tags": [],
+     "id": "alternatives-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Throughout the book, we have tried to always add an exercise at the end of the chapter when we have known that there was an important design alternative or where we made an implementation trade-off that would likely be made differently in a rendering system with different goals than <tt>pbrt</tt>. It is therefore worth reading the exercises even if you do not plan to do them. Going beyond the exercises, we will discuss a number of more radical design alternatives for path tracing&ndash;based rendering systems that are good to be aware of if you are designing a renderer yourself. </p>",
+     "en": "<p>Throughout the book, we have tried to always add an exercise at the end of the chapter when we have known that there was an important design alternative or where we made an implementation trade-off that would likely be made differently in a rendering system with different goals than <tt>pbrt</tt>. It is therefore worth reading the exercises even if you do not plan to do them. Going beyond the exercises, we will discuss a number of more radical design alternatives for path tracing&ndash;based rendering systems that are good to be aware of if you are designing a renderer yourself. </p>",
+     "zh": "<p>在本书中，如果我们知道某章涉及重要的设计替代方案，或采用了在目标不同于<tt>pbrt</tt>的渲染系统中很可能会另作选择的实现折衷，就会尽量在章末加入习题。因此，即使你不打算完成习题，也值得阅读它们。除此之外，我们还将讨论若干更激进的、适用于路径追踪渲染系统的设计方案；如果你打算自行设计渲染器，了解这些方案会很有帮助。</p>",
+     "tags": [],
+     "id": "alternatives-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#Out-of-CoreRendering\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"Out-of-CoreRendering\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>16.2.1 Out-of-Core Rendering</h3>",
+     "en": "<h3>16.2.1 Out-of-Core Rendering</h3>",
+     "zh": "<h3>16.2.1 外存渲染</h3>",
+     "tags": [],
+     "id": "alternatives-u5"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given well-built acceleration structures, a strength of ray tracing is that the time spent on ray&ndash;primitive intersections grows slowly with added scene complexity. As such, the maximum complexity that a ray tracer can handle may be limited more by memory than by computation. Because rays may pass through many different regions of the scene over a short period of time, virtual memory often performs poorly when ray tracing complex scenes due to the resulting incoherent memory access patterns. </p>",
+     "en": "<p>Given well-built acceleration structures, a strength of ray tracing is that the time spent on ray&ndash;primitive intersections grows slowly with added scene complexity. As such, the maximum complexity that a ray tracer can handle may be limited more by memory than by computation. Because rays may pass through many different regions of the scene over a short period of time, virtual memory often performs poorly when ray tracing complex scenes due to the resulting incoherent memory access patterns. </p>",
+     "zh": "<p>在加速结构构建良好的前提下，光线追踪的一项优势是：随着场景复杂度增加，光线与图元求交所花费的时间增长缓慢。因此，光线追踪器可处理的最大场景复杂度，更多时候受内存而非计算能力限制。光线可能在很短时间内穿过场景的许多不同区域；因此，追踪复杂场景时产生的非相干内存访问模式常会使虚拟内存表现不佳。</p>",
+     "tags": [],
+     "id": "alternatives-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>One way to increase the potential complexity that a renderer is capable of handling is to reduce the memory used to store the scene. For example, <tt>pbrt</tt> currently uses approximately 3.3&nbsp;GB of memory to store the 24 million triangles and the BVHs in the landscape scene in Figure&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing\">7.2</a>. This works out to an average of 148 bytes per triangle. We have previously written ray tracers that managed an average of 40 bytes per triangle for scenes like these, which represents a {0} reduction. Reducing memory overhead requires careful attention to memory use throughout the system. For example, in the aforementioned system, we had three different <a href=\"../Shapes/Triangle_Meshes.html#Triangle\"><tt>Triangle</tt></a> implementations, one using 8-bit <tt>uint8_t</tt>s to store vertex indices, one using 16-bit <tt>uint16_t</tt>s, and one using 32-bit <tt>uint32_t</tt>s. The smallest index size that was sufficient for the range of vertex indices in the mesh was chosen at run time. Deering&rsquo;s paper on geometry compression (<a href=\"Further_Reading.html#cite:Deering95\">Deering 1995</a>) and Ward&rsquo;s packed color format (<a href=\"Further_Reading.html#cite:Ward92\">Ward 1992</a>) are both good inspirations for thinking along these lines. See the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> for information about more memory-efficient representations of acceleration structures. </p>",
+     "en": "<p>One way to increase the potential complexity that a renderer is capable of handling is to reduce the memory used to store the scene. For example, <tt>pbrt</tt> currently uses approximately 3.3&nbsp;GB of memory to store the 24 million triangles and the BVHs in the landscape scene in Figure&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing\">7.2</a>. This works out to an average of 148 bytes per triangle. We have previously written ray tracers that managed an average of 40 bytes per triangle for scenes like these, which represents a {0} reduction. Reducing memory overhead requires careful attention to memory use throughout the system. For example, in the aforementioned system, we had three different <a href=\"../Shapes/Triangle_Meshes.html#Triangle\"><tt>Triangle</tt></a> implementations, one using 8-bit <tt>uint8_t</tt>s to store vertex indices, one using 16-bit <tt>uint16_t</tt>s, and one using 32-bit <tt>uint32_t</tt>s. The smallest index size that was sufficient for the range of vertex indices in the mesh was chosen at run time. Deering&rsquo;s paper on geometry compression (<a href=\"Further_Reading.html#cite:Deering95\">Deering 1995</a>) and Ward&rsquo;s packed color format (<a href=\"Further_Reading.html#cite:Ward92\">Ward 1992</a>) are both good inspirations for thinking along these lines. See the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> for information about more memory-efficient representations of acceleration structures. </p>",
+     "zh": "<p>提高渲染器可处理场景复杂度的一种方法，是减少存储场景所需的内存。例如，<tt>pbrt</tt>目前需要约 3.3&nbsp;GB 内存，来存储图<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing\">7.2</a>中景观场景的 2400 万个三角形及其 BVH。平均每个三角形占用 148 字节。我们此前编写过光线追踪器，在这类场景中将平均占用降至每三角形 40 字节，相当于减少了{0}。降低内存开销需要仔细审视系统各处的内存使用。例如，在上述系统中，我们实现了三种不同的<a href=\"../Shapes/Triangle_Meshes.html#Triangle\"><tt>Triangle</tt></a>：一种用 8 位的<tt>uint8_t</tt>存储顶点索引，一种用 16 位的<tt>uint16_t</tt>，还有一种用 32 位的<tt>uint32_t</tt>。运行时会根据网格顶点索引的范围，选择足够容纳索引的最小类型。Deering 关于几何压缩的论文（<a href=\"Further_Reading.html#cite:Deering95\">Deering 1995</a>）和 Ward 的打包颜色格式（<a href=\"Further_Reading.html#cite:Ward92\">Ward 1992</a>）都很值得借鉴。关于更节省内存的加速结构表示，参见第<a href=\"../Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a>章的“延伸阅读”。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"4.78ex\" height=\"2.176ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -791.3 2058 936.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">3.7 times</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-33\" d=\"M457 171c0 -102 -91 -193 -213 -193c-109 0 -202 66 -202 157c0 44 32 58 56 58c29 0 56 -20 56 -56c0 -38 -31 -60 -66 -55c35 -59 110 -76 153 -76c44 0 113 29 113 165c0 98 -37 166 -119 166h-44c-17 0 -24 0 -24 11c0 10 7 11 15 12c7 0 31 2 39 3c25 1 59 4 89 52 c26 44 28 102 28 114c0 90 -55 112 -96 112c-36 0 -102 -13 -133 -62c15 0 62 0 62 -50c0 -29 -20 -51 -51 -51c-29 0 -51 19 -51 52c0 76 76 136 177 136c96 0 184 -56 184 -138c0 -79 -58 -149 -140 -176c104 -21 167 -99 167 -181Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2E\" d=\"M192 53c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-37\" d=\"M485 644c0 -21 0 -23 -9 -35l-135 -190c-44 -62 -58 -148 -62 -171c-8 -54 -11 -109 -11 -164v-51c0 -10 0 -55 -46 -55s-46 45 -46 55c0 102 33 241 123 376l112 158h-207c-13 0 -91 0 -98 -6c-13 -12 -22 -75 -25 -91h-25l33 206h25c4 -19 6 -32 128 -32h243Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-D7\" d=\"M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-33\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2E\" x=\"500\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-37\" x=\"779\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-D7\" x=\"1279\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "alternatives-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>On-demand loading of geometry and textures can also reduce memory requirements if some parts of the scene are never needed when rendering from a particular viewpoint. An additional advantage of this approach is that rendering can often start more quickly than it would otherwise. Taking that a step further, one might cache textures (<a href=\"Further_Reading.html#cite:Peachey90\">Peachey 1990</a>) or geometry (<a href=\"Further_Reading.html#cite:Pharr96\">Pharr and Hanrahan 1996</a>), holding a fixed amount of it in memory and discarding that which has not been accessed recently when the cache is full. This approach is especially useful for scenes with much tessellated geometry, where a compact higher-level shape representation like a subdivision surface can explode into a large number of triangles: when available memory is low, some of this geometry can be discarded and regenerated later if needed. With the advent of economical flash memory storage offering gigabytes per second of read bandwidth, this approach is even more attractive. </p>",
+     "en": "<p>On-demand loading of geometry and textures can also reduce memory requirements if some parts of the scene are never needed when rendering from a particular viewpoint. An additional advantage of this approach is that rendering can often start more quickly than it would otherwise. Taking that a step further, one might cache textures (<a href=\"Further_Reading.html#cite:Peachey90\">Peachey 1990</a>) or geometry (<a href=\"Further_Reading.html#cite:Pharr96\">Pharr and Hanrahan 1996</a>), holding a fixed amount of it in memory and discarding that which has not been accessed recently when the cache is full. This approach is especially useful for scenes with much tessellated geometry, where a compact higher-level shape representation like a subdivision surface can explode into a large number of triangles: when available memory is low, some of this geometry can be discarded and regenerated later if needed. With the advent of economical flash memory storage offering gigabytes per second of read bandwidth, this approach is even more attractive. </p>",
+     "zh": "<p>如果从特定视点渲染时永远用不到场景的某些部分，按需加载几何体和纹理也能减少内存需求。这种方法还有一项优点：通常可以更快开始渲染。进一步说，可以缓存纹理（<a href=\"Further_Reading.html#cite:Peachey90\">Peachey 1990</a>）或几何体（<a href=\"Further_Reading.html#cite:Pharr96\">Pharr and Hanrahan 1996</a>），只在内存中保留固定数量的数据，并在缓存已满时丢弃最近未访问的数据。这种方法尤其适用于包含大量细分几何体的场景：细分曲面等紧凑的高层形状表示可能展开成大量三角形；可用内存不足时，可以丢弃其中一部分几何体，并在需要时重新生成。如今闪存存储价格低廉，读取带宽可达每秒数 GB，这种方法因此更具吸引力。</p>",
+     "tags": [],
+     "id": "alternatives-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p> The performance of such caches can be substantially improved by reordering the rays that are traced in order to improve their spatial and thus memory coherence (Pharr et al. <a href=\"Further_Reading.html#cite:Pharr97\">1997</a>). An easier-to-implement and more effective approach to improving the cache&rsquo;s behavior was described by Christensen et al. (<a href=\"Further_Reading.html#cite:Christensen03\">2003</a>), who wrote a ray tracer that uses simplified representations of the scene geometry in a geometry cache. More recently, Yoon et&nbsp;al. (<a href=\"Further_Reading.html#cite:yoonrlod\">2006</a>), Budge et&nbsp;al. (<a href=\"Further_Reading.html#cite:Budge09\">2009</a>), Moon et&nbsp;al. (<a href=\"Further_Reading.html#cite:Moon2010\">2010</a>), and Hanika et&nbsp;al. (<a href=\"Further_Reading.html#cite:Hanika2010\">2010</a>) have developed improved approaches to this problem. See Rushmeier, Patterson, and Veerasamy (<a href=\"Further_Reading.html#cite:Rushmeier:1993:GSF\">1993</a>) for an early example of how to use simplified scene representations when computing indirect illumination. </p>",
+     "en": "<p> The performance of such caches can be substantially improved by reordering the rays that are traced in order to improve their spatial and thus memory coherence (Pharr et al. <a href=\"Further_Reading.html#cite:Pharr97\">1997</a>). An easier-to-implement and more effective approach to improving the cache&rsquo;s behavior was described by Christensen et al. (<a href=\"Further_Reading.html#cite:Christensen03\">2003</a>), who wrote a ray tracer that uses simplified representations of the scene geometry in a geometry cache. More recently, Yoon et&nbsp;al. (<a href=\"Further_Reading.html#cite:yoonrlod\">2006</a>), Budge et&nbsp;al. (<a href=\"Further_Reading.html#cite:Budge09\">2009</a>), Moon et&nbsp;al. (<a href=\"Further_Reading.html#cite:Moon2010\">2010</a>), and Hanika et&nbsp;al. (<a href=\"Further_Reading.html#cite:Hanika2010\">2010</a>) have developed improved approaches to this problem. See Rushmeier, Patterson, and Veerasamy (<a href=\"Further_Reading.html#cite:Rushmeier:1993:GSF\">1993</a>) for an early example of how to use simplified scene representations when computing indirect illumination. </p>",
+     "zh": "<p>通过重新排序待追踪的光线来提升空间相干性，进而改善内存访问相干性，可以显著提高此类缓存的性能（Pharr et al. <a href=\"Further_Reading.html#cite:Pharr97\">1997</a>）。Christensen et al.（<a href=\"Further_Reading.html#cite:Christensen03\">2003</a>）介绍了一种更容易实现且效果更好的缓存改进方法：他们编写的光线追踪器在几何缓存中使用场景几何体的简化表示。之后，Yoon et&nbsp;al.（<a href=\"Further_Reading.html#cite:yoonrlod\">2006</a>）、Budge et&nbsp;al.（<a href=\"Further_Reading.html#cite:Budge09\">2009</a>）、Moon et&nbsp;al.（<a href=\"Further_Reading.html#cite:Moon2010\">2010</a>）和 Hanika et&nbsp;al.（<a href=\"Further_Reading.html#cite:Hanika2010\">2010</a>）提出了改进方案。早期将简化场景表示用于计算间接光照的例子，见 Rushmeier、Patterson 和 Veerasamy（<a href=\"Further_Reading.html#cite:Rushmeier:1993:GSF\">1993</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Disney&rsquo;s <em>Hyperion</em> renderer is an example of a renderer for feature films that maintains a large collection of active rays and then sorts them in order to improve the coherence of geometry and texture cache access. See the papers by Eisenacher et al. (<a href=\"Further_Reading.html#cite:Eisenacher2013\">2013</a>) and Burley et al. (<a href=\"Further_Reading.html#cite:Burley2018\">2018</a>) for details of its implementation. </p>",
+     "en": "<p>Disney&rsquo;s <em>Hyperion</em> renderer is an example of a renderer for feature films that maintains a large collection of active rays and then sorts them in order to improve the coherence of geometry and texture cache access. See the papers by Eisenacher et al. (<a href=\"Further_Reading.html#cite:Eisenacher2013\">2013</a>) and Burley et al. (<a href=\"Further_Reading.html#cite:Burley2018\">2018</a>) for details of its implementation. </p>",
+     "zh": "<p>Disney 的<em>Hyperion</em>渲染器面向故事片制作。它会维护大量活跃光线，并对光线排序，以提高几何体缓存和纹理缓存访问的相干性。Eisenacher et al.（<a href=\"Further_Reading.html#cite:Eisenacher2013\">2013</a>）和 Burley et al.（<a href=\"Further_Reading.html#cite:Burley2018\">2018</a>）的论文详细介绍了其实现。</p>",
+     "tags": [],
+     "id": "alternatives-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#PreshadedMicropolygonGrids\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"PreshadedMicropolygonGrids\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>16.2.2 Preshaded Micropolygon Grids</h3>",
+     "en": "<h3>16.2.2 Preshaded Micropolygon Grids</h3>",
+     "zh": "<h3>16.2.2 预着色微多边形网格</h3>",
+     "tags": [],
+     "id": "alternatives-u11"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Another form of complexity that is required for feature film production is in the form of surface shading; in contrast to <tt>pbrt</tt>&rsquo;s fairly simple texture blending capabilities, production renderers typically provide procedural shading languages that make it possible to compute material parameters by combining multiple image maps and procedural patterns such as those generated by noise functions in user-provided shader programs. Evaluating these shaders can be a major component of rendering cost. </p>",
+     "en": "<p>Another form of complexity that is required for feature film production is in the form of surface shading; in contrast to <tt>pbrt</tt>&rsquo;s fairly simple texture blending capabilities, production renderers typically provide procedural shading languages that make it possible to compute material parameters by combining multiple image maps and procedural patterns such as those generated by noise functions in user-provided shader programs. Evaluating these shaders can be a major component of rendering cost. </p>",
+     "zh": "<p>故事片制作还要求处理另一类复杂度：表面着色。与<tt>pbrt</tt>相对简单的纹理混合能力相比，制作级渲染器通常提供过程式着色语言，让用户通过着色器程序组合多张图像贴图和过程式图案（例如噪声函数生成的图案），从而计算材质参数。评估这些着色器可能占据渲染开销的很大一部分。</p>",
+     "tags": [],
+     "id": "alternatives-u12"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>An innovative solution to this challenge has been implemented in Weta Digital&rsquo;s <em>Manuka</em> renderer, which is described in a paper by Fascione et al. (<a href=\"Further_Reading.html#cite:Fascione2018\">2018</a>). In a first rendering phase, <em>Manuka</em> tessellates all the scene geometry into grids of <em>micropolygons</em>, subpixel-sized triangles. (This approach is inspired by the Reyes rendering algorithm (<a href=\"Further_Reading.html#cite:Cook87\">Cook et&nbsp;al. 1987</a>).) Procedural shaders are then evaluated at the polygon vertices and the resulting material parameters are stored. </p>",
+     "en": "<p>An innovative solution to this challenge has been implemented in Weta Digital&rsquo;s <em>Manuka</em> renderer, which is described in a paper by Fascione et al. (<a href=\"Further_Reading.html#cite:Fascione2018\">2018</a>). In a first rendering phase, <em>Manuka</em> tessellates all the scene geometry into grids of <em>micropolygons</em>, subpixel-sized triangles. (This approach is inspired by the Reyes rendering algorithm (<a href=\"Further_Reading.html#cite:Cook87\">Cook et&nbsp;al. 1987</a>).) Procedural shaders are then evaluated at the polygon vertices and the resulting material parameters are stored. </p>",
+     "zh": "<p>Weta Digital 的<em>Manuka</em>渲染器实现了一种创新解决方案，Fascione et al. 的论文对此作了介绍（<a href=\"Further_Reading.html#cite:Fascione2018\">2018</a>）。在第一个渲染阶段，<em>Manuka</em>将场景中所有几何体细分为<em>微多边形</em>网格，即由小于像素的三角形组成的网格。（这种方法受到 Reyes 渲染算法的启发（<a href=\"Further_Reading.html#cite:Cook87\">Cook et&nbsp;al. 1987</a>）。）随后在多边形顶点处评估过程式着色器，并存储得到的材质参数。</p>",
+     "tags": [],
+     "id": "alternatives-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Path tracing then proceeds using these micropolygons. At each intersection point, no shader evaluation is necessary and the material parameters are interpolated from nearby vertices in order to instantiate a BSDF. Because micropolygons are subpixel sized, there is no visible error from not evaluating the surface shader at the actual intersection point. </p>",
+     "en": "<p>Path tracing then proceeds using these micropolygons. At each intersection point, no shader evaluation is necessary and the material parameters are interpolated from nearby vertices in order to instantiate a BSDF. Because micropolygons are subpixel sized, there is no visible error from not evaluating the surface shader at the actual intersection point. </p>",
+     "zh": "<p>之后使用这些微多边形执行路径追踪。在每个交点处无需评估着色器；材质参数从附近顶点插值得到，再据此构造 BSDF。由于微多边形小于像素，即使不在实际交点处评估表面着色器，也不会产生可见误差。</p>",
+     "tags": [],
+     "id": "alternatives-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If the total number of ray intersections to be shaded during rendering is larger than the number of micropolygons, this approach is generally beneficial. It offers additional benefits from exhibiting coherent texture image map accesses and from simultaneous evaluation of shaders at many vertices during the first phase, which makes the workload amenable to SIMD processing. Downsides of this approach include the issue that if a substantial amount of the scene&rsquo;s geometry is occluded and never accessed during rendering, then the work to generate those micropolygon grids will have been wasted. It also causes startup time to increase due to the first phase of computation and thus a longer wait before initial pixel values can be displayed. Caching preshaded micropolygon grids can help. </p>",
+     "en": "<p>If the total number of ray intersections to be shaded during rendering is larger than the number of micropolygons, this approach is generally beneficial. It offers additional benefits from exhibiting coherent texture image map accesses and from simultaneous evaluation of shaders at many vertices during the first phase, which makes the workload amenable to SIMD processing. Downsides of this approach include the issue that if a substantial amount of the scene&rsquo;s geometry is occluded and never accessed during rendering, then the work to generate those micropolygon grids will have been wasted. It also causes startup time to increase due to the first phase of computation and thus a longer wait before initial pixel values can be displayed. Caching preshaded micropolygon grids can help. </p>",
+     "zh": "<p>如果渲染期间需要着色的光线交点总数超过微多边形数量，这种方法通常有利。它还有其他优点：纹理图像贴图访问具有较好的相干性，并且第一阶段可以同时评估许多顶点处的着色器，使工作适合采用 SIMD 处理。这种方法也有缺点：如果场景中相当一部分几何体被遮挡，渲染时从未访问，那么生成相应微多边形网格的工作就白费了。此外，第一阶段计算会增加启动时间，使得显示初始像素值前的等待更久。缓存预着色的微多边形网格可以有所帮助。</p>",
+     "tags": [],
+     "id": "alternatives-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A related approach is described by Munkberg et&nbsp;al. (<a href=\"Further_Reading.html#cite:Munkberg2016\">2016</a>), who cache shaded results in surface textures during rendering. These cached values can then be reused over multiple frames of an animation and used to accelerate rendering effects like depth of field. </p>",
+     "en": "<p>A related approach is described by Munkberg et&nbsp;al. (<a href=\"Further_Reading.html#cite:Munkberg2016\">2016</a>), who cache shaded results in surface textures during rendering. These cached values can then be reused over multiple frames of an animation and used to accelerate rendering effects like depth of field. </p>",
+     "zh": "<p>Munkberg et&nbsp;al.（<a href=\"Further_Reading.html#cite:Munkberg2016\">2016</a>）介绍了相关方法：在渲染期间将着色结果缓存到表面纹理中。之后可在动画的多帧之间重复利用这些缓存值，并用它们加速景深等渲染效果。</p>",
+     "tags": [],
+     "id": "alternatives-u16"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#PacketTracing\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:packet-tracing\"></span><span id=\"PacketTracing\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>16.2.3 Packet Tracing</h3>",
+     "en": "<h3>16.2.3 Packet Tracing</h3>",
+     "zh": "<h3>16.2.3 分包追踪</h3>",
+     "tags": [],
+     "id": "alternatives-u17"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Early work on parallel tracing focused on multiprocessors (Cleary et al. <a href=\"Further_Reading.html#cite:Cleary:1983:DAA\">1983</a>; <a href=\"Further_Reading.html#cite:Green:1989:ECF\">Green and Paddon 1989</a>; <a href=\"Further_Reading.html#cite:Badouel:1989:AEP\">Badouel and Priol 1989</a>) and clusters of computers (Parker et&nbsp;al. <a href=\"Further_Reading.html#cite:Parker:1999:IRT\">1999</a>; Wald et al. <a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>, <a href=\"Further_Reading.html#cite:Wald01b\">2001b</a>, <a href=\"Further_Reading.html#cite:Wald02\">2002</a>, <a href=\"Further_Reading.html#cite:Wald03\">2003</a>). </p>",
+     "en": "<p>Early work on parallel tracing focused on multiprocessors (Cleary et al. <a href=\"Further_Reading.html#cite:Cleary:1983:DAA\">1983</a>; <a href=\"Further_Reading.html#cite:Green:1989:ECF\">Green and Paddon 1989</a>; <a href=\"Further_Reading.html#cite:Badouel:1989:AEP\">Badouel and Priol 1989</a>) and clusters of computers (Parker et&nbsp;al. <a href=\"Further_Reading.html#cite:Parker:1999:IRT\">1999</a>; Wald et al. <a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>, <a href=\"Further_Reading.html#cite:Wald01b\">2001b</a>, <a href=\"Further_Reading.html#cite:Wald02\">2002</a>, <a href=\"Further_Reading.html#cite:Wald03\">2003</a>). </p>",
+     "zh": "<p>早期并行追踪研究聚焦于多处理器（Cleary et al. <a href=\"Further_Reading.html#cite:Cleary:1983:DAA\">1983</a>；<a href=\"Further_Reading.html#cite:Green:1989:ECF\">Green and Paddon 1989</a>；<a href=\"Further_Reading.html#cite:Badouel:1989:AEP\">Badouel and Priol 1989</a>）和计算机集群（Parker et&nbsp;al. <a href=\"Further_Reading.html#cite:Parker:1999:IRT\">1999</a>；Wald et al. <a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>、<a href=\"Further_Reading.html#cite:Wald01b\">2001b</a>、<a href=\"Further_Reading.html#cite:Wald02\">2002</a>、<a href=\"Further_Reading.html#cite:Wald03\">2003</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u18"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>More recently, as multi-core CPUs have become the norm and as CPUs have added computational capability through wider SIMD vector units, high-performance CPU ray-tracing research has focused on effectively using both multi-core and SIMD vector parallelism. Parallelizing ray tracing over multiple CPU cores in a single computer is not too difficult; the screen-space decomposition that <tt>pbrt</tt> uses is a common approach. Making good use of SIMD units is trickier; this is something that <tt>pbrt</tt> does not try to do in the interests of avoiding the corresponding code complexity. </p>",
+     "en": "<p>More recently, as multi-core CPUs have become the norm and as CPUs have added computational capability through wider SIMD vector units, high-performance CPU ray-tracing research has focused on effectively using both multi-core and SIMD vector parallelism. Parallelizing ray tracing over multiple CPU cores in a single computer is not too difficult; the screen-space decomposition that <tt>pbrt</tt> uses is a common approach. Making good use of SIMD units is trickier; this is something that <tt>pbrt</tt> does not try to do in the interests of avoiding the corresponding code complexity. </p>",
+     "zh": "<p>近年来，多核 CPU 已成为主流，CPU 也通过更宽的 SIMD 向量单元提升了计算能力，因此高性能 CPU 光线追踪研究开始关注如何有效利用多核和 SIMD 向量并行性。在单台计算机上将光线追踪并行分配到多个 CPU 核心并不难；<tt>pbrt</tt>采用的屏幕空间分解就是常见方法。要充分利用 SIMD 单元则更为棘手；为避免引入相应的代码复杂度，<tt>pbrt</tt>没有尝试这样做。</p>",
+     "tags": [],
+     "id": "alternatives-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>SIMD widths of 8 to&nbsp;16 32-bit <tt>float</tt>s are typical on current CPUs. Achieving the full potential performance of CPUs therefore requires using SIMD effectively. Achieving excellent utilization of SIMD vector units generally requires that the entire computation be expressed in a <em>data parallel</em> manner, where the same computation is performed on many data elements simultaneously. A natural way to extract data parallelism in a ray tracer is to have each processing core responsible for tracing {0} rays at a time, where {1} is at least the SIMD width. Each SIMD vector lane is then responsible for just a single ray, and each vector instruction performs a single scalar computation for each of the rays it is responsible for. Thus, high SIMD utilization comes naturally, at least until some rays require different computations than others. </p>",
+     "en": "<p>SIMD widths of 8 to&nbsp;16 32-bit <tt>float</tt>s are typical on current CPUs. Achieving the full potential performance of CPUs therefore requires using SIMD effectively. Achieving excellent utilization of SIMD vector units generally requires that the entire computation be expressed in a <em>data parallel</em> manner, where the same computation is performed on many data elements simultaneously. A natural way to extract data parallelism in a ray tracer is to have each processing core responsible for tracing {0} rays at a time, where {1} is at least the SIMD width. Each SIMD vector lane is then responsible for just a single ray, and each vector instruction performs a single scalar computation for each of the rays it is responsible for. Thus, high SIMD utilization comes naturally, at least until some rays require different computations than others. </p>",
+     "zh": "<p>当前 CPU 常见的 SIMD 宽度为 8 到&nbsp;16 个 32 位<tt>float</tt>。因此，要充分发挥 CPU 的性能，就必须有效利用 SIMD。要让 SIMD 向量单元得到充分利用，通常需要将整个计算表达为<em>数据并行</em>形式，即同时对多个数据元素执行相同的计算。在光线追踪器中提取数据并行性的一种自然方法，是让每个处理核心一次负责追踪{0}条光线，其中{1}至少等于 SIMD 宽度。这样每个 SIMD 向量通道只负责一条光线，每条向量指令则为所负责的每条光线执行一次标量计算。因此，只要不同光线尚不需要不同的计算，就能自然地充分利用 SIMD。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.395ex\" height=\"1.676ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -576.1 600.5 721.6\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">n</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D45B\" d=\"M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D45B\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>",
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.395ex\" height=\"1.676ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -576.1 600.5 721.6\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">n</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D45B\" d=\"M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D45B\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "alternatives-u20"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>This approach, <em>packet tracing</em>, was first introduced by Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>). It has since seen wide adoption. In a packet tracer, acceleration structure traversal algorithms are implemented so that they visit a node if <em>any</em> of the rays in the packet passes through it; primitives in the leaves are tested for intersection with all the rays in the packet, and so forth. </p>",
+     "en": "<p>This approach, <em>packet tracing</em>, was first introduced by Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>). It has since seen wide adoption. In a packet tracer, acceleration structure traversal algorithms are implemented so that they visit a node if <em>any</em> of the rays in the packet passes through it; primitives in the leaves are tested for intersection with all the rays in the packet, and so forth. </p>",
+     "zh": "<p>这种方法称为<em>分包追踪</em>，最早由 Wald et&nbsp;al.（<a href=\"Further_Reading.html#cite:Wald01a\">2001a</a>）提出，此后得到广泛应用。在分包追踪器中，加速结构遍历算法会在一个包中的<em>任意</em>一条光线穿过某个节点时访问该节点；叶节点中的图元会逐一与包内所有光线求交，依此类推。</p>",
+     "tags": [],
+     "id": "alternatives-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Reshetov et&nbsp;al. (<a href=\"Further_Reading.html#cite:mlrt05\">2005</a>) generalized packet tracing, showing that gathering up many rays from a single origin into a frustum and then using the frustum for acceleration structure traversal could lead to very high-performance ray tracing; they refined the frusta into subfrusta and eventually the individual rays as they reached lower levels of the tree. Reshetov (<a href=\"Further_Reading.html#cite:Reshetov07\">2007</a>) later introduced a technique for efficiently intersecting a collection of rays against a collection of triangles in acceleration structure leaf nodes by generating a frustum around the rays and using it for first-pass culling. See Benthin and Wald (<a href=\"Further_Reading.html#cite:Benthin09\">2009</a>) for a technique to use ray frusta and packets for efficient shadow rays. </p>",
+     "en": "<p>Reshetov et&nbsp;al. (<a href=\"Further_Reading.html#cite:mlrt05\">2005</a>) generalized packet tracing, showing that gathering up many rays from a single origin into a frustum and then using the frustum for acceleration structure traversal could lead to very high-performance ray tracing; they refined the frusta into subfrusta and eventually the individual rays as they reached lower levels of the tree. Reshetov (<a href=\"Further_Reading.html#cite:Reshetov07\">2007</a>) later introduced a technique for efficiently intersecting a collection of rays against a collection of triangles in acceleration structure leaf nodes by generating a frustum around the rays and using it for first-pass culling. See Benthin and Wald (<a href=\"Further_Reading.html#cite:Benthin09\">2009</a>) for a technique to use ray frusta and packets for efficient shadow rays. </p>",
+     "zh": "<p>Reshetov et&nbsp;al.（<a href=\"Further_Reading.html#cite:mlrt05\">2005</a>）推广了分包追踪。他们将来自同一原点的许多光线聚集成一个视锥，再用该视锥遍历加速结构，从而实现高性能光线追踪；随着光线到达树的较低层级，他们将视锥细分为子视锥，最终细化到单条光线。之后，Reshetov（<a href=\"Further_Reading.html#cite:Reshetov07\">2007</a>）提出一种高效方法：在加速结构叶节点中生成包围一组光线的视锥，先用它进行剔除，再让这组光线与一组三角形求交。关于使用光线视锥和分包来高效追踪阴影光线，参见 Benthin 和 Wald（<a href=\"Further_Reading.html#cite:Benthin09\">2009</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>While packet tracing is effective for coherent collections of rays that mostly follow the same path through acceleration structures, it is much less effective for incoherent collections of rays, which are common with global illumination algorithms. To address this issue, Christensen et&nbsp;al. (<a href=\"Further_Reading.html#cite:Christensen2006\">2006</a>), Ernst and Greiner (<a href=\"Further_Reading.html#cite:Ernst2008\">2008</a>), Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald2008\">2008</a>), and Dammertz et&nbsp;al. (<a href=\"Further_Reading.html#cite:Dammertz2008\">2008</a>) proposed only traversing a single ray through the acceleration structure at once but improving SIMD efficiency by simultaneously testing each ray against a number of bounding boxes at each step in the hierarchy. Fuetterling et&nbsp;al. extended such approaches to the 16-wide SIMD units that are available on some recent CPUs (<a href=\"Further_Reading.html#cite:Fuetterling2017\">Fuetterling et al. 2017</a>). </p>",
+     "en": "<p>While packet tracing is effective for coherent collections of rays that mostly follow the same path through acceleration structures, it is much less effective for incoherent collections of rays, which are common with global illumination algorithms. To address this issue, Christensen et&nbsp;al. (<a href=\"Further_Reading.html#cite:Christensen2006\">2006</a>), Ernst and Greiner (<a href=\"Further_Reading.html#cite:Ernst2008\">2008</a>), Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald2008\">2008</a>), and Dammertz et&nbsp;al. (<a href=\"Further_Reading.html#cite:Dammertz2008\">2008</a>) proposed only traversing a single ray through the acceleration structure at once but improving SIMD efficiency by simultaneously testing each ray against a number of bounding boxes at each step in the hierarchy. Fuetterling et&nbsp;al. extended such approaches to the 16-wide SIMD units that are available on some recent CPUs (<a href=\"Further_Reading.html#cite:Fuetterling2017\">Fuetterling et al. 2017</a>). </p>",
+     "zh": "<p>对于大多沿相同路径穿过加速结构的相干光线集合，分包追踪效果很好；但对全局光照算法中常见的非相干光线集合，效果则差得多。为解决这一问题，Christensen et&nbsp;al.（<a href=\"Further_Reading.html#cite:Christensen2006\">2006</a>）、Ernst 和 Greiner（<a href=\"Further_Reading.html#cite:Ernst2008\">2008</a>）、Wald et&nbsp;al.（<a href=\"Further_Reading.html#cite:Wald2008\">2008</a>）以及 Dammertz et&nbsp;al.（<a href=\"Further_Reading.html#cite:Dammertz2008\">2008</a>）提出每次只让一条光线遍历加速结构，同时在层次结构的每一步让每条光线与多个包围盒求交，以提高 SIMD 效率。Fuetterling et al. 又将这类方法扩展到一些新型 CPU 上可用的 16 路 SIMD 单元（<a href=\"Further_Reading.html#cite:Fuetterling2017\">Fuetterling et al. 2017</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u23"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><em>Embree</em>, described in a paper by Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald2014\">2014</a>), is a high-performance open source rendering system that supports both packet tracing and highly efficient traversal of single rays on the CPU. See also the paper by Benthin et&nbsp;al. (<a href=\"Further_Reading.html#cite:Benthin2011\">2011</a>) on the topic of finding a balance between these two approaches. </p>",
+     "en": "<p><em>Embree</em>, described in a paper by Wald et&nbsp;al. (<a href=\"Further_Reading.html#cite:Wald2014\">2014</a>), is a high-performance open source rendering system that supports both packet tracing and highly efficient traversal of single rays on the CPU. See also the paper by Benthin et&nbsp;al. (<a href=\"Further_Reading.html#cite:Benthin2011\">2011</a>) on the topic of finding a balance between these two approaches. </p>",
+     "zh": "<p>Wald et&nbsp;al.（<a href=\"Further_Reading.html#cite:Wald2014\">2014</a>）的论文介绍了<em>Embree</em>。这是一个高性能开源渲染系统，既支持分包追踪，也支持在 CPU 上高效遍历单条光线。关于如何平衡这两种方法，也可参阅 Benthin et al. 的论文（<a href=\"Further_Reading.html#cite:Benthin2011\">2011</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u24"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Another approach to the ray incoherence problem is to reorder small batches of incoherent rays to improve SIMD efficiency; representative work in this area includes papers by Mansson et&nbsp;al. (<a href=\"Further_Reading.html#cite:Mansson07\">2007</a>), Boulos et&nbsp;al. (<a href=\"Further_Reading.html#cite:Boulos08\">2008</a>), Gribble and Ramani (<a href=\"Further_Reading.html#cite:Gribble08\">2008</a>), and Tsakok (<a href=\"Further_Reading.html#cite:Tsakok09\">2009</a>). More recently, Barringer and Akenine-M&ouml;ller (<a href=\"Further_Reading.html#cite:Barringer2014\">2014</a>) developed a SIMD ray-traversal algorithm that delivered substantial performance improvements given large numbers of rays. </p>",
+     "en": "<p>Another approach to the ray incoherence problem is to reorder small batches of incoherent rays to improve SIMD efficiency; representative work in this area includes papers by Mansson et&nbsp;al. (<a href=\"Further_Reading.html#cite:Mansson07\">2007</a>), Boulos et&nbsp;al. (<a href=\"Further_Reading.html#cite:Boulos08\">2008</a>), Gribble and Ramani (<a href=\"Further_Reading.html#cite:Gribble08\">2008</a>), and Tsakok (<a href=\"Further_Reading.html#cite:Tsakok09\">2009</a>). More recently, Barringer and Akenine-M&ouml;ller (<a href=\"Further_Reading.html#cite:Barringer2014\">2014</a>) developed a SIMD ray-traversal algorithm that delivered substantial performance improvements given large numbers of rays. </p>",
+     "zh": "<p>解决光线非相干问题的另一种方法，是对小批量非相干光线重新排序以提高 SIMD 效率。该领域的代表性工作包括 Mansson et&nbsp;al.（<a href=\"Further_Reading.html#cite:Mansson07\">2007</a>）、Boulos et&nbsp;al.（<a href=\"Further_Reading.html#cite:Boulos08\">2008</a>）、Gribble 和 Ramani（<a href=\"Further_Reading.html#cite:Gribble08\">2008</a>）以及 Tsakok（<a href=\"Further_Reading.html#cite:Tsakok09\">2009</a>）的论文。近来，Barringer 和 Akenine-M&ouml;ller（<a href=\"Further_Reading.html#cite:Barringer2014\">2014</a>）开发了一种 SIMD 光线遍历算法，在光线数量较大时显著提升了性能。</p>",
+     "tags": [],
+     "id": "alternatives-u25"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Effectively applying SIMD to the rest of the rendering computation often requires sorting work to improve coherence; see for example &Aacute;fra et&nbsp;al.&rsquo;s approach for sorting materials between pipeline stages to improve SIMD utilization (<a href=\"Further_Reading.html#cite:Afra2016\">&Aacute;fra et al. 2016</a>). Many of the same principles used for efficient GPU ray tracing discussed in the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a> also apply. </p>",
+     "en": "<p>Effectively applying SIMD to the rest of the rendering computation often requires sorting work to improve coherence; see for example &Aacute;fra et&nbsp;al.&rsquo;s approach for sorting materials between pipeline stages to improve SIMD utilization (<a href=\"Further_Reading.html#cite:Afra2016\">&Aacute;fra et al. 2016</a>). Many of the same principles used for efficient GPU ray tracing discussed in the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a> also apply. </p>",
+     "zh": "<p>要在渲染计算的其他部分有效应用 SIMD，通常需要通过排序工作来提高相干性。例如，&Aacute;fra et&nbsp;al. 提出在流水线阶段之间对材质排序，以提高 SIMD 利用率（<a href=\"Further_Reading.html#cite:Afra2016\">&Aacute;fra et al. 2016</a>）。第<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>章“延伸阅读”中讨论的许多高效 GPU 光线追踪原则，同样适用于此处。</p>",
+     "tags": [],
+     "id": "alternatives-u26"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>These algorithms are often implemented with the SIMD vectorization made explicit: intersection functions are written to explicitly take some number of rays as a parameter rather than just a single ray, and so forth. In contrast, as we saw in Chapter&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>, the parallelism in programs written for GPUs is generally implicit: code is written as if it operates on a single ray at a time, but the underlying hardware actually executes it in parallel. </p>",
+     "en": "<p>These algorithms are often implemented with the SIMD vectorization made explicit: intersection functions are written to explicitly take some number of rays as a parameter rather than just a single ray, and so forth. In contrast, as we saw in Chapter&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>, the parallelism in programs written for GPUs is generally implicit: code is written as if it operates on a single ray at a time, but the underlying hardware actually executes it in parallel. </p>",
+     "zh": "<p>这些算法通常会显式地使用 SIMD 向量化：例如，求交函数会明确地接收若干条光线作为参数，而不只是接收单条光线。相比之下，正如第<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>章所述，为 GPU 编写的程序通常隐式表达并行性：代码看起来像是一次处理一条光线，但底层硬件实际会并行执行。</p>",
+     "tags": [],
+     "id": "alternatives-u27"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>It is possible to use the implicit model on CPUs as well. Parker et&nbsp;al.&rsquo;s (<a href=\"Further_Reading.html#cite:Parker07\">2007</a>) ray-tracing shading language is an example of compiling an implicitly data-parallel language to a SIMD instruction set on CPUs. See also Georgiev and Slusallek&rsquo;s (<a href=\"Further_Reading.html#cite:Georgiev08\">2008</a>) work, where generic programming techniques are used in C++ to implement a high-performance ray tracer with details like packets well hidden. <tt>ispc</tt>, described in a paper by Pharr and Mark (<a href=\"Further_Reading.html#cite:Pharr2012\">2012</a>), provides a general-purpose &ldquo;single program multiple data&rdquo; (SPMD) language for CPU vector units that also provides this model. The <em>MoonRay</em> rendering system, which was developed at DreamWorks, uses <tt>ispc</tt> to target CPU SIMD units. The paper by Lee et al. (<a href=\"Further_Reading.html#cite:Lee2017\">2017</a>) describes its implementation and also discusses the important issue of maintaining data parallel computation when evaluating surface shaders. </p>",
+     "en": "<p>It is possible to use the implicit model on CPUs as well. Parker et&nbsp;al.&rsquo;s (<a href=\"Further_Reading.html#cite:Parker07\">2007</a>) ray-tracing shading language is an example of compiling an implicitly data-parallel language to a SIMD instruction set on CPUs. See also Georgiev and Slusallek&rsquo;s (<a href=\"Further_Reading.html#cite:Georgiev08\">2008</a>) work, where generic programming techniques are used in C++ to implement a high-performance ray tracer with details like packets well hidden. <tt>ispc</tt>, described in a paper by Pharr and Mark (<a href=\"Further_Reading.html#cite:Pharr2012\">2012</a>), provides a general-purpose &ldquo;single program multiple data&rdquo; (SPMD) language for CPU vector units that also provides this model. The <em>MoonRay</em> rendering system, which was developed at DreamWorks, uses <tt>ispc</tt> to target CPU SIMD units. The paper by Lee et al. (<a href=\"Further_Reading.html#cite:Lee2017\">2017</a>) describes its implementation and also discusses the important issue of maintaining data parallel computation when evaluating surface shaders. </p>",
+     "zh": "<p>CPU 上也可以采用这种隐式模型。Parker et&nbsp;al. 的光线追踪着色语言（<a href=\"Further_Reading.html#cite:Parker07\">2007</a>）就是一个例子：它将隐式数据并行语言编译为 CPU 上的 SIMD 指令集。Georgiev 和 Slusallek（<a href=\"Further_Reading.html#cite:Georgiev08\">2008</a>）的工作也值得一看；他们使用 C++ 泛型编程技术实现高性能光线追踪器，并将分包等细节隐藏起来。Pharr 和 Mark 的论文（<a href=\"Further_Reading.html#cite:Pharr2012\">2012</a>）介绍了<tt>ispc</tt>，它是一种面向 CPU 向量单元的通用“单程序多数据”（SPMD）语言，也提供了这种编程模型。DreamWorks 开发的<em>MoonRay</em>渲染系统使用<tt>ispc</tt>面向 CPU 的 SIMD 单元。Lee et al. 的论文（<a href=\"Further_Reading.html#cite:Lee2017\">2017</a>）介绍了其实现，并讨论了评估表面着色器时维持数据并行计算这一重要问题。</p>",
+     "tags": [],
+     "id": "alternatives-u28"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If a rendering system can provide many rays for intersection tests at once, a variety of alternatives beyond packet tracing are possible. For example, Keller and W&auml;chter (<a href=\"Further_Reading.html#cite:Keller2011\">2011</a>) and Mora (<a href=\"Further_Reading.html#cite:Mora2011\">2011</a>) described algorithms for intersecting a large number of rays against the scene geometry where there is no acceleration structure at all. Instead, primitives and rays are both recursively partitioned until small collections of rays and small collections of primitives remain, at which point intersection tests are performed. Improvements to this approach were described by &Aacute;fra (<a href=\"Further_Reading.html#cite:Afra2012\">2012</a>) and Nabata et&nbsp;al. (<a href=\"Further_Reading.html#cite:Nabata2013\">2013</a>). </p>",
+     "en": "<p>If a rendering system can provide many rays for intersection tests at once, a variety of alternatives beyond packet tracing are possible. For example, Keller and W&auml;chter (<a href=\"Further_Reading.html#cite:Keller2011\">2011</a>) and Mora (<a href=\"Further_Reading.html#cite:Mora2011\">2011</a>) described algorithms for intersecting a large number of rays against the scene geometry where there is no acceleration structure at all. Instead, primitives and rays are both recursively partitioned until small collections of rays and small collections of primitives remain, at which point intersection tests are performed. Improvements to this approach were described by &Aacute;fra (<a href=\"Further_Reading.html#cite:Afra2012\">2012</a>) and Nabata et&nbsp;al. (<a href=\"Further_Reading.html#cite:Nabata2013\">2013</a>). </p>",
+     "zh": "<p>如果渲染系统能一次提供大量光线进行求交测试，除了分包追踪之外，还可以采用多种方法。例如，Keller 和 W&auml;chter（<a href=\"Further_Reading.html#cite:Keller2011\">2011</a>）以及 Mora（<a href=\"Further_Reading.html#cite:Mora2011\">2011</a>）介绍了在完全没有加速结构的情况下，让大量光线与场景几何体求交的算法。它们会递归地划分图元和光线，直到剩下小规模的光线集合与图元集合，再执行求交测试。&Aacute;fra（<a href=\"Further_Reading.html#cite:Afra2012\">2012</a>）和 Nabata et&nbsp;al.（<a href=\"Further_Reading.html#cite:Nabata2013\">2013</a>）介绍了这一方法的改进。</p>",
+     "tags": [],
+     "id": "alternatives-u29"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#InteractiveandAnimationRendering\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"InteractiveandAnimationRendering\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>16.2.4 Interactive and Animation Rendering</h3>",
+     "en": "<h3>16.2.4 Interactive and Animation Rendering</h3>",
+     "zh": "<h3>16.2.4 交互式与动画渲染</h3>",
+     "tags": [],
+     "id": "alternatives-u30"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>pbrt</tt> is very much a one-frame-at-a-time rendering system. Renderers that specifically target animation or allow the user to interact with the scene being rendered operate under a substantially different set of constraints, which leads to different designs. </p>",
+     "en": "<p><tt>pbrt</tt> is very much a one-frame-at-a-time rendering system. Renderers that specifically target animation or allow the user to interact with the scene being rendered operate under a substantially different set of constraints, which leads to different designs. </p>",
+     "zh": "<p><tt>pbrt</tt>基本上是逐帧渲染的系统。专为动画设计或允许用户与正在渲染的场景交互的渲染器，所面临的约束有很大不同，因此会采用不同的设计。</p>",
+     "tags": [],
+     "id": "alternatives-u31"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Interactive rendering systems have the additional challenge that the scene to be rendered may not be known until shortly before it is time to render it, since the user is able to make changes to it. Fast algorithms for building or refitting acceleration structures are critical, and it may be necessary to limit the number of rays traced in order to reach a desired frame rate. The task, then, is to make the best image possible using a fixed number of rays, which requires the ability to allocate rays from a budget. As current hardware is generally not able to trace enough rays to generate noise-free path-traced images at real-time rates, such systems generally have denoising algorithms deeply integrated into their display pipeline as well. </p>",
+     "en": "<p>Interactive rendering systems have the additional challenge that the scene to be rendered may not be known until shortly before it is time to render it, since the user is able to make changes to it. Fast algorithms for building or refitting acceleration structures are critical, and it may be necessary to limit the number of rays traced in order to reach a desired frame rate. The task, then, is to make the best image possible using a fixed number of rays, which requires the ability to allocate rays from a budget. As current hardware is generally not able to trace enough rays to generate noise-free path-traced images at real-time rates, such systems generally have denoising algorithms deeply integrated into their display pipeline as well. </p>",
+     "zh": "<p>交互式渲染系统还面临一个额外挑战：由于用户可以随时修改场景，直到临近渲染时才可能知道具体要渲染什么。因此，快速构建或重新拟合加速结构至关重要；为了达到目标帧率，也可能必须限制追踪的光线数量。于是，任务就变成了在固定的光线预算下生成尽可能好的图像，这要求系统能够分配有限预算中的光线。当前硬件通常还无法实时追踪足够多的光线来生成无噪声的路径追踪图像，因此这类系统一般会将降噪算法深度集成到显示流水线中。</p>",
+     "tags": [],
+     "id": "alternatives-u32"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A system that renders a sequence of images for an animation has the opportunity to reuse information temporally across frames, ranging from pixel values themselves to data structures that represent the distribution of light in the scene. An early application of this idea was described by Ghosh et al. (<a href=\"Further_Reading.html#cite:Ghosh2006:smc\">2006</a>), who applied it to rendering glossy surfaces lit by environment light sources. Scherzer et al. (<a href=\"Further_Reading.html#cite:Scherzer2011\">2011</a>) provided a comprehensive survey of work in this area until 2011. </p>",
+     "en": "<p>A system that renders a sequence of images for an animation has the opportunity to reuse information temporally across frames, ranging from pixel values themselves to data structures that represent the distribution of light in the scene. An early application of this idea was described by Ghosh et al. (<a href=\"Further_Reading.html#cite:Ghosh2006:smc\">2006</a>), who applied it to rendering glossy surfaces lit by environment light sources. Scherzer et al. (<a href=\"Further_Reading.html#cite:Scherzer2011\">2011</a>) provided a comprehensive survey of work in this area until 2011. </p>",
+     "zh": "<p>渲染动画图像序列的系统可以跨帧在时间上复用信息，从像素值本身到表示场景中光分布的数据结构都可以复用。Ghosh et al.（<a href=\"Further_Reading.html#cite:Ghosh2006:smc\">2006</a>）较早将这一思想用于由环境光源照明的光泽表面渲染。Scherzer et al.（<a href=\"Further_Reading.html#cite:Scherzer2011\">2011</a>）全面综述了截至 2011 年这一领域的研究。</p>",
+     "tags": [],
+     "id": "alternatives-u33"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>More recent examples of techniques that apply temporal reuse include the SVGF denoising algorithm (<a href=\"Further_Reading.html#cite:Schied2017\">Schied et al. 2017</a>, <a href=\"Further_Reading.html#cite:Schied2018\">2018</a>), which reuses reprojected pixel colors across frames when appropriate, and the ReSTIR direct lighting technique (<a href=\"Further_Reading.html#cite:Bitterli2020\">Bitterli et al. 2020</a>), which reuses light samples across nearby pixels and frames of an animation to substantially improve the quality of direct lighting in scenes with many light sources. Other recent work in this area includes Dittebrandt et al.&rsquo;s temporal sample reuse approach (<a href=\"Further_Reading.html#cite:Dittebrandt2020\">2020</a>), Hasselgren et al.&rsquo;s temporal adaptive sampling and denoising algorithm (<a href=\"Further_Reading.html#cite:Hasselgren2020\">2020</a>), and the extension of ReSTIR to path-traced indirect illumination by Ouyang et al. (<a href=\"Further_Reading.html#cite:Ouyang2021\">2021</a>). </p>",
+     "en": "<p>More recent examples of techniques that apply temporal reuse include the SVGF denoising algorithm (<a href=\"Further_Reading.html#cite:Schied2017\">Schied et al. 2017</a>, <a href=\"Further_Reading.html#cite:Schied2018\">2018</a>), which reuses reprojected pixel colors across frames when appropriate, and the ReSTIR direct lighting technique (<a href=\"Further_Reading.html#cite:Bitterli2020\">Bitterli et al. 2020</a>), which reuses light samples across nearby pixels and frames of an animation to substantially improve the quality of direct lighting in scenes with many light sources. Other recent work in this area includes Dittebrandt et al.&rsquo;s temporal sample reuse approach (<a href=\"Further_Reading.html#cite:Dittebrandt2020\">2020</a>), Hasselgren et al.&rsquo;s temporal adaptive sampling and denoising algorithm (<a href=\"Further_Reading.html#cite:Hasselgren2020\">2020</a>), and the extension of ReSTIR to path-traced indirect illumination by Ouyang et al. (<a href=\"Further_Reading.html#cite:Ouyang2021\">2021</a>). </p>",
+     "zh": "<p>近期的时间复用技术包括 SVGF 降噪算法（<a href=\"Further_Reading.html#cite:Schied2017\">Schied et al. 2017</a>，<a href=\"Further_Reading.html#cite:Schied2018\">2018</a>），它会在适当时跨帧复用重投影后的像素颜色；以及 ReSTIR 直接光照技术（<a href=\"Further_Reading.html#cite:Bitterli2020\">Bitterli et al. 2020</a>），它会跨相邻像素和动画帧复用光源样本，从而显著提升包含大量光源的场景中的直接光照质量。该领域的其他近期工作包括 Dittebrandt et al. 的时间样本复用方法（<a href=\"Further_Reading.html#cite:Dittebrandt2020\">2020</a>）、Hasselgren et al. 的时间自适应采样和降噪算法（<a href=\"Further_Reading.html#cite:Hasselgren2020\">2020</a>），以及 Ouyang et al. 将 ReSTIR 扩展到路径追踪间接光照的工作（<a href=\"Further_Reading.html#cite:Ouyang2021\">2021</a>）。</p>",
+     "tags": [],
+     "id": "alternatives-u34"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#SpecializedCompilation\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"SpecializedCompilation\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>16.2.5 Specialized Compilation</h3>",
+     "en": "<h3>16.2.5 Specialized Compilation</h3>",
+     "zh": "<h3>16.2.5 专用编译</h3>",
+     "tags": [],
+     "id": "alternatives-u35"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>OptiX, which was described by Parker et&nbsp;al. (<a href=\"Further_Reading.html#cite:Parker2010\">2010</a>), has an interesting system structure: it is a combination of built-in functionality (e.g., for building acceleration structures and traversing rays through them) that can be extended by user-supplied code (e.g., for shape intersections and surface shading). Many renderers over the years have allowed user extensibility of this sort, usually through some kind of plug-in architecture. OptiX is distinctive in that it is built using a runtime compilation system that brings all of this code together before optimizing&nbsp;it. </p>",
+     "en": "<p>OptiX, which was described by Parker et&nbsp;al. (<a href=\"Further_Reading.html#cite:Parker2010\">2010</a>), has an interesting system structure: it is a combination of built-in functionality (e.g., for building acceleration structures and traversing rays through them) that can be extended by user-supplied code (e.g., for shape intersections and surface shading). Many renderers over the years have allowed user extensibility of this sort, usually through some kind of plug-in architecture. OptiX is distinctive in that it is built using a runtime compilation system that brings all of this code together before optimizing&nbsp;it. </p>",
+     "zh": "<p>Parker et&nbsp;al.（<a href=\"Further_Reading.html#cite:Parker2010\">2010</a>）介绍的 OptiX 具有一种有趣的系统结构：它将内置功能（例如构建加速结构并让光线遍历其中）与用户提供的代码（例如形状求交和表面着色）结合起来。多年来，许多渲染器都允许用户以这种方式扩展系统，通常采用某种插件架构。OptiX 的特点是使用运行时编译系统，在优化之前将所有这些代码整合到一起。</p>",
+     "tags": [],
+     "id": "alternatives-u36"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Because the compiler has a view of the entire system when generating the final code, the resulting custom renderer can be automatically specialized in a variety of ways. For example, if the surface-shading code never uses the {0} texture coordinates, the code that computes them in the triangle shape intersection test can be optimized out as dead code. Or, if the ray&rsquo;s time field is never accessed, then both the code that sets it and even the structure member itself can be eliminated. This approach allows a degree of specialization (and resulting performance) that would be difficult to achieve manually, at least for more than a single system variant. </p>",
+     "en": "<p>Because the compiler has a view of the entire system when generating the final code, the resulting custom renderer can be automatically specialized in a variety of ways. For example, if the surface-shading code never uses the {0} texture coordinates, the code that computes them in the triangle shape intersection test can be optimized out as dead code. Or, if the ray&rsquo;s time field is never accessed, then both the code that sets it and even the structure member itself can be eliminated. This approach allows a degree of specialization (and resulting performance) that would be difficult to achieve manually, at least for more than a single system variant. </p>",
+     "zh": "<p>编译器在生成最终代码时可以看到整个系统，因此能够以多种方式自动专门化生成的自定义渲染器。例如，如果表面着色代码从未使用{0}纹理坐标，那么三角形形状求交测试中计算这些坐标的代码就可以作为死代码被优化掉。又如，如果光线的时间字段从未被访问，那么设置该字段的代码乃至结构体成员本身都可以删除。通过这种方法，可以实现一定程度的专门化及相应的性能提升；至少在需要支持多个系统变体时，这很难靠手工实现。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"5.301ex\" height=\"2.843ex\" style=\"vertical-align: -0.838ex;\" viewBox=\"0 -863.1 2282.2 1223.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">left-parenthesis u comma v right-parenthesis</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-28\" d=\"M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D462\" d=\"M543 143c0 0 -13 -63 -30 -99c-16 -32 -39 -55 -74 -55c-43 0 -78 26 -89 67c-17 -22 -53 -67 -119 -67c-54 0 -123 25 -123 120c0 49 21 111 58 210c6 15 17 44 17 68c0 32 -16 33 -25 33c-38 0 -76 -37 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10 c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -19 -5 -33 -17 -63c-26 -69 -54 -148 -54 -204c0 -37 10 -82 62 -82c73 0 113 80 114 84l75 301c8 34 34 35 39 35c15 0 29 -9 29 -27c0 -6 -10 -44 -15 -67c-4 -15 -14 -53 -17 -68l-28 -108c-8 -35 -20 -82 -20 -104 c0 -33 10 -46 31 -46c42 0 61 68 75 124c3 14 4 18 14 18c3 0 12 0 12 -10Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2C\" d=\"M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D463\" d=\"M468 372c0 -52 -57 -383 -225 -383c-46 0 -134 16 -134 124c0 43 13 89 57 205c7 18 17 45 17 70c0 32 -17 32 -25 32c-29 0 -72 -23 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 38 154 132 154c50 0 82 -37 82 -82c0 -19 -5 -33 -12 -50 c-31 -83 -58 -156 -58 -212c0 -52 23 -87 74 -87c117 0 178 229 178 271c0 36 -13 62 -34 82c-11 11 -16 17 -16 30c0 22 24 48 49 48c18 0 44 -16 44 -70Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-29\" d=\"M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-28\" x=\"0\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D462\" x=\"389\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"962\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D463\" x=\"1407\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-29\" x=\"1892\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "alternatives-u37"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>An even more aggressive specialization approach is implemented in the <em>Rodent</em> system, which is described in a paper by P&eacute;rard-Gayot et al. (<a href=\"Further_Reading.html#cite:PerardGayot19\">2019</a>), who also cover previous work in specialization for graphics computations. <em>Rodent</em> specializes the entire renderer based on the provided scene description, eliminating unnecessary logic in order to improve performance. </p>",
+     "en": "<p>An even more aggressive specialization approach is implemented in the <em>Rodent</em> system, which is described in a paper by P&eacute;rard-Gayot et al. (<a href=\"Further_Reading.html#cite:PerardGayot19\">2019</a>), who also cover previous work in specialization for graphics computations. <em>Rodent</em> specializes the entire renderer based on the provided scene description, eliminating unnecessary logic in order to improve performance. </p>",
+     "zh": "<p><em>Rodent</em>系统采用了更激进的专门化方法，P&eacute;rard-Gayot et al. 的论文介绍了该系统（<a href=\"Further_Reading.html#cite:PerardGayot19\">2019</a>），并回顾了图形计算专门化方面的先前工作。<em>Rodent</em>根据提供的场景描述对整个渲染器进行专门化，消除不必要的逻辑以提高性能。</p>",
+     "tags": [],
+     "id": "alternatives-u38"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S5@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S6@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S7@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S8@@ <a href=\"../Retrospective_and_the_Future/Emerging_Topics.html\">@@S9@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "Design Alternatives",
+  "S3": "Retrospective and the Future",
+  "S4": "(Previous: pbrt over the Years)",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S7": "Purchase a printed copy:",
+  "S8": "Next:",
+  "S9": "Retrospective and the Future / Emerging Topics"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "其他设计方案",
+  "S3": "回顾与展望",
+  "S4": "（上一页：pbrt 的演进）",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S7": "购买纸质版：",
+  "S8": "下一页：",
+  "S9": "回顾与展望 / 新兴课题"
+ }
+}

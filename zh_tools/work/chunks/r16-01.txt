@@ -1,0 +1,64 @@
+== Page: Retrospective_and_the_Future/pbrt_over_the_Years.html
+== Chunk r16-01: 9 units, ~867 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[retroyears-u1] <h2>16.1 pbrt over the Years</h2>
+
+[retroyears-u2] <p>Over four editions of this book and the four versions of <tt>pbrt</tt> that have accompanied them, much has changed: while path tracing has been present since the start, it was not the default integration technique until the third edition. Furthermore, the first two editions devoted many pages to techniques like irradiance caching that reuse indirect lighting computation across nearby points in order to reduce rendering time. All of those techniques but for photon mapping are gone now, as sampling algorithms have improved and computers have become much faster, making path tracing and related approaches the most appropriate focus today. </p>
+
+[retroyears-u3] <p>There have been numerous improvements throughout the system over time&mdash;we have adopted more effective algorithms as they have been developed and as we ourselves have learned more about how to write a good renderer; notably, the techniques used for generating sampling patterns and for importance sampling BSDFs and light sources are substantially better now than they were at the start. Those improvements have brought added complexity: <tt>pbrt-v1</tt>, the first version of the system, was roughly 20,000 lines of code, excluding tabularized data and automatically generated source files for parsing. This version is just over 60,000 lines of code measured the same way, though some of the increase is due to the addition of a variety of new features, like subsurface scattering, volumetric light transport, the <tt>RealisticCamera</tt>, and the <a href="../Shapes/Curves.html#Curve"><tt>Curve</tt></a> and <a href="../Shapes/Bilinear_Patches.html#BilinearPatch"><tt>BilinearPatch</tt></a> shapes. </p>
+
+[retroyears-u4] <p>Through all the improvements to the underlying algorithms, the bones of the system have not changed very much&mdash;<tt>Integrator</tt>s have always been at the core of solving the light transport equation, and many of the core interface types like <tt>Shape</tt>s, <tt>Light</tt>s, <tt>Camera</tt>s, <tt>Filter</tt>s, and <tt>Sampler</tt>s have all been there throughout with the same responsibilities, though there have been changes to their interfaces and operation along the way. Looking back at <tt>pbrt-v1</tt> now, we can find plenty of snippets of code that are still present, unchanged since the start. </p>
+
+[retroyears-u5] <p>To quantify the algorithmic improvements to <tt>pbrt</tt>, we resurrected <tt>pbrt-v1</tt> and compared it to the version of <tt>pbrt</tt> described in this book, rendering the scene shown in Figure&nbsp;<a href="#fig:tt-pbrt-v1-v4">16.1</a>.{0} The latest version of <tt>pbrt</tt> takes {1} longer than <tt>pbrt-v1</tt> to render this scene using path tracing, but mean squared error (MSE) with respect to reference images is improved by over {2}. The net is a {3} improvement in Monte Carlo efficiency purely due to algorithmic improvements. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {1}: math: 1.47 times
+      {2}: math: 4.42 times
+      {3}: math: 3.05 times
+
+[retroyears-u6] <figcaption class="caption">Figure 16.1: Audi TT Car Model Lit by an Environment Map. <span class="legend"> (a)&nbsp;Reference image, rendered with <tt>pbrt-v1</tt> with 64k samples per pixel. (b)&nbsp;Rendered with <tt>pbrt-v1</tt> with 16 samples per pixel. (c)&nbsp;Reference image, rendered with <tt>pbrt-v4</tt> with 64k samples per pixel. (d)&nbsp;Rendered with <tt>pbrt-v4</tt> with 16 samples per pixel. (Some image differences due to changes in material models since <tt>pbrt-v1</tt> are expected.) The reduction in noise from&nbsp;(b) to&nbsp;(d) is notable; all of it is due to improvements in sampling and Monte Carlo integration algorithms over <tt>pbrt</tt>&rsquo;s lifetime. <em>(Car model courtesy of Marko Dabrovic and Mihovil Odak.)</em> </span> </figcaption>
+
+[retroyears-u7] <p>The changes in computers&rsquo; computational capabilities since <tt>pbrt-v1</tt> have had even more of an impact on rendering performance. Much of the early development of <tt>pbrt</tt> in the late 1990s was on laptop computers that had a single-core 366&nbsp;MHz Pentium II CPU. Some of the development of the latest version has been on a system that has 32 CPU cores, each one running at ten times the clock rate, 3.7&nbsp;GHz. </p>
+
+[retroyears-u8] <p>A tenfold increase in processor clock speed does not tell the whole story about a CPU core&rsquo;s performance: there have been many microarchitectural improvements over the years such as better branch predictors, more aggressive out-of-order execution, and multi-issue pipelines. Caches have grown larger and compilers have improved as well. Data gathered by Rupp (<a href="Further_Reading.html#cite:Rupp2020">2020</a>) provides one measure of the aggregate improvement: from 1999 to late 2019, single-thread CPU performance as measured by the SPECInt benchmark (<a href="Further_Reading.html#cite:Spec06">Standard Performance Evaluation Corporation 2006</a>) has improved by over {0}. Though SPECInt and <tt>pbrt</tt> are not the same, we still estimate that, between improvements in single-thread performance and having {1} more cores available, the overall difference in performance between the two computers is well over a factor of 1,000. </p>
+      {0}: math: 40 times
+      {1}: math: 32 times
+
+[retroyears-u9] <p>The impact of a {0} speedup is immense. It means that what took an hour to render on that laptop we can now render in around three seconds. Conversely, a painfully slow hour-long rendering computation on the 32-core system today would take an intolerable 42 days on the laptop. Lest the reader feel sympathy for our having suffered with such slow hardware at the start, consider the IBM 4341 that Kajiya used for the first path-traced images: its floating-point performance was roughly {1} slower than that of our laptop&rsquo;s CPU: around 0.2 MFLOPS for the 4341 (<a href="Further_Reading.html#cite:Dongarra1984">Dongarra 1984</a>) versus around 50 for the Pentium II (<a href="Further_Reading.html#cite:Longbottom2017">Longbottom 2017</a>). If we consider ray tracing on the GPU, where <tt>pbrt</tt> is generally 10&ndash;20{2} faster than on the 32-core CPU, we could estimate that we are now able to path trace images around {3} faster than Kajiya could&mdash;in other words, that <tt>pbrt</tt> on the GPU today can render in roughly ten seconds what his computer could do over the course of a year. </p>
+      {0}: math: 1,000 times
+      {1}: math: 250 times
+      {2}: math: times
+      {3}: math: 2,500,000 times

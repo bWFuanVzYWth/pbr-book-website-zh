@@ -1,0 +1,79 @@
+== Page: Retrospective_and_the_Future/Design_Alternatives.html
+== Chunk r16-02-01: 20 units, ~1484 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[alternatives-u1] <h2>16.2 Design Alternatives</h2>
+
+[alternatives-u2] <p><tt>pbrt</tt> represents a single point in the space of rendering system designs. The basic decisions we made early on&mdash;that ray tracing would be the geometric visibility algorithm used, that physical correctness would be a cornerstone of the system, that Monte Carlo would be the main approach used for numerical integration&mdash;all had pervasive implications for the system&rsquo;s design. </p>
+
+[alternatives-u3] <p>There are many ways to write a renderer, and the best approach depends on many factors: is portability important, or can the system target a single type of computer system? Is interaction a requirement, or is the renderer a batch-mode system? Is time a constraint (e.g., a requirement to maintain a fixed frame rate), or must rendering continue until a particular quality level is reached? Must the system be able to render any scene no matter how complex, or can it impose limitations on the input? </p>
+
+[alternatives-u4] <p>Throughout the book, we have tried to always add an exercise at the end of the chapter when we have known that there was an important design alternative or where we made an implementation trade-off that would likely be made differently in a rendering system with different goals than <tt>pbrt</tt>. It is therefore worth reading the exercises even if you do not plan to do them. Going beyond the exercises, we will discuss a number of more radical design alternatives for path tracing&ndash;based rendering systems that are good to be aware of if you are designing a renderer yourself. </p>
+
+[alternatives-u5] <h3>16.2.1 Out-of-Core Rendering</h3>
+
+[alternatives-u6] <p>Given well-built acceleration structures, a strength of ray tracing is that the time spent on ray&ndash;primitive intersections grows slowly with added scene complexity. As such, the maximum complexity that a ray tracer can handle may be limited more by memory than by computation. Because rays may pass through many different regions of the scene over a short period of time, virtual memory often performs poorly when ray tracing complex scenes due to the resulting incoherent memory access patterns. </p>
+
+[alternatives-u7] <p>One way to increase the potential complexity that a renderer is capable of handling is to reduce the memory used to store the scene. For example, <tt>pbrt</tt> currently uses approximately 3.3&nbsp;GB of memory to store the 24 million triangles and the BVHs in the landscape scene in Figure&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing">7.2</a>. This works out to an average of 148 bytes per triangle. We have previously written ray tracers that managed an average of 40 bytes per triangle for scenes like these, which represents a {0} reduction. Reducing memory overhead requires careful attention to memory use throughout the system. For example, in the aforementioned system, we had three different <a href="../Shapes/Triangle_Meshes.html#Triangle"><tt>Triangle</tt></a> implementations, one using 8-bit <tt>uint8_t</tt>s to store vertex indices, one using 16-bit <tt>uint16_t</tt>s, and one using 32-bit <tt>uint32_t</tt>s. The smallest index size that was sufficient for the range of vertex indices in the mesh was chosen at run time. Deering&rsquo;s paper on geometry compression (<a href="Further_Reading.html#cite:Deering95">Deering 1995</a>) and Ward&rsquo;s packed color format (<a href="Further_Reading.html#cite:Ward92">Ward 1992</a>) are both good inspirations for thinking along these lines. See the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> for information about more memory-efficient representations of acceleration structures. </p>
+      {0}: math: 3.7 times
+
+[alternatives-u8] <p>On-demand loading of geometry and textures can also reduce memory requirements if some parts of the scene are never needed when rendering from a particular viewpoint. An additional advantage of this approach is that rendering can often start more quickly than it would otherwise. Taking that a step further, one might cache textures (<a href="Further_Reading.html#cite:Peachey90">Peachey 1990</a>) or geometry (<a href="Further_Reading.html#cite:Pharr96">Pharr and Hanrahan 1996</a>), holding a fixed amount of it in memory and discarding that which has not been accessed recently when the cache is full. This approach is especially useful for scenes with much tessellated geometry, where a compact higher-level shape representation like a subdivision surface can explode into a large number of triangles: when available memory is low, some of this geometry can be discarded and regenerated later if needed. With the advent of economical flash memory storage offering gigabytes per second of read bandwidth, this approach is even more attractive. </p>
+
+[alternatives-u9] <p> The performance of such caches can be substantially improved by reordering the rays that are traced in order to improve their spatial and thus memory coherence (Pharr et al. <a href="Further_Reading.html#cite:Pharr97">1997</a>). An easier-to-implement and more effective approach to improving the cache&rsquo;s behavior was described by Christensen et al. (<a href="Further_Reading.html#cite:Christensen03">2003</a>), who wrote a ray tracer that uses simplified representations of the scene geometry in a geometry cache. More recently, Yoon et&nbsp;al. (<a href="Further_Reading.html#cite:yoonrlod">2006</a>), Budge et&nbsp;al. (<a href="Further_Reading.html#cite:Budge09">2009</a>), Moon et&nbsp;al. (<a href="Further_Reading.html#cite:Moon2010">2010</a>), and Hanika et&nbsp;al. (<a href="Further_Reading.html#cite:Hanika2010">2010</a>) have developed improved approaches to this problem. See Rushmeier, Patterson, and Veerasamy (<a href="Further_Reading.html#cite:Rushmeier:1993:GSF">1993</a>) for an early example of how to use simplified scene representations when computing indirect illumination. </p>
+
+[alternatives-u10] <p>Disney&rsquo;s <em>Hyperion</em> renderer is an example of a renderer for feature films that maintains a large collection of active rays and then sorts them in order to improve the coherence of geometry and texture cache access. See the papers by Eisenacher et al. (<a href="Further_Reading.html#cite:Eisenacher2013">2013</a>) and Burley et al. (<a href="Further_Reading.html#cite:Burley2018">2018</a>) for details of its implementation. </p>
+
+[alternatives-u11] <h3>16.2.2 Preshaded Micropolygon Grids</h3>
+
+[alternatives-u12] <p>Another form of complexity that is required for feature film production is in the form of surface shading; in contrast to <tt>pbrt</tt>&rsquo;s fairly simple texture blending capabilities, production renderers typically provide procedural shading languages that make it possible to compute material parameters by combining multiple image maps and procedural patterns such as those generated by noise functions in user-provided shader programs. Evaluating these shaders can be a major component of rendering cost. </p>
+
+[alternatives-u13] <p>An innovative solution to this challenge has been implemented in Weta Digital&rsquo;s <em>Manuka</em> renderer, which is described in a paper by Fascione et al. (<a href="Further_Reading.html#cite:Fascione2018">2018</a>). In a first rendering phase, <em>Manuka</em> tessellates all the scene geometry into grids of <em>micropolygons</em>, subpixel-sized triangles. (This approach is inspired by the Reyes rendering algorithm (<a href="Further_Reading.html#cite:Cook87">Cook et&nbsp;al. 1987</a>).) Procedural shaders are then evaluated at the polygon vertices and the resulting material parameters are stored. </p>
+
+[alternatives-u14] <p>Path tracing then proceeds using these micropolygons. At each intersection point, no shader evaluation is necessary and the material parameters are interpolated from nearby vertices in order to instantiate a BSDF. Because micropolygons are subpixel sized, there is no visible error from not evaluating the surface shader at the actual intersection point. </p>
+
+[alternatives-u15] <p>If the total number of ray intersections to be shaded during rendering is larger than the number of micropolygons, this approach is generally beneficial. It offers additional benefits from exhibiting coherent texture image map accesses and from simultaneous evaluation of shaders at many vertices during the first phase, which makes the workload amenable to SIMD processing. Downsides of this approach include the issue that if a substantial amount of the scene&rsquo;s geometry is occluded and never accessed during rendering, then the work to generate those micropolygon grids will have been wasted. It also causes startup time to increase due to the first phase of computation and thus a longer wait before initial pixel values can be displayed. Caching preshaded micropolygon grids can help. </p>
+
+[alternatives-u16] <p>A related approach is described by Munkberg et&nbsp;al. (<a href="Further_Reading.html#cite:Munkberg2016">2016</a>), who cache shaded results in surface textures during rendering. These cached values can then be reused over multiple frames of an animation and used to accelerate rendering effects like depth of field. </p>
+
+[alternatives-u17] <h3>16.2.3 Packet Tracing</h3>
+
+[alternatives-u18] <p>Early work on parallel tracing focused on multiprocessors (Cleary et al. <a href="Further_Reading.html#cite:Cleary:1983:DAA">1983</a>; <a href="Further_Reading.html#cite:Green:1989:ECF">Green and Paddon 1989</a>; <a href="Further_Reading.html#cite:Badouel:1989:AEP">Badouel and Priol 1989</a>) and clusters of computers (Parker et&nbsp;al. <a href="Further_Reading.html#cite:Parker:1999:IRT">1999</a>; Wald et al. <a href="Further_Reading.html#cite:Wald01a">2001a</a>, <a href="Further_Reading.html#cite:Wald01b">2001b</a>, <a href="Further_Reading.html#cite:Wald02">2002</a>, <a href="Further_Reading.html#cite:Wald03">2003</a>). </p>
+
+[alternatives-u19] <p>More recently, as multi-core CPUs have become the norm and as CPUs have added computational capability through wider SIMD vector units, high-performance CPU ray-tracing research has focused on effectively using both multi-core and SIMD vector parallelism. Parallelizing ray tracing over multiple CPU cores in a single computer is not too difficult; the screen-space decomposition that <tt>pbrt</tt> uses is a common approach. Making good use of SIMD units is trickier; this is something that <tt>pbrt</tt> does not try to do in the interests of avoiding the corresponding code complexity. </p>
+
+[alternatives-u20] <p>SIMD widths of 8 to&nbsp;16 32-bit <tt>float</tt>s are typical on current CPUs. Achieving the full potential performance of CPUs therefore requires using SIMD effectively. Achieving excellent utilization of SIMD vector units generally requires that the entire computation be expressed in a <em>data parallel</em> manner, where the same computation is performed on many data elements simultaneously. A natural way to extract data parallelism in a ray tracer is to have each processing core responsible for tracing {0} rays at a time, where {1} is at least the SIMD width. Each SIMD vector lane is then responsible for just a single ray, and each vector instruction performs a single scalar computation for each of the rays it is responsible for. Thus, high SIMD utilization comes naturally, at least until some rays require different computations than others. </p>
+      {0}: math: n
+      {1}: math: n

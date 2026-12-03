@@ -1,0 +1,1251 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>新兴课题</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Retrospective_and_the_Future.html">回顾与展望</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">新兴课题</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Retrospective_and_the_Future/Emerging_Topics.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Retrospective_and_the_Future/Design_Alternatives.html">（上一页：其他设计方案）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:emerging-topics"></span><h2>16.3 新兴课题</h2><p>
+
+
+
+</p>
+<p>渲染研究依然充满活力，前几章结尾处“延伸阅读”部分的篇幅便足以说明这一点。除了前文讨论的课题，渲染研究还有两个重要的新兴领域本书尚未涉及：逆渲染与可微渲染，以及将机器学习技术用于图像合成。这些领域进展迅速，因此我们认为，现在将相关技术的实现纳入<tt>pbrt</tt>并在正文中讨论还为时过早；我们选择的算法很可能一两年后就会过时。不过，鉴于这些领域的研究十分活跃，我们将在此简要概述各自的发展状况。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#InverseandDifferentiableRendering"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:differentiable-rendering"></span><span id="InverseandDifferentiableRendering"></span><h3>16.3.1 逆渲染与可微渲染</h3><p>
+
+
+
+</p>
+<p>本书目前主要关注<em>正向</em>渲染：渲染算法将输入场景描述（“<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg>”）转换为在相应虚拟世界中拍摄的合成图像（“<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 528.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="0" y="0"></use>
+</g>
+</svg>”）。如果底层计算在多次运行间保持一致，就可以将整个过程视为对一个复杂函数<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.321ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 4443.6 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f colon script upper X right-arrow script upper Y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3A" d="M192 378c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53zM192 53c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-58" d="M726 0l-130 3c-38 0 -111 0 -146 -3v31c43 1 65 18 65 30c0 3 -3 7 -5 11l-158 239l-142 -210c-7 -11 -10 -15 -10 -24c0 -18 17 -45 63 -46v-31c-36 3 -91 3 -128 3l-111 -3v31c101 0 131 46 145 66l164 242l-184 278c-19 28 -38 35 -93 35h-19v31l130 -3 c38 0 111 0 146 3v-31c-43 -1 -65 -18 -65 -30c0 -4 5 -12 7 -15l129 -193l114 169c7 11 9 13 9 23c0 23 -22 45 -62 46v31c40 -3 88 -3 128 -3l111 3v-31c-89 -1 -123 -33 -145 -65l-137 -201l211 -319c21 -31 42 -36 94 -36h19v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2192" d="M943 250c0 -6 -4 -11 -9 -13c-57 -19 -101 -59 -137 -104c-28 -36 -49 -80 -58 -127c-2 -9 -10 -16 -20 -16c-11 0 -20 9 -20 20c0 1 1 3 1 4c10 53 33 102 66 144c22 28 48 52 78 72h-766c-11 0 -20 9 -20 20s9 20 20 20h766c-30 20 -56 44 -78 72 c-33 42 -56 91 -66 144c0 1 -1 3 -1 4c0 11 9 20 20 20c10 0 18 -7 20 -16c9 -47 30 -91 58 -127c36 -45 80 -85 137 -104c5 -2 9 -7 9 -13Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-59" d="M738 652c-32 0 -91 -4 -128 -65l-193 -314v-193c0 -39 3 -49 80 -49h23v-31c-36 3 -107 3 -146 3s-110 0 -146 -3v31h24c77 0 79 11 79 47v195l-210 342c-16 26 -24 37 -92 37h-18v31l130 -3c39 0 112 0 148 3v-31c-45 0 -70 -4 -70 -25c0 -5 0 -7 7 -17l181 -295 l165 268c4 6 10 19 10 30c0 20 -16 39 -57 39v31l115 -3c27 0 67 1 98 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3A" x="830" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-58" x="1386" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2192" x="2414" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-59" x="3693" y="0"></use>
+</g>
+</svg>的求值，且满足<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.646ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3722.6 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f left-parenthesis normal x right-parenthesis equals normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="552" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="942" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="1470" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="2137" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="3194" y="0"></use>
+</g>
+</svg>。基于物理的正向渲染方法的主要优势在于能够考虑全局光传输效应，从而提升输出<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 528.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="0" y="0"></use>
+</g>
+</svg>的视觉真实感。</p>
+<p>然而，许多应用需要进行<em>逆</em><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="11.022ex" height="3.009ex" style="vertical-align: -0.838ex;" viewBox="0 -934.9 4745.6 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f Superscript negative 1 Baseline left-parenthesis normal y right-parenthesis equals normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2212" d="M722 250c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+<g transform="translate(571,362)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2212" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-31" x="778" y="0"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="1575" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="1965" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="2493" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="3160" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="4217" y="0"></use>
+</g>
+</svg>，以推断出与给定图像<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 528.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="0" y="0"></use>
+</g>
+</svg>（可能是真实照片）一致的场景描述<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg>。自动驾驶、机器人、生物医学成像、显微成像、建筑设计等许多领域都需要这类逆问题的解。</p>
+<p>求解<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.659ex" height="2.843ex" style="vertical-align: -0.671ex;" viewBox="0 -934.9 1575.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f Superscript negative 1</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2212" d="M722 250c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+<g transform="translate(571,362)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2212" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-31" x="778" y="0"></use>
+</g>
+</g>
+</svg>是一个出人意料地困难且存在歧义的问题：例如，表面上的亮斑可能由纹理或形状变化造成，也可能来自光源照明、其他物体的聚焦反射，或者只是其他所有位置都处于阴影中。要消除这种歧义，需要对场景进行多次观测，并采用能够考虑光传输与散射相互关联性的重建技术。换言之，基于物理的方法不只是值得采用，而是必不可少的前提。</p>
+<p>在某些情况下，可以直接对<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.283ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 552.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+</g>
+</svg>求逆，但通常需要作出大幅简化假设。例如，X 射线 CT 扫描仪采集的测量数据需要进一步处理，才能显示样本内部结构。（X 射线和可见光一样，都是电磁辐射，只是波长短得多，约为 0.1–10 nm。）标准重建方法假设介质纯粹吸收 X 射线，此时只需遍历一遍所有数据即可求得三维密度。然而，如果致密骨骼或金属碎片反射部分 X 射线，这种近似求逆就会产生伪影。</p>
+<p>像<tt>pbrt</tt>这样的基于物理的渲染器计算出的函数<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.283ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 552.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+</g>
+</svg>，无法通过这种显式求逆方法处理。此外，也可能根本不存在能够完美重现一组给定视点下图像的场景。因此，逆渲染方法转而求解如下的松弛最小化问题：</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="eq:inverse-rendering"></span><div class="displaymath"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="21.148ex" height="4.509ex" style="vertical-align: -2.505ex;" viewBox="0 -863.1 9105.5 1941.5" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x Superscript asterisk Baseline equals normal a normal r normal g normal m normal i normal n Underscript normal x element-of script upper X Endscripts g left-parenthesis f left-parenthesis normal x right-parenthesis right-parenthesis comma</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2217" d="M433 144c-9 -15 -29 -19 -43 -9l-128 94l17 -158c2 -17 -11 -32 -29 -32s-31 15 -29 32l17 158l-128 -94c-14 -10 -34 -6 -43 9c-9 16 -3 35 14 42l145 64l-145 64c-17 7 -23 26 -14 42c9 15 29 19 43 9l128 -94l-17 158c-2 17 11 33 29 33s31 -16 29 -33l-17 -158 l128 94c14 10 34 6 43 -9c9 -16 3 -35 -14 -42l-145 -64l145 -64c17 -7 23 -26 14 -42Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-61" d="M483 89c0 -81 -61 -95 -82 -95c-47 0 -74 42 -78 82c-19 -47 -65 -87 -131 -87c-63 0 -160 25 -160 106c0 44 25 96 100 130c63 30 133 33 184 36v37c0 89 -57 128 -106 128c-32 0 -81 -11 -108 -46c46 -1 51 -34 51 -46c0 -26 -18 -46 -46 -46c-26 0 -46 17 -46 47 c0 66 69 113 151 113c48 0 98 -16 137 -55c36 -37 36 -76 36 -118v-200c0 -5 4 -50 37 -50c11 0 36 6 36 64v56h25v-56zM316 140v100c-165 -6 -207 -89 -207 -144c0 -50 41 -85 90 -85c45 0 117 34 117 129Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-72" d="M364 381c0 -32 -25 -44 -43 -44c-22 0 -43 15 -43 43c0 26 20 38 23 39c-2 1 -4 1 -11 1c-76 0 -118 -89 -118 -188v-154c0 -36 2 -47 76 -47h21v-31c-40 3 -87 3 -127 3l-114 -3v31c67 0 78 0 78 45v268c0 49 -8 56 -78 56v31l139 11v-110c14 43 50 110 123 110 c43 0 74 -29 74 -61Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-67" d="M485 404c0 -23 -19 -30 -29 -30c-16 0 -29 12 -29 29c0 12 5 23 16 27c-3 1 -10 1 -10 1c-18 0 -54 -5 -90 -39c25 -23 41 -60 41 -97c0 -77 -69 -146 -162 -146c-19 0 -60 3 -99 31c-17 -20 -17 -43 -17 -47c0 -32 21 -63 53 -67c7 -1 50 -1 75 -1c61 0 119 0 172 -28 c51 -28 65 -79 65 -114c0 -78 -104 -129 -222 -129c-122 0 -221 55 -221 127c0 40 32 83 92 100c-31 20 -44 58 -44 89c0 35 18 68 31 83c-25 21 -47 59 -47 103c0 77 69 146 162 146c22 0 64 -3 106 -36c42 41 86 47 106 47c39 0 51 -32 51 -49zM309 296 c0 23 0 123 -87 123c-40 0 -63 -28 -71 -40c-15 -25 -16 -57 -16 -84c0 -23 0 -123 87 -123c40 0 63 28 71 40c15 25 16 57 16 84zM419 -79c0 86 -112 86 -198 86h-59c-44 -3 -82 -40 -82 -86c0 -53 69 -104 170 -104c98 0 169 50 169 104Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-6D" d="M813 0l-112 3l-113 -3v31c67 0 78 0 78 45v233c0 57 -11 111 -74 111c-64 0 -135 -56 -135 -160v-184c0 -45 11 -45 78 -45v-31l-112 3l-113 -3v31c67 0 78 0 78 45v233c0 57 -11 111 -74 111c-64 0 -135 -56 -135 -160v-184c0 -45 11 -45 78 -45v-31l-112 3l-113 -3v31 c67 0 78 0 78 45v268c0 49 -8 56 -78 56v31l141 11v-105c28 62 75 105 148 105c45 0 119 -11 133 -98c17 38 61 98 145 98c58 0 91 -20 105 -37c31 -36 31 -67 31 -153v-191c1 -30 26 -30 78 -30v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-69" d="M247 0c-34 1 -69 3 -104 3l-110 -3v31c67 0 78 0 78 45v269c0 49 -9 55 -74 55v31l140 11v-367c0 -39 4 -44 70 -44v-31zM192 604c0 -25 -20 -53 -54 -53c-30 0 -53 26 -53 53c0 25 20 53 54 53c30 0 53 -26 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-6E" d="M535 0l-112 3l-113 -3v31c67 0 78 0 78 45v233c0 57 -11 111 -74 111c-64 0 -135 -56 -135 -160v-184c0 -45 11 -45 78 -45v-31l-112 3l-113 -3v31c67 0 78 0 78 45v268c0 49 -8 56 -78 56v31l141 11v-105c28 62 75 105 148 105c58 0 91 -20 105 -37 c31 -36 31 -67 31 -153v-191c1 -30 26 -30 78 -30v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2208" d="M587 -23c0 -11 -9 -20 -20 -20h-193c-162 0 -293 131 -293 293s131 293 293 293h193c11 0 20 -9 20 -20s-9 -20 -20 -20h-193c-133 0 -242 -103 -252 -233h445c27 0 27 -40 0 -40h-445c10 -130 119 -233 252 -233h193c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-58" d="M726 0l-130 3c-38 0 -111 0 -146 -3v31c43 1 65 18 65 30c0 3 -3 7 -5 11l-158 239l-142 -210c-7 -11 -10 -15 -10 -24c0 -18 17 -45 63 -46v-31c-36 3 -91 3 -128 3l-111 -3v31c101 0 131 46 145 66l164 242l-184 278c-19 28 -38 35 -93 35h-19v31l130 -3 c38 0 111 0 146 3v-31c-43 -1 -65 -18 -65 -30c0 -4 5 -12 7 -15l129 -193l114 169c7 11 9 13 9 23c0 23 -22 45 -62 46v31c40 -3 88 -3 128 -3l111 3v-31c-89 -1 -123 -33 -145 -65l-137 -201l211 -319c21 -31 42 -36 94 -36h19v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2217" x="747" y="583"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="1260" y="0"></use>
+<g transform="translate(2316,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-61" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-72" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-67" x="893" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-6D" x="1393" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-69" x="2227" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-6E" x="2505" y="0"></use>
+<g transform="translate(842,-858)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2208" x="528" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-58" x="1196" y="0"></use>
+</g>
+</g>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D454" x="5710" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="6187" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="6577" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="7129" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="7519" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="8047" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="8437" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="8826" y="0"></use>
+</g>
+</svg>
+</div></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+<div class="eqno">(<a href="#eq:inverse-rendering">16.1</a>)</div>
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<p>其中，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.409ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 4481.6 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">g colon script upper Y right-arrow bold upper R Superscript</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3A" d="M192 378c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53zM192 53c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-59" d="M738 652c-32 0 -91 -4 -128 -65l-193 -314v-193c0 -39 3 -49 80 -49h23v-31c-36 3 -107 3 -146 3s-110 0 -146 -3v31h24c77 0 79 11 79 47v195l-210 342c-16 26 -24 37 -92 37h-18v31l130 -3c39 0 112 0 148 3v-31c-45 0 -70 -4 -70 -25c0 -5 0 -7 7 -17l181 -295 l165 268c4 6 10 19 10 30c0 20 -16 39 -57 39v31l115 -3c27 0 67 1 98 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2192" d="M943 250c0 -6 -4 -11 -9 -13c-57 -19 -101 -59 -137 -104c-28 -36 -49 -80 -58 -127c-2 -9 -10 -16 -20 -16c-11 0 -20 9 -20 20c0 1 1 3 1 4c10 53 33 102 66 144c22 28 48 52 78 72h-766c-11 0 -20 9 -20 20s9 20 20 20h766c-30 20 -56 44 -78 72 c-33 42 -56 91 -66 144c0 1 -1 3 -1 4c0 11 9 20 20 20c10 0 18 -7 20 -16c9 -47 30 -91 58 -127c36 -45 80 -85 137 -104c5 -2 9 -7 9 -13Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D411" d="M858 95c0 -16 -13 -106 -120 -106c-41 0 -103 4 -147 26c-70 34 -70 83 -70 149c0 73 0 92 -32 127c-31 34 -75 34 -89 34h-117v-278h108v-47c-36 3 -134 3 -176 3s-140 0 -176 -3v47h108v592h-108v47h380c188 0 298 -84 298 -185c0 -66 -51 -131 -167 -161 c43 -16 98 -47 112 -117c1 -5 9 -74 11 -85c5 -42 14 -113 74 -113c30 0 59 22 64 69c1 13 2 23 23 23c10 0 24 0 24 -22zM564 500c0 61 -2 139 -163 139h-118v-278h116c165 0 165 83 165 139Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D454" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3A" x="755" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-59" x="1311" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2192" x="2339" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D411" x="3618" y="0"></use>
+</g>
+</svg>表示一个<em>损失函数</em>，用于衡量场景<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg>渲染图像的质量。例如，可以使用定义<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="16.194ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 6972.3 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">g left-parenthesis normal y prime right-parenthesis equals double-vertical-bar normal y prime minus normal y double-vertical-bar</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E2-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNVARIANTS-2032" d="M340 496c0 -10 -3 -20 -8 -28l-227 -372h-38l171 424c6 15 26 29 48 29c30 0 54 -24 54 -53Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-2016" d="M151 -230c0 -11 -9 -20 -20 -20s-20 9 -20 20v960c0 11 9 20 20 20s20 -9 20 -20v-960zM287 -230c0 -11 -9 -20 -20 -20s-20 9 -20 20v960c0 11 9 20 20 20s20 -9 20 -20v-960Z"></path>
+<path stroke-width="1" id="E2-LATINMODERNMAIN-2212" d="M722 250c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E2-LATINMODERNNORMAL-1D454" x="0" y="0"></use>
+ <use xlink:href="#E2-LATINMODERNMAIN-28" x="477" y="0"></use>
+<g transform="translate(867,0)">
+ <use xlink:href="#E2-LATINMODERNMAIN-79" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E2-LATINMODERNVARIANTS-2032" x="747" y="513"></use>
+</g>
+ <use xlink:href="#E2-LATINMODERNMAIN-29" x="1783" y="0"></use>
+ <use xlink:href="#E2-LATINMODERNMAIN-3D" x="2450" y="0"></use>
+ <use xlink:href="#E2-LATINMODERNMAIN-2016" x="3507" y="0"></use>
+<g transform="translate(3905,0)">
+ <use xlink:href="#E2-LATINMODERNMAIN-79" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E2-LATINMODERNVARIANTS-2032" x="747" y="513"></use>
+</g>
+ <use xlink:href="#E2-LATINMODERNMAIN-2212" x="5044" y="0"></use>
+ <use xlink:href="#E2-LATINMODERNMAIN-79" x="6045" y="0"></use>
+ <use xlink:href="#E2-LATINMODERNMAIN-2016" x="6573" y="0"></use>
+</g>
+</svg>来衡量与参考图像<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 528.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="0" y="0"></use>
+</g>
+</svg>之间的<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.637ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 1135.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper L 2</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-32" x="963" y="-213"></use>
+</g>
+</svg>距离。这种优化常称为<em>分析合成</em>（analysis-by-synthesis），因为它通过反复模拟（合成）来理解逆问题。该方法很容易推广到多个视点的联合优化。右侧通常还会加入只依赖场景参数的额外<em>正则化</em>项<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.801ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2067 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper R left-parenthesis normal x right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D445" d="M646 553c0 99 -111 99 -182 99c-20 0 -52 0 -61 -1c-19 -3 -22 -13 -28 -37l-65 -261h112c90 0 143 32 169 58c39 39 55 108 55 142zM755 93c0 -14 -35 -115 -120 -115c-13 0 -133 0 -133 108c0 20 9 57 16 85c6 23 14 54 14 69c0 35 -18 91 -109 91h-119l-66 -265 c-1 -6 -3 -11 -3 -17c0 -18 28 -18 65 -18c19 0 28 0 28 -11c0 -20 -12 -20 -20 -20l-127 3l-126 -3s-14 0 -14 11c0 20 9 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 9 20 29 20h285 c131 0 221 -64 221 -150c0 -101 -119 -171 -220 -193c27 -10 94 -41 94 -118c0 -14 -2 -33 -4 -47c-4 -32 -10 -83 -10 -114c0 -39 7 -61 40 -61c23 0 66 17 91 91c2 7 4 14 13 14c0 0 12 0 12 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D445" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="759" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="1149" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="1677" y="0"></use>
+</g>
+</svg>，以编码对合理参数范围的先验知识。也可以与进一步的计算组合：例如，也可以优化<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="11.546ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 4971 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">g left-parenthesis f left-parenthesis upper N left-parenthesis normal w right-parenthesis right-parenthesis right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D441" d="M881 672c0 -19 -12 -20 -17 -20c-80 -3 -98 -34 -108 -74l-140 -557c-5 -18 -5 -21 -16 -21c-9 0 -12 2 -19 19l-249 589c-5 10 -5 12 -9 18l-132 -528c-3 -11 -4 -16 -4 -23c0 -20 8 -42 66 -44c11 0 20 -1 20 -11c0 -20 -13 -20 -18 -20c-33 0 -69 3 -103 3 c-33 0 -68 -3 -100 -3c-8 0 -13 4 -13 11c0 19 11 20 17 20c81 3 98 35 108 75l134 537c0 9 -63 9 -68 9c-19 0 -28 0 -28 11c0 20 9 20 29 20h134c23 0 24 -1 32 -19l221 -522l112 445c1 3 3 18 3 21c0 22 -11 43 -68 44c-8 0 -18 0 -18 11c0 20 12 20 18 20 c33 0 68 -3 102 -3c33 0 68 3 101 3c13 0 13 -11 13 -11Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-77" d="M703 400c-35 -1 -66 -14 -84 -64l-117 -328c-4 -10 -7 -19 -20 -19s-16 8 -20 19l-102 284l-101 -283c-5 -14 -7 -20 -20 -20s-16 8 -21 22l-126 354c-12 32 -24 35 -74 35v31l93 -3l109 3v-31c-20 0 -59 0 -59 -27c0 -4 0 -6 5 -18l95 -267l86 242c-7 19 -18 49 -23 55 c-10 13 -26 15 -63 15v31c30 -2 59 -3 89 -3l104 3v-31c-20 0 -59 0 -59 -27c0 -5 1 -7 5 -19l99 -279l91 256c5 13 5 15 5 21c0 29 -22 47 -58 48v31l93 -3c22 0 51 1 73 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D454" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="477" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="867" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="1419" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D441" x="1809" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="2690" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-77" x="3080" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="3802" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="4192" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="4581" y="0"></use>
+</g>
+</svg>，其中<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.861ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 4245.6 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x equals upper N left-parenthesis normal w right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D441" d="M881 672c0 -19 -12 -20 -17 -20c-80 -3 -98 -34 -108 -74l-140 -557c-5 -18 -5 -21 -16 -21c-9 0 -12 2 -19 19l-249 589c-5 10 -5 12 -9 18l-132 -528c-3 -11 -4 -16 -4 -23c0 -20 8 -42 66 -44c11 0 20 -1 20 -11c0 -20 -13 -20 -18 -20c-33 0 -69 3 -103 3 c-33 0 -68 -3 -100 -3c-8 0 -13 4 -13 11c0 19 11 20 17 20c81 3 98 35 108 75l134 537c0 9 -63 9 -68 9c-19 0 -28 0 -28 11c0 20 9 20 29 20h134c23 0 24 -1 32 -19l221 -522l112 445c1 3 3 18 3 21c0 22 -11 43 -68 44c-8 0 -18 0 -18 11c0 20 12 20 18 20 c33 0 68 -3 102 -3c33 0 68 3 101 3c13 0 13 -11 13 -11Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-77" d="M703 400c-35 -1 -66 -14 -84 -64l-117 -328c-4 -10 -7 -19 -20 -19s-16 8 -20 19l-102 284l-101 -283c-5 -14 -7 -20 -20 -20s-16 8 -21 22l-126 354c-12 32 -24 35 -74 35v31l93 -3l109 3v-31c-20 0 -59 0 -59 -27c0 -4 0 -6 5 -18l95 -267l86 242c-7 19 -18 49 -23 55 c-10 13 -26 15 -63 15v31c30 -2 59 -3 89 -3l104 3v-31c-20 0 -59 0 -59 -27c0 -5 1 -7 5 -19l99 -279l91 256c5 13 5 15 5 21c0 29 -22 47 -58 48v31l93 -3c22 0 51 1 73 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="806" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D441" x="1862" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="2744" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-77" x="3133" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="3856" y="0"></use>
+</g>
+</svg>表示一个神经网络，它根据学习得到的参数<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.678ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 722.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal w</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-77" d="M703 400c-35 -1 -66 -14 -84 -64l-117 -328c-4 -10 -7 -19 -20 -19s-16 8 -20 19l-102 284l-101 -283c-5 -14 -7 -20 -20 -20s-16 8 -21 22l-126 354c-12 32 -24 35 -74 35v31l93 -3l109 3v-31c-20 0 -59 0 -59 -27c0 -4 0 -6 5 -18l95 -267l86 242c-7 19 -18 49 -23 55 c-10 13 -26 15 -63 15v31c30 -2 59 -3 89 -3l104 3v-31c-20 0 -59 0 -59 -27c0 -5 1 -7 5 -19l99 -279l91 256c5 13 5 15 5 21c0 29 -22 47 -58 48v31l93 -3c22 0 51 1 73 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-77" x="0" y="0"></use>
+</g>
+</svg>生成场景<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg>。</p>
+<p>无论采用何种扩展，式&nbsp;(<a href="#eq:inverse-rendering">16.1</a>)中的非线性优化问题仍然过于困难，无法一步求解，必须使用迭代方法。使用迭代方法时通常需要注意的问题在此同样适用：迭代方法需要初始猜测，而且不一定会收敛到最优解。因此，在任何逆渲染任务中，选择初始配置并纳入先验信息（有效参数范围、解的预期平滑度等）都是重要步骤。损失函数<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.409ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 4481.6 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">g colon script upper Y right-arrow bold upper R Superscript</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3A" d="M192 378c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53zM192 53c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-59" d="M738 652c-32 0 -91 -4 -128 -65l-193 -314v-193c0 -39 3 -49 80 -49h23v-31c-36 3 -107 3 -146 3s-110 0 -146 -3v31h24c77 0 79 11 79 47v195l-210 342c-16 26 -24 37 -92 37h-18v31l130 -3c39 0 112 0 148 3v-31c-45 0 -70 -4 -70 -25c0 -5 0 -7 7 -17l181 -295 l165 268c4 6 10 19 10 30c0 20 -16 39 -57 39v31l115 -3c27 0 67 1 98 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2192" d="M943 250c0 -6 -4 -11 -9 -13c-57 -19 -101 -59 -137 -104c-28 -36 -49 -80 -58 -127c-2 -9 -10 -16 -20 -16c-11 0 -20 9 -20 20c0 1 1 3 1 4c10 53 33 102 66 144c22 28 48 52 78 72h-766c-11 0 -20 9 -20 20s9 20 20 20h766c-30 20 -56 44 -78 72 c-33 42 -56 91 -66 144c0 1 -1 3 -1 4c0 11 9 20 20 20c10 0 18 -7 20 -16c9 -47 30 -91 58 -127c36 -45 80 -85 137 -104c5 -2 9 -7 9 -13Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D411" d="M858 95c0 -16 -13 -106 -120 -106c-41 0 -103 4 -147 26c-70 34 -70 83 -70 149c0 73 0 92 -32 127c-31 34 -75 34 -89 34h-117v-278h108v-47c-36 3 -134 3 -176 3s-140 0 -176 -3v47h108v592h-108v47h380c188 0 298 -84 298 -185c0 -66 -51 -131 -167 -161 c43 -16 98 -47 112 -117c1 -5 9 -74 11 -85c5 -42 14 -113 74 -113c30 0 59 22 64 69c1 13 2 23 23 23c10 0 24 0 24 -22zM564 500c0 61 -2 139 -163 139h-118v-278h116c165 0 165 83 165 139Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D454" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3A" x="755" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-59" x="1311" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2192" x="2339" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D411" x="3618" y="0"></use>
+</g>
+</svg>的选择和场景参数化方式也会显著影响优化问题的凸性（例如，直接优化三角网格通常特别不稳定，而隐式曲面表示则更容易处理）。</p>
+<p>逼真的场景描述由数百万个浮点值构成，共同指定形状、BSDF、纹理、体积、光源和相机。每个值都为极高维的优化域增加一个自由度（例如，带有<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.815ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 4225.9 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">768 times 768</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-37" d="M485 644c0 -21 0 -23 -9 -35l-135 -190c-44 -62 -58 -148 -62 -171c-8 -54 -11 -109 -11 -164v-51c0 -10 0 -55 -46 -55s-46 45 -46 55c0 102 33 241 123 376l112 158h-207c-13 0 -91 0 -98 -6c-13 -12 -22 -75 -25 -91h-25l33 206h25c4 -19 6 -32 128 -32h243Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-36" d="M457 204c0 -132 -95 -226 -206 -226c-93 0 -209 71 -209 338c0 221 135 350 263 350c83 0 127 -48 127 -108c0 -39 -30 -48 -46 -48c-22 0 -46 15 -46 46c0 45 40 45 55 45c-22 34 -64 40 -88 40c-51 0 -175 -36 -175 -289v-24c20 48 57 99 125 99 c111 0 200 -96 200 -223zM367 205c0 49 0 100 -18 137c-31 62 -77 62 -93 62c-90 0 -122 -100 -122 -178c0 -18 0 -98 18 -145c6 -15 36 -75 99 -75c23 0 69 5 99 65c17 36 17 86 17 134Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-38" d="M457 168c0 -107 -95 -190 -208 -190c-105 0 -207 67 -207 173c0 99 86 155 144 184c-25 17 -62 42 -73 54c-42 47 -44 92 -44 110c0 93 81 167 181 167c91 0 180 -57 180 -149c0 -66 -49 -118 -121 -155c64 -40 80 -50 99 -71c38 -42 49 -87 49 -123zM386 517 c0 72 -64 124 -137 124c-71 0 -136 -42 -136 -103c0 -17 4 -51 50 -81l124 -80c60 35 99 83 99 140zM407 132c0 61 -47 91 -75 110l-123 78c-85 -47 -117 -111 -117 -169c0 -83 72 -145 158 -145c82 0 157 52 157 126Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-37"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-36" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-38" x="1001" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="1723" y="0"></use>
+<g transform="translate(2724,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-37"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-36" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-38" x="1001" y="0"></use>
+</g>
+</g>
+</svg> RGB 图像贴图纹理的四边形会为<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.743ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 750.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">script upper X</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-58" d="M726 0l-130 3c-38 0 -111 0 -146 -3v31c43 1 65 18 65 30c0 3 -3 7 -5 11l-158 239l-142 -210c-7 -11 -10 -15 -10 -24c0 -18 17 -45 63 -46v-31c-36 3 -91 3 -128 3l-111 -3v31c101 0 131 46 145 66l164 242l-184 278c-19 28 -38 35 -93 35h-19v31l130 -3 c38 0 111 0 146 3v-31c-43 -1 -65 -18 -65 -30c0 -4 5 -12 7 -15l129 -193l114 169c7 11 9 13 9 23c0 23 -22 45 -62 46v31c40 -3 88 -3 128 -3l111 3v-31c-89 -1 -123 -33 -145 -65l-137 -201l211 -319c21 -31 42 -36 94 -36h19v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-58" x="0" y="0"></use>
+</g>
+</svg>增加约 170 万个维度）。不可能系统地探索如此高维的空间，因此基于梯度的优化成为首选方法。梯度在这里至关重要，因为它给出最速下降方向，引导优化过程前往场景参数空间中质量更高的区域。</p>
+<p>先来看这个问题最基本的梯度下降更新方程：</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="eq:gradient-descent"></span><div class="displaymath"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="21.708ex" height="5.509ex" style="vertical-align: -2.005ex;" viewBox="0 -1508.9 9346.5 2372" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x left-arrow normal x minus alpha StartFraction partial-differential Over partial-differential normal x EndFraction g left-parenthesis f left-parenthesis normal x right-parenthesis right-parenthesis comma</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2190" d="M942 250c0 -11 -9 -20 -20 -20h-766c30 -20 56 -44 78 -72c33 -42 56 -91 66 -144c0 -1 1 -3 1 -4c0 -11 -9 -20 -20 -20c-10 0 -18 7 -20 16c-9 47 -30 91 -58 127c-36 45 -80 85 -137 104c-5 2 -9 7 -9 13s4 11 9 13c57 19 101 59 137 104c28 36 49 80 58 127 c2 9 10 16 20 16c11 0 20 -9 20 -20c0 -1 -1 -3 -1 -4c-10 -53 -33 -102 -66 -144c-22 -28 -48 -52 -78 -72h766c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2212" d="M722 250c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FC" d="M602 383c0 0 -21 -117 -115 -235c-10 -12 -10 -14 -10 -35c0 -24 0 -102 31 -102c0 0 38 0 56 49c3 7 6 10 13 10c6 0 12 -3 12 -10c0 -16 -31 -71 -84 -71c-45 0 -78 31 -91 84c-76 -61 -148 -84 -211 -84c-102 0 -162 76 -162 169c0 141 132 284 269 284 c74 0 167 -49 167 -206v-62c47 59 80 135 98 198c5 18 5 21 15 21c11 0 12 -10 12 -10zM410 99c-2 17 -2 75 -2 112c0 78 0 209 -99 209c-35 0 -89 -19 -136 -92c-32 -51 -58 -159 -58 -208c0 -64 30 -109 90 -109c40 0 117 11 205 88Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2202" d="M515 457c36 -143 15 -479 -223 -479c-140 0 -212 116 -228 178c-8 31 -24 124 38 207c59 78 120 94 181 94c78 0 133 -56 158 -118c2 81 -5 132 -14 171c-33 129 -116 181 -189 181c-29 0 -98 -6 -124 -80c16 0 47 0 56 -35c6 -23 -8 -53 -41 -53c-30 0 -43 21 -46 35 c-7 28 6 158 151 158c123 0 241 -100 281 -259zM432 303c-5 20 -35 132 -144 132c-62 0 -103 -32 -128 -89c-26 -60 -16 -200 -10 -227c3 -10 29 -113 139 -113c154 0 161 225 143 297Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2190" x="806" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="2084" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2212" x="2835" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FC" x="3836" y="0"></use>
+<g transform="translate(4476,0)">
+<g transform="translate(120,0)">
+<rect stroke="none" width="1235" height="60" x="0" y="220"></rect>
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="324" y="676"></use>
+<g transform="translate(60,-737)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="586" y="0"></use>
+</g>
+</g>
+</g>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D454" x="5951" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="6429" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="6818" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="7371" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="7760" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="8289" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="8678" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="9068" y="0"></use>
+</g>
+</svg>
+</div></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+<div class="eqno">(<a href="#eq:gradient-descent">16.2</a>)</div>
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<p>其中，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.488ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 640.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">alpha</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FC" d="M602 383c0 0 -21 -117 -115 -235c-10 -12 -10 -14 -10 -35c0 -24 0 -102 31 -102c0 0 38 0 56 49c3 7 6 10 13 10c6 0 12 -3 12 -10c0 -16 -31 -71 -84 -71c-45 0 -78 31 -91 84c-76 -61 -148 -84 -211 -84c-102 0 -162 76 -162 169c0 141 132 284 269 284 c74 0 167 -49 167 -206v-62c47 59 80 135 98 198c5 18 5 21 15 21c11 0 12 -10 12 -10zM410 99c-2 17 -2 75 -2 112c0 78 0 209 -99 209c-35 0 -89 -19 -136 -92c-32 -51 -58 -159 -58 -208c0 -64 30 -109 90 -109c40 0 117 11 205 88Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FC" x="0" y="0"></use>
+</g>
+</svg>表示步长。根据链式法则，一次优化迭代可以拆分为四个相对简单的步骤：</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="eq:differentiable-rendering"></span><div class="displaymath"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="16.036ex" height="13.843ex" style="vertical-align: -6.338ex;" viewBox="0 -3231.2 6904.5 5960" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">StartLayout 1st Row 1st Column normal y 2nd Column left-arrow f left-parenthesis normal x right-parenthesis comma 2nd Row 1st Column delta Subscript normal y 2nd Column left-arrow upper J Subscript g Baseline left-parenthesis normal y right-parenthesis comma 3rd Row 1st Column delta Subscript normal x 2nd Column left-arrow delta Subscript normal y Baseline dot upper J Subscript f Baseline left-parenthesis normal x right-parenthesis comma 4th Row 1st Column normal x 2nd Column left-arrow normal x plus alpha delta Subscript normal x Baseline comma EndLayout</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2190" d="M942 250c0 -11 -9 -20 -20 -20h-766c30 -20 56 -44 78 -72c33 -42 56 -91 66 -144c0 -1 1 -3 1 -4c0 -11 -9 -20 -20 -20c-10 0 -18 7 -20 16c-9 47 -30 91 -58 127c-36 45 -80 85 -137 104c-5 2 -9 7 -9 13s4 11 9 13c57 19 101 59 137 104c28 36 49 80 58 127 c2 9 10 16 20 16c11 0 20 -9 20 -20c0 -1 -1 -3 -1 -4c-10 -53 -33 -102 -66 -144c-22 -28 -48 -52 -78 -72h766c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FF" d="M452 667c0 -6 -2 -12 -5 -18c-7 -13 -22 -22 -36 -22c-3 0 -7 1 -11 2c-38 16 -66 48 -111 50c-11 0 -21 -1 -32 -6c-9 -5 -17 -14 -22 -23c-3 -5 -4 -11 -4 -17c0 -45 63 -124 107 -181c28 -35 49 -75 58 -122c2 -15 3 -30 3 -46c0 -33 -5 -68 -14 -102 c-24 -98 -96 -193 -184 -193c-56 0 -103 26 -130 68c-19 29 -28 63 -28 100c0 20 2 40 8 61c14 58 48 115 98 158c35 30 75 51 116 60c-30 56 -61 120 -61 173c0 19 3 36 12 51c7 14 18 26 31 34c14 9 29 13 43 16c8 1 17 2 26 2c36 0 78 -10 115 -19c13 -3 21 -13 21 -26z M330 244c0 17 -1 34 -5 50c-8 42 -26 80 -46 116l-3 5c-31 -9 -62 -29 -86 -55c-40 -42 -60 -95 -73 -147c-7 -28 -13 -57 -13 -84c0 -22 4 -43 12 -61c15 -34 45 -57 86 -57c63 0 99 79 118 152c7 27 10 55 10 81Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-22C5" d="M192 250c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2B" d="M722 250c0 -11 -9 -20 -20 -20h-293v-293c0 -11 -9 -20 -20 -20s-20 9 -20 20v293h-293c-11 0 -20 9 -20 20s9 20 20 20h293v293c0 11 9 20 20 20s20 -9 20 -20v-293h293c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FC" d="M602 383c0 0 -21 -117 -115 -235c-10 -12 -10 -14 -10 -35c0 -24 0 -102 31 -102c0 0 38 0 56 49c3 7 6 10 13 10c6 0 12 -3 12 -10c0 -16 -31 -71 -84 -71c-45 0 -78 31 -91 84c-76 -61 -148 -84 -211 -84c-102 0 -162 76 -162 169c0 141 132 284 269 284 c74 0 167 -49 167 -206v-62c47 59 80 135 98 198c5 18 5 21 15 21c11 0 12 -10 12 -10zM410 99c-2 17 -2 75 -2 112c0 78 0 209 -99 209c-35 0 -89 -19 -136 -92c-32 -51 -58 -159 -58 -208c0 -64 30 -109 90 -109c40 0 117 11 205 88Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+<g transform="translate(167,0)">
+<g transform="translate(-11,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="389" y="2322"></use>
+<g transform="translate(0,773)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-79" x="628" y="-213"></use>
+</g>
+<g transform="translate(0,-823)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-78" x="628" y="-213"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="389" y="-2423"></use>
+</g>
+<g transform="translate(1185,0)">
+<g transform="translate(0,2322)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2190" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="1278" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="1830" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="2220" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="2748" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="3138" y="0"></use>
+</g>
+<g transform="translate(0,773)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2190" x="0" y="0"></use>
+<g transform="translate(1278,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-150)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D454" x="-236" y="0"></use>
+</g>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="2104" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-79" x="2494" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="3022" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="3412" y="0"></use>
+</g>
+<g transform="translate(0,-823)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2190" x="0" y="0"></use>
+<g transform="translate(1278,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-79" x="628" y="-213"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-22C5" x="2418" y="0"></use>
+<g transform="translate(2919,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-155)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D453" x="-236" y="0"></use>
+</g>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="3798" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="4188" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="4716" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="5106" y="0"></use>
+</g>
+<g transform="translate(0,-2423)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2190" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="1278" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2B" x="2029" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FC" x="3029" y="0"></use>
+<g transform="translate(3836,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-78" x="628" y="-213"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="4755" y="0"></use>
+</g>
+</g>
+</g>
+</g>
+</svg>
+</div></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+<div class="eqno">(<a href="#eq:differentiable-rendering">16.3</a>)</div>
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<p>其中，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.829ex" height="3.009ex" style="vertical-align: -1.005ex;" viewBox="0 -863.1 4662.4 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper J Subscript f Baseline element-of bold upper R Superscript m times n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2208" d="M587 -23c0 -11 -9 -20 -20 -20h-193c-162 0 -293 131 -293 293s131 293 293 293h193c11 0 20 -9 20 -20s-9 -20 -20 -20h-193c-133 0 -242 -103 -252 -233h445c27 0 27 -40 0 -40h-445c10 -130 119 -233 252 -233h193c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D411" d="M858 95c0 -16 -13 -106 -120 -106c-41 0 -103 4 -147 26c-70 34 -70 83 -70 149c0 73 0 92 -32 127c-31 34 -75 34 -89 34h-117v-278h108v-47c-36 3 -134 3 -176 3s-140 0 -176 -3v47h108v592h-108v47h380c188 0 298 -84 298 -185c0 -66 -51 -131 -167 -161 c43 -16 98 -47 112 -117c1 -5 9 -74 11 -85c5 -42 14 -113 74 -113c30 0 59 22 64 69c1 13 2 23 23 23c10 0 24 0 24 -22zM564 500c0 61 -2 139 -163 139h-118v-278h116c165 0 165 83 165 139Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-155)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D453" x="-236" y="0"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-2208" x="1157" y="0"></use>
+<g transform="translate(2102,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D411" x="0" y="0"></use>
+<g transform="translate(863,413)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-D7" x="878" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="1657" y="0"></use>
+</g>
+</g>
+</g>
+</svg>和<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.541ex" height="3.343ex" style="vertical-align: -1.005ex;" viewBox="0 -1006.6 4538.6 1439.2" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper J Subscript g Baseline element-of bold upper R Superscript 1 times m</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D454" d="M474 395c0 -7 -2 -12 -3 -18l-111 -444c-15 -60 -87 -138 -212 -138c-96 0 -133 20 -133 61c0 40 32 58 54 58c27 0 38 -19 38 -35c0 -17 -11 -43 -41 -52c28 -9 61 -10 80 -10c106 0 140 99 144 108l33 132l-1 1c-10 -11 -57 -58 -116 -58c-72 0 -133 59 -133 158 c0 144 124 284 238 284c40 0 75 -26 93 -63c4 36 31 43 41 43c17 0 29 -10 29 -27zM392 334c0 5 -14 86 -80 86c-42 0 -85 -40 -112 -89c-27 -51 -56 -169 -56 -217c0 -40 15 -92 65 -92c29 0 60 18 81 36c22 19 45 44 51 70l48 191c1 4 3 10 3 15Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2208" d="M587 -23c0 -11 -9 -20 -20 -20h-193c-162 0 -293 131 -293 293s131 293 293 293h193c11 0 20 -9 20 -20s-9 -20 -20 -20h-193c-133 0 -242 -103 -252 -233h445c27 0 27 -40 0 -40h-445c10 -130 119 -233 252 -233h193c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D411" d="M858 95c0 -16 -13 -106 -120 -106c-41 0 -103 4 -147 26c-70 34 -70 83 -70 149c0 73 0 92 -32 127c-31 34 -75 34 -89 34h-117v-278h108v-47c-36 3 -134 3 -176 3s-140 0 -176 -3v47h108v592h-108v47h380c188 0 298 -84 298 -185c0 -66 -51 -131 -167 -161 c43 -16 98 -47 112 -117c1 -5 9 -74 11 -85c5 -42 14 -113 74 -113c30 0 59 22 64 69c1 13 2 23 23 23c10 0 24 0 24 -22zM564 500c0 61 -2 139 -163 139h-118v-278h116c165 0 165 83 165 139Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-150)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D454" x="-236" y="0"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-2208" x="1104" y="0"></use>
+<g transform="translate(2049,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D411" x="0" y="0"></use>
+<g transform="translate(863,413)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-31" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-D7" x="500" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="1279" y="0"></use>
+</g>
+</g>
+</g>
+</svg>分别是渲染算法和损失函数的雅可比矩阵，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+</g>
+</svg>和<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.04ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 878.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">m</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="0" y="0"></use>
+</g>
+</svg>分别表示场景参数的数量和渲染像素的数量。这四个步骤分别是：</p>
+<ol>
+<li>渲染场景<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg>的图像。
+<li>对损失函数求导，得到图像空间梯度向量<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.133ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 918.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">delta Subscript normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FF" d="M452 667c0 -6 -2 -12 -5 -18c-7 -13 -22 -22 -36 -22c-3 0 -7 1 -11 2c-38 16 -66 48 -111 50c-11 0 -21 -1 -32 -6c-9 -5 -17 -14 -22 -23c-3 -5 -4 -11 -4 -17c0 -45 63 -124 107 -181c28 -35 49 -75 58 -122c2 -15 3 -30 3 -46c0 -33 -5 -68 -14 -102 c-24 -98 -96 -193 -184 -193c-56 0 -103 26 -130 68c-19 29 -28 63 -28 100c0 20 2 40 8 61c14 58 48 115 98 158c35 30 75 51 116 60c-30 56 -61 120 -61 173c0 19 3 36 12 51c7 14 18 26 31 34c14 9 29 13 43 16c8 1 17 2 26 2c36 0 78 -10 115 -19c13 -3 21 -13 21 -26z M330 244c0 17 -1 34 -5 50c-8 42 -26 80 -46 116l-3 5c-31 -9 -62 -29 -86 -55c-40 -42 -60 -95 -73 -147c-7 -28 -13 -57 -13 -84c0 -22 4 -43 12 -61c15 -34 45 -57 86 -57c63 0 99 79 118 152c7 27 10 55 10 81Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-79" x="628" y="-213"></use>
+</g>
+</svg>。（该向量中的正分量表示，提高渲染图像中相应像素的值会降低损失；负分量则相反。）
+<li>将图像空间梯度<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.133ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 918.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">delta Subscript normal y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FF" d="M452 667c0 -6 -2 -12 -5 -18c-7 -13 -22 -22 -36 -22c-3 0 -7 1 -11 2c-38 16 -66 48 -111 50c-11 0 -21 -1 -32 -6c-9 -5 -17 -14 -22 -23c-3 -5 -4 -11 -4 -17c0 -45 63 -124 107 -181c28 -35 49 -75 58 -122c2 -15 3 -30 3 -46c0 -33 -5 -68 -14 -102 c-24 -98 -96 -193 -184 -193c-56 0 -103 26 -130 68c-19 29 -28 63 -28 100c0 20 2 40 8 61c14 58 48 115 98 158c35 30 75 51 116 60c-30 56 -61 120 -61 173c0 19 3 36 12 51c7 14 18 26 31 34c14 9 29 13 43 16c8 1 17 2 26 2c36 0 78 -10 115 -19c13 -3 21 -13 21 -26z M330 244c0 17 -1 34 -5 50c-8 42 -26 80 -46 116l-3 5c-31 -9 -62 -29 -86 -55c-40 -42 -60 -95 -73 -147c-7 -28 -13 -57 -13 -84c0 -22 4 -43 12 -61c15 -34 45 -57 86 -57c63 0 99 79 118 152c7 27 10 55 10 81Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-79" x="628" y="-213"></use>
+</g>
+</svg>转换为参数空间梯度<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.133ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 918.2 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">delta Subscript normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FF" d="M452 667c0 -6 -2 -12 -5 -18c-7 -13 -22 -22 -36 -22c-3 0 -7 1 -11 2c-38 16 -66 48 -111 50c-11 0 -21 -1 -32 -6c-9 -5 -17 -14 -22 -23c-3 -5 -4 -11 -4 -17c0 -45 63 -124 107 -181c28 -35 49 -75 58 -122c2 -15 3 -30 3 -46c0 -33 -5 -68 -14 -102 c-24 -98 -96 -193 -184 -193c-56 0 -103 26 -130 68c-19 29 -28 63 -28 100c0 20 2 40 8 61c14 58 48 115 98 158c35 30 75 51 116 60c-30 56 -61 120 -61 173c0 19 3 36 12 51c7 14 18 26 31 34c14 9 29 13 43 16c8 1 17 2 26 2c36 0 78 -10 115 -19c13 -3 21 -13 21 -26z M330 244c0 17 -1 34 -5 50c-8 42 -26 80 -46 116l-3 5c-31 -9 -62 -29 -86 -55c-40 -42 -60 -95 -73 -147c-7 -28 -13 -57 -13 -84c0 -22 4 -43 12 -61c15 -34 45 -57 86 -57c63 0 99 79 118 152c7 27 10 55 10 81Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-78" x="628" y="-213"></use>
+</g>
+</svg>。
+<li>沿梯度方向更新一步。 </ol><p>
+
+
+</p>
+<p>实践中，第四步通常会使用比式&nbsp;(<a href="#eq:differentiable-rendering">16.3</a>)更复杂的下降方法，例如引入逐变量动量并跟踪梯度方差；常用的<em>Adam</em>优化器就是如此（<a href="Further_Reading.html#cite:Kingma2014">Kingma 和 Ba，2014</a>）。对优化域引入度量来预处理梯度步，可以显著加快收敛；Nicolet 等人（<a href="Further_Reading.html#cite:Nicolet2021">2021</a>）在可微网格优化中展示了这一点。</p>
+<p>第三步要计算向量-矩阵乘积<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.854ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 2520.7 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">delta Subscript normal y Baseline dot upper J Subscript f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D6FF" d="M452 667c0 -6 -2 -12 -5 -18c-7 -13 -22 -22 -36 -22c-3 0 -7 1 -11 2c-38 16 -66 48 -111 50c-11 0 -21 -1 -32 -6c-9 -5 -17 -14 -22 -23c-3 -5 -4 -11 -4 -17c0 -45 63 -124 107 -181c28 -35 49 -75 58 -122c2 -15 3 -30 3 -46c0 -33 -5 -68 -14 -102 c-24 -98 -96 -193 -184 -193c-56 0 -103 26 -130 68c-19 29 -28 63 -28 100c0 20 2 40 8 61c14 58 48 115 98 158c35 30 75 51 116 60c-30 56 -61 120 -61 173c0 19 3 36 12 51c7 14 18 26 31 34c14 9 29 13 43 16c8 1 17 2 26 2c36 0 78 -10 115 -19c13 -3 21 -13 21 -26z M330 244c0 17 -1 34 -5 50c-8 42 -26 80 -46 116l-3 5c-31 -9 -62 -29 -86 -55c-40 -42 -60 -95 -73 -147c-7 -28 -13 -57 -13 -84c0 -22 4 -43 12 -61c15 -34 45 -57 86 -57c63 0 99 79 118 152c7 27 10 55 10 81Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-79" d="M508 400c-16 0 -67 -1 -93 -64l-176 -427c-24 -57 -65 -114 -128 -114c-50 0 -92 36 -92 81c0 30 22 43 42 43c23 0 42 -16 42 -42c0 -16 -8 -38 -39 -42c19 -18 42 -18 47 -18c64 0 92 69 114 124l25 59l-150 365c-14 35 -33 35 -81 35v31c30 -2 70 -3 97 -3l109 3v-31 c-19 0 -56 0 -56 -26c0 -4 2 -8 6 -18l111 -269l101 246c5 12 6 14 6 24c0 25 -16 42 -47 43v31l87 -3c23 0 52 1 75 3v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-22C5" d="M192 250c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D6FF" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-79" x="628" y="-213"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-22C5" x="1140" y="0"></use>
+<g transform="translate(1641,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-155)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D453" x="-236" y="0"></use>
+</g>
+</g>
+</g>
+</svg>，这是整个流程中的主要难点。对于大小为<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.276ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 2701.9 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">m times n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="1100" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="2101" y="0"></use>
+</g>
+</svg>的问题，渲染算法的雅可比矩阵<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.043ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 879.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper J Subscript f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-155)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D453" x="-236" y="0"></use>
+</g>
+</g>
+</svg>大到无法存储甚至无法计算，因为<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+</g>
+</svg>和<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.04ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 878.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">m</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="0" y="0"></use>
+</g>
+</svg>都可能达到数百万。<em>可微渲染</em>这一新兴领域的方法因此直接计算该乘积，而不构造矩阵<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.043ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 879.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper J Subscript f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43D" d="M633 671c0 -19 -11 -19 -27 -19c-55 0 -57 -9 -65 -42l-117 -467c-25 -99 -129 -165 -221 -165c-79 0 -132 47 -132 109c0 68 49 80 67 80c17 0 44 -10 44 -42c0 -30 -26 -64 -65 -64c0 0 -9 0 -12 1c16 -52 69 -62 95 -62c52 0 120 53 144 150l115 459c2 8 4 15 4 21 c0 14 -7 17 -31 20c-25 2 -35 2 -58 2c-26 0 -34 0 -34 11c0 20 12 20 21 20l147 -3c25 0 86 3 111 3c8 0 14 -3 14 -12Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43D" x="0" y="0"></use>
+<g transform="translate(555,-155)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D453" x="-236" y="0"></use>
+</g>
+</g>
+</svg>。本小节余下部分将回顾这些方法的发展历史和基本原理。</p>
+<p>为完整起见，我们指出，许多技术都利用导数来改进或加速基于物理的渲染过程；全书各处的“延伸阅读”部分对此均有讨论。下文将只关注用于逆问题的参数导数。</p>
+<p>逆问题在计算机视觉中至关重要，因此可微渲染的起源以及许多近期进展都出自该领域，并不令人意外。在 Loper 和 Black&nbsp;（<a href="Further_Reading.html#cite:Loper2014">2014</a>）对 <em>OpenDR</em> 的开创性工作之后，人们提出了多种近似可微渲染技术，并将其应用于具有挑战性的反演任务。例如，Rhodin 等人&nbsp;（<a href="Further_Reading.html#cite:Rhodin2015">2015</a>）通过优化由高斯函数构成的半透明介质，重建了人体姿态。Kato 等人&nbsp;（<a href="Further_Reading.html#cite:Kato2018">2018</a>）和 Liu 等人&nbsp;（<a href="Further_Reading.html#cite:Liu2019:softrast">2019a</a>）提出了在传统光栅化管线中引入平滑性的不同方法。Laine 等人&nbsp;（<a href="Further_Reading.html#cite:Laine2020">2020</a>）近期提出一种高效的模块化 GPU 加速光栅器，它采用延迟着色，随后执行可微抗锯齿。基于光栅化的方法可以对直接受光物体的渲染求导，却难以处理阴影或互反射等耦合多个场景物体的效果。</p>
+<p>早期基于物理的可微渲染研究着眼于优化少量参数；在这种情况下，求导方式有很大的灵活空间。例如，Gkioulekas 等人&nbsp;（<a href="Further_Reading.html#cite:Gkioulekas2013b">2013b</a>）使用随机梯度下降，重建了用低维参数化表示的均匀介质。Khungurn 等人&nbsp;（<a href="Further_Reading.html#cite:Khungurn2015">2015</a>）对光传输模拟求导，以拟合参考照片中的织物参数。Ha<span>&#353;</span>an 和 Ramamoorthi&nbsp;（<a href="Further_Reading.html#cite:Hasan2013">2013</a>）利用体积导数，实现了对路径追踪异质介质的近乎即时编辑。Gkioulekas 等人&nbsp;（<a href="Further_Reading.html#cite:Gkioulekas2016">2016</a>）研究了对异质介质局部属性求导所面临的挑战；Zhao 等人&nbsp;（<a href="Further_Reading.html#cite:Zhao2016:downsample">2016</a>）则通过局部梯度优化，在保持外观的同时大幅缩小了异质体积的尺寸。</p>
+<p>除了都局限于体积表示之外，这些方法还有一个共同局限：当 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+</g>
+</svg> 和 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.04ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 878.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">m</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45A" x="0" y="0"></use>
+</g>
+</svg> 很大时，它们无法高效地对完整场景参数集进行求导（换言之，它们不适合用于前述流程的第三步）。后续研究采用了<em>反向模式求导</em>，可同时将导数传播到数量几乎任意多的参数上。（神经网络训练也采用同一方法，称为<em>反向传播</em>。）</p>
+<p>尤其值得一提的是 Li 等人&nbsp;（<a href="Further_Reading.html#cite:Li2018">2018</a>）的开创性工作及其参考实现 <em>redner</em>；该实现通过手工编写所需导数来传播反向模式导数。作者指出，三维场景中通常遍布由可见性引起的不连续性，尤其出现在物体轮廓处，此时辐亮度函数会突然变化。在蒙特卡洛渲染中，这通常不是问题，但求导时却会造成严重困难。为理解原因，考虑一个假想积分，它计算某位置 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal p</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="0" y="0"></use>
+</g>
+</svg> 处的平均入射光照。对这类计算求导时，通常可以交换求导与积分的顺序：</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="eq:integration-differentiation"></span><div class="displaymath"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="40.341ex" height="5.843ex" style="vertical-align: -2.338ex;" viewBox="0 -1508.9 17369.2 2515.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">StartFraction partial-differential Over partial-differential normal x EndFraction integral Underscript script upper S squared Endscripts upper L Subscript normal i Baseline left-parenthesis normal p comma omega right-parenthesis normal d omega equals integral Underscript script upper S squared Endscripts StartFraction partial-differential Over partial-differential normal x EndFraction upper L Subscript normal i Baseline left-parenthesis normal p comma omega right-parenthesis normal d omega period</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2202" d="M515 457c36 -143 15 -479 -223 -479c-140 0 -212 116 -228 178c-8 31 -24 124 38 207c59 78 120 94 181 94c78 0 133 -56 158 -118c2 81 -5 132 -14 171c-33 129 -116 181 -189 181c-29 0 -98 -6 -124 -80c16 0 47 0 56 -35c6 -23 -8 -53 -41 -53c-30 0 -43 21 -46 35 c-7 28 6 158 151 158c123 0 241 -100 281 -259zM432 303c-5 20 -35 132 -144 132c-62 0 -103 -32 -128 -89c-26 -60 -16 -200 -10 -227c3 -10 29 -113 139 -113c154 0 161 225 143 297Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNSIZE1-222B" d="M943 1268c0 -35 -25 -50 -49 -50c-23 0 -48 16 -48 49c0 25 17 47 50 49c-4 4 -29 23 -60 23c-39 0 -73 -129 -85 -178c-34 -129 -71 -329 -108 -542c-54 -321 -119 -640 -196 -956c-71 -290 -128 -524 -280 -524c-61 0 -111 42 -111 93c0 35 25 50 49 50 c23 0 48 -16 48 -49c0 -25 -17 -47 -49 -49c0 0 25 -23 61 -23c81 0 127 188 145 261c33 139 62 306 88 459c110 654 246 1156 249 1167c55 204 111 313 187 313c55 0 109 -39 109 -93Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-53" d="M499 186c0 -110 -80 -208 -197 -208c-89 0 -153 36 -184 70c-33 -53 -36 -57 -36 -57c-7 -11 -8 -13 -15 -13c-11 0 -11 7 -11 24v200c0 18 0 25 13 25c3 0 11 0 12 -10c1 -36 4 -100 62 -154c53 -49 129 -54 158 -54c84 0 134 72 134 143c0 33 -10 66 -31 92 c-28 37 -58 44 -85 51c-70 17 -121 29 -132 33c-78 27 -131 100 -131 183c0 106 84 194 195 194c89 0 130 -41 160 -70l35 57c7 12 8 13 15 13c11 0 11 -7 11 -24v-201c0 -19 0 -24 -13 -24c-11 0 -11 6 -12 12c-6 45 -28 209 -195 209c-78 0 -132 -61 -132 -131 c0 -58 39 -112 101 -127l128 -31c84 -20 150 -102 150 -202Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-69" d="M247 0c-34 1 -69 3 -104 3l-110 -3v31c67 0 78 0 78 45v269c0 49 -9 55 -74 55v31l140 11v-367c0 -39 4 -44 70 -44v-31zM192 604c0 -25 -20 -53 -54 -53c-30 0 -53 26 -53 53c0 25 20 53 54 53c30 0 53 -26 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-64" d="M527 0l-147 -11v66c-25 -32 -70 -66 -134 -66c-114 0 -212 99 -212 226c0 129 105 227 223 227c54 0 97 -26 126 -62v216c0 49 -8 56 -78 56v31l144 11v-607c0 -49 8 -56 78 -56v-31zM380 118v205c0 18 0 20 -11 37c-31 45 -73 60 -108 60c-54 0 -92 -33 -113 -64 c-29 -45 -31 -105 -31 -142c0 -41 3 -98 29 -139c24 -38 60 -64 105 -64c43 0 88 22 118 70c11 17 11 19 11 37Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2E" d="M192 53c0 -29 -24 -53 -53 -53s-53 24 -53 53s24 53 53 53s53 -24 53 -53Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+<g transform="translate(120,0)">
+<rect stroke="none" width="1235" height="60" x="0" y="220"></rect>
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="324" y="676"></use>
+<g transform="translate(60,-737)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="586" y="0"></use>
+</g>
+</g>
+<g transform="translate(1641,0)">
+ <use xlink:href="#E1-LATINMODERNSIZE1-222B" x="0" y="0"></use>
+<g transform="translate(574,-898)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-53" x="0" y="0"></use>
+ <use transform="scale(0.574)" xlink:href="#E1-LATINMODERNMAIN-32" x="685" y="483"></use>
+</g>
+</g>
+<g transform="translate(3234,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="4212" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="4602" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="5158" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="5603" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="6226" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-64" x="6782" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="7339" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="8239" y="0"></use>
+<g transform="translate(9295,0)">
+ <use xlink:href="#E1-LATINMODERNSIZE1-222B" x="0" y="0"></use>
+<g transform="translate(574,-898)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-53" x="0" y="0"></use>
+ <use transform="scale(0.574)" xlink:href="#E1-LATINMODERNMAIN-32" x="685" y="483"></use>
+</g>
+</g>
+<g transform="translate(10721,0)">
+<g transform="translate(286,0)">
+<rect stroke="none" width="1235" height="60" x="0" y="220"></rect>
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="324" y="676"></use>
+<g transform="translate(60,-737)">
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="586" y="0"></use>
+</g>
+</g>
+</g>
+<g transform="translate(12363,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="13341" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="13731" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="14287" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="14732" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="15355" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-64" x="15911" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="16468" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2E" x="17090" y="0"></use>
+</g>
+</svg>
+</div></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+<div class="eqno">(<a href="#eq:integration-differentiation">16.4</a>)</div>
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<p>等式左侧是所需答案，右侧则表示对模拟代码求导的结果。遗憾的是，当被积函数 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="7.854ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3381.6 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper L Subscript normal i Baseline left-parenthesis normal p comma omega right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-69" d="M247 0c-34 1 -69 3 -104 3l-110 -3v31c67 0 78 0 78 45v269c0 49 -9 55 -74 55v31l140 11v-367c0 -39 4 -44 70 -44v-31zM192 604c0 -25 -20 -53 -54 -53c-30 0 -53 26 -53 53c0 25 20 53 54 53c30 0 53 -26 53 -53Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="978" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="1367" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="1924" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="2369" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="2992" y="0"></use>
+</g>
+</svg> 关于积分变量 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.446ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 622.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">omega</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
+</g>
+</svg> 不连续时，这个等式通常不再成立。Li 等人认识到，必须添加额外的修正项，以考虑场景参数 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.227ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 528.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-78" d="M516 0c-30 2 -69 3 -96 3l-108 -3v31c27 1 36 16 36 25c0 6 -13 22 -21 33l-76 100c-61 -72 -90 -105 -90 -127c0 -15 7 -28 29 -31v-31l-95 3c-26 0 -57 -1 -83 -3v31c21 0 80 2 128 60c47 57 47 59 94 119l-99 129c-47 60 -48 61 -118 61v31c27 -2 74 -3 95 -3l108 3 v-31c-20 -1 -35 -10 -35 -25c0 -6 0 -8 9 -18l78 -101l62 78c5 6 15 19 15 35s-8 29 -29 31v31c13 -1 66 -3 96 -3c26 0 56 1 82 3v-31c-47 -1 -88 -16 -119 -52c-24 -26 -62 -75 -92 -113l134 -173c23 -29 41 -31 95 -31v-31Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-78" x="0" y="0"></use>
+</g>
+</svg> 的扰动如何导致不连续位置移动。他们通过像素重建滤波器对不连续性积分消去，以处理主可见性；并利用层次数据结构，在轮廓处布置额外的边缘样本，以修正次级可见性。</p>
+<p>Zhang 等人&nbsp;（<a href="Further_Reading.html#cite:Zhang2019">2019</a>）以 Reynolds 输运定理为基础，将这一方法推广为更一般的微分输运理论，也能处理参与介质。（在该理论框架下，Li 等人&nbsp;（<a href="Further_Reading.html#cite:Li2018">2018</a>）提出的修正也可理解为将 Reynolds 输运定理应用于更简单的二维积分。）Zhang 等人还研究了其他可能造成问题的不连续来源，例如开放边界和着色不连续，并展示了如何在保持无偏的情况下对它们求导。</p>
+<p>Gkioulekas 等人&nbsp;（<a href="Further_Reading.html#cite:Gkioulekas2016">2016</a>）以及 Azinovi&cacute; 等人&nbsp;（<a href="Further_Reading.html#cite:Azinovic2019">2019</a>）指出，除非谨慎地去相关前向计算与微分计算（即步骤&nbsp;1 和&nbsp;3），可微渲染器得到的梯度通常会有偏；例如，可以使用不同的随机种子。</p>
+<p>手动对模拟代码求导会给开发和维护带来显著负担。可借助<em>自动求导</em>（AD）工具解决这个问题：它们通过机械地变换前向模拟代码的每一步来获得导数。有关自动求导技术的综述，请参阅 Griewank 和 Walther&nbsp;（<a href="Further_Reading.html#cite:Griewank2008">2008</a>）的优秀著作。求导有一个有趣之处：计算会变得异常动态，并依赖具体问题。例如，导数传播可能只涉及程序变量中的一小部分，而用户启动实际优化之前，这些变量可能尚无法确定。</p>
+<p>与机器学习领域类似，近期可微渲染研究因此将自动求导与<em>即时</em>（JIT）编译结合，以适应问题的动态性并利用优化机会。典型机器学习工作负载与渲染工作负载有几处显著差异：前者通常由少量计算密集型操作组成，例如矩阵乘法和卷积；后者则要执行海量简单算术运算。此外，光线追踪操作和多态性在渲染代码中无处不在；多态性是指函数调用（例如纹理求值或 BSDF 采样）可以间接分支到大型代码库中的许多不同部分。这些差异催生了专用于可微渲染的自动求导/JIT 框架。</p>
+<p>Nimier-David 等人&nbsp;（<a href="Further_Reading.html#cite:NimierDavid2019">2019</a>）介绍的 <em>Mitsuba 2</em> 系统，在应用前向或反向模式自动求导的同时追踪渲染算法中的计算流程；随后将生成的代码即时编译为波前式 GPU 内核。之后，对底层即时编译器 <em>Enoki</em> 的研究增加了更多灵活性：除波前式执行外，系统还可生成内存占用更低的巨型内核。感知多态性的优化遍次会简化生成的内核，最终将其编译为可在 CPU 或 GPU 上运行的向量化机器码。</p>
+<p>任何基于反向模式求导的方法（无论使用自动求导还是手写导数）都面临一个根本问题：反向传播步骤需要访问前向模拟中计算得到的某些中间值。对这些值的访问顺序与原程序执行顺序相反，因此处理起来并不方便，因为要么必须存储这些值，要么必须反复重新计算。对现实模拟求导所需的中间状态很容易耗尽可用系统内存，从而限制性能和可扩展性。</p>
+<p>Nimier-David 等人&nbsp;（<a href="Further_Reading.html#cite:NimierDavid2020">2020</a>）和 Stam&nbsp;（<a href="Further_Reading.html#cite:Stam2020">2020</a>）指出，对光传输模拟求导可以解释为一种独立的模拟，其中微分形式的辐亮度在场景中传播。这种导数辐射从相机“发出”，经场景物体反射，最终由带有可微参数的场景物体“接收”。这一思想称为<em>辐射反向传播</em>，可大幅缓解上述可扩展性限制（作者报告称，与朴素自动求导相比，最高可提速 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.458ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2780.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">1000 times</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-31"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="500" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1001" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1501" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-D7" x="2002" y="0"></use>
+</g>
+</svg> 倍）。基于这一思想，原先需要先耗费大量开销记录程序状态、再进行反向模式求导的流程，可以替换为对“导数辐射”进行蒙特卡洛模拟。原始辐射反向传播方法的运行时复杂度与模拟光路长度的平方成正比，在高度散射介质中可能代价过高。Vicini 等人&nbsp;（<a href="Further_Reading.html#cite:Vicini2021">2021</a>）利用两种可逆性——光的物理互易性，以及渲染代码中确定性计算的数学可逆性——解决了这一缺陷，使反向传播可在线性时间内完成。</p>
+<p>我们先前提到，若不采取预防措施，可见性相关的不连续会使计算出的梯度产生偏差。Li 等人&nbsp;（<a href="Further_Reading.html#cite:Li2018">2018</a>）最初提出的轮廓边缘采样方法有一个缺点：其效率随几何复杂度增加而下降得较快。Zhang 等人&nbsp;（<a href="Further_Reading.html#cite:Zhang2020">2020</a>）将可微渲染扩展到 Veach 的路径空间形式；这在此类困难情形下带来了独特优势：正如路径空间前向渲染方法为强大的采样技术打开了大门，微分路径空间方法也使先前不可行的轮廓边缘生成方法成为可能。例如，我们不必费力寻找从特定场景位置可见的轮廓边缘，而可以从场景中的任意三角形边开始，直接追踪光线以寻找合适的场景位置。Zhang 等人&nbsp;（<a href="Further_Reading.html#cite:Zhang2021b">2021b</a>）后来将此方法扩展到了包含体积散射交互的更大路径空间。</p>
+<p>Loubet 等人&nbsp;（<a href="Further_Reading.html#cite:Loubet2019">2019</a>）指出，不连续积分本身并无害处；真正导致求导困难的是积分随场景参数扰动而移动。因此他们提出对所有球面积分进行重参数化，使其具有一个特殊性质：坐标会随每个不连续点一同移动。这样，积分在新坐标系中便是静态的，从而可以合法地在积分号下求导。</p>
+<p>Bangaru 等人&nbsp;（<a href="Further_Reading.html#cite:Bangaru2020">2020</a>）对渲染方程求导，并应用散度定理将难处理的边界积分转换为更方便的内部积分；随后他们证明，这等价于重参数化。他们还发现 Loubet 等人方法中的一个缺陷会使计算出的梯度产生偏差，并提出了一种构造，最终实现了对不连续积分的无偏求导。</p>
+<p>在积分号下求导会改变被积函数，这意味着，为特定前向计算精心设计的采样策略可能不再适用于其导数。Zeltner 等人&nbsp;（<a href="Further_Reading.html#cite:Zeltner2021">2021</a>）研究了一个出乎意料广阔的微分渲染算法空间：对重要性采样和 MIS 等标准构造采用不同求导方式，便会得到不同算法（例如，先求导再进行重要性采样，与先重要性采样再求导并不相同）。他们还提出了一种专为微分输运模拟设计的新采样策略。与常规渲染积分不同，求导后的积分也包含正值区域和负值区域，因此从降低方差的角度看，逆变换法等标准采样方法不再是最优的。Zhang 等人&nbsp;（<a href="Further_Reading.html#cite:Zhang2021a">2021a</a>）采用反向采样，降低了在具有光泽互反射的场景中优化物体几何时所遇到困难情形下的梯度方差。</p>
+<p>
+
+
+
+
+
+
+</p>
+<p>可微渲染仍然充满挑战、脆弱且计算开销高昂，但其可用性在持续进步，并因此带来了新的应用。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#MachineLearningandRendering"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:machine-learning-and-rendering"></span><span id="MachineLearningandRendering"></span><h3>16.3.2 机器学习与渲染</h3><p>
+
+
+
+</p>
+<p>正如 Hertzmann 在一篇富有远见的早期论文中指出的（<a href="Further_Reading.html#cite:Hertzmann2003">2003</a>），机器学习为计算机图形学中的许多重要问题提供了有效方法，包括回归和聚类。然而直到最近，该领域思想的应用还受到限制。近来，和计算机科学的其他领域一样，机器学习与深度神经网络已成为许多前沿渲染研究技术的重要组成部分。</p>
+<p>粗略而言，这些研究可分为三大类；它们与本书讨论主题的关联依次减弱：</p>
+<ol>
+<li>在传统渲染算法中，应用通常基于神经网络的<em>学习型数据结构</em>来取代传统数据结构。
+<li>使用基于机器学习的算法（通常是深度卷积神经网络）来改进传统渲染算法生成的图像。
+<li>直接使用深度神经网络合成照片级真实感图像。 </ol><p>
+
+
+</p>
+<p>第一类早期研究包括：Nowrouzezahrai 等人（<a href="Further_Reading.html#cite:Nowrouzezahrai2009">2009</a>）使用神经网络编码球谐系数，以表示动态物体的反射率；Dachsbacher（<a href="Further_Reading.html#cite:Dachsbacher2011">2011</a>）使用神经网络表示物体间的可见性；Ren 等人&nbsp;（<a href="Further_Reading.html#cite:Ren2013">2013</a>）则使用神经网络编码场景的辐亮度分布。</p>
+<p>前面各章的“延伸阅读”部分介绍了许多基于学习型数据结构的技术，包括使用神经网络表示复杂材质（<a href="Further_Reading.html#cite:Rainer2019">Rainer 等人，2019</a>、<a href="Further_Reading.html#cite:Rainer2020">2020</a>；<a href="Further_Reading.html#cite:Kuznetsov2021">Kuznetsov 等人，2021</a>）、复杂光源（<a href="Further_Reading.html#cite:Zhu2021:luminaires">Zhu 等人，2021</a>），以及用于改进采样的场景辐亮度分布（<a href="Further_Reading.html#cite:Muller2019:nis">M&uuml;ller 等人，2019</a>、<a href="Further_Reading.html#cite:Muller2020">2020</a>、<a href="Further_Reading.html#cite:Muller2021">2021</a>）。许多其他通过缓存并插值场景中辐亮度的技术，也可以从学习型数据结构的角度来理解；其范围从 Vorba 等人（<a href="Further_Reading.html#cite:Vorba2014">2014</a>）采用高斯混合模型，到辐照度缓存（<a href="Further_Reading.html#cite:Ward88">Ward 等人，1988</a>）等技术。</p>
+<p>在传统渲染算法中使用学习型数据结构，一项挑战是仅能求值学习得到的函数往往还不够，因为有效的蒙特卡洛积分通常还要求能够从相应分布中抽样，并计算其概率密度。另一项挑战是通常需要<em>在线学习</em>：学习型数据结构要在渲染过程中构建，而不是预先初始化。对于动态场景的交互式渲染，增量更新学习到的表示尤其有益。</p>
+<p>
+
+
+
+</p>
+<p>
+
+
+
+
+
+</p>
+<p>更一般地说，我们或许希望用神经表示来表示整个场景；并不要求网格、BRDF、纹理、光源和介质等抽象分别显式编码。此外，由于前文提到的歧义，在逆向渲染应用中学习此类表示的参数可能颇具挑战。撰写本书时，<em>神经辐射场</em>（NeRF）（<a href="Further_Reading.html#cite:Mildenhall2020">Mildenhall 等人，2020</a>）作为学习型场景表示正被广泛采用，原因在于该方法高效且效果出色。NeRF 是一种体积表示，可针对给定位置和观察方向给出辐亮度与不透明度。由于它基于体积渲染，还有一个额外优点：能够避开上一节讨论的光传输积分不连续问题。</p>
+<p>在渲染领域，第二类研究——利用机器学习改进传统渲染图像——始于神经去噪算法；第&nbsp;<a href="../Cameras_and_Film.html#chap:camera">5</a> 章末尾的“延伸阅读”部分对此有讨论。这些算法效果相当显著；与计算机视觉的许多领域类似，深度卷积神经网络在这一问题上的效果迅速超过了以往非学习型技术。</p>
+<p></p>
+<span class="anchor" id="fig:neural-denoising"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+</p>
+
+<div class="card-img-top" style="display:block; width: 100%; padding-top: 135.742%;  position:relative;">
+<div id="xa_32_spp61" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div></div>
+<script>
+Jeri.renderViewer(document.getElementById('xa_32_spp61'), {
+ title: '带辅助缓冲的图像去噪', children: [
+ { title: '（a）每像素 32 个样本', image: '/4ed/Retrospective_and_the_Future/kroken-orig.exr' }, { title: '（b）表面反照率', image: '/4ed/Retrospective_and_the_Future/kroken-albedo.exr' }, { title: '（c）表面法线', image: '/4ed/Retrospective_and_the_Future/kroken-ns.exr' }, { title: '（d）去噪结果', image: '/4ed/Retrospective_and_the_Future/kroken-denoised.exr' }]});
+</script>
+<button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
+
+</p>
+<figcaption class="caption">图 16.2：现代神经去噪算法在渲染中的效果。<span class="legend"> (a)&nbsp;每像素使用 32 个样本渲染的噪声图像。(b)&nbsp;特征缓冲区，显示每个像素处的表面反照率平均值。(c)&nbsp;特征缓冲区，显示每个像素处的表面法线。(d)&nbsp;去噪后的图像。<em>（图像使用 NVIDIA OptiX 7.3 去噪器去噪。）</em></span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>图&nbsp;<a href="#fig:neural-denoising">16.2</a> 展示了使用此类去噪器的效果。给定一幅每像素以 32 个样本渲染的噪声图像，以及两幅编码表面反照率和表面法线的辅助图像，去噪器能在几十毫秒内生成无噪声图像。鉴于此类效果，耗费计算资源、通过数千个像素样本渲染干净图像就显得不划算；这种做法耗时会长得多，尤其因为蒙特卡洛误差随样本数 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+</g>
+</svg> 的增加仅以 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.954ex" height="3.176ex" style="vertical-align: -0.838ex;" viewBox="0 -1006.6 3855.2 1367.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">upper O left-parenthesis n Superscript negative 1 slash 2 Baseline right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D442" d="M740 436c0 -239 -223 -458 -435 -458c-144 0 -256 101 -256 267c0 233 220 460 436 460c149 0 255 -108 255 -269zM651 475c0 149 -90 205 -172 205c-79 0 -177 -52 -246 -156c-77 -117 -91 -263 -91 -307c0 -132 70 -213 169 -213c84 0 166 59 214 120 c99 123 126 279 126 351Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2212" d="M722 250c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2F" d="M445 730c0 -2 0 -5 -1 -7l-349 -960c-3 -8 -10 -13 -19 -13c-11 0 -20 9 -20 20c0 2 0 5 1 7l349 960c3 8 10 13 19 13c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D442" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="763" y="0"></use>
+<g transform="translate(1153,0)">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+<g transform="translate(600,362)">
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2212" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-31" x="778" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-2F" x="1279" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-32" x="1779" y="0"></use>
+</g>
+</g>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="3465" y="0"></use>
+</g>
+</svg> 的速率下降。此外，神经去噪器通常能有效消除尖峰高方差像素中的噪声；若要达到可接受的误差，其他方法可能需要海量样本。</p>
+<p>因此，如今大多数基于物理的渲染器都会与去噪器配合使用。这引出了一个重要问题：<em>如果渲染器的输出将交由神经网络处理，那么渲染器应发挥什么作用？</em>有了去噪器，渲染器的任务便不再是为人类观察者生成最准确或视觉效果最好的图像，而是生成便于神经网络转换为目标最终表示的输出。这一问题对渲染器和去噪器的设计都有深远影响，未来几年很可能会受到广泛关注。（Cho 等人最近的一项研究可作示例：<a href="Further_Reading.html#cite:Cho2021">2021</a>；他们直接利用渲染器追踪的路径信息，而不只是图像像素，从而改进了去噪。）</p>
+<p>神经后期渲染方法远不止图像去噪，这进一步引发了对渲染器作用的思考。近期的一个例子是 <em>GANcraft</em>，它能将 <em>Minecraft</em> 场景的低保真方块图像转换为近乎照片级真实感图像（<a href="Further_Reading.html#cite:Hao2021">Hao 等人，2021</a>）。介于这一极端方法与去噪等干预较少的后处理之间，还有一系列技术：<em>深度着色</em>（<a href="Further_Reading.html#cite:Nalbach2017">Nalbach 等人，2017</a>）从廉价计算得到的一组 G 缓冲区（法线、反照率等）合成开销高昂的效果。Granskog 等人&nbsp;（<a href="Further_Reading.html#cite:Granskog2020">2020</a>）利用从一组高质量参考图像中提取的额外视角无关上下文，改进了着色推断。更广义地说，<em>神经风格迁移</em>算法（<a href="Further_Reading.html#cite:Gatys2016">Gatys 等人，2016</a>）能有效地实现所需视觉风格，而不必在渲染器中完整模拟它。不过，如何对此类方法提供细致的艺术控制，仍是一个开放问题。</p>
+<p>在第三类研究中，许多研究者探索训练深度神经网络，以编码从场景描述到图像的完整渲染算法。近期相关工作可参见 Hermosilla 等人（<a href="Further_Reading.html#cite:Hermosilla2019">2019</a>）和 Chen 等人（<a href="Further_Reading.html#cite:Chen2021">2021</a>）。也可以完全不使用传统渲染算法，仅依据从真实世界图像中学习到的特征来合成图像。这类<em>生成模型</em>的一个近期例子是 Karras 等人开发的 <em>StyleGAN</em>（<a href="Further_Reading.html#cite:Karras2018">2018</a>、<a href="Further_Reading.html#cite:Karras2020">2020</a>）；它能生成多种物体的高分辨率照片级真实感图像，包括人脸、猫、汽车和室内场景。基于<em>分割图</em>的方法（<a href="Further_Reading.html#cite:Chen2017">Chen 和 Koltun，2017</a>；<a href="Further_Reading.html#cite:Park2019">Park 等人，2019</a>）允许用户标注图像区域的大致类别，如“天空”“水”“山”或“汽车”，随后合成符合这些类别的真实感图像。Tewari 等人（<a href="Further_Reading.html#cite:Tewari2020">2020</a>）的报告全面总结了这些领域的近期研究。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Retrospective_and_the_Future/The_Future.html">回顾与展望 / 未来</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

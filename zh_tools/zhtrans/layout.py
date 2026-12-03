@@ -158,6 +158,14 @@ PAGE_KEYS = {
     "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": "gpupath",
     "Wavefront_Rendering_on_GPUs/Further_Reading.html": "gpuread",
     "Wavefront_Rendering_on_GPUs/Exercises.html": "gpuex",
+    # Retrospective and the Future
+    "Retrospective_and_the_Future.html": "retro",
+    "Retrospective_and_the_Future/pbrt_over_the_Years.html": "retroyears",
+    "Retrospective_and_the_Future/Design_Alternatives.html": "alternatives",
+    "Retrospective_and_the_Future/Emerging_Topics.html": "emerging",
+    "Retrospective_and_the_Future/The_Future.html": "future",
+    "Retrospective_and_the_Future/Conclusion.html": "conclusion",
+    "Retrospective_and_the_Future/Further_Reading.html": "retroread",
 }
 
 # The mapping preserves the source book order.

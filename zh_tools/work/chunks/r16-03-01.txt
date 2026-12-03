@@ -1,0 +1,115 @@
+== Page: Retrospective_and_the_Future/Emerging_Topics.html
+== Chunk r16-03-01: 20 units, ~1128 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[emerging-u1] <h2>16.3 Emerging Topics</h2>
+
+[emerging-u2] <p>Rendering research continues to be a vibrant field, as should be evident by the length of the &ldquo;Further Reading&rdquo; sections at the conclusions of the previous chapters. In addition to the topics discussed earlier, there are two important emerging areas of rendering research that we have not covered in this book&mdash;inverse and differentiable rendering and the use of machine learning techniques in image synthesis. Work in these areas is progressing rapidly, and so we believe that it would be premature to include implementations of associated techniques in <tt>pbrt</tt> and to discuss them in the book text; whichever algorithms we chose would likely be obsolete in a year or two. However, given the amount of activity in these areas, we will briefly summarize the landscape of each. </p>
+
+[emerging-u3] <h3>16.3.1 Inverse and Differentiable Rendering</h3>
+
+[emerging-u4] <p>This book has so far focused on <em>forward</em> rendering, in which rendering algorithms convert an input scene description (&ldquo;{0}&rdquo;) into a synthetic image (&ldquo;{1}&rdquo;) taken in the corresponding virtual world. Assuming that the underlying computation is consistent across runs, we can think of the entire process as the evaluation of an intricate function {2} satisfying {3}. The main appeal of physically based forward-rendering methods is that they account for global light transport effects, which improves the visual realism of the output {4}. </p>
+      {0}: math:  x
+      {1}: math:  y
+      {2}: math: f colon script upper X right-arrow script upper Y
+      {3}: math: f ( x ) equals y
+      {4}: math:  y
+
+[emerging-u5] <p>However, many applications instead require an <em>inverse</em> {0} to infer a scene description {1} that is consistent with a given image {2}, which may be a real-world photograph. Examples of disciplines where such inverses are needed include autonomous driving, robotics, biomedical imaging, microscopy, architectural design, and many others. </p>
+      {0}: math: f Superscript negative 1 Baseline ( y ) equals x
+      {1}: math:  x
+      {2}: math:  y
+
+[emerging-u6] <p>Evaluating {0} is a surprisingly difficult and ambiguous problem: for example, a bright spot on a surface could be alternatively explained by texture or shape variation, illumination from a light source, focused reflection from another object, or simply shadowing at all other locations. Resolving this ambiguity requires multiple observations of the scene and reconstruction techniques that account for the interconnected nature of light transport and scattering. In other words, physically based methods are not just desirable&mdash;they are a prerequisite. </p>
+      {0}: math: f Superscript negative 1
+
+[emerging-u7] <p>Directly inverting {0} is possible in some cases, though doing so tends to involve drastic simplifying assumptions: consider measurements taken by an X-ray CT scanner, which require further processing to reveal a specimen&rsquo;s interior structure. (X-rays are electromagnetic radiation just like visible light that are simply characterized by much shorter wavelengths in the 0.1&ndash;10nm range.) Standard methods for this reconstruction assume a purely absorbing medium, in which case a 3D density can be found using a single pass over all data. However, this approximate inversion leads to artifacts when dense bone or metal fragments reflect some of the X-rays. </p>
+      {0}: math: f
+
+[emerging-u8] <p>The function {0} that is computed by a physically based renderer like <tt>pbrt</tt> is beyond the reach of such an explicit inversion. Furthermore, a scene that perfectly reproduces images seen from a given set of viewpoints may not exist at all. Inverse rendering methods therefore pursue a relaxed minimization problem of the form </p>
+      {0}: math: f
+
+[emerging-u9] <p> where {0} refers to a <em>loss function</em> that quantifies the quality of a rendered image of the scene {1}. For example, the definition {2} could be used to measure the {3} distance to a reference image {4}. This type of optimization is often called <em>analysis-by-synthesis</em> due to the reliance on repeated simulation (synthesis) to gain understanding about an inverse problem. The approach easily generalizes to simultaneous optimization of multiple viewpoints. An extra <em>regularization</em> term {5} depending only on the scene parameters is often added on the right hand side to encode prior knowledge about reasonable parameter ranges. Composition with further computation is also possible: for example, we could alternatively optimize {6}, where {7} is a neural network that produces the scene {8} from learned parameters {9}. </p>
+      {0}: math: g colon script upper Y right-arrow bold upper R Superscript
+      {1}: math:  x
+      {2}: math: g ( y prime ) equals double-vertical-bar y prime minus y double-vertical-bar
+      {3}: math: upper L 2
+      {4}: math:  y
+      {5}: math: upper R ( x )
+      {6}: math: g ( f ( upper N ( w ) ) )
+      {7}: math:  x equals upper N ( w )
+      {8}: math:  x
+      {9}: math:  w
+
+[emerging-u10] <p>Irrespective of such extensions, the nonlinear optimization problem in Equation&nbsp;(<a href="#eq:inverse-rendering">16.1</a>) remains too challenging to solve in one step and must be handled using iterative methods. The usual caveats about their use apply here: iterative methods require a starting guess and may not converge to the optimal solution. This means that selecting an initial configuration and incorporating prior information (valid parameter ranges, expected smoothness of the solution, etc.) are both important steps in any inverse rendering task. The choice of loss {0} and parameterization of the scene can also have a striking impact on the convexity of the optimization task (for example, direct optimization of triangle meshes tends to be particularly fragile, while implicit surface representations are better behaved). </p>
+      {0}: math: g colon script upper Y right-arrow bold upper R Superscript
+
+[emerging-u11] <p>Realistic scene descriptions are composed of millions of floating-point values that together specify the shapes, BSDFs, textures, volumes, light sources, and cameras. Each value contributes a degree of freedom to an extremely high-dimensional optimization domain (for example, a quadrilateral with a {0} RGB image map texture adds roughly 1.7 million dimensions to {1}). Systematic exploration of a space with that many dimensions is not possible, making gradient-based optimization the method of choice for this problem. The gradient is invaluable here because it provides a direction of steepest descent that can guide the optimization toward higher-quality regions of the scene parameter space. </p>
+      {0}: math: 768 times 768
+      {1}: math: script upper X
+
+[emerging-u12] <p>Let us consider the most basic gradient descent update equation for this problem: </p>
+
+[emerging-u13] <p> where {0} denotes the step size. A single iteration of this optimization can be split into four individually simpler steps via the chain rule: </p>
+      {0}: math: alpha
+
+[emerging-u14] <p> where {0} and {1} are the Jacobian matrices of the rendering algorithm and loss function, and {2} and {3} respectively denote the number of scene parameters and rendered pixels. These four steps correspond to: </p>
+      {0}: math: upper J Subscript f Baseline in bold upper R Superscript m times n
+      {1}: math: upper J Subscript g Baseline in bold upper R Superscript 1 times m
+      {2}: math: n
+      {3}: math: m
+
+[emerging-u15] <li> Rendering an image of the scene {0}.
+      {0}: math:  x
+
+[emerging-u16] <li> Differentiating the loss function to obtain an image-space gradient vector {0}. (A positive component in this vector indicates that increasing the value of the associated pixel in the rendered image would reduce the loss; the equivalent applies for a negative component.)
+      {0}: math: delta Subscript y
+
+[emerging-u17] <li> Converting the image-space gradient {0} into a parameter-space gradient {1}.
+      {0}: math: delta Subscript y
+      {1}: math: delta Subscript x
+
+[emerging-u18] <li> Taking a gradient step. </ol>
+
+[emerging-u19] <p>In practice, more sophisticated descent variants than the one in Equation&nbsp;(<a href="#eq:differentiable-rendering">16.3</a>) are often used for step 4&mdash;for example, to introduce per-variable momentum and track the variance of gradients, as is done in the commonly used <em>Adam</em>&nbsp;(<a href="Further_Reading.html#cite:Kingma2014">Kigma and Ba 2014</a>) optimizer. Imposing a metric on the optimization domain to pre-condition gradient steps can substantially accelerate convergence, as demonstrated by Nicolet et al.&nbsp;(<a href="Further_Reading.html#cite:Nicolet2021">2021</a>) in the case of differentiable mesh optimization. </p>
+
+[emerging-u20] <p>The third step evaluates the vector-matrix product {0}, which is the main challenge in this sequence. At size {1}, the Jacobian {2} of the rendering algorithm is far too large to store or even compute, as both {3} and {4} could be in the range of multiple millions of elements. Methods in the emerging field of <em>differentiable rendering</em> therefore directly evaluate this product without ever constructing the matrix {5}. The remainder of this subsection reviews the history and principles of these methods. </p>
+      {0}: math: delta Subscript y Baseline dot upper J Subscript f
+      {1}: math: m times n
+      {2}: math: upper J Subscript f
+      {3}: math: n
+      {4}: math: m
+      {5}: math: upper J Subscript f

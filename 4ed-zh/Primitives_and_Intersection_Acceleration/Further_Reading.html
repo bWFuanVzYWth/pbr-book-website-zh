@@ -339,7 +339,7 @@
 </g>
 </svg> 缓冲渲染来加速相机光线的求交。</p>
 <p>许多研究者探讨了通用 BSP 树的适用性；与 kd 树不同，这类树的分割平面不一定轴对齐。Kammaje 和 Mora（<a href="#cite:Kammaje07">2007</a>）使用预先选定的一组候选分割平面构建 BSP 树。Budge et&nbsp;al.（<a href="#cite:Budge2008">2008</a>）改进了这种方法，但由于构建阶段和遍历速度都慢于 kd 树，其结果在实际中仅能接近 kd 树的性能。Ize et&nbsp;al.（<a href="#cite:Ize08">2008</a>）展示了一种渲染场景快于 kd 树的 BSP 实现，但代价是构建时间极长。</p>
-<p>有许多方法可以让一组光线一起遍历加速结构，而不是一次处理一条光线。这种方法（“光线包追踪”）是许多高性能光线追踪方法的重要组成部分；第&nbsp;<a href="/4ed/Retrospective_and_the_Future/Design_Alternatives.html#sec:packet-tracing">16.2.3</a> 节对此有更详细的讨论。</p>
+<p>有许多方法可以让一组光线一起遍历加速结构，而不是一次处理一条光线。这种方法（“光线包追踪”）是许多高性能光线追踪方法的重要组成部分；第&nbsp;<a href="../Retrospective_and_the_Future/Design_Alternatives.html#sec:packet-tracing">16.2.3</a> 节对此有更详细的讨论。</p>
 <p>动画图元给光线追踪器带来两个挑战。第一，若渲染器希望在动画的多帧间复用加速结构，那么物体移动时必须更新加速结构。Lauterbach et&nbsp;al.（<a href="#cite:Lauterbach2006">2006</a>）和 Wald et&nbsp;al.（<a href="#cite:Wald07a">2007a</a>）说明了如何在这种情况下增量更新 BVH；Kopta et&nbsp;al.（<a href="#cite:Kopta2012">2012</a>）则在多帧动画间复用 BVH，并通过更新包围移动物体的部分来维持其质量。Garanzha（<a href="#cite:Garanzha2009">2009</a>）建议将邻近图元聚类，再为这些簇构建 BVH，从而减轻 BVH 构建算法的负担。</p>
 <p>动画图元带来的第二个挑战是：快速移动的图元在整个帧时间范围内的包围盒可能很大，从而造成许多不必要的光线与图元求交测试。Glassner（<a href="#cite:Glassner1988">1988</a>）将光线追踪（以及用于加速的八叉树）推广到包含时间维度的四维空间，这是该问题上的重要工作。近期，Gr&uuml;nschlo&szlig; et&nbsp;al.（<a href="#cite:Grunschloss2011">2011</a>）改进了针对移动图元的 BVH。另请参见 Wald et&nbsp;al.关于动画场景光线追踪的综述（<a href="#cite:Wald2007b">2007b</a>）。Woop et&nbsp;al.（<a href="#cite:Woop2017">2017</a>）介绍了 BVH 的一种推广形式，也允许节点沿时间划分；此类划分的子节点分别覆盖不同时间范围。</p>
 <p>

@@ -150,11 +150,17 @@ SECTION_TITLES = {
     "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": "15.3 路径追踪器的实现",
     "Wavefront_Rendering_on_GPUs/Further_Reading.html": "延伸阅读",
     "Wavefront_Rendering_on_GPUs/Exercises.html": "习题",
+    "Retrospective_and_the_Future.html": "16 回顾与展望",
+    "Retrospective_and_the_Future/pbrt_over_the_Years.html": "16.1 pbrt 的演进",
+    "Retrospective_and_the_Future/Design_Alternatives.html": "16.2 其他设计方案",
+    "Retrospective_and_the_Future/Emerging_Topics.html": "16.3 新兴课题",
+    "Retrospective_and_the_Future/The_Future.html": "16.4 未来",
+    "Retrospective_and_the_Future/Conclusion.html": "16.5 结语",
+    "Retrospective_and_the_Future/Further_Reading.html": "延伸阅读",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Retrospective_and_the_Future.html", "16 Retrospective and the Future"),
     ("/4ed/Sampling_Algorithms.html", "A Sampling Algorithms"),
     ("/4ed/Utilities.html", "B Utilities"),
     ("/4ed/Processing_the_Scene_Description.html", "C Processing the Scene Description"),

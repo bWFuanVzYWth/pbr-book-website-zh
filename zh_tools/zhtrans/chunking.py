@@ -223,6 +223,13 @@ SPLITS = {
     "Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html": _fixed_spans("z03", 193),
     "Wavefront_Rendering_on_GPUs/Further_Reading.html": [("z04", (0, 17)), ("z04-bib", (17, None))],
     "Wavefront_Rendering_on_GPUs/Exercises.html": [("z05", None)],
+    "Retrospective_and_the_Future.html": [("r16-00", None)],
+    "Retrospective_and_the_Future/pbrt_over_the_Years.html": [("r16-01", None)],
+    "Retrospective_and_the_Future/Design_Alternatives.html": _fixed_spans("r16-02", 38),
+    "Retrospective_and_the_Future/Emerging_Topics.html": _fixed_spans("r16-03", 54),
+    "Retrospective_and_the_Future/The_Future.html": [("r16-04", None)],
+    "Retrospective_and_the_Future/Conclusion.html": [("r16-05", None)],
+    "Retrospective_and_the_Future/Further_Reading.html": [("r16-06", (0, 2)), ("r16-06-bib", (2, None))],
 }
 
 GLOSSARY = """\

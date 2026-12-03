@@ -1,0 +1,73 @@
+== Page: Retrospective_and_the_Future/Design_Alternatives.html
+== Chunk r16-02-02: 18 units, ~1390 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[alternatives-u21] <p>This approach, <em>packet tracing</em>, was first introduced by Wald et&nbsp;al. (<a href="Further_Reading.html#cite:Wald01a">2001a</a>). It has since seen wide adoption. In a packet tracer, acceleration structure traversal algorithms are implemented so that they visit a node if <em>any</em> of the rays in the packet passes through it; primitives in the leaves are tested for intersection with all the rays in the packet, and so forth. </p>
+
+[alternatives-u22] <p>Reshetov et&nbsp;al. (<a href="Further_Reading.html#cite:mlrt05">2005</a>) generalized packet tracing, showing that gathering up many rays from a single origin into a frustum and then using the frustum for acceleration structure traversal could lead to very high-performance ray tracing; they refined the frusta into subfrusta and eventually the individual rays as they reached lower levels of the tree. Reshetov (<a href="Further_Reading.html#cite:Reshetov07">2007</a>) later introduced a technique for efficiently intersecting a collection of rays against a collection of triangles in acceleration structure leaf nodes by generating a frustum around the rays and using it for first-pass culling. See Benthin and Wald (<a href="Further_Reading.html#cite:Benthin09">2009</a>) for a technique to use ray frusta and packets for efficient shadow rays. </p>
+
+[alternatives-u23] <p>While packet tracing is effective for coherent collections of rays that mostly follow the same path through acceleration structures, it is much less effective for incoherent collections of rays, which are common with global illumination algorithms. To address this issue, Christensen et&nbsp;al. (<a href="Further_Reading.html#cite:Christensen2006">2006</a>), Ernst and Greiner (<a href="Further_Reading.html#cite:Ernst2008">2008</a>), Wald et&nbsp;al. (<a href="Further_Reading.html#cite:Wald2008">2008</a>), and Dammertz et&nbsp;al. (<a href="Further_Reading.html#cite:Dammertz2008">2008</a>) proposed only traversing a single ray through the acceleration structure at once but improving SIMD efficiency by simultaneously testing each ray against a number of bounding boxes at each step in the hierarchy. Fuetterling et&nbsp;al. extended such approaches to the 16-wide SIMD units that are available on some recent CPUs (<a href="Further_Reading.html#cite:Fuetterling2017">Fuetterling et al. 2017</a>). </p>
+
+[alternatives-u24] <p><em>Embree</em>, described in a paper by Wald et&nbsp;al. (<a href="Further_Reading.html#cite:Wald2014">2014</a>), is a high-performance open source rendering system that supports both packet tracing and highly efficient traversal of single rays on the CPU. See also the paper by Benthin et&nbsp;al. (<a href="Further_Reading.html#cite:Benthin2011">2011</a>) on the topic of finding a balance between these two approaches. </p>
+
+[alternatives-u25] <p>Another approach to the ray incoherence problem is to reorder small batches of incoherent rays to improve SIMD efficiency; representative work in this area includes papers by Mansson et&nbsp;al. (<a href="Further_Reading.html#cite:Mansson07">2007</a>), Boulos et&nbsp;al. (<a href="Further_Reading.html#cite:Boulos08">2008</a>), Gribble and Ramani (<a href="Further_Reading.html#cite:Gribble08">2008</a>), and Tsakok (<a href="Further_Reading.html#cite:Tsakok09">2009</a>). More recently, Barringer and Akenine-M&ouml;ller (<a href="Further_Reading.html#cite:Barringer2014">2014</a>) developed a SIMD ray-traversal algorithm that delivered substantial performance improvements given large numbers of rays. </p>
+
+[alternatives-u26] <p>Effectively applying SIMD to the rest of the rendering computation often requires sorting work to improve coherence; see for example &Aacute;fra et&nbsp;al.&rsquo;s approach for sorting materials between pipeline stages to improve SIMD utilization (<a href="Further_Reading.html#cite:Afra2016">&Aacute;fra et al. 2016</a>). Many of the same principles used for efficient GPU ray tracing discussed in the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> also apply. </p>
+
+[alternatives-u27] <p>These algorithms are often implemented with the SIMD vectorization made explicit: intersection functions are written to explicitly take some number of rays as a parameter rather than just a single ray, and so forth. In contrast, as we saw in Chapter&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>, the parallelism in programs written for GPUs is generally implicit: code is written as if it operates on a single ray at a time, but the underlying hardware actually executes it in parallel. </p>
+
+[alternatives-u28] <p>It is possible to use the implicit model on CPUs as well. Parker et&nbsp;al.&rsquo;s (<a href="Further_Reading.html#cite:Parker07">2007</a>) ray-tracing shading language is an example of compiling an implicitly data-parallel language to a SIMD instruction set on CPUs. See also Georgiev and Slusallek&rsquo;s (<a href="Further_Reading.html#cite:Georgiev08">2008</a>) work, where generic programming techniques are used in C++ to implement a high-performance ray tracer with details like packets well hidden. <tt>ispc</tt>, described in a paper by Pharr and Mark (<a href="Further_Reading.html#cite:Pharr2012">2012</a>), provides a general-purpose &ldquo;single program multiple data&rdquo; (SPMD) language for CPU vector units that also provides this model. The <em>MoonRay</em> rendering system, which was developed at DreamWorks, uses <tt>ispc</tt> to target CPU SIMD units. The paper by Lee et al. (<a href="Further_Reading.html#cite:Lee2017">2017</a>) describes its implementation and also discusses the important issue of maintaining data parallel computation when evaluating surface shaders. </p>
+
+[alternatives-u29] <p>If a rendering system can provide many rays for intersection tests at once, a variety of alternatives beyond packet tracing are possible. For example, Keller and W&auml;chter (<a href="Further_Reading.html#cite:Keller2011">2011</a>) and Mora (<a href="Further_Reading.html#cite:Mora2011">2011</a>) described algorithms for intersecting a large number of rays against the scene geometry where there is no acceleration structure at all. Instead, primitives and rays are both recursively partitioned until small collections of rays and small collections of primitives remain, at which point intersection tests are performed. Improvements to this approach were described by &Aacute;fra (<a href="Further_Reading.html#cite:Afra2012">2012</a>) and Nabata et&nbsp;al. (<a href="Further_Reading.html#cite:Nabata2013">2013</a>). </p>
+
+[alternatives-u30] <h3>16.2.4 Interactive and Animation Rendering</h3>
+
+[alternatives-u31] <p><tt>pbrt</tt> is very much a one-frame-at-a-time rendering system. Renderers that specifically target animation or allow the user to interact with the scene being rendered operate under a substantially different set of constraints, which leads to different designs. </p>
+
+[alternatives-u32] <p>Interactive rendering systems have the additional challenge that the scene to be rendered may not be known until shortly before it is time to render it, since the user is able to make changes to it. Fast algorithms for building or refitting acceleration structures are critical, and it may be necessary to limit the number of rays traced in order to reach a desired frame rate. The task, then, is to make the best image possible using a fixed number of rays, which requires the ability to allocate rays from a budget. As current hardware is generally not able to trace enough rays to generate noise-free path-traced images at real-time rates, such systems generally have denoising algorithms deeply integrated into their display pipeline as well. </p>
+
+[alternatives-u33] <p>A system that renders a sequence of images for an animation has the opportunity to reuse information temporally across frames, ranging from pixel values themselves to data structures that represent the distribution of light in the scene. An early application of this idea was described by Ghosh et al. (<a href="Further_Reading.html#cite:Ghosh2006:smc">2006</a>), who applied it to rendering glossy surfaces lit by environment light sources. Scherzer et al. (<a href="Further_Reading.html#cite:Scherzer2011">2011</a>) provided a comprehensive survey of work in this area until 2011. </p>
+
+[alternatives-u34] <p>More recent examples of techniques that apply temporal reuse include the SVGF denoising algorithm (<a href="Further_Reading.html#cite:Schied2017">Schied et al. 2017</a>, <a href="Further_Reading.html#cite:Schied2018">2018</a>), which reuses reprojected pixel colors across frames when appropriate, and the ReSTIR direct lighting technique (<a href="Further_Reading.html#cite:Bitterli2020">Bitterli et al. 2020</a>), which reuses light samples across nearby pixels and frames of an animation to substantially improve the quality of direct lighting in scenes with many light sources. Other recent work in this area includes Dittebrandt et al.&rsquo;s temporal sample reuse approach (<a href="Further_Reading.html#cite:Dittebrandt2020">2020</a>), Hasselgren et al.&rsquo;s temporal adaptive sampling and denoising algorithm (<a href="Further_Reading.html#cite:Hasselgren2020">2020</a>), and the extension of ReSTIR to path-traced indirect illumination by Ouyang et al. (<a href="Further_Reading.html#cite:Ouyang2021">2021</a>). </p>
+
+[alternatives-u35] <h3>16.2.5 Specialized Compilation</h3>
+
+[alternatives-u36] <p>OptiX, which was described by Parker et&nbsp;al. (<a href="Further_Reading.html#cite:Parker2010">2010</a>), has an interesting system structure: it is a combination of built-in functionality (e.g., for building acceleration structures and traversing rays through them) that can be extended by user-supplied code (e.g., for shape intersections and surface shading). Many renderers over the years have allowed user extensibility of this sort, usually through some kind of plug-in architecture. OptiX is distinctive in that it is built using a runtime compilation system that brings all of this code together before optimizing&nbsp;it. </p>
+
+[alternatives-u37] <p>Because the compiler has a view of the entire system when generating the final code, the resulting custom renderer can be automatically specialized in a variety of ways. For example, if the surface-shading code never uses the {0} texture coordinates, the code that computes them in the triangle shape intersection test can be optimized out as dead code. Or, if the ray&rsquo;s time field is never accessed, then both the code that sets it and even the structure member itself can be eliminated. This approach allows a degree of specialization (and resulting performance) that would be difficult to achieve manually, at least for more than a single system variant. </p>
+      {0}: math: ( u , v )
+
+[alternatives-u38] <p>An even more aggressive specialization approach is implemented in the <em>Rodent</em> system, which is described in a paper by P&eacute;rard-Gayot et al. (<a href="Further_Reading.html#cite:PerardGayot19">2019</a>), who also cover previous work in specialization for graphics computations. <em>Rodent</em> specializes the entire renderer based on the provided scene description, eliminating unnecessary logic in order to improve performance. </p>

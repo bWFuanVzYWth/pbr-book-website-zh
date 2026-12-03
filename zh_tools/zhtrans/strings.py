@@ -324,6 +324,22 @@ CHROME = {
     "Implementation Foundations": "实现基础",
     "Path Tracer Implementation": "路径追踪器的实现",
     "Retrospective and the Future": "回顾与展望",
+    "pbrt over the Years": "pbrt 的演进",
+    "Design Alternatives": "其他设计方案",
+    "Emerging Topics": "新兴课题",
+    "The Future": "未来",
+    "Conclusion": "结语",
+    "Sampling Algorithms": "采样算法",
+    "(a)_pbrt-v1_reference60": "pbrt-v1 与 pbrt-v4 渲染结果对比",
+    "(a) pbrt-v1 reference": "（a）pbrt-v1 参考图像",
+    "(b) pbrt-v1": "（b）pbrt-v1",
+    "(c) pbrt-v4 reference": "（c）pbrt-v4 参考图像",
+    "(d) pbrt-v4": "（d）pbrt-v4",
+    "(a)_32_spp61": "带辅助缓冲的图像去噪",
+    "(a) 32 spp": "（a）每像素 32 个样本",
+    "(b) Surface albedo": "（b）表面反照率",
+    "(c) Surface normal": "（c）表面法线",
+    "(d) Denoised": "（d）去噪结果",
     "(a)_Without_spectral_MIS59": "光谱多重重要性采样对比",
     "(a) Without spectral MIS": "（a）未使用光谱 MIS",
     "(b) With spectral MIS": "（b）使用光谱 MIS",
@@ -427,6 +443,14 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "This is an inexact comparison for many reasons. Among them: <tt>pbrt</tt> is now a spectral "
+    "renderer, while before it used RGB for lighting calculations; materials like <tt>CoatedDiffuseMaterial</tt> "
+    "now require stochastic evaluation; its sampling algorithms are much better, but more computationally "
+    "intensive; and improvements to the geometric robustness of ray intersection computations have imposed "
+    "some performance cost (Section&nbsp;6.8.8). Nevertheless, we believe that the results are directionally valid.":
+        "这项比较很难做到完全精确。新版 <tt>pbrt</tt> 是光谱渲染器，以前则用 RGB 进行光照计算。"
+        "<tt>CoatedDiffuseMaterial</tt> 等材质现在需要随机求值。采样算法改善了很多，计算量也相应增加。"
+        "提高光线求交计算的几何稳健性也带来了一些性能开销（见第&nbsp;6.8.8 节）。不过，我们认为结果反映的总体趋势是可信的。",
     "For these measurements, the GPU was an NVIDIA RTX 3090. The 8-core CPU was a 3.6GHz Intel "
     "Core i9, and the 32-core CPU was a 3.7GHz AMD Ryzen Threadripper 3970X.":
         "这些数据使用 NVIDIA RTX 3090 GPU 测得。8 核 CPU 为 3.6 GHz 的 Intel Core i9，"
