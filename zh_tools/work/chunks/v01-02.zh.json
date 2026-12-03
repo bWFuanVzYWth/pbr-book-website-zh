@@ -1,0 +1,22 @@
+{
+  "volproc-u22": "<figcaption class=\"caption\">图 11.5：体积效应以发射为主的参与介质。<span class=\"legend\"><em>（场景由 Jim Price 提供。）</em></span> </figcaption>",
+  "volproc-u23": "<p>描述发射导致的辐射亮度变化的微分方程为：</p>",
+  "volproc-u24": "<p>右侧出现 {0} 是因为物体吸收光的效率与发射光的效率相关，这一点在第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:blackbody-emitters\">4.4.1</a> 节已介绍。此外，将微分方程转换为积分方程时，这一因子还确保对应项的单位为辐射亮度。</p>",
+  "volproc-u25": "<p>请注意，该方程假设发射光 {0} 不依赖于入射光 {1}。在 <tt>pbrt</tt> 所依据的线性光学假设下，这始终成立。</p>",
+  "volproc-u26": "<h3>11.1.3 外散射与衰减</h3>",
+  "volproc-u27": "<p>参与介质中的第三种基本光相互作用是散射。光线穿过介质时，可能与粒子碰撞并散射到不同方向。这会对光束携带的总辐射亮度产生两种影响。首先，由于部分光被偏转到其他方向，离开光束微分区域的辐射亮度会降低。这种效应称为<em>外散射</em>（图&nbsp;<a href=\"#fig:vol-outscatter\">11.6</a>），也是本节主题。不过，来自其他光线的辐射亮度也可能散射到当前光线路径中；下一节将讨论这一<em>内散射</em>过程。为区别于第&nbsp;<a href=\"../Volume_Scattering/Transmittance.html#sec:null-scattering\">11.2.1</a> 节将介绍的零散射，我们有时把这两种散射称为<em>真实散射</em>。</p>",
+  "volproc-u28": "<figcaption class=\"caption\">图 11.6：<span class=\"legend\">与吸收一样，外散射也会降低光线方向上的辐射亮度。光线撞击粒子后可能散射到另一个方向，因此沿原方向离开该区域的辐射亮度会降低。</span> </figcaption>",
+  "volproc-u29": "<p>单位距离内发生外散射事件的概率由<em>散射系数</em> {0} 给出。与吸收类似，外散射导致辐射亮度沿微分长度 {1} 的减少量为：</p>",
+  "volproc-u30": "<p>吸收和外散射导致的辐射亮度总减少量为两者之和 {0}。这种吸收和外散射的合并效应称为<em>衰减</em>或<em>消光</em>。这两个系数之和记为消光系数 {1}：</p>",
+  "volproc-u31": "<p>接下来会用到两个与消光系数相关的量。第一个是<em>单次散射反照率</em>，定义为：</p>",
+  "volproc-u32": "<p>在辐射度量学的假设下，单次散射反照率始终介于 0 和 1 之间。它描述散射事件中发生散射（相对于吸收）的概率。第二个量是<em>平均自由程</em> {0}，表示光线在消光系数为 {1} 的介质中与粒子相互作用前的平均传播距离。</p>",
+  "volproc-u33": "<h3>11.1.4 内散射</h3>",
+  "volproc-u34": "<p>外散射会因光被散射到不同方向而降低光线方向上的辐射亮度；<em>内散射</em>则考虑来自其他方向的散射所导致的辐射亮度增加（图&nbsp;<a href=\"#fig:vol-inscatter\">11.7</a>）。图&nbsp;<a href=\"#fig:cloud-inscattering\">11.8</a> 用云模型展示了内散射效果。这里没有吸收，因此单次散射反照率为 1。光线由此在云内多次散射，使云呈现截然不同的外观。</p>",
+  "volproc-u35": "<figcaption class=\"caption\">图 11.7：<span class=\"legend\">内散射描述了来自其他方向的光发生散射而导致光线方向上的辐射亮度增加。来自微分体积之外的辐射亮度被散射到光线方向，并叠加到入射辐射亮度上。</span> </figcaption>",
+  "volproc-u36": "<figcaption class=\"caption\">图 11.8：云模型中的内散射。<span class=\"legend\">这些场景中没有吸收，只有散射，因此结果与图&nbsp;<a href=\"#fig:cloud-absorption\">11.2</a> 中的云有很大不同。(a)&nbsp;较浓密的云。(b)&nbsp;较稀薄的云。<em>（云模型由 Walt Disney Animation Studios 提供。）</em> </span> </figcaption>",
+  "volproc-u37": "<p>假设粒子间距至少是其半径的数倍，就可以在描述某个位置的散射时忽略粒子间相互作用。在此假设下，<em>相函数</em> {0} 描述某点处散射辐射的角分布，是 BSDF 的体积对应形式。不过，相函数与 BSDF 并非完全等价。例如，相函数满足归一化约束：对所有 {1}，都必须有：</p>",
+  "volproc-u38": "<p>该约束{0}意味着，相函数是光散射到特定方向的概率分布。</p>",
+  "volproc-u39": "<p>单位距离内增加的总辐射亮度由<em>源函数</em>&nbsp;{0} 给出：</p>",
+  "volproc-u40": "<p>它同时考虑体积发射和内散射：</p>",
+  "volproc-u41": "<p>源函数中的内散射部分等于反照率与某点增加的辐射亮度之积；后者由入射辐射亮度和相函数乘积的球面积分给出。请注意，源函数与散射方程（式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation\">4.14</a>)）非常相似；主要区别在于这里没有余弦项，因为相函数作用于辐射亮度，而非微分辐照度。</p>"
+}

@@ -156,12 +156,12 @@
        
        std::string ToString() const;
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> operator()(Float t) const { return <a href="#Ray::o" class="code">o</a> + <a href="#Ray::d" class="code">d</a> * t; }
-       <a href="#Ray" class="code">Ray</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Ray::o" class="code">o</a>, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#Ray::d" class="code">d</a>, Float time = 0.f, <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
+       <a href="#Ray" class="code">Ray</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Ray::o" class="code">o</a>, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#Ray::d" class="code">d</a>, Float time = 0.f, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
            : <a href="#Ray::o" class="code">o</a>(<a href="#Ray::o" class="code">o</a>), <a href="#Ray::d" class="code">d</a>(<a href="#Ray::d" class="code">d</a>), time(time), medium(medium) {}</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RayPublicMembers-0">Ray Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-82" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-82"><i></i></a><div id="fragbit-82" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> o;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d;
        Float time = 0;
-       <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr;</div></div>
+       <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr;</div></div>
 };</div><p>
 
 
@@ -280,9 +280,9 @@
 
 
 </p>
-<p>每条光线还记录其原点处的介质。<a href="/4ed/Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 类将在第&nbsp;<a href="/4ed/Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍；它封装了参与介质的属性，这些属性可能随空间位置变化，例如雾状大气、烟雾或牛奶等散射液体。将这些信息与光线关联起来，系统的其他部分便能正确处理光线从一种介质进入另一种介质时产生的影响。</p>
+<p>每条光线还记录其原点处的介质。<a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 类将在第&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍；它封装了参与介质的属性，这些属性可能随空间位置变化，例如雾状大气、烟雾或牛奶等散射液体。将这些信息与光线关联起来，系统的其他部分便能正确处理光线从一种介质进入另一种介质时产生的影响。</p>
 <p></p>
-<span class="anchor" id="fragment-RayPublicMembers-2"></span><div class="fragmentname">&lt;&lt;Ray Public Members&gt;&gt;+=&nbsp;<a href="#fragment-RayPublicMembers-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="Ray::medium"></span>medium = nullptr;</div><p>
+<span class="anchor" id="fragment-RayPublicMembers-2"></span><div class="fragmentname">&lt;&lt;Ray Public Members&gt;&gt;+=&nbsp;<a href="#fragment-RayPublicMembers-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="Ray::medium"></span>medium = nullptr;</div><p>
 
 
 </p>
@@ -305,7 +305,7 @@
 </g>
 </svg>。也可以提供特定的点和方向。若提供了原点和方向，构造函数还允许指定光线的时间和介质。</p>
 <p></p>
-<span class="anchor" id="fragment-RayPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Ray Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-RayPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="#Ray" class="code">Ray</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> o, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d, Float time = 0.f, <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
+<span class="anchor" id="fragment-RayPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Ray Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-RayPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="#Ray" class="code">Ray</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> o, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d, Float time = 0.f, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
     : o(o), d(d), time(time), medium(medium) {}</div><p>
 
 
@@ -353,7 +353,7 @@
 <span class="anchor" id="fragment-RayDifferentialDefinition-0"></span><div class="fragmentname">&lt;&lt;RayDifferential Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RayDifferential"></span>RayDifferential : public <a href="#Ray" class="code">Ray</a> {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RayDifferentialPublicMethods-0">RayDifferential Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-83" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-83"><i></i></a><div id="fragbit-83" class="collapse"><div class="fragmentcode">       <a href="#RayDifferential" class="code">RayDifferential</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Ray::o" class="code">o</a>, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#Ray::d" class="code">d</a>, Float time = 0.f,
-                       <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
+                       <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
            : <a href="#Ray" class="code">Ray</a>(<a href="#Ray::o" class="code">o</a>, <a href="#Ray::d" class="code">d</a>, time, medium) {}
        explicit <a href="#RayDifferential" class="code">RayDifferential</a>(const <a href="#Ray" class="code">Ray</a> &amp;ray) : <a href="#Ray" class="code">Ray</a>(ray) {}
        void ScaleDifferentials(Float s) {
@@ -379,7 +379,7 @@
 <p><tt>RayDifferential</tt> 的构造函数与 <tt>Ray</tt> 的构造函数类似。</p>
 <p></p>
 <span class="anchor" id="fragment-RayDifferentialPublicMethods-0"></span><div class="fragmentname">&lt;&lt;RayDifferential Public Methods&gt;&gt;=&nbsp;<a href="#fragment-RayDifferentialPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#RayDifferential" class="code">RayDifferential</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> o, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d, Float time = 0.f,
-                <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
+                <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium = nullptr)
     : <a href="#Ray" class="code">Ray</a>(o, d, time, medium) {}</div><p>
 
 

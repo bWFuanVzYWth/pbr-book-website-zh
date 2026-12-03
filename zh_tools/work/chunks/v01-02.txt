@@ -1,0 +1,99 @@
+== Page: Volume_Scattering/Volume_Scattering_Processes.html
+== Chunk v01-02: 20 units, ~813 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volproc-u22] <figcaption class="caption">Figure 11.5: A Participating Medium Where the Dominant Volumetric Effect Is Emission. <span class="legend"> <em>(Scene courtesy of Jim Price.)</em></span> </figcaption>
+
+[volproc-u23] <p>The differential equation that gives the change in radiance due to emission is </p>
+
+[volproc-u24] <p> The presence of {0} on the right hand side stems from the connection between how efficiently an object absorbs light and how efficiently it emits it, as was introduced in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:blackbody-emitters">4.4.1</a>. That factor also ensures that the corresponding term has units of radiance when the differential equation is converted to an integral equation. </p>
+      {0}: math: sigma Subscript a
+
+[volproc-u25] <p>Note that this equation incorporates the assumption that the emitted light {0} is not dependent on the incoming light {1}. This is always true under the linear optics assumptions that <tt>pbrt</tt> is based on. </p>
+      {0}: math: upper L Subscript e
+      {1}: math: upper L Subscript i
+
+[volproc-u26] <h3>11.1.3 Out Scattering and Attenuation</h3>
+
+[volproc-u27] <p>The third basic light interaction in participating media is scattering. As a ray passes through a medium, it may collide with particles and be scattered in different directions. This has two effects on the total radiance that the beam carries. It reduces the radiance exiting a differential region of the beam because some of it is deflected to different directions. This effect is called <em>out scattering</em> (Figure&nbsp;<a href="#fig:vol-outscatter">11.6</a>) and is the topic of this section. However, radiance from other rays may be scattered into the path of the current ray; this <em>in-scattering</em> process is the subject of the next section. We will sometimes say that these two forms of scattering are <em>real scattering</em>, to distinguish them from null scattering, which will be introduced in Section&nbsp;<a href="../Volume_Scattering/Transmittance.html#sec:null-scattering">11.2.1</a>. </p>
+
+[volproc-u28] <figcaption class="caption">Figure 11.6: <span class="legend"> Like absorption, out scattering also reduces the radiance along a ray. Light that hits particles may be scattered in another direction such that the radiance exiting the region in the original direction is reduced.</span> </figcaption>
+
+[volproc-u29] <p>The probability of an out-scattering event occurring per unit distance is given by the <em>scattering coefficient,</em> {0}. Similar to absorption, the reduction in radiance along a differential length {1} due to out scattering is given&nbsp;by </p>
+      {0}: math: sigma Subscript s
+      {1}: math:  d t
+
+[volproc-u30] <p>The total reduction in radiance due to absorption and out scattering is given by the sum {0}. This combined effect of absorption and out scattering is called <em>attenuation</em> or <em>extinction</em>. The sum of these two coefficients is denoted by the attenuation coefficient&nbsp;{1}: </p>
+      {0}: math: sigma Subscript a Baseline plus sigma Subscript s
+      {1}: math: sigma Subscript t
+
+[volproc-u31] <p>Two values related to the attenuation coefficient will be useful in the following. The first is the <em>single-scattering albedo</em>, which is defined as </p>
+
+[volproc-u32] <p> Under the assumptions of radiometry, the single-scattering albedo is always between&nbsp;0 and&nbsp;1. It describes the probability of scattering (versus absorption) at a scattering event. The second is the <em>mean free path</em>, {0}, which gives the average distance that a ray travels in a medium with attenuation coefficient {1} before interacting with a particle. </p>
+      {0}: math: 1 slash sigma Subscript t Baseline ( p Subscript Baseline , omega Subscript Baseline )
+      {1}: math: sigma Subscript t Baseline ( p Subscript Baseline , omega Subscript Baseline )
+
+[volproc-u33] <h3>11.1.4 In Scattering</h3>
+
+[volproc-u34] <p>While out scattering reduces radiance along a ray due to scattering in different directions, <em>in scattering</em> accounts for increased radiance due to scattering from other directions (Figure&nbsp;<a href="#fig:vol-inscatter">11.7</a>). Figure&nbsp;<a href="#fig:cloud-inscattering">11.8</a> shows the effect of in scattering with the cloud model. There is no absorption there, corresponding to a single scattering albedo of&nbsp;1. Light thus scatters many times inside the cloud, giving it a very different appearance. </p>
+
+[volproc-u35] <figcaption class="caption">Figure 11.7: <span class="legend"> In scattering accounts for the increase in radiance along a ray due to scattering of light from other directions. Radiance from outside the differential volume is scattered along the direction of the ray and added to the incoming radiance.</span> </figcaption>
+
+[volproc-u36] <figcaption class="caption">Figure 11.8: In Scattering with the Cloud Model. <span class="legend"> For these scenes, there is no absorption and only scattering, which gives a substantially different result than the clouds in Figure&nbsp;<a href="#fig:cloud-absorption">11.2</a>. (a)&nbsp;Relatively dense cloud. (b)&nbsp;Thinner cloud. <em>(Cloud model courtesy of Walt Disney Animation Studios.)</em> </span> </figcaption>
+
+[volproc-u37] <p>Assuming that the separation between particles is at least a few times the lengths of their radii, it is possible to ignore inter-particle interactions when describing scattering at a particular location. Under this assumption, the <em>phase function</em> {0} describes the angular distribution of scattered radiation at a point; it is the volumetric analog to the BSDF. The BSDF analogy is not exact, however. For example, phase functions have a normalization constraint: for all {1}, the condition </p>
+      {0}: math: p ( omega Subscript Baseline , omega prime Subscript Baseline )
+      {1}: math: omega Subscript
+
+[volproc-u38] <p> must hold.{0} This constraint means that phase functions are probability distributions for scattering in a particular direction. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[volproc-u39] <p>The total added radiance per unit distance is given by the <em>source function</em>&nbsp;{0}: </p>
+      {0}: math: upper L Subscript s Superscript
+
+[volproc-u40] <p> It accounts for both volume emission and in scattering: </p>
+
+[volproc-u41] <p> The in-scattering portion of the source function is the product of the albedo and the amount of added radiance at a point, which is given by the spherical integral of the product of incident radiance and the phase function. Note that the source function is very similar to the scattering equation, Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation">4.14</a>); the main difference is that there is no cosine term since the phase function operates on radiance rather than differential irradiance. </p>

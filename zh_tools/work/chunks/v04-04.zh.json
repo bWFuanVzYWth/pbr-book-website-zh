@@ -1,0 +1,22 @@
+{
+  "media-u61": "<p>进行 DDA 计算时，我们会将光线变换到网格范围为 {0} 的坐标系中，得到光线 <tt>rayGrid</tt>。在这个空间中计算可简化一些 DDA 相关运算。{1} </p>",
+  "media-u62": "<p>对于每个维度，DDA 状态值中有些总是以相同方式计算，另一些则取决于光线在该维度上的方向符号。</p>",
+  "media-u63": "<p>利用网格交点很容易求得初始体素的整数坐标。由于坐标相对于 {0} 立方体，只需按各维度的分辨率缩放，再取结果的整数部分即可。不过，必须将该值限制在有效范围内，以防舍入误差导致越界。</p>",
+  "media-u64": "<p>接下来，通过体素宽度除以当前轴向上的光线方向分量的绝对值，得到 <tt>deltaT</tt>。由于我们在 {0} 中工作，体素宽度是其分辨率的倒数。（这里取绝对值，是因为 DDA 依次遍历体素时，{1} 总是递增。）</p>",
+  "media-u65": "<p>最后，还需处理一种罕见而微妙的 IEEE 浮点表示情形。回想第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a> 节，浮点数可以表示“正零”和“负零”。通常无需区分两者，因为这种区别大多不会显现；例如，将负零与正零比较会得到真。不过，后续代码片段会利用浮点运算可以合法计算 {0} 并得到无穷大的性质。这里我们始终希望得到正无穷，因此会在此清除负零。</p>",
+  "media-u66": "<p>光线离开当前体素时的参数值 {0} 存储在 <tt>nextCrossingT[axis]</tt> 中；它通过第&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect\">6.1.2</a> 节的光线与轴对齐平板求交算法求得，使用的平面穿过相应体素面。如果方向分量为零，<tt>nextCrossingT</tt> 最终会取正浮点 {1}。体素步进逻辑总会选择其他方向之一，并正确地永远不会沿此方向步进。</p>",
+  "media-u67": "<p>对于正方向分量，光线会从体素范围的高端离开，因此每个维度都向正方向前进一个体素。到达网格上界时，遍历结束。</p>",
+  "media-u68": "<p>对于方向分量为负的光线，可用类似表达式求得这些值。</p>",
+  "media-u69": "<p><tt>Next()</tt> 方法负责为当前体素生成上界区段，并使用 DDA 步进到下一个体素。当剩余参数范围 {0} 退化时，遍历终止。</p>",
+  "media-u70": "<p><tt>Next()</tt> 执行时首先要确定沿哪个轴步进，才能访问下一个体素。由此可得到光线离开当前体素时的 {0} 值 <tt>tVoxelExit</tt>。确定该轴需要找出三个数中的最小值——也就是光线沿各个维度进入下一个体素时的参数 {1} 值，这很容易计算。不过，这里可以进行优化，因为我们并不关心最小值的<em>数值</em>，只关心它在 <tt>nextCrossingT</tt> 数组中的索引。可以用无分支的直线代码计算该索引，从而提高性能。</p>",
+  "media-u71": "<p>下面这段代码确定三个 <tt>nextCrossingT</tt> 值中的最小值，并据此设置 <tt>stepAxis</tt>。它将 <tt>nextCrossingT</tt> 值两两比较，将三次比较的结果分别写入整数的三个低位，再用查找表 (<tt>cmpToAxis)</tt> 将所得整数映射到取值最小的方向。 </p>",
+  "media-u72": "<p>当前体素的上界等于 <tt>sigma_t</tt> 乘以该体素体积范围内的最大密度值。</p>",
+  "media-u73": "<p>上界区段初始化后，方法会更新 <tt>DDAMajorantIterator</tt> 的状态，表示光线已步进到路径上的下一个体素。这很容易实现，因为片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-FindmonostepAxisforsteppingtonextvoxelandexitpointmonotVoxelExit-0\">Find <tt>stepAxis</tt> for stepping to next voxel and exit point <tt>tVoxelExit</tt></a></span>&gt;&gt; 已将 <tt>stepAxis</tt> 设为对应最小 {0} 步进的维度，该步进会将光线带到下一个体素。首先，暂时将 <tt>tMin</tt> 设为当前体素的出口点；但若步进导致光线离开网格，则将它推进到 <tt>tMax</tt>。这样，下次调用 <tt>Next()</tt> 时，开头的 <tt>if</tt> 测试就会立即返回。</p>",
+  "media-u74": "<p>否则，DDA 会步进到下一个体素坐标，并将所选方向的 <tt>nextCrossingT</tt> 增加其 <tt>deltaT</tt> 值，以便后续遍历知道再次沿该方向步进前还需前进多远。</p>",
+  "media-u75": "<figcaption class=\"caption\">图 11.19：渲染性能与最大密度网格分辨率。<span class=\"legend\">在 CPU 和 GPU 上渲染图&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering\">11.8</a> 的云模型来测量性能；结果以相应处理器使用单体素网格时的性能为基准归一化。低分辨率网格的上界较松，会产生许多零散射事件，导致性能较差；高分辨率网格则会因遍历网格的开销而降低性能。</span> </figcaption>",
+  "media-u76": "<figcaption class=\"caption\">图 11.20：沿光线的消光系数和上界。<span class=\"legend\">图中绘出了渲染图&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering\">11.8</a> 时随机选取的一条光线对应的这些量。上界网格每边的分辨率为 256 个体素，因此对光线上的实际消光系数拟合良好。</span> </figcaption>",
+  "media-u77": "<p>通过提供更贴合局部介质密度的上界并减少零散射事件，网格可以显著提高体积采样效率；但它也会引入 DDA 体素步进的额外计算开销。网格分辨率过低，上界可能无法很好地拟合体积；分辨率过高，则会有太多时间花在网格遍历上。图&nbsp;<a href=\"#fig:max-density-grid-perf\">11.19</a> 展示了这种权衡：它绘出了体素网格分辨率与渲染图&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-absorption\">11.2</a> 和&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering\">11.8</a> 中云模型所需执行时间之间的关系。可以看到，CPU 和 GPU 上的性能特征相似；当网格每边约有 64 至 256 个体素时，两者都能获得良好性能。图&nbsp;<a href=\"#fig:ray-density-majorant\">11.20</a> 展示了渲染云场景时随机选取的一条光线上的消光系数和上界；可以看到，上界最终能很好地贴合消光系数。</p>",
+  "media-u78": "<h3>11.4.4 均匀网格介质</h3>",
+  "media-u79": "<p><a href=\"#GridMedium\"><tt>GridMedium</tt></a> 在规则的三维位置网格上存储介质密度和（可选的）发射值，类似于图像纹理使用二维样本网格表示图像。</p>",
+  "media-u80": "<p>构造函数接收一个存储介质密度的三维数组、定义发射的数值、网格在介质空间中的边界，以及一个将介质空间变换到渲染空间的变换矩阵。其大部分工作是直接初始化成员变量，这里省略了。唯一值得一提的部分位于片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-InitializemonomajorantGridformonoGridMedium-0\">Initialize <tt>majorantGrid</tt> for <tt>GridMedium</tt></a></span>&gt;&gt; 中，几页之后会介绍它。</p>"
+}

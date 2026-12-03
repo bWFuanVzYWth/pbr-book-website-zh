@@ -1,0 +1,22 @@
+{
+ "media-u41": "<p>如果指定了分段，第一次调用 <tt>Next()</tt> 时会返回该分段。后续调用则返回未设置的值，表示没有更多分段。 </p>",
+ "media-u42": "<p>至此，<tt>HomogeneousMedium::SampleRay()</tt> 的实现就很简单了。它唯一的任务是计算上界，该值等于 {0}。 </p>",
+ "media-u43": "<h3>11.4.3 DDA 上界迭代器</h3>",
+ "media-u44": "<p>在继续介绍剩余两种 <tt>Medium</tt> 实现之前，我们先说明另一种 <a href=\"#RayMajorantIterator\"><tt>RayMajorantIterator</tt></a>。当介质的散射系数随空间位置变化时，它比 <a href=\"#HomogeneousMajorantIterator\"><tt>HomogeneousMajorantIterator</tt></a> 高效得多。要理解此时使用单个上界的问题，回想一下，平均自由程是散射事件之间的平均距离，它等于消光系数的倒数。因此，给定上界 {1}，调用 <a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential\"><tt>SampleExponential()</tt></a> 返回的平均 {0} 步长为 {2}。现在考虑一种介质：几乎所有地方都满足 {3}，只有一小块区域满足 {4}。若在各处都用 {5}，那么在低密度区域内，采样距离中有 99% 会对应零散射事件，且光线步长仅为 {6} 取&nbsp;1 时的百分之一。渲染性能也会相应下降。 </p>",
+ "media-u45": "<p>这一问题促使我们使用数据结构存储空间变化的上界，从而获得更紧的上界和更高效的采样操作。研究中已有多种适用于这一问题的数据结构；详情见“延伸阅读”一节。<tt>pbrt</tt> 其余的 <tt>Medium</tt> 实现都使用一种简单网格，其中每个单元存储体积中对应区域的上界。光线穿过介质时，会沿该网格划分成若干段，并根据局部上界进行采样。 </p>",
+ "media-u46": "<p>更具体地说，局部上界由标量密度的规则体素网格和一个 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 值 {0} 共同确定。每个体素中的上界等于 {1} 与该体素密度的乘积。<a href=\"#MajorantGrid\"><tt>MajorantGrid</tt></a> 类存储这一体素网格。 </p>",
+ "media-u47": "<p><tt>MajorantGrid</tt> 只存储网格的轴对齐包围盒、体素值以及各维度的分辨率。 </p>",
+ "media-u48": "<p>体素数组按常规方式索引：{0} 值在内存中连续排列，其后依次是 {1} 和 {2}。两个简单方法处理网格中值的设置和查询所需的索引计算。 </p>",
+ "media-u49": "<p>接下来，<tt>VoxelBounds()</tt> 方法返回网格中指定体素对应的包围盒。注意，返回的边界是相对于 {0} 而言，而不是相对于 <tt>bounds</tt> 成员变量。 </p>",
+ "media-u50": "<p>可以通过一种高效技术枚举光线穿过的体素；其思路类似 Bresenham 的经典直线绘制算法，该算法只用加法和比较，就能逐步找出直线穿过的一系列像素。（这类算法称为<em>数字微分分析器</em>（DDA），因此迭代器名为 <tt>DDAMajorantIterator</tt>。）光线步进算法与 Bresenham 算法的主要区别在于：我们需要找出光线穿过的<em>所有</em>体素，而 Bresenham 算法通常只会点亮直线经过的每一行或每一列中的一个像素。 </p>",
+ "media-u51": "<p>构造函数将传入参数复制到成员变量后，主要任务是计算若干表示 DDA 状态的值。 </p>",
+ "media-u52": "<p><tt>tMin</tt> 和 <tt>tMax</tt> 成员变量存储光线参数范围，在此范围内尚未生成上界分段；每次步进后都会推进 <tt>tMin</tt>。它们的默认值表示一个退化区间，因此默认初始化的 <tt>DDAMajorantIterator</tt> 在调用 <tt>Next()</tt> 时不会返回任何分段。 </p>",
+ "media-u53": "<p>网格体素遍历由一种增量算法处理：它追踪当前体素，以及光线沿各方向进入下一个体素时的参数值 {0}。算法不断沿此类 {1} 中最小的方向步进，直到光线离开网格或遍历被终止。算法需要追踪以下值： </p>",
+ "media-u54": "<li>当前正在处理的体素的整数坐标，<tt>voxel</tt>。",
+ "media-u55": "<li>光线沿 {1}、{2} 和 {3} 各方向进入下一个体素时的参数位置 {0}，存储在 <tt>nextCrossingT</tt> 中（图&nbsp;<a href=\"#fig:grid-dda\">11.18</a>）。<span class=\"anchor\" id=\"fig:grid-dda\"></span>",
+ "media-u56": "<figcaption class=\"caption\">图 11.18：光线穿过体素网格的步进过程。<span class=\"legend\">光线沿 {0} 方向进入下一个体素时对应的参数距离，存储在 <tt>nextCrossingT[0]</tt> 中；{1} 和 {2} 方向也类似（图中未显示）。例如，当光线进入下一个 {3} 体素时，可以立即将固定值（{4} 方向上的体素宽度除以光线的 {5} 方向分量，即 <tt>deltaT[0]</tt>）加到 <tt>nextCrossingT[0]</tt> 上来更新其值。</span> </figcaption>",
+ "media-u57": "<li>沿各方向步进（{0} 或 {1}）后当前体素坐标的变化量，存储在 <tt>step</tt> 中。",
+ "media-u58": "<li>光线沿各方向穿过相邻体素时的参数距离，存储在 <tt>deltaT</tt> 中。",
+ "media-u59": "<li>光线离开网格时，最后穿过的体素之后那个体素的坐标，存储在 <tt>voxelLimit</tt> 中。 </ol>",
+ "media-u60": "<p>前两个值会随光线穿过网格而更新，后三个值则对每条光线保持不变。它们都存储在成员变量中。 </p>"
+}

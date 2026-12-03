@@ -1,0 +1,22 @@
+{
+  "transmit-u21": "<p>其中，与前文相同，{0}是{1}与{2}之间的距离，{3}是从{4}指向&nbsp;{5}的单位向量。 </p>",
+  "transmit-u22": "<p>透射率是原始辐射亮度所占的比例，因此{0}。于是，将式&nbsp;(<a href=\"#eq:volterra-transmittance-radiance\">11.9</a>)除以{1}并整理，可得 </p>",
+  "transmit-u23": "<p>现在，透射率被递归地定义为一个积分，而该积分的被积函数中又包含透射率；这看起来似乎让问题比之前更复杂，但这种定义使我们能够对积分应用蒙特卡洛方法，从而计算透射率的无偏估计。不过，这个被积函数很难有效采样；在实践中，其估计会有很大的方差。因此，下一节将介绍一种便于采样的替代形式，并由此实现多种高效的求解技术。 </p>",
+  "transmit-u24": "<h3>11.2.1 零散射</h3>",
+  "transmit-u25": "<p>为了推导出更易采样的透射率积分，关键思路是一种称为<em>零散射</em>的方法。零散射是一种数学形式体系，可以解释为引入了一种额外的散射类型；它不对应任何实际的物理散射过程，但其定义保证了光的分布不受影响。这样，零散射就能让我们把非均匀介质视为均匀介质，从而更容易将采样算法应用于非均匀介质。（第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering.html#chap:volume-integration\">14</a>章将介绍，零散射也是透射率估计之外体积光传输算法的重要基础。） </p>",
+  "transmit-u26": "<figcaption class=\"caption\">图 11.12：<span class=\"legend\">若按式&nbsp;(<a href=\"#eq:sigman-from-sigmamaj\">11.11</a>)使用上界{0}定义零散射系数，就可以将其理解为把(a)&nbsp;非均匀介质（深色圆点）填入(b)&nbsp;虚构粒子（浅色圆点），直至介质达到均匀密度。</span> </figcaption>",
+  "transmit-u27": "<p>我们先定义<em>零散射系数</em>{0}。与其他散射系数类似，它表示介质中单位传播距离内发生零散射事件的概率。这里，我们通过一个恒定的<em>上界</em>{2}来定义{1}，该上界在介质所有位置都大于或等于{3}：{4} </p>",
+  "transmit-u28": "<p>因此，总散射系数{0}在整个介质中为常数。（图&nbsp;<a href=\"#fig:null-scattering-make-uniform\">11.12</a>展示了这一思路。） </p>",
+  "transmit-u29": "<p>根据{0}的定义，可以用上界和零散射系数改写式&nbsp;(<a href=\"#eq:volume-attenuation-differential\">11.4</a>)： </p>",
+  "transmit-u30": "<p>这里不展开完整推导；与式&nbsp;(<a href=\"#eq:volterra-transmittance\">11.10</a>)类似，可以沿光线线段对该方程积分，再除以初始辐射亮度{0}，得到透射率方程。结果为： </p>",
+  "transmit-u31": "<p>注意，使用这一透射率表达式时，在均匀介质中{0}，积分项会消失。此时第一项对应比尔定律。对于非均匀介质，第一项可以看作对真实透射率的低估，而积分项则补足其余部分。 </p>",
+  "transmit-u32": "<p>为了计算式&nbsp;(<a href=\"#eq:volterra-null-transmittance\">11.13</a>)的蒙特卡洛估计，我们希望从某个与被积函数成比例的分布中采样距离{0}，然后使用常规蒙特卡洛估计量。一个方便的采样分布是指数分布的概率密度函数（PDF），其推导见第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#sec:exponential-sampling\">A.4.2</a>节。此处与{1}对应的 PDF 为 </p>",
+  "transmit-u33": "<p>对应的采样方法由<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential\"><tt>SampleExponential()</tt></a>函数提供。 </p>",
+  "transmit-u34": "<p>由于{0}在范围{1}内非零，采样算法有时会生成满足{2}的样本，这看起来似乎不理想。不过，尽管我们可以定义仅限于{3}范围内的指数分布 PDF，从{4}采样却提供了一种简便方法来终止透射率的递归计算。为说明原因，考虑将式&nbsp;(<a href=\"#eq:volterra-null-transmittance\">11.13</a>)的第二项改写为两个积分之和，它们覆盖范围{5}： </p>",
+  "transmit-u35": "<p>若对这个和应用蒙特卡洛估计量，可以看到{0}相对于{1}的值决定了要计算哪个被积函数；因此，采样得到{2}可以方便地解释为终止对式&nbsp;(<a href=\"#eq:volterra-null-transmittance\">11.13</a>)递归估计的条件。 </p>",
+  "transmit-u36": "<p>既然决定从{0}采样，估计式&nbsp;(<a href=\"#eq:volterra-null-transmittance\">11.13</a>)的值，最直接的做法或许是按这种方式采样{1}并直接应用蒙特卡洛估计量，得到 </p>",
+  "transmit-u37": "<p>这种估计量称为<em>下一飞行估计量</em>。它的优点是在均匀介质中方差为零；不过有意思的是，对于非均匀介质，它往往不如其他估计量高效。 </p>",
+  "transmit-u38": "<p>其他估计量会在式&nbsp;(<a href=\"#eq:volterra-null-transmittance\">11.13</a>)的两项之间随机选择，只计算其中一项。若将{0}定义为计算第一项的离散概率，则透射率可以估计为 </p>",
+  "transmit-u39": "<p>令{0}，就得到<em>比率追踪</em>估计量。此时，式&nbsp;(<a href=\"#eq:transmittance-choose-one\">11.16</a>)的第一种情况取值为&nbsp;1。还可以将两种情况的选择与对{1}的采样结合起来，并利用{2}的概率等于{3}这一事实。（根据{4}的累积分布函数（CDF）式&nbsp;(<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#eq:exponential-cdf\">A.17</a>)即可看出这一点。）化简后得到的估计量为： </p>",
+  "transmit-u40": "<p>展开递归计算后，比率追踪得到如下形式的估计量： </p>"
+}

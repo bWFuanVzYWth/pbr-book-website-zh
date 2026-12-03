@@ -1,0 +1,98 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-04: 20 units, ~1193 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u61] <p>For the DDA computations, we will transform the ray to a coordinate system where the grid spans {0}, giving the ray <tt>rayGrid</tt>. Working in this space simplifies some of the calculations related to the DDA.{1} </p>
+      {0}: math: [ 0 , 1 ] cubed
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[media-u62] <p>Some of the DDA state values for each dimension are always computed in the same way, while others depend on the sign of the ray&rsquo;s direction in that dimension. </p>
+
+[media-u63] <p>The integer coordinates of the initial voxel are easily found using the grid intersection point. Because it is with respect to the {0} cube, all that is necessary is to scale by the resolution in each dimension and take the integer component of that value. It is, however, important to clamp this value to the valid range in case round-off error leads to an out-of-bounds value. </p>
+      {0}: math: [ 0 , 1 ] cubed
+
+[media-u64] <p> Next, <tt>deltaT</tt> is found by dividing the voxel width, which is one over its resolution since we are working in {0}, by the absolute value of the ray&rsquo;s direction component for the current axis. (The absolute value is taken since {1} only increases as the DDA visits successive voxels.) </p>
+      {0}: math: [ 0 , 1 ] cubed
+      {1}: math: t
+
+[media-u65] <p>Finally, a rare and subtle case related to the IEEE floating-point representation must be handled. Recall from Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> that both &ldquo;positive&rdquo; and &ldquo;negative&rdquo; zero values can be represented as floats. Normally there is no need to distinguish between them as the distinction is mostly not evident&mdash;for example, comparing a negative zero to a positive zero gives a true result. However, the fragment after this one will take advantage of the fact that it is legal to compute {0} in floating point, which gives an infinite value. There, we would always like the positive infinity, and thus negative zeros are cleaned up here. </p>
+      {0}: math: 1 circled-division-slash 0
+
+[media-u66] <p>The parametric {0} value where the ray exits the current voxel, <tt>nextCrossingT[axis]</tt>, is found with the ray&ndash;slab intersection algorithm from Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect">6.1.2</a>, using the plane that passes through the corresponding voxel face. Given a zero-valued direction component, <tt>nextCrossingT</tt> ends up with the positive floating-point {1} value. The voxel stepping logic will always decide to step in one of the other directions and will correctly never step in this direction. </p>
+      {0}: math: t
+      {1}: math:  infinity
+
+[media-u67] <p>For positive directions, rays exit at the upper end of a voxel&rsquo;s extent and therefore advance plus one voxel in each dimension. Traversal completes when the upper limit of the grid is reached. </p>
+
+[media-u68] <p>Similar expressions give these values for rays with negative direction components. </p>
+
+[media-u69] <p>The <tt>Next()</tt> method takes care of generating the majorant segment for the current voxel and taking a step to the next using the DDA. Traversal terminates when the remaining parametric range {0} is degenerate. </p>
+      {0}: math: [ t Subscript m i n Baseline , t Subscript m a x Baseline ]
+
+[media-u70] <p>The first order of business when <tt>Next()</tt> executes is to figure out which axis to step along to visit the next voxel. This gives the {0} value at which the ray exits the current voxel, <tt>tVoxelExit</tt>. Determining this axis requires finding the smallest of three numbers&mdash;the parametric {1} values where the ray enters the next voxel in each dimension, which is a straightforward task. However, in this case an optimization is possible because we do not care about the <em>value</em> of the smallest number, just its corresponding index in the <tt>nextCrossingT</tt> array. It is possible to compute this index in straight-line code without any branches, which can be beneficial to performance. </p>
+      {0}: math: t
+      {1}: math: t
+
+[media-u71] <p>The following tricky bit of code determines which of the three <tt>nextCrossingT</tt> values is the smallest and sets <tt>stepAxis</tt> accordingly. It encodes this logic by setting each of the three low-order bits in an integer to the results of three comparisons between pairs of <tt>nextCrossingT</tt> values. It then uses a table (<tt>cmpToAxis)</tt> to map the resulting integer to the direction with the smallest value. </p>
+
+[media-u72] <p>Computing the majorant for the current voxel is a matter of multiplying <tt>sigma_t</tt> with the maximum density value over the voxel&rsquo;s volume. </p>
+
+[media-u73] <p>With the majorant segment initialized, the method finishes by updating the <tt>DDAMajorantIterator</tt>&rsquo;s state to reflect stepping to the next voxel in the ray&rsquo;s path. That is easy to do given that the &lt;&lt;<span class="fragmentname"><a href="#fragment-FindmonostepAxisforsteppingtonextvoxelandexitpointmonotVoxelExit-0">Find <tt>stepAxis</tt> for stepping to next voxel and exit point <tt>tVoxelExit</tt></a></span>&gt;&gt; fragment has already set <tt>stepAxis</tt> to the dimension with the smallest {0} step that advances to the next voxel. First, <tt>tMin</tt> is tentatively set to correspond to the current voxel&rsquo;s exit point, though if stepping causes the ray to exit the grid, it is advanced to <tt>tMax</tt>. This way, the <tt>if</tt> test at the start of the <tt>Next()</tt> method will return immediately the next time it is called. </p>
+      {0}: math: t
+
+[media-u74] <p>Otherwise, the DDA steps to the next voxel coordinates and increments the chosen direction&rsquo;s <tt>nextCrossingT</tt> by its <tt>deltaT</tt> value so that future traversal steps will know how far it is necessary to go before stepping in this direction again. </p>
+
+[media-u75] <figcaption class="caption">Figure 11.19: Rendering Performance versus Maximum Density Grid Resolution. <span class="legend"> Performance is measured when rendering the cloud model in Figure&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering">11.8</a> on both the CPU and the GPU; results are normalized to the performance on the corresponding processor with a single-voxel grid. Low-resolution grids give poor performance from many null-scattering events due to loose majorants, while high-resolution grids harm performance from grid traversal overhead.</span> </figcaption>
+
+[media-u76] <figcaption class="caption">Figure 11.20: Extinction Coefficient and Majorant along a Ray. <span class="legend"> These quantities are plotted for a randomly selected ray that was traced when rendering the image in Figure&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering">11.8</a>. The majorant grid resolution was 256 voxels on a side, which leads to a good fit to the actual extinction coefficient along the ray.</span> </figcaption>
+
+[media-u77] <p>Although the grid can significantly improve the efficiency of volume sampling by providing majorants that are a better fit to the local medium density and thence reducing the number of null-scattering events, it also introduces the overhead of additional computations for stepping through voxels with the DDA. Too low a grid resolution and the majorants may not fit the volume well; too high a resolution and too much time will be spent walking through the grid. Figure&nbsp;<a href="#fig:max-density-grid-perf">11.19</a> has a graph that illustrates these trade-offs, plotting voxel grid resolution versus execution time when rendering the cloud model used in Figures&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-absorption">11.2</a> and&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#fig:cloud-inscattering">11.8</a>. We can see that the performance characteristics are similar on both the CPU and the GPU, with both exhibiting good performance with grid resolutions that span roughly 64 through 256 voxels on a side. Figure&nbsp;<a href="#fig:ray-density-majorant">11.20</a> shows the extinction coefficient and the majorant along a randomly selected ray that was traced when rendering the cloud scene; we can see that the majorants end up fitting the extinction coefficient well. </p>
+
+[media-u78] <h3>11.4.4 Uniform Grid Medium</h3>
+
+[media-u79] <p>The <a href="#GridMedium"><tt>GridMedium</tt></a> stores medium densities and (optionally) emission at a regular 3D grid of positions, similar to the way that the image textures represent images with a 2D grid of samples. </p>
+
+[media-u80] <p>The constructor takes a 3D array that stores the medium&rsquo;s density and values that define emission as well as the medium space bounds of the grid and a transformation matrix that goes from medium space to rendering space. Most of its work is direct initialization of member variables, which we have elided here. Its one interesting bit is in the fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonomajorantGridformonoGridMedium-0">Initialize <tt>majorantGrid</tt> for <tt>GridMedium</tt></a></span>&gt;&gt;, which we will see in a few pages. </p>

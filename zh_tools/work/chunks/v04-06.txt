@@ -1,0 +1,72 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-06: 10 units, ~440 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u101] <p>Because <tt>sigmaScale</tt> is applied to both {0} and {1}, it provides a convenient way to fine-tune the density of a medium without needing to update all of its individual RGB values. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+
+[media-u102] <p>Volumetric emission is handled similarly, with a lambda function that converts the <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum"><tt>RGBIlluminantSpectrum</tt></a> values to <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>s for trilinear interpolation in the <tt>Lookup()</tt> method. </p>
+
+[media-u103] <p>The <a href="#DDAMajorantIterator"><tt>DDAMajorantIterator</tt></a> provides majorants for the <tt>RGBGridMedium</tt> as well. </p>
+
+[media-u104] <p>The <a href="#MajorantGrid"><tt>MajorantGrid</tt></a> that is used by the <a href="#DDAMajorantIterator"><tt>DDAMajorantIterator</tt></a> is initialized by the following fragment, which runs at the end of the <a href="#RGBGridMedium"><tt>RGBGridMedium</tt></a> constructor. </p>
+
+[media-u105] <p>Before explaining how the majorant grid voxels are initialized, we will discuss why <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> values are stored in <tt>rgbDensityGrid</tt> rather than the more obvious choice of <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB"><tt>RGB</tt></a> values. The most important reason is that the RGB to spectrum conversion approach from Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-to-spectrum">4.6.6</a> does not guarantee that the spectral distribution&rsquo;s value will always be less than or equal to the maximum of the original RGB components. Thus, storing RGB and setting majorants using bounds on RGB values would not give bounds on the eventual <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> values that are computed. </p>
+
+[media-u106] <p>One might nevertheless try to store RGB, convert those RGB values to spectra when initializing the majorant grid, and then bound those spectra to find majorants. That approach would also be unsuccessful, since when two RGB values are linearly interpolated, the corresponding <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> does not vary linearly between the <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> distributions of the two original RGB values. </p>
+
+[media-u107] <p>Thus, <tt>RGBGridMedium</tt> stores <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> values at the grid sample points and linearly interpolates their <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> values at lookup points. With that approach, we can guarantee that bounds on <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> values in a region of space (and then a bit more, given trilinear interpolation) give bounds on the sampled spectral values that are returned by <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid::Lookup"><tt>SampledGrid::Lookup()</tt></a> in the <tt>SamplePoint()</tt> method, fulfilling the requirement for the majorant grid. </p>
+
+[media-u108] <p>To compute the majorants, we use a <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid"><tt>SampledGrid</tt></a> method that returns its maximum value over a region of space and takes a lambda function that converts its underlying type to another&mdash;here, <tt>Float</tt> for the <a href="#MajorantGrid"><tt>MajorantGrid</tt></a>. </p>
+
+[media-u109] <p>One nit in how the majorants are computed is that the following code effectively assumes that the values in the {0} and {1} grids are independent. Although it computes a valid majorant, it is unable to account for cases like the two being defined such that {2} for some constant {3}. Then, the bound will be looser than it could be. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+      {2}: math: sigma Subscript s Baseline equals c minus sigma Subscript a
+      {3}: math: c
+
+[media-u110] <p>With the majorant grid initialized, the <tt>SampleRay()</tt> method&rsquo;s implementation is trivial. (See Exercise&nbsp;11.3 for a way in which it might be improved, however.) </p>

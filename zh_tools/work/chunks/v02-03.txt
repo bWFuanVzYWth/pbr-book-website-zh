@@ -1,0 +1,64 @@
+== Page: Volume_Scattering/Transmittance.html
+== Chunk v02-03: 5 units, ~270 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transmit-u41] <p> where {0} are the series of {1} values that are sampled from {2} and where successive {3} values are sampled starting from the previous one until one is sampled past the endpoint. Ratio tracking is the technique that is implemented to compute transmittance in <tt>pbrt</tt>&rsquo;s light transport routines in Chapter&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>. </p>
+      {0}: math: t Subscript i
+      {1}: math: t
+      {2}: math: p Subscript m a j
+      {3}: math: t Subscript i
+
+[transmit-u42] <p>A disadvantage of ratio tracking is that it continues to sample the medium even after the transmittance has become very small. Russian roulette can be used to terminate recursive evaluation to avoid this problem. If the Russian roulette termination probability at each sampled point is set to be equal to the ratio of {0} and {1}, then the scaling cancels and the estimator becomes </p>
+      {0}: math: sigma Subscript n
+      {1}: math: sigma Subscript m a j
+
+[transmit-u43] <p> Thus, recursive estimation of transmittance continues either until termination due to Russian roulette or until the sampled point is past the endpoint. This approach is the <em>track-length transmittance estimator</em>, also known as <em>delta tracking</em>. </p>
+
+[transmit-u44] <p>A physical interpretation of delta tracking is that it randomly decides whether the ray interacts with a true particle or a fictitious particle at each scattering event. Interactions with fictitious particles (corresponding to null scattering) are ignored and the algorithm continues, restarting from the sampled point. Interactions with true particles cause extinction, in which case&nbsp;0 is returned. If a ray makes it through the medium without extinction, the value&nbsp;1 is returned. </p>
+
+[transmit-u45] <p>Delta tracking can also be used to sample positions {0} along a ray with probability proportional to {1}. The algorithm is given by the following pseudocode, which assumes that the function <tt>u()</tt> generates a uniform random number between&nbsp;0 and&nbsp;1 and where the recursion has been transformed into a loop: </p>
+      {0}: math: t
+      {1}: math: sigma Subscript t Baseline ( t ) upper T Subscript r Baseline ( t )

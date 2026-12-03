@@ -1,0 +1,114 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-03: 20 units, ~871 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u41] <p>If a segment was specified, it is returned the first time <tt>Next()</tt> is called. Subsequent calls return an unset value, indicating that there are no more segments. </p>
+
+[media-u42] <p>The implementation of <tt>HomogeneousMedium::SampleRay()</tt> is now trivial. Its only task is to compute the majorant, which is equal to {0}. </p>
+      {0}: math: sigma Subscript t Baseline equals sigma Subscript a Baseline plus sigma Subscript s
+
+[media-u43] <h3>11.4.3 DDA Majorant Iterator</h3>
+
+[media-u44] <p>Before moving on to the remaining two <tt>Medium</tt> implementations, we will describe another <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a> that is much more efficient than the <a href="#HomogeneousMajorantIterator"><tt>HomogeneousMajorantIterator</tt></a> when the medium&rsquo;s scattering coefficients vary over its extent. To understand the problem with a single majorant in this case, recall that the mean free path is the average distance between scattering events. It is one over the attenuation coefficient and so the average {0} step returned by a call to <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential"><tt>SampleExponential()</tt></a> given a majorant {1} will be {2}. Now consider a medium that has a {3} almost everywhere but has {4} in a small region. If {5} everywhere, then in the less dense region 99% of the sampled distances will be null-scattering events and the ray will take steps that are 100 times shorter than it would take if {6} was&nbsp;1. Rendering performance suffers accordingly. </p>
+      {0}: math: t
+      {1}: math: sigma Subscript m a j
+      {2}: math: 1 slash sigma Subscript m a j
+      {3}: math: sigma Subscript t Baseline equals 1
+      {4}: math: sigma Subscript t Baseline equals 100
+      {5}: math: sigma Subscript m a j Baseline equals 100
+      {6}: math: sigma Subscript m a j
+
+[media-u45] <p>This issue motivates using a data structure to store spatially varying majorants, which allows tighter majorants and more efficient sampling operations. A variety of data structures have been used for this problem; the &ldquo;Further Reading&rdquo; section has details. The remainder of <tt>pbrt</tt>&rsquo;s <tt>Medium</tt> implementations all use a simple grid where each cell stores a majorant over the corresponding region of the volume. In turn, as a ray passes through the medium, it is split into segments through this grid and sampled based on the local majorant. </p>
+
+[media-u46] <p>More precisely, the local majorant is found with the combination of a regular grid of voxels of scalar densities and a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> {0} value. The majorant in each voxel is given by the product of {1} and the voxel&rsquo;s density. The <a href="#MajorantGrid"><tt>MajorantGrid</tt></a> class stores that grid of voxels. </p>
+      {0}: math: sigma Subscript t
+      {1}: math: sigma Subscript t
+
+[media-u47] <p><tt>MajorantGrid</tt> just stores an axis-aligned bounding box for the grid, its voxel values, and its resolution in each dimension. </p>
+
+[media-u48] <p>The voxel array is indexed in the usual manner, with {0} values laid out consecutively in memory, then {1}, and then {2}. Two simple methods handle the indexing math for setting and looking up values in the grid. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[media-u49] <p>Next, the <tt>VoxelBounds()</tt> method returns the bounding box corresponding to the specified voxel in the grid. Note that the returned bounds are with respect to {0} and not the <tt>bounds</tt> member variable. </p>
+      {0}: math: [ 0 , 1 ] cubed
+
+[media-u50] <p>Efficiently enumerating the voxels that the ray passes through can be done with a technique that is similar in spirit to Bresenham&rsquo;s classic line drawing algorithm, which incrementally finds series of pixels that a line passes through using just addition and comparisons to step from one pixel to the next. (This type of algorithm is known as a <em>digital differential analyzer</em> (DDA)&mdash;hence the name of the <tt>DDAMajorantIterator</tt>.) The main difference between the ray stepping algorithm and Bresenham&rsquo;s is that we would like to find <em>all</em> of the voxels that the ray passes through, while Bresenham&rsquo;s algorithm typically only turns on one pixel per row or column that a line passes through. </p>
+
+[media-u51] <p>After copying parameters passed to it to member variables, the constructor&rsquo;s main task is to compute a number of values that represent the DDA&rsquo;s state. </p>
+
+[media-u52] <p>The <tt>tMin</tt> and <tt>tMax</tt> member variables store the parametric range of the ray for which majorant segments are yet to be generated; <tt>tMin</tt> is advanced after each step. Their default values specify a degenerate range, which causes a default-initialized <tt>DDAMajorantIterator</tt> to return no segments when its <tt>Next()</tt> method is called. </p>
+
+[media-u53] <p>Grid voxel traversal is handled by an incremental algorithm that tracks the current voxel and the parametric {0} where the ray enters the next voxel in each direction. It successively takes a step in the direction that has the smallest such {1} until the ray exits the grid or traversal is halted. The values that the algorithm needs to keep track of are the following: </p>
+      {0}: math: t
+      {1}: math: t
+
+[media-u54] <li> The integer coordinates of the voxel currently being considered, <tt>voxel</tt>.
+
+[media-u55] <li> The parametric {0} position along the ray where it makes its next crossing into another voxel in each of the {1}, {2}, and {3} directions, <tt>nextCrossingT</tt> (Figure&nbsp;<a href="#fig:grid-dda">11.18</a>). <span class="anchor" id="fig:grid-dda"></span>
+      {0}: math: t
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+
+[media-u56] <figcaption class="caption">Figure 11.18: Stepping a Ray through a Voxel Grid. <span class="legend"> The parametric distance along the ray to the point where it crosses into the next voxel in the {0} direction is stored in <tt>nextCrossingT[0]</tt>, and similarly for the {1} and {2} directions (not shown). When the ray crosses into the next {3} voxel, for example, it is immediately possible to update the value of <tt>nextCrossingT[0]</tt> by adding a fixed value, the voxel width in {4} divided by the ray&rsquo;s {5} direction, <tt>deltaT[0]</tt>.</span> </figcaption>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: x
+      {4}: math: x
+      {5}: math: x
+
+[media-u57] <li> The change in the current voxel coordinates after a step in each direction ({0} or {1}), stored in <tt>step</tt>.
+      {0}: math: 1
+      {1}: math: negative 1
+
+[media-u58] <li> The parametric distance along the ray between voxels in each direction, <tt>deltaT</tt>.
+
+[media-u59] <li> The coordinates of the voxel after the last one the ray passes through when it exits the grid, <tt>voxelLimit</tt>. </ol>
+
+[media-u60] <p>The first two values are updated as the ray steps through the grid, while the last three are constant for each ray. All are stored in member variables. </p>

@@ -1,0 +1,86 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-01: 20 units, ~1213 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u1] <h2>11.4 Media</h2>
+
+[media-u2] <p>Implementations of the <tt>Medium</tt> interface provide various representations of volumetric scattering properties in a region of space. In a complex scene, there may be multiple <tt>Medium</tt> instances, each representing different types of scattering in different parts of the scene. For example, an outdoor lake scene might have one <tt>Medium</tt> to model atmospheric scattering, another to model mist rising from the lake, and a third to model particles suspended in the water of the lake. </p>
+
+[media-u3] <p>The <tt>Medium</tt> interface is also defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/media.h"><tt>base/media.h</tt></a>. </p>
+
+[media-u4] <p><tt>pbrt</tt> provides five medium implementations. The first three will be discussed in the book, but <tt>CloudMedium</tt><span class="anchor" id="CloudMedium"></span> is only included in the online edition of the book and the last, <tt>NanoVDBMedium</tt><span class="anchor" id="NanoVDBMedium"></span>, will not be presented at all. (It provides support for using volumes defined in the <em>NanoVDB</em> format in <tt>pbrt</tt>. As elsewhere, we avoid discussion of the use of third-party APIs in the book text.) </p>
+
+[media-u5] <p>Before we get to the specification of the methods in the interface, we will describe a few details related to how media are represented in <tt>pbrt</tt>. </p>
+
+[media-u6] <p>The spatial distribution and extent of media in a scene is defined by associating <tt>Medium</tt> instances with the camera, lights, and primitives in the scene. For example, <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a>s store a <tt>Medium</tt> that represents the medium that the camera is inside. Rays leaving the camera then have the <tt>Medium</tt> associated with them. In a similar fashion, each <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> stores a <tt>Medium</tt> representing its medium. A <tt>nullptr</tt> value can be used to indicate a vacuum (where no volumetric scattering occurs). </p>
+
+[media-u7] <p>In <tt>pbrt</tt>, the boundary between two different types of scattering media is always represented by the surface of a primitive. Rather than storing a single <tt>Medium</tt> like lights and cameras each do, primitives may store a <tt>MediumInterface</tt>, which stores the medium on each side of the primitive&rsquo;s surface. </p>
+
+[media-u8] <p><tt>MediumInterface</tt> holds two <a href="#Medium"><tt>Medium</tt></a>s, one for the interior of the primitive and one for the exterior. </p>
+
+[media-u9] <p>Specifying the extent of participating media in this way does allow the user to specify impossible or inconsistent configurations. For example, a primitive could be specified as having one medium outside of it, and the camera could be specified as being in a different medium without there being a <tt>MediumInterface</tt> between the camera and the surface of the primitive. In this case, a ray leaving the primitive toward the camera would be treated as being in a different medium from a ray leaving the camera toward the primitive. In turn, light transport algorithms would be unable to compute consistent results. For <tt>pbrt</tt>&rsquo;s purposes, we think it is reasonable to expect that the user will be able to specify a consistent configuration of media in the scene and that the added complexity of code to check this is not worthwhile. </p>
+
+[media-u10] <p>A <tt>MediumInterface</tt> can be initialized with either one or two <tt>Medium</tt> values. If only one is provided, then it represents an interface with the same medium on both sides. </p>
+
+[media-u11] <p>The <tt>IsMediumTransition()</tt> method indicates whether a particular <tt>MediumInterface</tt> instance marks a transition between two distinct media. </p>
+
+[media-u12] <p>With this context in hand, we can now provide a missing piece in the implementation of the <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::SetIntersectionProperties"><tt>SurfaceInteraction::SetIntersectionProperties()</tt></a> method&mdash;the implementation of the &lt;&lt;<span class="fragmentname"><a href="#fragment-Setmediumpropertiesatsurfaceintersection-0">Set medium properties at surface intersection</a></span>&gt;&gt; fragment. (Recall that this method is called by <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> <tt>Intersect()</tt> methods when an intersection has been found.) </p>
+
+[media-u13] <p>Instead of simply copying the value of the primitive&rsquo;s <a href="#MediumInterface"><tt>MediumInterface</tt></a> into the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>, it follows a slightly different approach and only uses this <a href="#MediumInterface"><tt>MediumInterface</tt></a> if it specifies a proper transition between participating media. Otherwise, the <tt>Ray::medium</tt> field takes precedence. Setting the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>&rsquo;s <tt>mediumInterface</tt> field in this way greatly simplifies the specification of scenes containing media: in particular, it is not necessary to provide corresponding <tt>Medium</tt>s at every scene surface that is in contact with a medium. Instead, only non-opaque surfaces that have different media on each side require an explicit medium interface. In the simplest case where a scene containing opaque objects is filled with a participating medium (e.g., haze), it is enough for the camera and light sources to have their media specified accordingly. </p>
+
+[media-u14] <p>Once <tt>mediumInterface</tt> or <tt>medium</tt> is set, it is possible to implement methods that return information about the local media. For surface interactions, a direction <tt>w</tt> can be specified to select a side of the surface. If a <tt>MediumInterface</tt> has been stored, the dot product with the surface normal determines whether the inside or outside medium should be returned. Otherwise, <tt>medium</tt> is returned. </p>
+
+[media-u15] <p>For interactions that are known to be inside participating media, another variant of <tt>GetMedium()</tt> that does not take the irrelevant outgoing direction vector is available. In this case, if a <tt>MediumInterface *</tt> has been stored, it should point to the same medium for both &ldquo;inside&rdquo; and &ldquo;outside.&rdquo; </p>
+
+[media-u16] <p>Primitives associated with shapes that represent medium boundaries generally have a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> associated with them. For example, the surface of a lake might use an instance of <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#DielectricMaterial"><tt>DielectricMaterial</tt></a> to describe scattering at the lake surface, which also acts as the boundary between the rising mist&rsquo;s <tt>Medium</tt> and the lake water&rsquo;s <tt>Medium</tt>. However, sometimes we only need the shape for the boundary surface that it provides to delimit a participating medium boundary and we do not want to see the surface itself. For example, the medium representing a cloud might be bounded by a box made of triangles where the triangles are only there to delimit the cloud&rsquo;s extent and should not otherwise affect light passing through them. </p>
+
+[media-u17] <p>While such a surface that disappears and does not affect ray paths could be accurately described by a BTDF that represents perfect specular transmission with the same index of refraction on both sides, dealing with such surfaces places extra burden on the <tt>Integrator</tt>s (not all of which handle this type of specular light transport well). Therefore, <tt>pbrt</tt> allows such surfaces to have a <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> that is <tt>nullptr</tt>, indicating that they do not affect light passing through them; in turn, <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#SurfaceInteraction::GetBSDF"><tt>SurfaceInteraction::GetBSDF()</tt></a> will return an unset <tt>BSDF</tt>. The light transport routines then do not worry about light scattering from such surfaces and only account for changes in the current medium at them. For an example of the difference that scattering at the surface makes, see Figure&nbsp;<a href="#fig:media-boundary-and-no">11.16</a>, which has two instances of the Ganesha model filled with scattering media; one has a scattering surface at the boundary and the other does not. </p>
+
+[media-u18] <figcaption class="caption">Figure 11.16: Scattering Media inside the Ganesha. <span class="legend"> Both models have the same isotropic homogeneous scattering media inside of them. On the left, the <tt>Material</tt> is <tt>nullptr</tt>, which indicates that the sur- face should be ignored by rays and is only used to delineate a participating medium&rsquo;s extent. On the right, the model&rsquo;s surface has a dielectric interface that both makes the interface visible and scatters some of the incident light, making the interior darker. </span> </figcaption>
+
+[media-u19] <h3>11.4.1 Medium Interface</h3>
+
+[media-u20] <p><a href="#Medium"><tt>Medium</tt></a> implementations must include three methods. The first is <tt>IsEmissive()</tt>, which indicates whether they include any volumetric emission. This method is used solely so that <tt>pbrt</tt> can check if a scene has been specified without any light sources and print an informative message if so. </p>

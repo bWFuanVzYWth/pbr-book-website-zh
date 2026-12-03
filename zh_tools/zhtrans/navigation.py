@@ -115,11 +115,17 @@ SECTION_TITLES = {
     "Textures_and_Materials/Material_Interface_and_Implementations.html": "10.5 材质接口与实现",
     "Textures_and_Materials/Further_Reading.html": "延伸阅读",
     "Textures_and_Materials/Exercises.html": "习题",
+    "Volume_Scattering.html": "11 体积散射",
+    "Volume_Scattering/Volume_Scattering_Processes.html": "11.1 体积散射过程",
+    "Volume_Scattering/Transmittance.html": "11.2 透射率",
+    "Volume_Scattering/Phase_Functions.html": "11.3 相函数",
+    "Volume_Scattering/Media.html": "11.4 介质",
+    "Volume_Scattering/Further_Reading.html": "延伸阅读",
+    "Volume_Scattering/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Volume_Scattering.html", "11 Volume Scattering"),
     ("/4ed/Light_Sources.html", "12 Light Sources"),
     ("/4ed/Light_Transport_I_Surface_Reflection.html",
      "13 Light Transport I: Surface Reflection"),

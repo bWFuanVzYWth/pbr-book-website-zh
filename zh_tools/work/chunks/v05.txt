@@ -1,0 +1,84 @@
+== Page: Volume_Scattering/Further_Reading.html
+== Chunk v05: 19 units, ~1553 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[volread-u1] <h2>Further Reading</h2>
+
+[volread-u2] <p>The books written by van de Hulst (<a href="#cite:vanDeHulst80">1980</a>) and Preisendorfer (<a href="#cite:Preisendorfer65">1965</a>, <a href="#cite:Preisendorfer76">1976</a>) are excellent introductions to volume light transport. The seminal book by Chandrasekhar (<a href="#cite:Chandrasekhar60">1960</a>) is another excellent resource, although it is mathematically challenging. d&rsquo;Eon&rsquo;s book (<a href="#cite:dEon2016">2016</a>) has rigorous coverage of this topic and includes extensive references to work in the area. Nov&aacute;k et&nbsp;al.&rsquo;s report (<a href="#cite:Novak2018">2018</a>) provides a comprehensive overview of research in volumetric light transport for rendering through 2018; see also the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> for more references on this topic. </p>
+
+[volread-u3] <p>The Henyey&ndash;Greenstein phase function was originally described by Henyey and Greenstein (<a href="#cite:Henyey41">1941</a>). Detailed discussion of scattering and phase functions, along with derivations of phase functions that describe scattering from independent spheres, cylinders, and other simple shapes, can be found in van de Hulst&rsquo;s book (<a href="#cite:vanDeHulst81">1981</a>). Extensive discussion of the Mie and Rayleigh scattering models is also available there. Hansen and Travis&rsquo;s survey article is also a good introduction to the variety of commonly used phase functions (<a href="#cite:Hansen74">Hansen and Travis 1974</a>); see also d&rsquo;Eon&rsquo;s book (<a href="#cite:dEon2016">2016</a>) for a catalog of useful phase functions and associated sampling techniques. </p>
+
+[volread-u4] <p>While the Henyey&ndash;Greenstein model often works well, there are many media that it cannot represent accurately. Gkioulekas et&nbsp;al. (<a href="#cite:Gkioulekas2013a">2013a</a>) showed that sums of Henyey&ndash;Greenstein and von Mises-Fisher lobes are more accurate for representing scattering in many materials than Henyey&ndash;Greenstein alone and derived a 2D parameter space that allows for intuitive control of translucent appearance. </p>
+
+[volread-u5] <p>The paper by Raab et al. (<a href="#cite:Raab2006">2006</a>) introduced many important sampling building-blocks for rendering participating media to graphics, including the delta-tracking algorithm for inhomogeneous media. Delta tracking has been independently invented in a number of fields; see both Kutz et&nbsp;al. (<a href="#cite:Kutz2017">2017</a>) and Kettunen et al. (<a href="#cite:Kettunen2021">2021</a>) for further details of this history. </p>
+
+[volread-u6] <p>The ratio tracking algorithm was introduced to graphics by Nov&aacute;k et&nbsp;al. (<a href="#cite:Novak2014">2014</a>), though see the discussion in Nov&aacute;k et&nbsp;al. (<a href="#cite:Novak2018">2018</a>) for the relationship of this approach to previously developed estimators in neutron transport. Nov&aacute;k et&nbsp;al. (<a href="#cite:Novak2014">2014</a>) also introduced <em>residual ratio tracking</em>, which makes use of lower bounds on a medium&rsquo;s density to analytically integrate part of the beam transmittance. Kutz et al.&nbsp;(<a href="#cite:Kutz2017">2017</a>) extended this approach to distance sampling and introduced the integral formulation of transmittance due to Galtier et&nbsp;al.&nbsp;(<a href="#cite:Galtier2013">2013</a>). Our derivation of the integral transmittance equations&nbsp;(<a href="../Volume_Scattering/Transmittance.html#eq:volterra-transmittance">11.10</a>) and&nbsp;(<a href="../Volume_Scattering/Transmittance.html#eq:volterra-null-transmittance">11.13</a>) follows Georgiev et&nbsp;al. (<a href="#cite:Georgiev2019">2019</a>), as does our discussion of connections between those equations and various transmittance estimators. Georgiev at&nbsp;al. also developed a number of additional estimators for transmittance that can give significantly lower error than the ratio tracking estimator that <tt>pbrt</tt> uses. </p>
+
+[volread-u7] <p>Kettunen et al. (<a href="#cite:Kettunen2021">2021</a>) recently developed a significantly improved transmittance estimator with much lower error than previous approaches. Remarkably, their estimator is effectively a combination of uniform ray marching with a correction term that removes bias. </p>
+
+[volread-u8] <p>For media with substantial variation in density, delta tracking can be inefficient&mdash;many small steps must be taken to get through the optically thin sections. Danskin and Hanrahan (<a href="#cite:Danskin92">1992</a>) presented a technique for efficient volume ray marching using a hierarchical data structure. Another way of addressing this issue was presented by Szirmay-Kalos et&nbsp;al. (<a href="#cite:Szirmay-Kalos2011">2011</a>), who used a grid to partition scattering volumes in cells and applied delta tracking using the majorant of each cell as the ray passed through them. This is effectively the approach implemented in <tt>pbrt</tt>&rsquo;s <a href="../Volume_Scattering/Media.html#DDAMajorantIterator"><tt>DDAMajorantIterator</tt></a>. The grid cell traversal algorithm implemented there is due to Cleary and Wyvill (<a href="#cite:Cleary:1988:AOA">1988</a>) and draws from Bresenham&rsquo;s line drawing algorithm (<a href="#cite:Bresenham1965">Bresenham 1965</a>). Media stored in grids are sometimes tabulated in the camera&rsquo;s projective space, making it possible to have more detail close to the camera and less detail farther away. Gamito has recently developed an algorithm for DDA traversal in this case (<a href="#cite:Gamito2021">Gamito 2021</a>). </p>
+
+[volread-u9] <p>Yue et&nbsp;al. (<a href="#cite:Yue2010">2010</a>) used a kd-tree to store majorants, which was better able to adapt to spatially varying densities than a grid. In follow-on work, they derived an approach to estimate the efficiency of spatial partitionings and used it to construct them more effectively (Yue et&nbsp;al.&nbsp;<a href="#cite:Yue2011">2011</a>). </p>
+
+[volread-u10] <p>Because scattering may be sampled rarely in optically thin media, many samples may be necessary to achieve low error. To address this issue, Villemin et&nbsp;al. proposed increasing the sampling density in such media (<a href="#cite:Villemin2018">Villemin et al. 2018</a>). </p>
+
+[volread-u11] <p>Kulla and Fajardo (<a href="#cite:Kulla2012">2012</a>) noted that techniques based on sampling according to transmittance ignore another important factor: spatial variation in the scattering coefficient. They developed a method based on computing a tabularized 1D sampling distribution for each ray passing through participating media based on the product of beam transmittance and scattering coefficient at a number of points along it. They then drew samples from this distribution, showing good results. </p>
+
+[volread-u12] <p>A uniform grid of sample values as is implemented in <a href="../Volume_Scattering/Media.html#GridMedium"><tt>GridMedium</tt></a> and <a href="../Volume_Scattering/Media.html#RGBGridMedium"><tt>RGBGridMedium</tt></a> may consume an excessive amount of memory, especially for media that have not only large empty regions of space but also fine detail in some regions. This issue is addressed by Museth&rsquo;s VDB format (<a href="#cite:Museth13">2013</a>) as well as the Field3D system that was described by Wrenninge (<a href="#cite:Wrenninge2015">2015</a>), both of which use adaptive hierarchical grids to reduce storage requirements. <tt>pbrt</tt>&rsquo;s <a href="../Volume_Scattering/Media.html#NanoVDBMedium"><tt>NanoVDBMedium</tt></a> is based on NanoVDB (<a href="#cite:Museth21">Museth 2021</a>), which is a lighterweight version of VDB. </p>
+
+[volread-u13] <p>Just as procedural modeling of textures is an effective technique for shading surfaces, procedural modeling of volume densities can be used to describe realistic-looking volumetric objects like clouds and smoke. Perlin and Hoffert (<a href="#cite:Perlin89">1989</a>) described early work in this area, and the book by Ebert et al. (<a href="#cite:Ebert03">2003</a>) has a number of sections devoted to this topic, including further references. More recently, accurate physical simulation of the dynamics of smoke and fire has led to extremely realistic volume data sets, including the ones used in this chapter; for early work in this area, see for example Fedkiw, Stam, and Jensen (<a href="#cite:Fedkiw01">2001</a>). The book by Wrenninge (<a href="#cite:Wrenninge2012">2012</a>) has further information about modeling participating media, with particular focus on techniques used in modern feature film production. </p>
+
+[volread-u14] <p>For media that are generated through simulations, it may be desirable to account for the variation in the medium over time in order to include the effect of motion blur. Clinton and Elendt (<a href="#cite:Clinton2009">2009</a>) described an approach to do so based on deforming the vertices of the grid that stores the medium, and Kulla and Fajardo (<a href="#cite:Kulla2012">2012</a>) applied Eulerian motion blur, where each grid cell also stores a velocity vector that is used to shift the lookup point based on its time. Wrenninge described a more efficient approach that instead stores the scattering properties in each cell as a compact time-varying function (<a href="#cite:Wrenninge2016">Wrenninge 2016</a>). </p>
+
+[volread-u15] <p>In this chapter, we have ignored all issues related to sampling and antialiasing of volume density functions that are represented by samples in a 3D grid, although these issues should be considered, especially in the case of a volume that occupies just a few pixels on the screen. Furthermore, we have used a simple triangle filter to reconstruct densities at intermediate positions, which is suboptimal for the same reasons that the triangle filter is not a high-quality image reconstruction filter. Marschner and Lobb (<a href="#cite:Marschner94">1994</a>) presented the theory and practice of sampling and reconstruction for 3D data sets, applying ideas similar to those in Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>. See also the paper by Theu&szlig;l, Hauser, and Gr&ouml;ller (<a href="#cite:Theussl00">2000</a>) for a comparison of a variety of windowing functions for volume reconstruction with the sinc function and a discussion of how to derive optimal parameters for volume reconstruction filter functions. </p>
+
+[volread-u16] <p>Hofmann et al. (<a href="#cite:Hofmann2021">2021</a>) noted that sample reconstruction may have a significant performance cost, even with trilinear filtering. They suggested <em>stochastic sample filtering</em>, where a single volume sample is chosen with probability given by its filter weight, and showed performance benefits. However, this approach does introduce bias if a nonlinear function is applied to the sample value (as is the case when estimating transmittance, for example). </p>
+
+[volread-u17] <p>Acquiring volumetric scattering properties of real-world objects is particularly difficult, requiring a solution to the inverse problem of determining the values that lead to the measured result. See Jensen et&nbsp;al. (<a href="#cite:Jensen01">2001b</a>), Goesele et&nbsp;al. (<a href="#cite:Goesele04">2004</a>), Narasimhan et&nbsp;al. (<a href="#cite:Narasimhan06">2006</a>), and Peers et&nbsp;al. (<a href="#cite:Peers06">2006</a>) for work on acquiring scattering properties for subsurface scattering. More recently, Gkioulekas et&nbsp;al. (<a href="#cite:Gkioulekas2013b">2013b</a>) produced accurate measurements of a variety of media. Hawkins et&nbsp;al. (<a href="#cite:Hawkins05">2005</a>) have developed techniques to measure properties of media like smoke, acquiring measurements in real time. Another interesting approach to this problem was introduced by Frisvad et&nbsp;al. (<a href="#cite:Frisvad07">2007</a>), who developed methods to compute these properties from a lower-level characterization of the scattering properties of the medium. A comprehensive survey of work in this area was presented by Frisvad et&nbsp;al. (<a href="#cite:Frisvad2020">2020</a>). (See also the discussion of inverse rendering techniques in Section&nbsp;<a href="../Retrospective_and_the_Future/Emerging_Topics.html#sec:differentiable-rendering">16.3.1</a> for additional approaches to these problems.) </p>
+
+[volread-u18] <p>Acquiring the volumetric density variation of participating media is also challenging. See work by Fuchs et&nbsp;al. (<a href="#cite:Fuchs2007">2007</a>), Atcheson et&nbsp;al. (<a href="#cite:Atcheson2008">2008</a>), and Gu et&nbsp;al. (<a href="#cite:Gu2013a">2013a</a>) for a variety of approaches to this problem, generally based on illuminating the medium in particular ways while photographing it from one or more viewpoints. </p>
+
+[volread-u19] <h3>References</h3>

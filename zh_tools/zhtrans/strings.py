@@ -299,6 +299,11 @@ CHROME = {
     "Image Texture": "图像纹理",
     "Material Interface and Implementations": "材质接口与实现",
     "Volume Scattering": "体积散射",
+    "Volume Scattering Processes": "体积散射过程",
+    "Transmittance": "透射率",
+    "Phase Functions": "相函数",
+    "Media": "介质",
+    "Light Sources": "光源",
     "(a)_With_ray_differentials35": "光线微分对纹理抗锯齿的影响",
     "(a) With ray differentials": "（a）使用光线微分",
     "(b) Without ray differentials": "（b）未使用光线微分",
@@ -365,6 +370,36 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "The position for the <i>L</i><sub>i</sub> functions should actually be p + d<i>t</i> &omega;, "
+    "though in a slight abuse of notation we will here and elsewhere use p.":
+        "<i>L</i><sub>i</sub> 函数的位置参数实际应为 p + d<i>t</i> &omega;。"
+        "为简化记号，此处和其他地方都写作 p。",
+    "This difference is purely due to convention; the phase function could have equally well "
+    "been defined to include the albedo, like the BSDF.":
+        "这个区别只是约定所致。相函数也可以像 BSDF 那样定义为包含反照率，两种定义都可用。",
+    "The attentive reader will note that for some of the following Monte Carlo estimators based on null "
+    "scattering, there is no mathematical requirement that &sigma;<sub>n</sub> must be positive and "
+    "that thus, the so-called majorant is not necessarily greater than or equal to &sigma;<sub>a</sub>+"
+    "&sigma;<sub>s</sub>. It turns out that Monte Carlo estimators that include negative &sigma;<sub>n</sub> "
+    "values tend to have high variance, so in practice actual majorants are used.":
+        "细心的读者会注意到，下面一些基于零散射的蒙特卡洛估计量在数学上并不要求 "
+        "&sigma;<sub>n</sub> 为正，因此所谓的上界未必大于或等于 &sigma;<sub>a</sub>+&sigma;<sub>s</sub>。"
+        "不过，含有负 &sigma;<sub>n</sub> 值的蒙特卡洛估计量的方差通常很高，所以实践中会采用真正的上界。",
+    "Note that the sign of the 2 g cos &theta; term in the denominator is the opposite of the sign "
+    "used in the scattering literature. This difference is due to our use of the same direction "
+    "convention for BSDFs and phase functions.":
+        "注意，分母中 2 g cos &theta; 项的符号与散射文献中采用的符号相反。"
+        "这是因为这里的 BSDF 和相函数采用了同一种方向约定。",
+    "Once more, there is a sign difference compared to the radiative transfer literature: the first "
+    "argument to p is negated due to our use of the same direction convention for BSDFs and phase functions.":
+        "这里也与辐射传输文献有一处符号差异。因为 BSDF 和相函数采用同一种方向约定，所以 p 的第一个实参要取反。",
+    "If you are wondering why it is correct to use the value of <tt>tMin</tt> that was computed "
+    "using <tt>ray</tt> with <tt>rayGrid</tt> to find the point <tt>gridIntersect</tt>, review "
+    'Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces">6.1.4</a> '
+    "and carefully consider how the components of <tt>rayGrid</tt> are initialized.":
+        "如果你想知道，为什么可以把用 <tt>ray</tt> 计算的 <tt>tMin</tt> 用到 <tt>rayGrid</tt> 上，"
+        '求得 <tt>gridIntersect</tt>，请回顾第&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces">6.1.4</a>&nbsp;节，'
+        "并留意 <tt>rayGrid</tt> 各分量的初始化方式。",
     "Igehy&rsquo;s formulation is slightly different from the one here&mdash;he effectively tracked the "
     "differences between the main ray and the offset rays, while we store the offset rays explicitly. "
     "The mathematics all work out to be the same in the end; we chose this alternative because we "

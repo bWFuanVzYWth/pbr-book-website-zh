@@ -118,6 +118,14 @@ PAGE_KEYS = {
     "Textures_and_Materials/Material_Interface_and_Implementations.html": "material",
     "Textures_and_Materials/Further_Reading.html": "texread",
     "Textures_and_Materials/Exercises.html": "texex",
+    # Volume Scattering
+    "Volume_Scattering.html": "volch",
+    "Volume_Scattering/Volume_Scattering_Processes.html": "volproc",
+    "Volume_Scattering/Transmittance.html": "transmit",
+    "Volume_Scattering/Phase_Functions.html": "phase",
+    "Volume_Scattering/Media.html": "media",
+    "Volume_Scattering/Further_Reading.html": "volread",
+    "Volume_Scattering/Exercises.html": "volex",
 }
 
 # The mapping preserves the source book order.

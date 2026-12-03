@@ -94,7 +94,7 @@
     &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraInterface-0">Camera Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-196" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-196"><i></i></a><div id="fragbit-196" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#Camera" class="code">Camera</a> Create(const std::string &amp;name,
-                                  const ParameterDictionary &amp;parameters, <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium,
+                                  const ParameterDictionary &amp;parameters, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium,
                                   const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> film,
                                   const FileLoc *loc, Allocator alloc);
        
@@ -582,7 +582,7 @@ break;</div><p>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraBaseProtectedMembers-0">CameraBase Protected Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-207" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-207"><i></i></a><div id="fragbit-207" class="collapse"><div class="fragmentcode">       <a href="#CameraTransform" class="code">CameraTransform</a> cameraTransform;
        Float shutterOpen, shutterClose;
        <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> film;
-       <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium;
+       <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> minPosDifferentialX, minPosDifferentialY;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> minDirDifferentialX, minDirDifferentialY;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraBaseProtectedMethods-0">CameraBase Protected Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-208" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-208"><i></i></a><div id="fragbit-208" class="collapse"><div class="fragmentcode">       <a href="#CameraBase" class="code">CameraBase</a>(CameraBaseParameters p);
@@ -635,13 +635,13 @@ break;</div><p>
 <li>其中最重要的是将相机放置到场景中的变换。它由 <a href="#CameraTransform"><tt>CameraTransform</tt></a> 表示，并存储在成员变量 <tt>cameraTransform</tt> 中。
 <li>接下来是一对浮点值，分别表示相机快门打开和关闭的时刻。
 <li><a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 实例用于存储最终图像并模拟胶片传感器。
-<li>最后是一个 <a href="/4ed/Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 实例；若相机位于某种散射介质中，它就表示该介质（<a href="/4ed/Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 将在第&nbsp;<a href="/4ed/Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍）。 </ul><p>我们用一个小型结构体将这些参数打包在一起，从而缩短 <tt>Camera</tt> 构造函数的参数列表。</p>
+<li>最后是一个 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 实例；若相机位于某种散射介质中，它就表示该介质（<a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 将在第&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍）。 </ul><p>我们用一个小型结构体将这些参数打包在一起，从而缩短 <tt>Camera</tt> 构造函数的参数列表。</p>
 <p></p>
 <span class="anchor" id="fragment-CameraBaseParametersDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraBaseParameters Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="CameraBaseParameters"></span>CameraBaseParameters {
     <a href="#CameraTransform" class="code">CameraTransform</a> <span class="anchor" id="CameraBaseParameters::cameraTransform"></span>cameraTransform;
     Float <span class="anchor" id="CameraBaseParameters::shutterOpen"></span>shutterOpen = 0, <span class="anchor" id="CameraBaseParameters::shutterClose"></span>shutterClose = 1;
     <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="CameraBaseParameters::film"></span>film;
-    <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBaseParameters::medium"></span>medium;
+    <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBaseParameters::medium"></span>medium;
 };</div><p>
 
 
@@ -662,7 +662,7 @@ break;</div><p>
 <span class="anchor" id="fragment-CameraBaseProtectedMembers-0"></span><div class="fragmentname">&lt;&lt;CameraBase Protected Members&gt;&gt;=&nbsp;<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-CameraBaseProtectedMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#CameraTransform" class="code">CameraTransform</a> <span class="anchor" id="CameraBase::cameraTransform"></span>cameraTransform;
 Float <span class="anchor" id="CameraBase::shutterOpen"></span>shutterOpen, <span class="anchor" id="CameraBase::shutterClose"></span>shutterClose;
 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="CameraBase::film"></span>film;
-<a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBase::medium"></span>medium;</div><p>
+<a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBase::medium"></span>medium;</div><p>
 
 
 </p>

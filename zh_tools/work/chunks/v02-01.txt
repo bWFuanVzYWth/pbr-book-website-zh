@@ -1,0 +1,136 @@
+== Page: Volume_Scattering/Transmittance.html
+== Chunk v02-01: 20 units, ~834 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transmit-u1] <h2>11.2 Transmittance</h2>
+
+[transmit-u2] <p>The scattering processes in Section&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#sec:volume-scattering-processes">11.1</a> are all specified in terms of their local effect at points in space. However, in rendering, we are usually interested in their aggregate effects on radiance along a ray, which usually requires transforming the differential equations to integral equations that can be solved using Monte Carlo. The reduction in radiance between two points on a ray due to extinction is a quantity that will often be useful; for example, we will need to estimate this value to compute the attenuated radiance from a light source that is incident at a point on a surface in scenes with participating media. </p>
+
+[transmit-u3] <p>Given the attenuation coefficient {0}, the differential equation that describes extinction, </p>
+      {0}: math: sigma Subscript t
+
+[transmit-u4] <p> can be solved to find the <em>beam transmittance</em> {0}, which gives the fraction of radiance that is transmitted between two points: </p>
+      {0}: math: upper T Subscript r
+
+[transmit-u5] <p> where {0} is the distance between {1} and {2}, and {3} is the normalized direction vector between them. Note that the transmittance is always between&nbsp;0 and&nbsp;1. Thus, if exitant radiance from a point {4} on a surface in a given direction {5} is given by {6}, then after accounting for extinction the incident radiance at another point {7} in direction {8}&nbsp;is </p>
+      {0}: math: d equals double-vertical-bar p Subscript Baseline minus p prime double-vertical-bar
+      {1}: math:  p Subscript
+      {2}: math:  p prime
+      {3}: math: omega Subscript
+      {4}: math:  p Subscript
+      {5}: math: omega Subscript
+      {6}: math: upper L Subscript o Superscript Baseline ( p Subscript Baseline , omega Subscript Baseline
+      {7}: math:  p prime
+      {8}: math: minus omega Subscript
+
+[transmit-u6] <p> This idea is illustrated in Figure&nbsp;<a href="#fig:beam-transmittance">11.9</a>. </p>
+
+[transmit-u7] <figcaption class="caption">Figure 11.9: <span class="legend"> The beam transmittance {0} gives the fraction of light transmitted from one point to another, accounting for absorption and out scattering, but ignoring emission and in scattering. Given exitant radiance at a point {1} in direction {2} (e.g., reflected radiance from a surface), the radiance visible at another point {3} along the ray is {4}.</span> </figcaption>
+      {0}: math: upper T Subscript r Baseline ( p Subscript Baseline right-arrow p prime )
+      {1}: math:  p Subscript
+      {2}: math: omega Subscript
+      {3}: math:  p prime
+      {4}: math: upper T Subscript r Baseline ( p Subscript Baseline right-arrow p Superscript prime Baseli
+
+[transmit-u8] <p>Not only is transmittance useful for modeling the attenuation of light within participating media, but accounting for transmittance along shadow rays makes it possible to accurately model shadowing on surfaces due to the effect of media; see Figure&nbsp;<a href="#fig:bunny-cloud-ground-shadow">11.10</a>. </p>
+
+[transmit-u9] <figcaption class="caption">Figure 11.10: Shadow-Casting Volumetric Bunny. <span class="legend"> The bunny, which is modeled entirely with participating media, casts a shadow on the ground plane because it attenuates light from the sun (which is to the left) on its way to the ground. <em>(Bunny courtesy of the Stanford Computer Graphics Laboratory; volumetric enhancement courtesy of the OpenVDB sample model repository.)</em> </span> </figcaption>
+
+[transmit-u10] <p>Two useful properties of beam transmittance are that transmittance from a point to itself is&nbsp;1, {0}, and in a vacuum {1} and so {2} for all {3}. Furthermore, if the attenuation coefficient satisfies the directional symmetry {4} or does not vary with direction {5} and only varies as a function of position, then the transmittance between two points is the same in both directions: </p>
+      {0}: math: upper T Subscript r Baseline ( p Subscript Baseline right-arrow p Subscript Baseline ) equ
+      {1}: math: sigma Subscript t Baseline equals 0
+      {2}: math: upper T Subscript r Baseline ( p Subscript Baseline right-arrow p prime ) equals 1
+      {3}: math:  p prime
+      {4}: math: sigma Subscript t Baseline ( omega Subscript Baseline ) equals sigma Subscript t Baseline
+      {5}: math: omega Subscript
+
+[transmit-u11] <p> This property follows directly from Equation&nbsp;(<a href="#eq:beam-transmittance">11.5</a>). </p>
+
+[transmit-u12] <figcaption class="caption">Figure 11.11: <span class="legend"> A useful property of beam transmittance is that it is multiplicative: the transmittance between points {0} and {1} on a ray like the one shown here is equal to the transmittance from {2} to {3} times the transmittance from {4} to {5} for all points {6} between {7} and&nbsp;{8}.</span> </figcaption>
+      {0}: math:  p Subscript
+      {1}: math:  p double-prime
+      {2}: math:  p Subscript
+      {3}: math:  p prime
+      {4}: math:  p prime
+      {5}: math:  p double-prime
+      {6}: math:  p prime
+      {7}: math:  p Subscript
+      {8}: math:  p double-prime
+
+[transmit-u13] <p>Another important property, true in all media, is that transmittance is multiplicative along points on a ray: </p>
+
+[transmit-u14] <p> for all points {0} between {1} and {2} (Figure&nbsp;<a href="#fig:mult-beam-transmittance">11.11</a>). This property is useful for volume scattering implementations, since it makes it possible to incrementally compute transmittance at multiple points along a ray: transmittance from the origin to a point {3} can be computed by taking the product of transmittance to a previous point {4} and the transmittance of the segment between the previous and the current point {5}. </p>
+      {0}: math:  p prime
+      {1}: math:  p Subscript
+      {2}: math:  p double-prime
+      {3}: math: upper T Subscript r Baseline ( o right-arrow p Subscript Baseline )
+      {4}: math: upper T Subscript r Baseline ( o right-arrow p prime )
+      {5}: math: upper T Subscript r Baseline ( p prime right-arrow p Subscript Baseline )
+
+[transmit-u15] <p>The negated exponent in the definition of {0} in Equation&nbsp;(<a href="#eq:beam-transmittance">11.5</a>) is called the <em>optical thickness</em> between the two points. It is denoted by the symbol {1}: </p>
+      {0}: math: upper T Subscript r
+      {1}: math: tau
+
+[transmit-u16] <p> In a homogeneous medium, {0} is a constant, so the integral that defines {1} is trivially evaluated, giving <em>Beer&rsquo;s law:</em> </p>
+      {0}: math: sigma Subscript t
+      {1}: math: tau
+
+[transmit-u17] <p>It may appear that a straightforward application of Monte Carlo could be used to compute the beam transmittance in inhomogeneous media. Equation&nbsp;(<a href="#eq:beam-transmittance">11.5</a>) consists of a 1D integral over a ray&rsquo;s parametric {0} position that is then exponentiated; given a method to sample distances along the ray {1} according to some distribution {2}, one could evaluate the estimator: </p>
+      {0}: math: t
+      {1}: math: t prime
+      {2}: math: p
+
+[transmit-u18] <p> However, even if the estimator in square brackets is an unbiased estimator of the optical thickness along the ray, the estimate of transmittance is <em>not</em> unbiased and will actually underestimate its value: {0}. (This state of affairs is explained by <em>Jensen&rsquo;s inequality</em> and the fact that {1} is a convex function.) </p>
+      {0}: math: upper E [ e Superscript negative upper X Baseline ] not-equals e Superscript minus upper E
+      {1}: math:  e Superscript negative x
+
+[transmit-u19] <p>The error introduced by estimators of the form of Equation&nbsp;(<a href="#eq:biased-beam-transmittance">11.8</a>) decreases as error in the estimate of the beam transmittance decreases. For many applications, this error may be acceptable&mdash;it is still widespread practice in graphics to estimate {0} in some manner, e.g., via a Riemann sum, and then to compute the transmittance that way. However, it is possible to derive an alternative equation for transmittance that allows unbiased estimation; that is the approach used in <tt>pbrt</tt>. </p>
+      {0}: math: tau
+
+[transmit-u20] <p>First, we will consider the change in radiance between two points {0} and {1} along the ray. Integrating Equation&nbsp;(<a href="#eq:volume-attenuation-differential">11.4</a>) and dropping the directional dependence of {2} for notational simplicity, we can find that </p>
+      {0}: math:  p Subscript
+      {1}: math:  p prime
+      {2}: math: sigma Subscript t

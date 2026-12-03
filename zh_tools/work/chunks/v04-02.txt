@@ -1,0 +1,96 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-02: 20 units, ~1076 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u21] <p> The <tt>SamplePoint()</tt> method returns information about the scattering and emission properties of the medium at a specified rendering-space point in the form of a <a href="#MediumProperties"><tt>MediumProperties</tt></a> object. </p>
+
+[media-u22] <p><tt>MediumProperties</tt> is a simple structure that wraps up the values that describe scattering and emission at a point inside a medium. When initialized to their default values, its member variables together indicate no scattering or emission. Thus, implementations of <tt>SamplePoint()</tt> can directly return a <tt>MediumProperties</tt> with no further initialization if the specified point is outside of the medium&rsquo;s spatial extent. </p>
+
+[media-u23] <p>The third method that <tt>Medium</tt> implementations must implement is <tt>SampleRay()</tt>, which provides information about the medium&rsquo;s majorant {0} along the ray&rsquo;s extent. It does so using one or more <tt>RayMajorantSegment</tt> objects. Each describes a constant majorant over a segment of a ray. </p>
+      {0}: math: sigma Subscript m a j
+
+[media-u24] <p>Some <tt>Medium</tt> implementations have a single medium-wide majorant (e.g., <a href="#HomogeneousMedium"><tt>HomogeneousMedium</tt></a>), though for media where the scattering coefficients vary significantly over their extent, it is usually better to have distinct local majorants that bound {0} over smaller regions. These tighter majorants can improve rendering performance by reducing the frequency of null scattering when sampling interactions along a ray. </p>
+      {0}: math: sigma Subscript t
+
+[media-u25] <p>The number of segments along a ray is variable, depending on both the ray&rsquo;s geometry and how the medium discretizes space. However, we would not like to return variable-sized arrays of <tt>RayMajorantSegment</tt>s from <tt>SampleRay()</tt> method implementations. Although dynamic memory allocation to store them could be efficiently handled using a <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a>, another motivation not to immediately return all of them is that often not all the <tt>RayMajorantSegment</tt>s along the ray are needed; if the ray path terminates or scattering occurs along the ray, then any additional <tt>RayMajorantSegment</tt>s past the corresponding point would be unused and their initialization would be wasted work. </p>
+
+[media-u26] <figcaption class="caption">Figure 11.17: <span class="legend"> <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a> implementations return a series of segments in parametric {0} along a ray where each segment has a majorant that is an upper bound of the medium&rsquo;s {1} value along the segment. Implementations are free to specify segments of varying lengths and to skip regions of space with no scattering, though they must provide segments in front-to-back order. </span> </figcaption>
+      {0}: math: t
+      {1}: math: sigma Subscript t
+
+[media-u27] <p>Therefore, the <tt>RayMajorantIterator</tt> interface provides a mechanism for <tt>Medium</tt> implementations to return <a href="#RayMajorantSegment"><tt>RayMajorantSegment</tt></a>s one at a time as they are needed. There is a single method in this interface: <tt>Next()</tt>. Implementations of it should return majorant segments from the front to the back of the ray with no overlap in {0} between segments, though it may skip over ranges of {1} corresponding to regions of space where there is no scattering. (See Figure&nbsp;<a href="#fig:medium-ray-iterator">11.17</a>.) After it has returned all segments along the ray, an unset <tt>optional</tt> value should be returned. Thanks to this interface, different <tt>Medium</tt> implementations can generate <a href="#RayMajorantSegment"><tt>RayMajorantSegment</tt></a>s in different ways depending on their internal medium representation. </p>
+      {0}: math: t
+      {1}: math: t
+
+[media-u28] <p>Turning back now to the <tt>SampleRay()</tt> interface method: in Chapters&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> and&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> we will find it useful to know the type of <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a> that is associated with a specific <tt>Medium</tt> type. We can then declare the iterator as a local variable that is stored on the stack, which improves efficiency both from avoiding dynamic memory allocation for it and from allowing the compiler to more easily store it in registers. Therefore, <tt>pbrt</tt> requires that <tt>Medium</tt> implementations include a local type definition for <tt>MajorantIterator</tt> in their class definition that gives the type of their <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a>. Their <tt>SampleRay()</tt> method itself should then directly return their majorant iterator type. Concretely, a <tt>Medium</tt> implementation should include declarations like the following in its class definition, with the ellipsis replaced with its <tt>RayMajorantIterator</tt> type. </p>
+
+[media-u29] <p>(The form of this type and method definition is similar to the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material::GetBxDF"><tt>Material::GetBxDF()</tt></a> methods in Section&nbsp;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#sec:material-interface">10.5</a>.) </p>
+
+[media-u30] <p>For cases where the medium&rsquo;s type is not known at compile time, the <tt>Medium</tt> class itself provides the implementation of a different <tt>SampleRay()</tt> method that takes a <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a>, uses it to allocate the appropriate amount of storage for the medium&rsquo;s ray iterator, and then calls the <tt>Medium</tt>&rsquo;s <tt>SampleRay()</tt> method implementation to initialize it. The returned <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a> can then be used to iterate over the majorant segments. </p>
+
+[media-u31] <p>The implementation of this method uses the same trick that <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material::GetBSDF"><tt>Material::GetBSDF()</tt></a> does: the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>&rsquo;s dynamic dispatch capabilities are used to automatically generate a separate call to the provided lambda function for each medium type, with the <tt>medium</tt> parameter specialized to be of the <tt>Medium</tt>&rsquo;s concrete type. </p>
+
+[media-u32] <p>The <a href="#Medium"><tt>Medium</tt></a> passed to the lambda function arrives as a reference to a pointer to the medium type; those are easily removed to get the basic underlying type. From it, the iterator type follows from the <tt>MajorantIterator</tt> type declaration in the associated class. In turn, storage can be allocated for the iterator type and it can be initialized. Since the returned value is of the <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a> interface type, the caller can proceed without concern for the actual&nbsp;type. </p>
+
+[media-u33] <h3>11.4.2 Homogeneous Medium</h3>
+
+[media-u34] <p>The <tt>HomogeneousMedium</tt> is the simplest possible medium. It represents a region of space with constant {0}, {1}, and {2} values throughout its extent. It uses the Henyey&ndash;Greenstein phase function to represent scattering in the medium, also with a constant {3}. Its definition is in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/media.h"><tt>media.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/media.cpp"><tt>media.cpp</tt></a>. This medium was used for the images in Figures&nbsp;<a href="../Volume_Scattering/Phase_Functions.html#fig:hg-renderings">11.15</a> and&nbsp;<a href="#fig:media-boundary-and-no">11.16</a>. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+      {2}: math: upper L Subscript e
+      {3}: math: g
+
+[media-u35] <p>Its constructor (not included here) initializes the following member variables from provided parameters. It takes spectral values in the general form of <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a>s but converts them to the form of <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>s. While this incurs a memory cost of a kilobyte or so for each one, it ensures that sampling the spectrum will be fairly efficient and will not require, for example, the binary search that <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#PiecewiseLinearSpectrum"><tt>PiecewiseLinearSpectrum</tt></a> uses. It is unlikely that there will be enough distinct instances of <tt>HomogeneousMedium</tt> in a scene that this memory cost will be significant. </p>
+
+[media-u36] <p>Implementation of the <tt>IsEmissive()</tt> interface method is straightforward. </p>
+
+[media-u37] <p><tt>SamplePoint()</tt> just needs to sample the various constant scattering properties at the specified wavelengths. </p>
+
+[media-u38] <p><tt>SampleRay()</tt> uses the <a href="#HomogeneousMajorantIterator"><tt>HomogeneousMajorantIterator</tt></a> class for its <a href="#RayMajorantIterator"><tt>RayMajorantIterator</tt></a>. </p>
+
+[media-u39] <p>There is no need for null scattering in a homogeneous medium and so a single <a href="#RayMajorantSegment"><tt>RayMajorantSegment</tt></a> for the ray&rsquo;s entire extent suffices. <tt>HomogeneousMajorantIterator</tt> therefore stores such a segment directly. </p>
+
+[media-u40] <p>Its default constructor sets <tt>called</tt> to true and stores no segment; in this way, the case of a ray missing a medium and there being no valid segment can be handled with a default-initialized <tt>HomogeneousMajorantIterator</tt>. </p>

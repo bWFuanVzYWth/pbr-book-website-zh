@@ -182,6 +182,13 @@ SPLITS = {
         ("t06-01", (0, 19)), ("t06-02", (19, 38)), ("t06-bib", (38, None)),
     ],
     "Textures_and_Materials/Exercises.html": [("t07", None)],
+    "Volume_Scattering.html": [("v00", None)],
+    "Volume_Scattering/Volume_Scattering_Processes.html": _fixed_spans("v01", 41, size=21),
+    "Volume_Scattering/Transmittance.html": _fixed_spans("v02", 45),
+    "Volume_Scattering/Phase_Functions.html": _fixed_spans("v03", 31),
+    "Volume_Scattering/Media.html": _fixed_spans("v04", 110),
+    "Volume_Scattering/Further_Reading.html": [("v05", (0, 19)), ("v05-bib", (19, None))],
+    "Volume_Scattering/Exercises.html": [("v06", None)],
 }
 
 GLOSSARY = """\
@@ -359,6 +366,19 @@ Textures and Materials terminology:
 """
 
 
+VOLUME_GLOSSARY = """\
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -418,6 +438,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + REFLECTION_GLOSSARY
     elif page.startswith("Textures_and_Materials"):
         glossary += "\n" + TEXTURE_GLOSSARY
+    elif page.startswith("Volume_Scattering"):
+        glossary += "\n" + VOLUME_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

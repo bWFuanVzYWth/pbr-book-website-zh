@@ -1,0 +1,85 @@
+== Page: Volume_Scattering/Phase_Functions.html
+== Chunk v03-02: 11 units, ~319 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[phase-u21] <figcaption class="caption">Figure 11.14: Plots of the Henyey&ndash;Greenstein Phase Function for Asymmetry {0} Parameters {1}0.25 and 0.7. <span class="legend"> Negative {2} values describe phase functions that primarily scatter light back in the incident direction, and positive {3} values describe phase functions that primarily scatter light forward in the direction it was already traveling (here, along the {4} axis).</span> </figcaption>
+      {0}: math: g
+      {1}: math: minus
+      {2}: math: g
+      {3}: math: g
+      {4}: math: plus x
+
+[phase-u22] <figcaption class="caption">Figure 11.15: <span class="legend"> Ganesha model filled with participating media rendered with (left) strong backward scattering ({0}) and (right) strong forward scattering ({1}). Because most of the light comes from a light source behind the objects, forward scattering leads to more light reaching the camera in this case.</span> </figcaption>
+      {0}: math: g equals negative 0.9
+      {1}: math: g equals 0.9
+
+[phase-u23] <p>The <tt>HGPhaseFunction</tt> class implements the Henyey&ndash;Greenstein model in the context of the <a href="#PhaseFunction"><tt>PhaseFunction</tt></a> interface. </p>
+
+[phase-u24] <p>Its only parameter is {0}, which is provided to the constructor and stored in a member variable. </p>
+      {0}: math: g
+
+[phase-u25] <p>Evaluating the phase function is a simple matter of calling the <a href="#HenyeyGreenstein"><tt>HenyeyGreenstein()</tt></a> function. </p>
+
+[phase-u26] <p>It is possible to sample directly from the Henyey&ndash;Greenstein phase function&rsquo;s distribution. This operation is provided via a stand-alone utility function. Because the sampling algorithm is exact and because the Henyey&ndash;Greenstein phase function is normalized, the PDF is equal to the phase function&rsquo;s value for the sampled direction. </p>
+
+[phase-u27] <p>The PDF for the Henyey&ndash;Greenstein phase function is separable into {0} and {1} components, with {2} as usual. The main task is to sample {3}. With <tt>pbrt</tt>&rsquo;s convention for the orientation of direction vectors, the distribution for {4} is </p>
+      {0}: math: theta
+      {1}: math: phi
+      {2}: math: p ( phi ) equals 1 slash ( 2 pi )
+      {3}: math: cosine theta
+      {4}: math: theta
+
+[phase-u28] <p> if {0}; otherwise, {1} gives a uniform sampling over the sphere of directions. </p>
+      {0}: math: g not-equals 0
+      {1}: math: cosine theta equals 1 minus 2 xi Subscript
+
+[phase-u29] <p>The {0} values specify a direction with respect to a coordinate system where <tt>wo</tt> is along the {1} axis. Therefore, it is necessary to transform the sampled vector to <tt>wo</tt>&rsquo;s coordinate system before returning it. </p>
+      {0}: math: ( cosine theta , phi )
+      {1}: math: plus z
+
+[phase-u30] <p>The <tt>HGPhaseFunction</tt> sampling method is now easily implemented. </p>
+
+[phase-u31] <p>Because sampling is exact and phase functions are normalized, its <tt>PDF()</tt> method just evaluates the phase function for the given directions. </p>

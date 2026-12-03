@@ -1,0 +1,23 @@
+{
+  "volproc-u1": "<h2>11.1 体积散射过程</h2>",
+  "volproc-u2": "<p>在含有参与介质的环境中，有三种主要物理过程会影响辐射亮度的分布：</p>",
+  "volproc-u3": "<li><em>吸收</em>：光转化为热等其他形式的能量，导致辐射亮度降低。",
+  "volproc-u4": "<li><em>发射</em>：发光粒子向环境中增加辐射亮度。",
+  "volproc-u5": "<li><em>散射</em>：沿某一方向传播的辐射亮度，由于与粒子碰撞而散射到其他方向。</ul>",
+  "volproc-u6": "<p>所有这些性质都可能是<em>均匀</em>或<em>非均匀</em>的。均匀性质在某个空间区域内保持恒定，非均匀性质则随空间位置变化。图&nbsp;<a href=\"#fig:spotfog\">11.1</a> 展示了体积散射的简单示例：聚光灯穿过均匀参与介质，照亮介质中的粒子并投下体积阴影。</p>",
+  "volproc-u7": "<figcaption class=\"caption\">图 11.1：雾中聚光灯照亮的龙。<span class=\"legend\">介质中的粒子将光散射回相机，使聚光灯的照明即使在没有可见反射表面的像素中也能显现。龙遮挡了光线，在图像右侧投下体积阴影。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>",
+  "volproc-u8": "<p>所有这些过程都可能随光的波长而表现不同。波长相关的发射可以用与表面发光体相同的方式处理；而波长相关的吸收和散射则需要对蒙特卡洛估计量作特殊处理。本章暂且略过这些细节，留到第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling\">14.2.2</a> 节讨论。</p>",
+  "volproc-u9": "<p>从物理角度看，这些过程都是离散发生的：光子要么被某个粒子吸收，要么没有被吸收。尽管如此，我们仍会将它们都建模为连续过程，采用与 <tt>pbrt</tt> 中使用辐射度量学建模光时相同的假设（第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry\">4.1</a> 节）。不过，在应用蒙特卡洛方法求解描述这些过程的积分时，我们最终会考虑它们在场景中特定位置的影响，并将这些位置称为<em>散射事件</em>。请注意，“散射事件”这个说法并不十分准确，因为此处也可能发生吸收。</p>",
+  "volproc-u10": "<p>本章所有模型都假设粒子的位置互不相关；换言之，虽然粒子密度可能随空间变化，但它们的位置彼此独立。（结合第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-spectral-analysis\">8.1.6</a> 节介绍的噪声颜色来看，这相当于假设粒子位置服从白噪声分布。）许多类型的物理介质并不满足这一假设；例如，两个粒子不可能处于空间中的同一点，因此真正的白噪声分布并不存在。关于放宽这一假设的近期研究，请参阅本章末尾的“延伸阅读”。</p>",
+  "volproc-u11": "<h3>11.1.1 吸收</h3>",
+  "volproc-u12": "<p>想象火灾产生的浓黑烟：烟中的粒子会吸收从物体传播到观察者的光，因此烟遮住了其后的物体。烟越浓，吸收的光就越多。图&nbsp;<a href=\"#fig:cloud-absorption\">11.2</a> 用逼真的云模型展示了这种效果。</p>",
+  "volproc-u13": "<figcaption class=\"caption\">图 11.2：<span class=\"legend\">如果参与介质主要吸收穿过它的光，就会呈现暗色外观，如图所示。(a)&nbsp;介质密度较高，边界更明显，整体也更暗。(b)&nbsp;介质密度较低，更多光能够穿过，因此外观更柔和。<em>（云模型由 Walt Disney Animation Studios 提供。）</em></span> </figcaption>",
+  "volproc-u14": "<p>吸收由介质的<em>吸收系数</em> {0} 描述，它表示光在介质中每传播单位距离被吸收的概率密度。（请注意，介质吸收系数不同于第&nbsp;<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#sec:complex-ior\">9.3.6</a> 节介绍的、用于指定导体折射率的吸收系数。）它通常随光谱变化，不过本章暂不讨论这一细节的影响，并将在第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling\">14.2.2</a> 节再作讨论。其单位是距离的倒数（{1}），这意味着 {2} 可以取任意非负值，例如不必限制在 0 和 1 之间。通常，吸收系数可能同时随位置 {3} 和方向 {4} 变化，不过 <tt>pbrt</tt> 中的体积散射代码将其建模为只依赖位置。因此，在使用 {6} 和其他相关散射性质时，我们有时会省略 {5} 以简化记号；需要时再将其加回也很容易。</p>",
+  "volproc-u15": "<p>图&nbsp;<a href=\"#fig:absorption-basic\">11.3</a> 展示了吸收对光线一小段距离的影响。一些辐射亮度 {0} 沿光线到达点 {1}；我们希望求出微分体积中发生吸收后的出射辐射亮度 {2}。沿微分光线长度 {3} 的辐射亮度变化由微分方程{4}描述。</p>",
+  "volproc-u16": "<p>该方程表示光束辐射亮度沿途的微分减少量与其初始辐射亮度成线性关系。（这是辐射度量学中线性假设的又一例：吸收光的比例不随光线辐射亮度而变化，而始终是固定比例。）</p>",
+  "volproc-u17": "<figcaption class=\"caption\">图 11.3：<span class=\"legend\">吸收会降低光线穿过参与介质时携带的辐射亮度。考虑一条光线，它从方向 {1} 携带入射辐射亮度到达点 {0}。如果光线穿过一个充满吸收粒子的微分圆柱体，粒子吸收导致的辐射亮度变化为 {2}。</span> </figcaption>",
+  "volproc-u18": "<p>求解这个微分方程，可以得到描述光线总吸收比例的积分方程。假设光线从点 {2} 出发，沿方向 {1} 在介质中传播距离 {0}，那么原始辐射亮度中存留下来的部分为：</p>",
+  "volproc-u19": "<h3>11.1.2 发射</h3>",
+  "volproc-u20": "<p>吸收会降低光线穿过介质时的辐射亮度；发射则会通过化学、热或核过程将能量转化为可见光，从而提高辐射亮度。图&nbsp;<a href=\"#fig:vol-emission\">11.4</a> 展示了微分体积中的发射；我们用 {2} 表示点 {0} 处沿方向 {1} 每单位距离加入光线的发射辐射亮度。图&nbsp;<a href=\"#fig:explosion-emission\">11.5</a> 使用爆炸物理模拟数据集展示了发射效果。</p>",
+  "volproc-u21": "<figcaption class=\"caption\">图 11.4：<span class=\"legend\">体积发射函数 {0} 给出了光线穿过含发光粒子的微分体积时辐射亮度的变化。每单位微分距离内由发射导致的辐射亮度变化由式&nbsp;(<a href=\"#eq:volume-emission-diff-eq\">11.1</a>) 给出。</span> </figcaption>"
+}

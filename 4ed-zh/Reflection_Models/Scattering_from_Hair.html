@@ -88,7 +88,7 @@ title="本节包含进阶内容，初读时可以跳过。">
 
 
 </p>
-<p>人发和动物毛皮可以建模为粗糙的介电界面包围着带色素的半透明核心。界面处的反射率通常与波长无关，因此决定毛发颜色的是光在毛发内部吸收量随波长的变化。虽然可以组合使用 <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> 和第&nbsp;<a href="/4ed/Volume_Scattering.html#chap:volume-scattering">11</a> 章及第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章的体散射模型来模拟这些散射效应，但这样不仅计算开销很大，还需要在毛发几何体内部追踪光线，而且对最终模型进行重要性采样也很困难。因此，本节介绍一种专用于毛发和毛皮的 BSDF，将这些底层散射过程封装为一个可以高效评估和采样的模型。</p>
+<p>人发和动物毛皮可以建模为粗糙的介电界面包围着带色素的半透明核心。界面处的反射率通常与波长无关，因此决定毛发颜色的是光在毛发内部吸收量随波长的变化。虽然可以组合使用 <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> 和第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章及第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章的体散射模型来模拟这些散射效应，但这样不仅计算开销很大，还需要在毛发几何体内部追踪光线，而且对最终模型进行重要性采样也很困难。因此，本节介绍一种专用于毛发和毛皮的 BSDF，将这些底层散射过程封装为一个可以高效评估和采样的模型。</p>
 <p>图&nbsp;<a href="#fig:hair-vs-coated-diffuse">9.39</a> 展示了毛发散射的视觉复杂性，并将其与使用常规 BRDF 模型和毛发几何体进行渲染的结果作比较。</p>
 <p></p>
 <span class="anchor" id="fig:hair-vs-coated-diffuse"></span><div class="card outerfigure"><div class="card-body figure"><p>
@@ -849,7 +849,7 @@ Jeri.renderViewer(document.getElementById('xa_Coated_diffuse31'), {
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D6FC" x="0" y="0"></use>
 </g>
-</svg> 倾斜（实际形成一系列嵌套圆锥；见图&nbsp;<a href="#fig:hair-scales">9.43</a>）。我们还将毛发内部视为只吸收光的均匀介质，不直接模拟毛发内部的散射。（第&nbsp;<a href="/4ed/Volume_Scattering.html#chap:volume-scattering">11</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章详细讨论参与介质中的光传输。）</p>
+</svg> 倾斜（实际形成一系列嵌套圆锥；见图&nbsp;<a href="#fig:hair-scales">9.43</a>）。我们还将毛发内部视为只吸收光的均匀介质，不直接模拟毛发内部的散射。（第&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章详细讨论参与介质中的光传输。）</p>
 <p></p>
 <span class="anchor" id="fig:hair-scales"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -1392,7 +1392,7 @@ Jeri.renderViewer(document.getElementById('xa_Coated_diffuse31'), {
 </g>
 </svg> 偏移量。
 <li> <tt>eta</tt>：毛发内部的折射率（通常为 1.55）。
-<li> <tt>sigma_a</tt>：毛发内部的吸收系数，距离以毛发圆柱直径为单位测量。（吸收系数见第&nbsp;<a href="/4ed/Volume_Scattering/Volume_Scattering_Processes.html#sec:volumetric-absorption">11.1.1</a> 节。）
+<li> <tt>sigma_a</tt>：毛发内部的吸收系数，距离以毛发圆柱直径为单位测量。（吸收系数见第&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#sec:volumetric-absorption">11.1.1</a> 节。）
 <li> <tt>beta_m</tt>：毛发的纵向粗糙度，映射到范围 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.653ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2003.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-bracket</title>
 <defs aria-hidden="true">
@@ -3408,7 +3408,7 @@ Float gamma_t = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeASi
 
 
 </p>
-<p>给定路径段长度和介质吸收系数后，可以根据第&nbsp;<a href="/4ed/Volume_Scattering/Transmittance.html#sec:transmittance">11.2</a> 节介绍的 Beer 定律，计算透射光比例。由于 <tt>HairBxDF</tt> 将 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.382ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 1025.4 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>给定路径段长度和介质吸收系数后，可以根据第&nbsp;<a href="../Volume_Scattering/Transmittance.html#sec:transmittance">11.2</a> 节介绍的 Beer 定律，计算透射光比例。由于 <tt>HairBxDF</tt> 将 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.382ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 1025.4 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">sigma Subscript normal a</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D70E" d="M567 407c0 -34 -36 -34 -49 -34h-110c31 -44 31 -92 31 -109c0 -154 -133 -275 -251 -275c-91 0 -150 70 -150 158c0 119 111 284 262 284h228c18 0 39 0 39 -24zM375 276c0 31 -8 97 -92 97c-34 0 -94 -14 -136 -83c-35 -59 -47 -141 -47 -171c0 -72 40 -108 89 -108 c39 0 93 26 132 85c34 51 54 133 54 180Z"></path>

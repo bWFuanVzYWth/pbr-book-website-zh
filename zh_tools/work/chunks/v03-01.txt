@@ -1,0 +1,112 @@
+== Page: Volume_Scattering/Phase_Functions.html
+== Chunk v03-01: 20 units, ~840 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[phase-u1] <h2>11.3 Phase Functions</h2>
+
+[phase-u2] <p>Just as there is a wide variety of BSDF models that describe scattering from surfaces, many phase functions have also been developed. These range from parameterized models (which can be used to fit a function with a small number of parameters to measured data) to analytic models that are based on deriving the scattered radiance distribution that results from particles with known shape and material (e.g., spherical water droplets). </p>
+
+[phase-u3] <p>In most naturally occurring media, the phase function is a 1D function of the angle {0} between the two directions {1} and {2}; these phase functions are often written as {3}. Media with this type of phase function are called <em>isotropic</em> or <em>symmetric</em> because their response to incident illumination is (locally) invariant under rotations. In addition to being normalized, an important property of naturally occurring phase functions is that they are <em>reciprocal</em>: the two directions can be interchanged and the phase function&rsquo;s value remains unchanged. Note that symmetric phase functions are trivially reciprocal because {4}. </p>
+      {0}: math: theta
+      {1}: math: omega Subscript o
+      {2}: math: omega Subscript i
+      {3}: math: p ( cosine theta )
+      {4}: math: cosine ( negative theta ) equals cosine ( theta )
+
+[phase-u4] <p>In <em>anisotropic</em> media that consist of particles arranged in a coherent structure, the phase function can be a 4D function of the two directions, which satisfies a more involved kind of reciprocity relation. Examples of this are crystals or media made of coherently oriented fibers; the &ldquo;Further Reading&rdquo; discusses these types of media further. </p>
+
+[phase-u5] <p>In a slightly confusing overloading of terminology, phase functions themselves can be isotropic or anisotropic as well. Thus, we might have an anisotropic phase function in an isotropic medium. An isotropic phase function describes equal scattering in all directions and is thus independent of either of the two directions. Because phase functions are normalized, there is only one such function: </p>
+
+[phase-u6] <p>The <tt>PhaseFunction</tt> class defines the <tt>PhaseFunction</tt> interface. Only a single phase function is currently provided in <tt>pbrt</tt>, but we have used the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> machinery to make it easy to add others. Its implementation is in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/medium.h"><tt>base/medium.h</tt></a>. </p>
+
+[phase-u7] <p>The <tt>p()</tt> method returns the value of the phase function for the given pair of directions. As with <tt>BSDF</tt>s, <tt>pbrt</tt> uses the convention that the two directions both point away from the point where scattering occurs; this is a different convention from what is usually used in the scattering literature (Figure&nbsp;<a href="#fig:phase-costheta">11.13</a>). </p>
+
+[phase-u8] <figcaption class="caption">Figure 11.13: <span class="legend"> Phase functions in <tt>pbrt</tt> are implemented with the convention that both the incident direction and the outgoing direction point away from the point where scattering happens. This is the same convention that is used for BSDFs in <tt>pbrt</tt> but is different from the convention in the scattering literature, where the incident direction generally points toward the scattering point. The angle between the two directions is denoted by&nbsp;{0}.</span> </figcaption>
+      {0}: math: theta
+
+[phase-u9] <p>It is also useful to be able to draw samples from the distribution described by a phase function. <tt>PhaseFunction</tt> implementations therefore must provide a <tt>Sample_p()</tt> method, which samples an incident direction {0} given the outgoing direction {1} and a sample value in {2}. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math: [ 0 , 1 ) squared
+
+[phase-u10] <p>Phase function samples are returned in a structure that stores the phase function&rsquo;s value <tt>p</tt>, the sampled direction <tt>wi</tt>, and the PDF <tt>pdf</tt>. </p>
+
+[phase-u11] <p>An accompanying <tt>PDF()</tt> method returns the value of the phase function sampling PDF for the provided directions. </p>
+
+[phase-u12] <h3>11.3.1 The Henyey&ndash;Greenstein Phase Function</h3>
+
+[phase-u13] <p>A widely used phase function was developed by Henyey and Greenstein (<a href="Further_Reading.html#cite:Henyey41">1941</a>). This phase function was specifically designed to be easy to fit to measured scattering data. A single parameter {0} (called the <em>asymmetry parameter</em>) controls the distribution of scattered light:{1} </p>
+      {0}: math: g
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[phase-u14] <p>The <tt>HenyeyGreenstein()</tt> function implements this computation. </p>
+
+[phase-u15] <p>The asymmetry parameter {0} in the Henyey&ndash;Greenstein model has a precise meaning. It is the integral of the product of the given phase function and the cosine of the angle between {1} and {2} and is referred to as the <em>mean cosine</em>. Given an arbitrary phase function {3}, the value of {4} can be computed as{5} </p>
+      {0}: math: g
+      {1}: math: omega prime Subscript
+      {2}: math: omega Subscript
+      {3}: math: p
+      {4}: math: g
+      {5}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[phase-u16] <p> Thus, an isotropic phase function gives {0}, as expected. </p>
+      {0}: math: g equals 0
+
+[phase-u17] <p>Any number of phase functions can satisfy this equation; the {0} value alone is not enough to uniquely describe a scattering distribution. Nevertheless, the convenience of being able to easily convert a complex scattering distribution into a simple parameterized model is often more important than this potential loss in accuracy. </p>
+      {0}: math: g
+
+[phase-u18] <p>More complex phase functions that are not described well with a single asymmetry parameter can often be modeled by a weighted sum of phase functions like Henyey&ndash;Greenstein, each with different parameter values: </p>
+
+[phase-u19] <p> where the weights {0} sum to one to maintain normalization. This generalization is not provided in <tt>pbrt</tt> but would be easy to add. </p>
+      {0}: math: w Subscript i
+
+[phase-u20] <p>Figure&nbsp;<a href="#fig:hg-plots">11.14</a> shows plots of the Henyey&ndash;Greenstein phase function with varying asymmetry parameters. The value of {0} for this model must be in the range {1}. Negative values of {2} correspond to <em>back-scattering</em>, where light is mostly scattered back toward the incident direction, and positive values correspond to forward-scattering. The greater the magnitude of {3}, the more scattering occurs close to the {4} or {5} directions (for back-scattering and forward-scattering, respectively). See Figure&nbsp;<a href="#fig:hg-renderings">11.15</a> to compare the visual effect of forward- and back-scattering. </p>
+      {0}: math: g
+      {1}: math: ( negative 1 , 1 )
+      {2}: math: g
+      {3}: math: g
+      {4}: math: omega Subscript
+      {5}: math: minus omega Subscript

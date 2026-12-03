@@ -1,0 +1,95 @@
+== Page: Volume_Scattering/Media.html
+== Chunk v04-05: 20 units, ~819 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[media-u81] <p>Two steps give the {0} and {1} values for the medium at a point: first, baseline spectral values of these coefficients, <tt>sigma_a_spec</tt> and <tt>sigma_s_spec</tt>, are sampled at the specified wavelengths to give <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> values for them. These are then scaled by the interpolated density from <tt>densityGrid</tt>. The phase function in this medium is uniform and parameterized only by the Henyey&ndash;Greenstein {2} parameter. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+      {2}: math: g
+
+[media-u82] <figcaption class="caption">Figure 11.21: Volumetric Emission Specified with a Spectrum. <span class="legend"> The emission inside the globe is specified using a fixed spectrum that represents a purple color that is then scaled by a spatially varying factor. <em>(Scene courtesy of Jim Price.)</em></span> </figcaption>
+
+[media-u83] <p>The <tt>GridMedium</tt> allows volumetric emission to be specified in one of two ways. First, a grid of temperature values may be provided; these are interpreted as blackbody emission temperatures specified in degrees Kelvin (Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:blackbody-emitters">4.4.1</a>). Alternatively, a single general spectral distribution may be provided. Both are then scaled by values from the <tt>LeScale</tt> grid. Even though spatially varying general spectral distributions are not supported, these representations make it possible to specify a variety of emissive effects; Figure&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#fig:explosion-emission">11.5</a> uses blackbody emission and Figure&nbsp;<a href="#fig:globe-emission">11.21</a> uses a scaled spectrum. An exercise at the end of the chapter outlines how this representation might be generalized. </p>
+
+[media-u84] <p>A Boolean, <tt>isEmissive</tt>, indicates whether any emission has been specified. It is initialized in the <tt>GridMedium</tt> constructor, which makes the implementation of the <tt>IsEmissive()</tt> interface method easy. </p>
+
+[media-u85] <p>The medium&rsquo;s properties at a given point are found by interpolating values from the appropriate grids. </p>
+
+[media-u86] <p>Initial values of {0} and {1} are found by sampling the baseline values. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+
+[media-u87] <p>Next, {0} and {1} are scaled by the interpolated density at <tt>p</tt>. The provided point must be transformed from rendering space to the medium&rsquo;s space and then remapped to {2} before the grid&rsquo;s <tt>Lookup()</tt> method is called to interpolate the density. </p>
+      {0}: math: sigma Subscript a
+      {1}: math: sigma Subscript s
+      {2}: math: [ 0 , 1 ] cubed
+
+[media-u88] <p>If emission is present, the emitted radiance at the point is computed using whichever of the methods was used to specify it. The implementation here goes through some care to avoid calls to <tt>Lookup()</tt> when they are unnecessary, in order to improve performance. </p>
+
+[media-u89] <p>Given a nonzero <tt>scale</tt>, whichever method is being used to specify emission is queried to get the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>. </p>
+
+[media-u90] <p>As mentioned earlier, <a href="#GridMedium"><tt>GridMedium</tt></a> uses <a href="#DDAMajorantIterator"><tt>DDAMajorantIterator</tt></a> to provide its majorants rather than using a single grid-wide majorant. </p>
+
+[media-u91] <p>The <a href="#GridMedium"><tt>GridMedium</tt></a> constructor concludes with the following fragment, which initializes a <a href="#MajorantGrid"><tt>MajorantGrid</tt></a> with its majorants. Doing so is just a matter of iterating over all the majorant cells, computing their bounds, and finding the maximum density over them. The maximum density is easily found with a convenient <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid"><tt>SampledGrid</tt></a> method. </p>
+
+[media-u92] <p>The implementation of the <tt>SampleRay()</tt> <tt>Medium</tt> interface method is now easy. We can find the overlap of the ray with the medium using a straightforward fragment, not included here, and compute the baseline {0} value. With that, we have enough information to initialize the <tt>DDAMajorantIterator</tt>. </p>
+      {0}: math: sigma Subscript t
+
+[media-u93] <h3>11.4.5 RGB Grid Medium</h3>
+
+[media-u94] <figcaption class="caption">Figure 11.22: Volumetric Scattering Properties Specified Using RGB Coefficients. <span class="legend"> The <a href="#RGBGridMedium"><tt>RGBGridMedium</tt></a> class makes it possible to specify colorful participating media like the example shown here. <em>(Scene courtesy of Jim Price.)</em></span> </figcaption>
+
+[media-u95] <p>The last <tt>Medium</tt> implementation that we will describe is the <a href="#RGBGridMedium"><tt>RGBGridMedium</tt></a>. It is a variant of <a href="#GridMedium"><tt>GridMedium</tt></a> that allows specifying the absorption and scattering coefficients as well as volumetric emission via RGB colors. This makes it possible to render a variety of colorful volumetric effects; an example is shown in Figure&nbsp;<a href="#fig:rgb-medium-plumes">11.22</a>. </p>
+
+[media-u96] <p>Its constructor, not included here, is similar to that of <a href="#GridMedium"><tt>GridMedium</tt></a> in that most of what it does is to directly initialize member variables with values passed to it. As with <a href="#GridMedium"><tt>GridMedium</tt></a>, the medium&rsquo;s extent is jointly specified by a medium space bounding box and a transformation from medium space to rendering space. </p>
+
+[media-u97] <p>Emission is specified by the combination of an optional <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid"><tt>SampledGrid</tt></a> of <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum"><tt>RGBIlluminantSpectrum</tt></a> values and a scale factor. The <a href="#RGBGridMedium"><tt>RGBGridMedium</tt></a> reports itself as emissive if the grid is present and the scale is nonzero. This misses the case of a fully zero <tt>LeGrid</tt>, though we assume that case to be unusual. </p>
+
+[media-u98] <p>Sampling the medium at a point is mostly a matter of converting the various RGB values to <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> values and trilinearly interpolating them to find their values at the lookup point <tt>p</tt>. </p>
+
+[media-u99] <p>As with earlier <tt>Medium</tt> implementations, the phase function is uniform throughout this medium. </p>
+
+[media-u100] <p>The absorption and scattering coefficients are stored using the <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> class. However, this class does not support the arithmetic operations that are necessary to perform trilinear interpolation in the <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid::Lookup"><tt>SampledGrid::Lookup()</tt></a> method. For such cases, <a href="../Utilities/Containers_and_Memory_Management.html#SampledGrid"><tt>SampledGrid</tt></a> allows passing a callback function that converts the in-memory values to another type that does support them. Here, the implementation provides one that converts to <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>, which does allow arithmetic and matches the type to be returned in <a href="#MediumProperties"><tt>MediumProperties</tt></a> as well. </p>

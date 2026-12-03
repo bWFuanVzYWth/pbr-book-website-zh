@@ -1,0 +1,22 @@
+{
+  "media-u81": "<p>通过两个步骤可以得到介质在某点处的{0}和{1}值：首先，在指定波长处对这些系数的基准光谱值<tt>sigma_a_spec</tt>和<tt>sigma_s_spec</tt>进行采样，得到对应的<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>值；然后，再将它们乘以从<tt>densityGrid</tt>插值得到的密度。此介质中的相函数是均匀的，仅由 Henyey–Greenstein {2}参数控制。 </p>",
+  "media-u82": "<figcaption class=\"caption\">图 11.21：用光谱指定的体积发射。<span class=\"legend\">球体内部的发射由一个固定光谱指定，该光谱表示紫色，之后再乘以一个随空间变化的因子。<em>（场景由 Jim Price 提供。）</em></span> </figcaption>",
+  "media-u83": "<p><tt>GridMedium</tt>支持以两种方式指定体积发射。第一种方式是提供温度值网格，并将其解释为以开尔文为单位的黑体发射温度（第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:blackbody-emitters\">4.4.1</a>节）。另一种方式是提供单个通用光谱分布。两种方式指定的值都会再乘以<tt>LeScale</tt>网格中的值。虽然不支持随空间变化的通用光谱分布，但这些表示方式仍可指定多种发射效果；图&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#fig:explosion-emission\">11.5</a>使用黑体发射，图&nbsp;<a href=\"#fig:globe-emission\">11.21</a>使用缩放后的光谱。章末习题将说明如何推广这种表示方式。 </p>",
+  "media-u84": "<p>布尔变量<tt>isEmissive</tt>表示是否指定了发射。它在<tt>GridMedium</tt>构造函数中初始化，因此<tt>IsEmissive()</tt>接口方法很容易实现。 </p>",
+  "media-u85": "<p>介质在给定点处的属性通过对相应网格中的值进行插值来求得。 </p>",
+  "media-u86": "<p>通过对基准值进行采样，可以得到{0}和{1}的初始值。 </p>",
+  "media-u87": "<p>接下来，将{0}和{1}乘以在<tt>p</tt>处插值得到的密度。传入的点必须先从渲染空间变换到介质空间，再重新映射到{2}，之后才能调用网格的<tt>Lookup()</tt>方法对密度进行插值。 </p>",
+  "media-u88": "<p>若存在发射，就使用指定发射的相应方法计算该点发出的辐射亮度。此处的实现会仔细避免不必要的<tt>Lookup()</tt>调用，以提升性能。 </p>",
+  "media-u89": "<p>若<tt>scale</tt>非零，就会查询用于指定发射的方法，以取得<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>。 </p>",
+  "media-u90": "<p>如前所述，<a href=\"#GridMedium\"><tt>GridMedium</tt></a>使用<a href=\"#DDAMajorantIterator\"><tt>DDAMajorantIterator</tt></a>提供各处上界，而不是使用覆盖整个网格的单一上界。 </p>",
+  "media-u91": "<p><a href=\"#GridMedium\"><tt>GridMedium</tt></a>构造函数最后包含以下代码片段，用其中的上界初始化<a href=\"#MajorantGrid\"><tt>MajorantGrid</tt></a>。这只需遍历所有上界单元、计算各自的范围，并求出其中的最大密度即可。利用<a href=\"../Utilities/Containers_and_Memory_Management.html#SampledGrid\"><tt>SampledGrid</tt></a>提供的一个便捷方法，就能轻松求出最大密度。 </p>",
+  "media-u92": "<p>现在很容易实现<tt>Medium</tt>接口的<tt>SampleRay()</tt>方法。使用一个简单的代码片段（此处未列出）即可求出光线与介质的重叠区间，并计算基准{0}值。有了这些信息，就足以初始化<tt>DDAMajorantIterator</tt>。 </p>",
+  "media-u93": "<h3>11.4.5 RGB 网格介质</h3>",
+  "media-u94": "<figcaption class=\"caption\">图 11.22：用 RGB 系数指定的体积散射属性。<span class=\"legend\"><a href=\"#RGBGridMedium\"><tt>RGBGridMedium</tt></a>类能够指定如图所示的彩色参与介质。<em>（场景由 Jim Price 提供。）</em></span> </figcaption>",
+  "media-u95": "<p>本文将介绍的最后一种<tt>Medium</tt>实现是<a href=\"#RGBGridMedium\"><tt>RGBGridMedium</tt></a>。它是<a href=\"#GridMedium\"><tt>GridMedium</tt></a>的变体，允许通过 RGB 颜色指定吸收系数、散射系数和体积发射。因此，它能够渲染多种彩色体积效果，图&nbsp;<a href=\"#fig:rgb-medium-plumes\">11.22</a>展示了一例。 </p>",
+  "media-u96": "<p>它的构造函数（此处未列出）与<a href=\"#GridMedium\"><tt>GridMedium</tt></a>的构造函数类似，主要是直接用传入的值初始化成员变量。与<a href=\"#GridMedium\"><tt>GridMedium</tt></a>一样，介质的范围由介质空间中的包围盒以及从介质空间到渲染空间的变换共同指定。 </p>",
+  "media-u97": "<p>发射由一个可选的<a href=\"../Utilities/Containers_and_Memory_Management.html#SampledGrid\"><tt>SampledGrid</tt></a>（其中存储<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum\"><tt>RGBIlluminantSpectrum</tt></a>值）与一个缩放因子共同指定。如果网格存在且缩放因子非零，<a href=\"#RGBGridMedium\"><tt>RGBGridMedium</tt></a>就会报告自身具有发射。这样会漏掉<tt>LeGrid</tt>全为零的情况，不过我们认为这种情况并不常见。 </p>",
+  "media-u98": "<p>在某点处对介质采样，主要是将各种 RGB 值转换为<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>值，再进行三线性插值，求出查询点<tt>p</tt>处的值。 </p>",
+  "media-u99": "<p>与前面介绍的<tt>Medium</tt>实现一样，此介质中的相函数处处均匀。 </p>",
+  "media-u100": "<p>吸收系数和散射系数使用<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum\"><tt>RGBUnboundedSpectrum</tt></a>类存储。然而，该类不支持<a href=\"../Utilities/Containers_and_Memory_Management.html#SampledGrid::Lookup\"><tt>SampledGrid::Lookup()</tt></a>方法进行三线性插值所需的算术运算。对此，<a href=\"../Utilities/Containers_and_Memory_Management.html#SampledGrid\"><tt>SampledGrid</tt></a>允许传入一个回调函数，将内存中的值转换为支持这些运算的其他类型。此处的实现提供了一个转换为<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>的回调；该类型支持算术运算，也与<a href=\"#MediumProperties\"><tt>MediumProperties</tt></a>中要返回的类型一致。 </p>"
+}

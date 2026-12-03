@@ -1,0 +1,123 @@
+== Page: Volume_Scattering/Transmittance.html
+== Chunk v02-02: 20 units, ~873 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Volume Scattering terminology:
+  participating medium 参与介质             volume scattering 体积散射
+  absorption coefficient 吸收系数           scattering coefficient 散射系数
+  extinction coefficient 消光系数           transmittance 透射率
+  in-scattering 内散射                       out-scattering 外散射
+  phase function 相函数                      single-scattering albedo 单次散射反照率
+  null scattering 零散射                    majorant 上界
+  delta tracking delta 追踪                 ratio tracking 比率追踪
+  homogeneous medium 均匀介质                heterogeneous medium 非均匀介质
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[transmit-u21] <p> where, as before, {0} is the distance between {1} and {2} and {3} is the normalized vector from {4} to&nbsp;{5}. </p>
+      {0}: math: d
+      {1}: math:  p Subscript
+      {2}: math:  p prime
+      {3}: math: omega Subscript
+      {4}: math:  p Subscript
+      {5}: math:  p prime
+
+[transmit-u22] <p>The transmittance is the fraction of the original radiance, and so {0}. Thus, if we divide Equation&nbsp;(<a href="#eq:volterra-transmittance-radiance">11.9</a>) by {1} and rearrange terms, we can find that </p>
+      {0}: math: upper T Subscript r Baseline ( p Subscript Baseline right-arrow p prime ) equals upper L (
+      {1}: math: upper L ( p Subscript Baseline )
+
+[transmit-u23] <p> We have found ourselves with transmittance defined recursively in terms of an integral that includes transmittance in the integrand; although this may seem to be making the problem more complex than it was before, this definition makes it possible to apply Monte Carlo to the integral and to compute unbiased estimates of transmittance. However, it is difficult to sample this integrand well; in practice, estimates of it will have high variance. Therefore, the following section will introduce an alternative formulation of it that is amenable to sampling and makes a number of efficient solution techniques possible. </p>
+
+[transmit-u24] <h3>11.2.1 Null Scattering</h3>
+
+[transmit-u25] <p>The key idea that makes it possible to derive a more easily sampled transmittance integral is an approach known as <em>null scattering</em>. Null scattering is a mathematical formalism that can be interpreted as introducing an additional type of scattering that does not correspond to any type of physical scattering process but is specified so that it has no effect on the distribution of light. In doing so, null scattering makes it possible to treat inhomogeneous media as if they were homogeneous, which makes it easier to apply sampling algorithms to inhomogeneous media. (In Chapter&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>, we will see that it is a key foundation for volumetric light transport algorithms beyond transmittance estimation.) </p>
+
+[transmit-u26] <figcaption class="caption">Figure 11.12: <span class="legend"> If the null-scattering coefficient is defined using a majorant {0} as in Equation&nbsp;(<a href="#eq:sigman-from-sigmamaj">11.11</a>), then it can be interpreted as taking (a)&nbsp;an inhomogeneous medium (dark circles) and (b)&nbsp;filling it with fictitious particles (light circles) until it reaches a uniform density.</span> </figcaption>
+      {0}: math: sigma Subscript m a j
+
+[transmit-u27] <p>We will start by defining the <em>null-scattering coefficient</em> {0}. Similar to the other scattering coefficients, it gives the probability of a null-scattering event per unit distance traveled in the medium. Here, we will define {1} via a constant <em>majorant</em> {2} that is greater than or equal to {3} at all points in the medium:{4} </p>
+      {0}: math: sigma Subscript n
+      {1}: math: sigma Subscript n Baseline ( p Subscript Baseline )
+      {2}: math: sigma Subscript m a j
+      {3}: math: sigma Subscript a Baseline plus sigma Subscript s
+      {4}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[transmit-u28] <p> Thus, the total scattering coefficient {0} is uniform throughout the medium. (This idea is illustrated in Figure&nbsp;<a href="#fig:null-scattering-make-uniform">11.12</a>.) </p>
+      {0}: math: sigma Subscript a Baseline plus sigma Subscript s Baseline plus sigma Subscript n Baseline
+
+[transmit-u29] <p>With this definition of {0}, we can rewrite Equation&nbsp;(<a href="#eq:volume-attenuation-differential">11.4</a>) in terms of the majorant and the null-scattering coefficient: </p>
+      {0}: math: sigma Subscript n
+
+[transmit-u30] <p>We will not include the full derivation here, but just as with Equation&nbsp;(<a href="#eq:volterra-transmittance">11.10</a>), this equation can be integrated over the segment of a ray and divided by the initial radiance {0} to find an equation for the transmittance. The result is: </p>
+      {0}: math: upper L ( p Subscript Baseline )
+
+[transmit-u31] <p> Note that with this expression of transmittance and a homogeneous medium, {0} and the integral disappears. The first term then corresponds to Beer&rsquo;s law. For inhomogeneous media, the first term can be seen as computing an underestimate of the true transmittance, where the integral then accounts for the rest of it. </p>
+      {0}: math: sigma Subscript n Baseline equals 0
+
+[transmit-u32] <p>To compute Monte Carlo estimates of Equation&nbsp;(<a href="#eq:volterra-null-transmittance">11.13</a>), we would like to sample a distance {0} from some distribution that is proportional to the integrand and then apply the regular Monte Carlo estimator. A convenient sampling distribution is the probability density function (PDF) of the exponential distribution that is derived in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:exponential-sampling">A.4.2</a>. In this case, the PDF associated with {1} is </p>
+      {0}: math: t prime
+      {1}: math:  e Superscript minus sigma Super Subscript m a j Superscript t
+
+[transmit-u33] <p> and a corresponding sampling recipe is available via the <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential"><tt>SampleExponential()</tt></a> function. </p>
+
+[transmit-u34] <p>Because {0} is nonzero over the range {1}, the sampling algorithm will sometimes generate samples {2}, which may seem to be undesirable. However, although we could define a PDF for the exponential function limited to {3}, sampling from {4} leads to a simple way to terminate the recursive evaluation of transmittance. To see why, consider rewriting the second term of Equation&nbsp;(<a href="#eq:volterra-null-transmittance">11.13</a>) as the sum of two integrals that cover the range {5}: </p>
+      {0}: math: p Subscript m a j
+      {1}: math: [ 0 , infinity )
+      {2}: math: t prime greater-than d
+      {3}: math: [ 0 , d ]
+      {4}: math: p Subscript m a j
+      {5}: math: [ 0 , infinity )
+
+[transmit-u35] <p> If the Monte Carlo estimator is applied to this sum, we can see that the value of {0} with respect to {1} determines which integrand is evaluated and thus that sampling {2} can be conveniently interpreted as a condition for ending the recursive estimation of Equation&nbsp;(<a href="#eq:volterra-null-transmittance">11.13</a>). </p>
+      {0}: math: t prime
+      {1}: math: d
+      {2}: math: t prime greater-than d
+
+[transmit-u36] <p>Given the decision to sample from {0}, perhaps the most obvious approach for estimating the value of Equation&nbsp;(<a href="#eq:volterra-null-transmittance">11.13</a>) is to sample {1} in this way and to directly apply the Monte Carlo estimator, which gives </p>
+      {0}: math: p Subscript m a j
+      {1}: math: t prime
+
+[transmit-u37] <p> This estimator is known as the <em>next-flight estimator</em>. It has the advantage that it has zero variance for homogeneous media, although interestingly it is often not as efficient as other estimators for inhomogeneous media. </p>
+
+[transmit-u38] <p>Other estimators randomly choose between the two terms of Equation&nbsp;(<a href="#eq:volterra-null-transmittance">11.13</a>) and only evaluate one of them. If we define {0} as the discrete probability of evaluating the first term, transmittance can be estimated by </p>
+      {0}: math: p Subscript e
+
+[transmit-u39] <p>The <em>ratio tracking</em> estimator is the result from setting {0}. Then, the first case of Equation&nbsp;(<a href="#eq:transmittance-choose-one">11.16</a>) yields a value of&nbsp;1. We can further combine the choice between the two cases with sampling {1} using the fact that the probability that {2} is equal to {3}. (This can be seen using {4}&rsquo;s cumulative distribution function (CDF), Equation&nbsp;(<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#eq:exponential-cdf">A.17</a>).) After simplifying, the resulting estimator works out to be: </p>
+      {0}: math: p Subscript e Baseline equals e Superscript minus sigma Super Subscript m a j Superscript
+      {1}: math: t prime
+      {2}: math: t prime greater-than d
+      {3}: math:  e Superscript minus sigma Super Subscript m a j Superscript d
+      {4}: math: p Subscript m a j
+
+[transmit-u40] <p> If the recursive evaluations are expanded out, ratio tracking leads to an estimator of the form </p>
