@@ -1,0 +1,22 @@
+{
+ "hair-u1": "<h2>9.9 毛发散射{0} </h2>",
+ "hair-u2": "<p>人发和动物毛皮可以建模为粗糙的介电界面包围着带色素的半透明核心。界面处的反射率通常与波长无关，因此决定毛发颜色的是光在毛发内部吸收量随波长的变化。虽然可以组合使用 <a href=\"../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 和第&nbsp;<a href=\"../Volume_Scattering.html#chap:volume-scattering\">11</a> 章及第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering.html#chap:volume-integration\">14</a> 章的体散射模型来模拟这些散射效应，但这样不仅计算开销很大，还需要在毛发几何体内部追踪光线，而且对最终模型进行重要性采样也很困难。因此，本节介绍一种专用于毛发和毛皮的 BSDF，将这些底层散射过程封装为一个可以高效评估和采样的模型。 </p>",
+ "hair-u3": "<p>图&nbsp;<a href=\"#fig:hair-vs-coated-diffuse\">9.39</a> 展示了毛发散射的视觉复杂性，并将其与使用常规 BRDF 模型和毛发几何体进行渲染的结果作比较。 </p>",
+ "hair-u4": "<figcaption class=\"caption\">图 9.39：毛发 BSDF 与涂层漫反射 BSDF 的比较。<span class=\"legend\">(a)&nbsp;毛发几何模型，使用基于漫反射底层及其上方粗糙介电界面的 BSDF 渲染（第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:coated-bxdf-specializations\">14.3.3</a> 节）。(b)&nbsp;使用本节的 <a href=\"#HairBxDF\"><tt>HairBxDF</tt></a> 渲染的模型。由于 <a href=\"#HairBxDF\"><tt>HairBxDF</tt></a> 基于准确的毛发微观几何模型，还模拟了光在毛发中的传输，因此呈现出更真实的外观。<em>（毛发几何由 Cem Yuksel 提供。）</em></span> </figcaption>",
+ "hair-u5": "<h3>9.9.1 几何</h3>",
+ "hair-u6": "<p>在讨论毛发中的光散射机制之前，我们先定义几种测量光线与毛发相交处入射方向和出射方向的方法。为此，我们假设毛发 BSDF 与第&nbsp;<a href=\"../Shapes/Curves.html#sec:curves\">6.7</a> 节的 <a href=\"../Shapes/Curves.html#Curve\"><tt>Curve</tt></a> 形状一起使用，这使我们能够对毛发几何体的参数化作出假设。本节讨论几何时，假设使用 <tt>Curve</tt> 对应于平面带状曲线的变体，它始终面向入射光线。不过，在 BSDF 模型中，我们将把交点视为位于对应扫掠圆柱的表面上。只要毛发之间没有相互穿透，且毛发宽度并未远大于像素宽度，在这两种解释之间切换就不会产生问题。 </p>",
+ "hair-u7": "<p>在这一散射模型的实现中，我们发现分别考虑纵向平面内的散射（相当于从侧面观察曲线）和方位角平面内的散射（从正面观察曲线在某一位置处的截面）会很有用。要理解这些参数化，先回顾一下：<tt>Curve</tt> 的参数化方式使 {0} 方向沿曲线长度延伸，而 {1} 跨越曲线宽度。在给定的 {2} 位置，曲线所有可能的表面法线都由该位置圆形截面的表面法线给出。这些法线都位于一个称为<em>法平面</em>的平面内（图&nbsp;<a href=\"#fig:normal-plane\">9.40</a>）。 </p>",
+ "hair-u8": "<figcaption class=\"caption\">图 9.40：<span class=\"legend\">在 <tt>Curve</tt> 形状的任意参数位置，曲线截面都是一个圆。圆上所有表面法线（箭头）都位于同一平面（虚线）内，该平面称为“法平面”。</span> </figcaption>",
+ "hair-u9": "<figcaption class=\"caption\">图 9.41：<span class=\"legend\">(a) 给定曲线上某点处的方向 {0}，纵向角 {1} 定义为 {2} 与该点法平面之间的夹角（粗线）。曲线在该点处的切向量与 BSDF 坐标系的 {3} 轴对齐。(b) 对于方向 {4}，将该方向投影到法平面后，求它与 {6} 轴的夹角，即可得到方位角 {5}；在 BSDF 坐标系中，该轴对应于曲线的 {7}。</span> </figcaption>",
+ "hair-u10": "<p>我们需要用相对于坐标 {0} 的表示来描述光线与曲线交点处的方向；该坐标系以光线与曲面相交的 {1} 位置处的法平面为基准。角度 {2} 是<em>纵向角</em>，表示光线相对于法平面的偏移（图&nbsp;<a href=\"#fig:curve-parameterization\">9.41</a>(a)）；{3} 的范围为 {4} 到 {5}，其中 {6} 对应于与 {7} 对齐的方向，{8} 对应于 {9}。如第&nbsp;<a href=\"../Reflection_Models/BSDF_Representation.html#sec:bsdf-geom-and-conventions\">9.1.1</a> 节所述，在 <tt>pbrt</tt> 的常规 BSDF 坐标系中，{10} 与 {11} 轴对齐。因此，已知 BSDF 坐标系中的方向时，有 {12}，因为法平面垂直于 {13}。 </p>",
+ "hair-u11": "<p>在 BSDF 坐标系中，法平面由 {0} 和 {1} 坐标轴张成。（曲线的 {2} 对应于 {3}，它总是垂直于曲线的 {4}；{5} 则与带状曲面的法线对齐。）<em>方位角</em> {6} 通过将方向 {7} 投影到法平面，再求其与 {8} 轴的夹角得到。因此，它的范围为 {9} 到 {10}（图&nbsp;<a href=\"#fig:curve-parameterization\">9.41</a>(b)）。 </p>",
+ "hair-u12": "<p>下面还会用到另一个相对于曲线定义的量。考虑方向为 {0} 的入射光线：对于任意给定的参数 {1} 值，所有与曲线相交的此类光线都只能与沿曲线扫掠出的圆的一侧相交（图&nbsp;<a href=\"#fig:curve-h-gamma\">9.42</a>）。我们用变量 {2} 参数化圆的直径，其中 {3} 对应于与圆边缘相切的光线，{4} 对应于正对圆边缘入射的光线。由于 <tt>pbrt</tt> 用 {5} 跨越曲线宽度进行参数化，因此可以计算 {6}。 </p>",
+ "hair-u13": "<p>给定光线交点的 {0} 后，可以计算推断出的扫掠圆柱的表面法线（按定义位于法平面内）与方向 {1} 之间的夹角，记作 {2}。（注意，这与第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:fp-error\">6.8</a> 节中表示浮点误差界的 {3} 无关。）见图&nbsp;<a href=\"#fig:curve-h-gamma\">9.42</a>，其中展示了 {4}。 </p>",
+ "hair-u14": "<figcaption class=\"caption\">图 9.42：<span class=\"legend\">给定与 <a href=\"../Shapes/Curves.html#Curve\"><tt>Curve</tt></a> 相交的光线入射方向 {0}，并将曲线投影到法平面上，可用 {1} 参数化曲线宽度。给定相交光线的 {2} 后，可通过三角关系计算角度 {3}，即方向 {4} 与交点处曲线表面法线之间的夹角。两个角 {5} 相等；由于圆的半径为 1，{6}。</span> </figcaption>",
+ "hair-u15": "<h3>9.9.2 毛发散射</h3>",
+ "hair-u16": "<p>有了几何设定后，我们现在讨论使毛发呈现独特外观的一般散射行为，以及接下来将采用的一些假设。 </p>",
+ "hair-u17": "<p>毛发和毛皮主要由三个部分组成： </p>",
+ "hair-u18": "<li> <em>毛小皮：</em>外层，与空气接触。毛小皮表面由一系列层叠的鳞片构成，这些鳞片相对于毛发表面略微倾斜。",
+ "hair-u19": "<li> <em>皮质层：</em>位于毛小皮内侧的下一层。皮质层通常约占头发体积的 90%，但在毛皮中的比例较低。它通常含有色素，且色素大多会吸收光。",
+ "hair-u20": "<li> <em>髓质层：</em>位于皮质层中央的核心。在较粗的头发和毛皮中，髓质层更大、更重要。髓质层也含有色素。髓质层中的散射比皮质层介质中的散射显著得多。 </ul>"
+}

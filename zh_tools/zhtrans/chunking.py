@@ -157,6 +157,21 @@ SPLITS = {
         ("m09-bib", (45, None)),
     ],
     "Sampling_and_Reconstruction/Exercises.html": [("m10", None)],
+    "Reflection_Models.html": [("n00", None)],
+    "Reflection_Models/BSDF_Representation.html": _fixed_spans("n01", 61),
+    "Reflection_Models/Diffuse_Reflection.html": [("n02", None)],
+    "Reflection_Models/Specular_Reflection_and_Transmission.html": _fixed_spans("n03", 90),
+    "Reflection_Models/Conductor_BRDF.html": [("n04", None)],
+    "Reflection_Models/Dielectric_BSDF.html": _fixed_spans("n05", 52),
+    "Reflection_Models/Roughness_Using_Microfacet_Theory.html": _fixed_spans("n06", 107),
+    "Reflection_Models/Rough_Dielectric_BSDF.html": _fixed_spans("n07", 31),
+    "Reflection_Models/Measured_BSDFs.html": _fixed_spans("n08", 71),
+    "Reflection_Models/Scattering_from_Hair.html": _fixed_spans("n09", 115),
+    "Reflection_Models/Further_Reading.html": [
+        ("n10-01", (0, 16)), ("n10-02", (16, 32)), ("n10-03", (32, 48)),
+        ("n10-04", (48, 62)), ("n10-bib", (62, None)),
+    ],
+    "Reflection_Models/Exercises.html": [("n11", None)],
 }
 
 GLOSSARY = """\
@@ -308,6 +323,20 @@ _SVG_SUBSTITUTIONS = (
 )
 
 
+REFLECTION_GLOSSARY = """\
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -363,6 +392,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + ACCELERATION_GLOSSARY
     elif page.startswith("Sampling_and_Reconstruction"):
         glossary += "\n" + SAMPLING_GLOSSARY
+    elif page.startswith("Reflection_Models"):
+        glossary += "\n" + REFLECTION_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

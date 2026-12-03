@@ -1,0 +1,91 @@
+== Page: Reflection_Models/Measured_BSDFs.html
+== Chunk n08-04: 11 units, ~486 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[measuredbsdf-u61] <p>BRDF evaluation then follows the approach described in Equation&nbsp;(<a href="#eq:measbrdf-brdf-final">9.45</a>). </p>
+
+[measuredbsdf-u62] <p>Zero reflection is returned if the specified directions correspond to transmission through the surface. Otherwise, the directions {0} and {1} are mirrored onto the positive hemisphere if necessary. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+
+[measuredbsdf-u63] <p>The next code fragment determines the associated microfacet normal and handles an edge case that occurs in near-grazing configurations. </p>
+
+[measuredbsdf-u64] <p>A later step requires that {0} and {1} are mapped onto the unit square {2}, which we do in two steps: first, by converting the directions to spherical coordinates, which are then further transformed by helper methods <tt>theta2u()</tt> and <tt>phi2u()</tt>. </p>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript m
+      {2}: math: [ 0 , 1 ] squared
+
+[measuredbsdf-u65] <p>In the isotropic case, the mapping used for {0} subtracts {1} from {2}, which allows the stored tables to be invariant to rotation about the surface normal. This may cause the second dimension of <tt>u_wm</tt> to fall out of the {3} interval; a subsequent correction fixes this using the periodicity of the azimuth parameter. </p>
+      {0}: math: omega Subscript m
+      {1}: math: phi Subscript o
+      {2}: math: phi Subscript m
+      {3}: math: [ 0 , 1 ]
+
+[measuredbsdf-u66] <p>The two helper functions encapsulate an implementation detail of the storage representation. The function <tt>phi2u()</tt> uniformly maps {0} onto {1}, while <tt>theta2u()</tt> uses a nonlinear transformation that places more resolution near {2} to facilitate storing the microfacet distribution of highly specular materials. </p>
+      {0}: math: [ negative pi , pi ]
+      {1}: math: [ 0 , 1 ]
+      {2}: math: theta ~= 0
+
+[measuredbsdf-u67] <p>With this information at hand, we can now evaluate the inverse parameterization to determine the sample values <tt>ui.p</tt> that would cause visible normal sampling to generate the current incident direction (i.e., {0}). </p>
+      {0}: math: upper R ( omega Subscript o Baseline , u ) equals omega Subscript i
+
+[measuredbsdf-u68] <p>This position is then used to evaluate a 5D linear interpolant parameterized by the fractional 2D position {0} on the reparameterized incident hemisphere, {1}, {2}, and the wavelength in nanometers. The interpolant must be evaluated once per sample of <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>. </p>
+      {0}: math: monospace u monospace i monospace . monospace p in [ 0 , 1 ] squared
+      {1}: math: phi Subscript o
+      {2}: math: theta Subscript o
+
+[measuredbsdf-u69] <p>Finally, <tt>fr</tt> must be scaled to undo the transformations that were applied to the data to improve the quality of the interpolation and to reduce the required measurement density, giving the computation that corresponds to Equation&nbsp;(<a href="#eq:measbrdf-brdf-final">9.45</a>). </p>
+
+[measuredbsdf-u70] <p>In principle, implementing the <tt>Sample_f()</tt> and <tt>PDF()</tt> methods required by the <tt>BxDF</tt> interface is straightforward: the <tt>Sample_f()</tt> method could evaluate the forward mapping {0} to perform visible normal sampling based on the measured microfacet distribution using <tt>PiecewiseLinear2D::Sample()</tt>, and <tt>PDF()</tt> could evaluate the associated sampling density from Equation&nbsp;(<a href="#eq:measbrdf-density-simplified">9.44</a>). However, a flaw of such a basic sampling scheme is that the transformed BRDF measurements from Equation&nbsp;(<a href="#eq:measbrdf-weighted">9.42</a>) are generally nonuniform on {1}, which can inject unwanted variance into the rendering process. The implementation therefore uses yet another reparameterization based on a luminance tensor that stores the product integral of the spectral dimension of <a href="#MeasuredBxDFData::spectra"><tt>MeasuredBxDFData::spectra</tt></a> and the CIE Y color matching curve. </p>
+      {0}: math: upper R
+      {1}: math: [ 0 , 1 ] squared
+
+[measuredbsdf-u71] <p>The actual BRDF sampling routine then consists of two steps. First it converts a uniformly distributed sample on {0} into another sample {1} that is distributed according to the luminance of the reparameterized BRDF. Following this, visible normal sampling transforms {2} into a sampled direction {3} and a sampling weight that will have near-constant luminance. Apart from this step, the implementations of <tt>Sample_f()</tt> and <tt>PDF()</tt> are similar to the evaluation method and therefore not included here. </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: u in [ 0 , 1 ] squared
+      {2}: math: u
+      {3}: math: omega Subscript i

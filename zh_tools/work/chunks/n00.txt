@@ -1,0 +1,77 @@
+== Page: Reflection_Models.html
+== Chunk n00: 15 units, ~840 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectch-u1] <h1>9 Reflection Models</h1>
+
+[reflectch-u2] <p>This chapter defines a set of classes for describing the way that light scatters at surfaces. Recall that in Section&nbsp;<a href="Radiometry,_Spectra,_and_Color/Surface_Reflection.html#sec:brdf">4.3.1</a> we introduced the bidirectional reflectance distribution function (BRDF) abstraction to describe light reflection at a surface, the bidirectional transmittance distribution function (BTDF) to describe transmission at a surface, and the bidirectional scattering distribution function (BSDF) to encompass both of these effects. In this chapter, we will start by defining a generic interface to these surface reflection and transmission functions. </p>
+
+[reflectch-u3] <p>Surface reflection models come from a number of sources: </p>
+
+[reflectch-u4] <li> <em>Measured data:</em> Reflection distribution properties of many real-world surfaces have been measured in laboratories. Such data may be used directly in tabular form or to compute coefficients for a set of basis functions.
+
+[reflectch-u5] <li> <em>Phenomenological models:</em> Equations that attempt to describe the qualitative properties of real-world surfaces can be remarkably effective at mimicking them. These types of BSDFs can be particularly easy to use, since they tend to have intuitive parameters that modify their behavior (e.g., &ldquo;roughness&rdquo;).
+
+[reflectch-u6] <li> <em>Simulation:</em> Sometimes, low-level information is known about the composition of a surface. For example, we might know that a paint is comprised of colored particles of some average size suspended in a medium or that a particular fabric is comprised of two types of threads with known reflectance properties. In this case, a preprocess could simulate the behavior of light within the microstructure to fit an approximate BSDF. Alternatively, simulation could occur when rendering.
+
+[reflectch-u7] <li> <em>Physical (wave) optics:</em> Some reflection models have been derived using a detailed model of light, treating it as a wave and computing the solution to Maxwell&rsquo;s equations to find how it scatters from a surface with known properties. They are mainly of use when the scene contains geometric detail at the micrometer level that makes wave-optical behavior readily apparent, such as with thin films, coatings, and periodic structures as found on digital optical data storage formats like CDs and DVDs.
+
+[reflectch-u8] <li> <em>Geometric optics:</em> As with simulation approaches, if the surface&rsquo;s low-level scattering and geometric properties are known, then closed-form reflection models can sometimes be derived directly from these descriptions. Geometric optics makes modeling light&rsquo;s interaction with the surface more tractable, since complex wave effects like diffraction can be ignored. </ul>
+
+[reflectch-u9] <p>This chapter discusses the implementation of a number of such models along with the associated theory. See also Section&nbsp;<a href="Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a>, which introduces a reflection model based on the simulation of light scattering in layered materials. The &ldquo;Further Reading&rdquo; section at the end of this chapter gives pointers to a wide variety of additional reflection models. </p>
+
+[reflectch-u10] <p>An important component of surface appearance is the spatial variation of reflection and transmission properties over the surface. The texture and material classes of Chapter&nbsp;<a href="Textures_and_Materials.html#chap:texture">10</a> will address that problem, while the abstractions presented here will only consider scattering at a single point on a surface. Further, BRDFs and BTDFs explicitly only model scattering from light that enters and exits a surface at a single point. For surfaces that exhibit meaningful subsurface light transport, a more complete simulation of light scattering inside the material is necessary&mdash;for example, by applying the volumetric light transport algorithms of Chapter&nbsp;<a href="Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>. </p>
+
+[reflectch-u11] <h4>Basic Terminology</h4>
+
+[reflectch-u12] <p>We now introduce basic terminology for describing reflection from surfaces. To compare the resulting visual appearance, we will classify reflection into the following four broad categories: <em>diffuse</em>, <em>glossy specular</em>, <em>perfect specular</em>, and <em>retroreflective</em> (Figure&nbsp;<a href="#fig:reflection-types">9.1</a>). Most real surfaces exhibit a mixture of these four behaviors. Diffuse surfaces scatter light equally in all directions. Although a perfectly diffuse surface is not physically realizable, examples of near-diffuse surfaces include dull chalkboards and matte paint. Glossy specular surfaces such as plastic or high-gloss paint scatter light preferentially in a set of reflected directions&mdash;they show blurry reflections of other objects. Perfect specular surfaces scatter incident light in a single outgoing direction. Mirrors and glass are examples of perfect specular surfaces. Finally, retroreflective surfaces like velvet or the Earth&rsquo;s moon scatter light primarily back along the incident direction. Images throughout this chapter will show the differences between these various behaviors in rendered scenes. </p>
+
+[reflectch-u13] <figcaption class="caption">Figure 9.1: <span class="legend"> Reflection from a surface can be generally categorized by the distribution of reflected light from an incident direction (heavy lines): (a)&nbsp;diffuse, (b)&nbsp;glossy specular, (c)&nbsp;nearly perfect specular, and (d)&nbsp;retroreflective distributions.</span> </figcaption>
+
+[reflectch-u14] <p>Given a particular category of reflection, the reflectance distribution function may be <em>isotropic</em> or <em>anisotropic</em>. With an isotropic material, if you choose a point on the surface and rotate it around its normal axis at that point, the distribution of light reflected at that point does not change. Diffuse materials like paper or wall paint are usually isotropic due to the directionally random arrangement of wood fibers or paint particles. </p>
+
+[reflectch-u15] <p>In contrast, anisotropic materials reflect different amounts of light as you rotate them in this way. Examples of anisotropic materials include hair and many types of cloth. Industrial processes such as milling, rolling, extrusion, and 3D printing also tend to produce highly anisotropic surfaces, an extreme example being brushed metal. </p>

@@ -1,0 +1,22 @@
+{
+  "measuredbsdf-u21": "<figcaption class=\"caption\">图 9.36：将可见法线采样用作参数化。<span class=\"legend\"><tt>MeasuredBxDF</tt> 将可见法线采样用作单位球面的参数化 {0}。此处以确定性方式使用它，将具有 {2} 的一组网格点 {1} 变换为待测的球面方向。计算所得 BRDF 表示时，需要先应用逆变换 {3}，再在规则测量网格内进行线性插值。</span> </figcaption>",
+  "measuredbsdf-u22": "<p>这一过程引出了几个问题：首先，将一种为蒙特卡洛采样设计的方法以非随机方式使用，可能令人意外。要理解这种做法为何有效，请记住，反演法（第&nbsp;<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method\">2.3</a> 节）计算的是分布累积分布函数（CDF）的逆函数。这个逆 CDF 不仅便于采样，也可以解释为将目标定义域从单位正方形映射过去的一种参数化。该参数化会平滑地扭曲定义域，使贡献较大的区域在单位正方形中占据相应较大的范围。<tt>MeasuredBxDF</tt> 随后只需在这些“改进后”的坐标中测量并存储 BRDF 值。注意，即使材料不符合微表面理论，这种扭曲仍然有效；不过若材料行为与之相差很大，采样模式的效率会低得多，也需要更密集的离散。 </p>",
+  "measuredbsdf-u23": "<p>另一个挑战是，用于引导测量的参数化需要材料的微面元近似，而这种近似通常又要从已有测量结果中推导出来。我们稍后会说明如何解决这一先有鸡还是先有蛋的问题；目前先假设已有合适的模型。 </p>",
+  "measuredbsdf-u24": "<h4>通过参数化进行测量</h4>",
+  "measuredbsdf-u25": "<p>式&nbsp;(<a href=\"#eq:measbrdf-reparam-idea\">9.41</a>) 中重新参数化测量序列有一个缺陷：{0} 的取值可能相差多个数量级，因此在相邻数据点之间进行简单线性插值很可能无法得到令人满意的结果。为减小这种变化，我们改用以下表示方式，在存储前变换测量值： </p>",
+  "measuredbsdf-u26": "<p>其中，{0}，而 {1} 表示根据可见法线采样得到的方向 {2} 的概率密度。 </p>",
+  "measuredbsdf-u27": "<p>如果 {0} 是解析 BRDF（例如微面元模型），而 {1} 是二维均匀随机变量，那么式&nbsp;(<a href=\"#eq:measbrdf-weighted\">9.42</a>) 就是蒙特卡洛重要性采样策略的权重。通常会精心设计映射 {2} 和概率密度 {3}，使该权重接近常数，以降低方差。 </p>",
+  "measuredbsdf-u28": "<p>在当前语境中，{0} 表示真实世界的测量数据，而 {1} 和 {2} 则表示对所研究材料的微面元近似。因此，若材料能由微面元模型良好描述，我们期望 {3} 的取值接近常数；否则则会出现更明显的偏差。粗略来说，这可以解释为以乘法意义衡量真实材料与微面元简化模型之间的差异。图&nbsp;<a href=\"#fig:measbrdf-slices\">9.37</a> 展示了式&nbsp;(<a href=\"#eq:measbrdf-weighted\">9.42</a>) 中变换的效果。 </p>",
+  "measuredbsdf-u29": "<figcaption class=\"caption\">图 9.37：重新参数化 BRDF 的可视化。<span class=\"legend\">图中展示了两种材料样品的表示：电影 <em>Solo: A Star Wars Story</em>（华特迪士尼影业）中 L3-37 机器人的金属样片，以及珠光汽车贴膜（TeckWrap International Inc.）。每列对应一个出射方向 {0} 的测量。对于两种材料，第一行都显示测量方向 {1}。下一行绘制式&nbsp;(<a href=\"#eq:measbrdf-reparam-idea\">9.41</a>) 中“原始”的重新参数化 BRDF，每个像素表示网格点 {2}，并与 {3} 关联。最后一行显示与式&nbsp;(<a href=\"#eq:measbrdf-weighted\">9.42</a>) 对应的变换后测量值，它们分布更均匀，更易插值。注意，这两种样品都是各向同性的，因此只需测量若干不同仰角即可。对于各向异性情形，则必须更密集地覆盖 {4} 定义域。</span> </figcaption>",
+  "measuredbsdf-u30": "<h4>BRDF 计算</h4>",
+  "measuredbsdf-u31": "<p>计算数据驱动 BRDF 时，需要逆向执行上述步骤。假设 {0} 实现了基于测量点网格 {1} 的插值。此外，假设我们可以访问逆变换 {2}，它会返回使可见法线采样生成特定入射方向（即 {4}）的“随机数” {3}。通过 {6} 访问 {5}，即可对测量数据进行球面插值。 </p>",
+  "measuredbsdf-u32": "<p>还必须乘以概率密度 {0}，并除以余弦因子{1}，以撤销式&nbsp;(<a href=\"#eq:measbrdf-weighted\">9.42</a>) 引入的相应变换，最终得到数据驱动 BRDF 的形式： </p>",
+  "measuredbsdf-u33": "<h4>广义微面元模型</h4>",
+  "measuredbsdf-u34": "<p><a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 所依据的微面元模型与此处使用的近似之间有一个主要区别：我们用任意的数据驱动微面元分布取代 Trowbridge&ndash;Reitz 模型。这提高了模型近似待测材料的能力。与此同时，以前采用的简化和解析解不再适用，需要重新审视。 </p>",
+  "measuredbsdf-u35": "<p>我们从式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:torrance-sparrow-pdf\">9.28</a>) 中的 Torrance&ndash;Sparrow 采样密度开始， </p>",
+  "measuredbsdf-u36": "<p>其中引用了式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-visible-normal-distrib\">9.23</a>) 中的可见法线采样密度 {0}。将式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-g1-smith\">9.18</a>) 中遮蔽函数的定义代入 {1} 并整理各项，可得 </p>",
+  "measuredbsdf-u37": "<p>其中 </p>",
+  "measuredbsdf-u38": "<p>用于对可见法线分布进行依赖方向的归一化。对于有效反射方向（{0}），生成样本的 PDF 可简化为 </p>",
+  "measuredbsdf-u39": "<p>将该概率密度代入式&nbsp;(<a href=\"#eq:measbrdf-brdf\">9.43</a>) 中的 BRDF，可得 </p>",
+  "measuredbsdf-u40": "<p><tt>MeasuredBxDF</tt> 使用 {0} 和 {1} 的数据驱动表示来实现该表达式。 </p>"
+}

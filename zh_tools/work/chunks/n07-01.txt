@@ -1,0 +1,103 @@
+== Page: Reflection_Models/Rough_Dielectric_BSDF.html
+== Chunk n07-01: 20 units, ~617 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[roughdielectric-u1] <h2>9.7 Rough Dielectric BSDF</h2>
+
+[roughdielectric-u2] <p>We will now extend the microfacet approach from Section&nbsp;<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet">9.6</a> to the case of rough dielectrics. This involves two notable changes: since dielectrics are characterized by both reflection and transmission, the model must be aware of these two separate components. In the case of transmission, Snell&rsquo;s law will furthermore replace the law of reflection in the computation that determines the incident direction. </p>
+
+[roughdielectric-u3] <p>Figure&nbsp;<a href="#fig:dragon-ts">9.32</a> shows the dragon rendered with the Torrance&ndash;Sparrow model and both reflection and transmission. </p>
+
+[roughdielectric-u4] <figcaption class="caption">Figure 9.32: <span class="legend"> Dragon models rendered with the Torrance&ndash;Sparrow microfacet model featuring both reflection&nbsp;(a) and transmission&nbsp;(b). <em>(Model courtesy of Christian Sch&uuml;ller.)</em></span> </figcaption>
+
+[roughdielectric-u5] <p>As before, we will begin by characterizing the probability density of generated samples. The implied BSDF then directly follows from this density and the sequence of events encapsulated by a scattering interaction: visible normal sampling, reflection or refraction, and attenuation by the Fresnel and masking terms. </p>
+
+[roughdielectric-u6] <h4>Rough Dielectric PDF</h4>
+
+[roughdielectric-u7] <p>The density evaluation occurs in the following fragment that we previously omitted during the discussion of the smooth dielectric case. </p>
+
+[roughdielectric-u8] <p>We now turn to the generalized half-direction vector, whose discussion requires a closer look at Snell&rsquo;s law (Equation&nbsp;(<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:snells-law">9.2</a>)) relating the elevation and azimuth of the incident and outgoing directions at a refractive interface: </p>
+
+[roughdielectric-u9] <p> Since the refraction takes place at the level of the microgeometry, all of these angles are to be understood within a coordinate frame aligned with the microfacet normal {0}. Recall also that the sines in the first equation refer to the length of the tangential component of {1} and {2} perpendicular to {3}. </p>
+      {0}: math: omega Subscript m
+      {1}: math: omega Subscript i
+      {2}: math: omega Subscript o
+      {3}: math: omega Subscript m
+
+[roughdielectric-u10] <p>A generalized half-direction vector builds on this observation by scaling and adding these directions to cancel out the tangential components, which yields the surface normal responsible for a particular refraction after normalization. It is defined as </p>
+
+[roughdielectric-u11] <p> where {0} is the relative index of refraction toward the sampled direction {1}. The reflective case is trivially subsumed, since {2} when no refraction takes place. The next fragment implements this computation, including handling of invalid configurations (e.g., perfectly grazing incidence) where both the BSDF and its sampling density evaluate to zero. </p>
+      {0}: math: eta equals eta Subscript i Baseline slash eta Subscript o
+      {1}: math: omega Subscript i
+      {2}: math: eta Subscript i Baseline equals eta Subscript o
+
+[roughdielectric-u12] <p>The last line reflects an important implementation detail: with the previous definition in Equation&nbsp;(<a href="#eq:wm-microfacet-transmission">9.34</a>), {0} always points toward the denser medium, whereas <tt>pbrt</tt> uses the convention that micro- and macro-normal are consistently oriented (i.e., {1}). In practice, we therefore compute the following modified half-direction vector, where {2} in local coordinates: </p>
+      {0}: math: omega Subscript m
+      {1}: math: omega Subscript m Baseline dot bold n Subscript Baseline greater-than 0
+      {2}: math: bold n Subscript Baseline equals ( 0 , 0 , 1 )
+
+[roughdielectric-u13] <p>Next, microfacets that are backfacing with respect to either the incident or outgoing direction do not contribute and must be discarded. </p>
+
+[roughdielectric-u14] <p>Given {0}, we can evaluate the Fresnel reflection and transmission terms using the specialized dielectric evaluation of the Fresnel equations. </p>
+      {0}: math: omega Subscript m
+
+[roughdielectric-u15] <p>We now have the values necessary to compute the PDF for {0}, which depends on whether it reflects or transmits at the surface. </p>
+      {0}: math: omega Subscript i
+
+[roughdielectric-u16] <p>As before, the bijective mapping between {0} and {1} provides a change of variables whose Jacobian determinant is crucial so that we can correctly deduce the probability density of sampled directions {2}. The derivation is more involved in the refractive case; see the &ldquo;Further Reading&rdquo; section for pointers to its derivation. The final determinant is given by </p>
+      {0}: math: omega Subscript m
+      {1}: math: omega Subscript i
+      {2}: math: omega Subscript i
+
+[roughdielectric-u17] <p>Once more, this relationship makes it possible to evaluate the probability per unit solid angle of the sampled incident directions {0} obtained through the combination of visible normal sampling and scattering: </p>
+      {0}: math: omega Subscript i
+
+[roughdielectric-u18] <p>The following fragment implements this computation, while additionally accounting for the discrete probability <tt>pt / (pr + pt)</tt> of sampling the transmission component. </p>
+
+[roughdielectric-u19] <p>Finally, the density of the reflection component agrees with the model used for conductors but for the additional discrete probability <tt>pr / (pr + pt)</tt> of choosing the reflection component. </p>
+
+[roughdielectric-u20] <h4>Rough Dielectric BSDF</h4>

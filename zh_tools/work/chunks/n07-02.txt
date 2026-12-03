@@ -1,0 +1,71 @@
+== Page: Reflection_Models/Rough_Dielectric_BSDF.html
+== Chunk n07-02: 11 units, ~269 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[roughdielectric-u21] <p>BSDF evaluation is similarly split into reflective and transmissive components. </p>
+
+[roughdielectric-u22] <p>The reflection component follows the approach used for conductors in the fragment &lt;&lt;<span class="fragmentname"><a href="Roughness_Using_Microfacet_Theory.html#fragment-EvaluateroughconductorBRDF-0">Evaluate rough conductor BRDF</a></span>&gt;&gt;: </p>
+
+[roughdielectric-u23] <p>For the transmission component, we can again derive the effective scattering distribution by equating a single-sample Monte Carlo estimate of the rendering equation with the product of Fresnel transmission, masking, and the incident radiance. This results in the equation </p>
+
+[roughdielectric-u24] <p>Substituting the PDF from Equation&nbsp;(<a href="#eq:torrance-sparrow-pdf-refractive">9.37</a>) and solving for the BTDF {0} results in </p>
+      {0}: math: f Subscript t Baseline ( p Subscript Baseline , omega Subscript o Baseline , omega Subscri
+
+[roughdielectric-u25] <p>Finally, inserting the definition of the visible normal distribution from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-visible-normal-distrib">9.23</a>) and switching to the more accurate bidirectional masking-shadowing factor {0} yields </p>
+      {0}: math: upper G
+
+[roughdielectric-u26] <p>The next fragment implements this expression. It also incorporates the earlier orientation test and handling of non-symmetric scattering that was previously encountered in the perfect specular case (Section&nbsp;<a href="../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric">9.5.2</a>). </p>
+
+[roughdielectric-u27] <h4>Rough Dielectric Sampling</h4>
+
+[roughdielectric-u28] <p>Sampling proceeds by drawing a microfacet normal from the visible normal distribution, computing the Fresnel term, and stochastically selecting between reflection and transmission. </p>
+
+[roughdielectric-u29] <p>Once again, handling of the reflection component is straightforward and mostly matches the case for conductors except for extra factors that arise due to the discrete choice between reflection and transmission components. </p>
+
+[roughdielectric-u30] <p>The transmission case invokes <a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#Refract"><tt>Refract()</tt></a> to determine <tt>wi</tt>. A subsequent test excludes inconsistencies that can rarely arise due to the approximate nature of floating-point arithmetic. For example, <tt>Refract()</tt> may sometimes indicate a total internal reflection configuration, which is inconsistent as the transmission component should not have been sampled in this case. </p>
+
+[roughdielectric-u31] <p>The last step evaluates the BTDF from Equation&nbsp;(<a href="#eq:torrence-sparrow-step-3-refractive">9.40</a>) and packs the sample information into a <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a>. </p>

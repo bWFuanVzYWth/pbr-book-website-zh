@@ -1,0 +1,22 @@
+{
+ "bsdfrep-u41": "<p> 和 </p>",
+ "bsdfrep-u42": "<p> 根据这些方程，可以把 {0} 理解为归一化密度函数，对于所有 {1} 都为零。它只有一个可能的样本值，因此生成样本很简单。从这个意义上说，接下来涉及 delta 函数的 <tt>Sample_f()</tt> 实现自然适用于蒙特卡洛采样框架。 </p>",
+ "bsdfrep-u43": "<p>不过，除了生成样本，<tt>Sample_f()</tt> 和 <tt>PDF</tt> 两个方法还需要提供采样概率密度。此时应该返回什么值就没那么明显了。严格来说，delta 分布是一个函数序列的极限，例如面积为一、宽度趋近于零的盒式函数序列，详见 Bracewell（<a href=\"Further_Reading.html#cite:Bracewell:Fourier\">2000</a>）第 5 章。取极限时，{0} 的值必然趋于无穷大。这一点在理论上很重要，却很难直接用 C++ 代码表达。渲染器若收到无穷大或极大的概率密度值，就无法得出正确的结果。 </p>",
+ "bsdfrep-u44": "<p>为解决这个矛盾，BSDF 的 {0} 函数和概率密度中的 delta 函数只能成对出现。例如，假定概率密度可以分解为包含特定方向 {1} 的 delta 函数与余项的乘积： </p>",
+ "bsdfrep-u45": "<p> 如果 {0} 也满足这一条件，那么用 {1} 除以概率密度的蒙特卡洛估计量始终无需计算 delta 函数的值： </p>",
+ "bsdfrep-u46": "<p> 因此，对于理想镜面材质，只要 <tt>Sample_f()</tt> 生成的方向对应 delta 函数，实现就返回常量&nbsp;1 作为概率密度，因为两个 delta 函数会在估计量中约去。 </p>",
+ "bsdfrep-u47": "<p>相应的 <tt>PDF()</tt> 方法则应对所有方向返回&nbsp;0，因为另一种采样方法恰好抽中 delta 分布指定方向的概率为零。{0} </p>",
+ "bsdfrep-u48": "<h3>9.1.5 BSDF</h3>",
+ "bsdfrep-u49": "<p><a href=\"#BxDF\"><tt>BxDF</tt></a> 类的实现全都在最适合求散射值的局部着色坐标系中计算，而渲染算法在<em>渲染空间</em>中运行，见第&nbsp;<a href=\"../Cameras_and_Film/Camera_Interface.html#sec:camera-coordinate-spaces\">5.1.1</a>&nbsp;节。因此需要在两者之间做坐标变换。<a href=\"#BSDF\"><tt>BSDF</tt></a> 是对 <a href=\"#BxDF\"><tt>BxDF</tt></a> 的一个小型封装，负责这项变换。 </p>",
+ "bsdfrep-u50": "<p><a href=\"#BSDF\"><tt>BSDF</tt></a> 除了封装 <a href=\"#BxDF\"><tt>BxDF</tt></a>，还保存了一个基于 <a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Frame\"><tt>Frame</tt></a> 类的着色标架。 </p>",
+ "bsdfrep-u51": "<figcaption class=\"caption\">图 9.3 <span class=\"legend\"> 表面几何定义的几何法线 {0}，以及由逐顶点法线、凹凸贴图或两者共同给出的着色法线 {1}，一般会定义不同的半球，用于积分入射光照以计算表面反射。必须谨慎处理这种不一致，否则可能导致图像伪影。</span> </figcaption>",
+ "bsdfrep-u52": "<p>构造函数按照着色坐标系的约定，用着色法线 {0} 和 {1} 初始化着色标架，见图&nbsp;<a href=\"#fig:shading-normal\">9.3</a>。 </p>",
+ "bsdfrep-u53": "<p>默认构造函数会创建一个 <tt>bxdf</tt> 为 <tt>nullptr</tt> 的 <tt>BSDF</tt>，可用于表示自身不散射光的介质交界。<tt>operator bool()</tt> 方法检查 <tt>BSDF</tt> 是否表示实际的材质交互。如果是，<tt>Flags()</tt> 方法会提供其整体特性的更多信息。 </p>",
+ "bsdfrep-u54": "<p><a href=\"#BSDF\"><tt>BSDF</tt></a> 提供的方法可以在渲染空间与 <a href=\"#BxDF\"><tt>BxDF</tt></a> 使用的反射坐标系之间进行双向变换。 </p>",
+ "bsdfrep-u55": "<p><tt>f()</tt> 函数先进行所需的标架变换，再向 <tt>BxDF</tt> 查询函数值。极少数情况下，<tt>wo</tt> 方向恰好位于表面的切平面上。这常导致 <tt>BxDF</tt> 实现中出现非数值（NaN），并在进一步的计算中传播，最终可能破坏渲染图像。<tt>BSDF</tt> 通过立即返回值为零的 <tt>SampledSpectrum</tt> 来避免此问题。 </p>",
+ "bsdfrep-u56": "<p><tt>BSDF</tt> 还提供了另一个可由底层 <tt>BxDF</tt> 类型参数化的模板 <tt>f()</tt> 方法。如果调用方知道 <a href=\"#BSDF::bxdf\"><tt>BSDF::bxdf</tt></a> 的具体类型，就可以直接调用这个版本，省去上一方法使用的动态派发。<tt>pbrt</tt> 的波前渲染路径采用了此方法，按底层 <tt>BxDF</tt> 的类型对求值任务分组，以利用 GPU 的向量化执行能力。这个特化版本的实现只需把 <tt>BxDF</tt> 转换为所提供的类型，再调用它的 <tt>f()</tt> 方法。 </p>",
+ "bsdfrep-u57": "<p>与之类似，<a href=\"#BSDF::Sample_f\"><tt>BSDF::Sample_f()</tt></a> 方法先将方向 {0} 变换到局部坐标系，再将采样请求转发给 <tt>BxDF</tt>。 </p>",
+ "bsdfrep-u58": "<p>如果 <tt>BxDF</tt> 实现返回的样本的 BSDF 值或概率密度为零，或其入射方向位于切平面上，该方法仍会返回未设置的样本值。调用方由此无须再检查这些情形。 </p>",
+ "bsdfrep-u59": "<p><tt>BSDF::PDF()</tt> 也采用相同的模式。 </p>",
+ "bsdfrep-u60": "<p>这里省略了另外几个以 <tt>BxDF</tt> 类型为参数的模板版本的 <tt>Sample_f()</tt> 和 <tt>PDF()</tt> 定义。 </p>"
+}

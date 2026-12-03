@@ -1,0 +1,83 @@
+== Page: Reflection_Models/Further_Reading.html
+== Chunk n10-01: 16 units, ~1002 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectread-u1] <h2>Further Reading</h2>
+
+[reflectread-u2] <p>Hall&rsquo;s (<a href="#cite:Hall89">1989</a>) book collected and described the state of the art in physically based surface reflection models for graphics; it remains a seminal reference. It discusses the physics of surface reflection in detail, with many pointers to the original literature. </p>
+
+[reflectread-u3] <h4>Microfacet Models</h4>
+
+[reflectread-u4] <p>Phong (<a href="#cite:Phong75">1975</a>) developed an early empirical reflection model for glossy surfaces in computer graphics. Although neither reciprocal nor energy conserving, it was a cornerstone of the first synthetic images of non-Lambertian objects. The Torrance&ndash;Sparrow microfacet model was described by Torrance and Sparrow (<a href="#cite:Torrance67">1967</a>); it was first introduced to graphics by Blinn (<a href="#cite:Blinn:1977:MOL">1977</a>), and a variant of it was used by Cook and Torrance (<a href="#cite:Cook81">1981</a>, <a href="#cite:Cook82">1982</a>). </p>
+
+[reflectread-u5] <p>The papers by Beckmann and Spizzichino (<a href="#cite:Beckmann63">1963</a>) and Trowbridge and Reitz (<a href="#cite:Trowbridge1975">1975</a>) introduced two widely used microfacet distribution functions. Kurt et&nbsp;al. (<a href="#cite:Kurt2010">2010</a>) introduced an anisotropic variant of the Beckmann&ndash;Spizzichino distribution function; see Heitz (<a href="#cite:Heitz2014a">2014</a>) for anisotropic variants of many other microfacet distribution functions. (Early anisotropic BRDF models for computer graphics were developed by Kajiya (<a href="#cite:Kajiya85">1985</a>) and Poulin and Fournier (<a href="#cite:Poulin90">1990</a>).) Ribardi&egrave;re et&nbsp;al. (<a href="#cite:Ribardiere2017">2017</a>) applied Student&rsquo;s t-distribution to model microfacet distributions; it provides an additional degree of freedom, which they showed allows a better fit to measured data while subsuming both the Beckmann&ndash;Spizzichino and Trowbridge&ndash;Reitz distributions. Ribardi&egrave;re et&nbsp;al. (<a href="#cite:Ribardiere2019">2019</a>) investigated the connection between normal distribution functions (NDFs) and microfacet distributions and also showed how to generate surfaces with distributions described by their model. </p>
+
+[reflectread-u6] <p>The microfacet masking-shadowing function was introduced by Smith (<a href="#cite:Smith1967">1967</a>), building on the assumption that heights of nearby points on the microfacet surface are uncorrelated. Smith also first derived the normalization constraint in Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-g1-condition">9.17</a>). Heitz&rsquo;s paper on microfacet masking-shadowing functions (<a href="#cite:Heitz2014a">2014</a>) provides a very well-written introduction to microfacet BSDF models in general, with many useful figures and explanations about details of the topic. </p>
+
+[reflectread-u7] <p>The more accurate {0} function for Gaussian microfacet surfaces that better accounts for the effects of correlation between the two directions that we have implemented is due to Ross et al.&nbsp;(<a href="#cite:Ross05">2005</a>). Our derivation of the {1} function, Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-lambda">9.19</a>), follows Heitz (<a href="#cite:Heitz2015">2015</a>). </p>
+      {0}: math: upper G ( omega Subscript i Baseline , omega Subscript o Baseline )
+      {1}: math:  upper Lamda ( omega Subscript Baseline )
+
+[reflectread-u8] <p>For many decades, Monte Carlo rendering of microfacet models involved generating samples proportional to the microfacet distribution {0}. Heitz and d&rsquo;Eon (<a href="#cite:Heitz2014">2014</a>) were the first to demonstrate that it was possible to reduce variance by restricting this sampling process to only consider visible microfacets. Our microfacet sampling implementation in Section&nbsp;<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet">9.6</a> follows Heitz&rsquo;s improved approach (<a href="#cite:Heitz2018:ggx-sample">2018</a>), which showed that sampling the visible area of the Trowbridge&ndash;Reitz microfacet distribution corresponds to sampling the projection of a truncated ellipsoid, which in turn can be performed using an approach developed by Walter et&nbsp;al. (<a href="#cite:Walter2015">2015</a>). See also Heitz (<a href="#cite:Heitz2014a">2014</a>) for an overview of traditional techniques that directly sample the microfacet distribution {1} without considering visibility. </p>
+      {0}: math: upper D ( omega Subscript h Baseline )
+      {1}: math: upper D ( omega Subscript h Baseline )
+
+[reflectread-u9] <p>When dealing with refraction through rough dielectrics, a modified change of variables term is needed to account for the mapping from half vectors to outgoing direction. A model based on this approach was originally developed by Stam&nbsp;(<a href="#cite:Stam:2001:AIM">2001</a>); Walter et&nbsp;al. (<a href="#cite:Walter07">2007</a>) proposed improvements and provided an elegant geometric justification of the half vector mapping of Equation&nbsp;(<a href="../Reflection_Models/Rough_Dielectric_BSDF.html#eq:mf-transmission-change-of-vars">9.36</a>). The generalized half-direction vector for refraction used in these models and in Equation&nbsp;(<a href="../Reflection_Models/Rough_Dielectric_BSDF.html#eq:wm-microfacet-transmission">9.34</a>) is due to Sommerfeld and Runge&nbsp;(<a href="#cite:Sommerfeld1911">1911</a>). </p>
+
+[reflectread-u10] <p>One issue with the specular term of the Torrance&ndash;Sparrow BRDF presented in Section&nbsp;<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:torrance-sparrow">9.6.5</a> is that it only models a single scattering interaction with the microfacet surface, causing a growing portion of the energy to be lost as the roughness increases. In scenes where many subsequent interactions are crucial (e.g., a complex 3D object made from a translucent rough dielectric material), this energy loss can become so conspicuous that standard microfacet models become effectively unusable. </p>
+
+[reflectread-u11] <p>The original model by Torrance and Sparrow&nbsp;(<a href="#cite:Torrance67">1967</a>) included a diffuse component to simulate light having scattered multiple times. However, a simple diffuse correction is generally unsatisfactory, since the precise amount of energy loss will depend both on the surface roughness and the angle of incidence. Kelemen and Szirmay-Kalos (<a href="#cite:Kelemen2001:brdf">2001</a>) proposed an improved diffuse-like term that accounts for this dependence. Jakob et al.&nbsp;(<a href="#cite:Jakob2014a">2014a</a>) generalized their approach to rough dielectric boundaries in the context of layered structures, where energy losses can be particularly undesirable. </p>
+
+[reflectread-u12] <p>In all of these cases, light is treated as essentially diffuse following scattering by multiple facets. Building on Smith&rsquo;s uncorrelated height assumption, Heitz et&nbsp;al. (<a href="#cite:Heitz2016:smith-multi">2016b</a>) cast a microfacet BRDF model into a volumetric analogue composed of microflakes&mdash;that is, a distribution of mirror facets suspended in a 3D space. With this new interpretation, they are able to simulate an arbitrary number of volumetric scattering interactions to evaluate an effective BRDF that is free of energy loss and arguably closer to physical reality. </p>
+
+[reflectread-u13] <p>Analytic solutions may sometimes obviate the need for a stochastic simulation of interreflection. For example, Lee et&nbsp;al. (<a href="#cite:Lee2018">2018</a>) and Xie and Hanrahan (<a href="#cite:Xie2018">2018</a>) both derived analytic models for multiple scattering under the assumption of microfacets with a v-groove shape. Efficient approximate models for multiple scattering among microfacets were presented by Kulla and Conty Estevez (<a href="#cite:Kulla2017">2017</a>) and by Turquin (<a href="#cite:Turquin2019">2019</a>). </p>
+
+[reflectread-u14] <p>Microfacet models have provided a foundation for a variety of additional reflection models. Simonot (<a href="#cite:Simonot2009">2009</a>) has developed a model that spans Oren&ndash;Nayar&rsquo;s diffuse microfacet model (<a href="#cite:Oren94">1994</a>) and Torrance&ndash;Sparrow: microfacets are modeled as Lambertian reflectors with a layer above them that ranges from perfectly transmissive to a perfect specular reflector. Conty Estevez and Kulla (<a href="#cite:Conty2017">2017</a>) have developed a model for cloth. The halo of a softer and wider secondary highlight is often visible with rough surfaces. Barla et&nbsp;al. (<a href="#cite:Barla2018">2018</a>) described a model for such surfaces with a focus on perceptually meaningful parameters for it. </p>
+
+[reflectread-u15] <p>Weyrich et&nbsp;al. (<a href="#cite:Weyrich09">2009</a>) have developed methods to infer a microfacet distribution that matches a measured or desired reflection distribution. Remarkably, they showed that it is possible to manufacture actual physical surfaces that match a desired reflection distribution fairly accurately. </p>
+
+[reflectread-u16] <h4>Layered Materials</h4>

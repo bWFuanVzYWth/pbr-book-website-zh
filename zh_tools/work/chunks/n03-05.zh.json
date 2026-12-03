@@ -1,0 +1,12 @@
+{
+  "specular-u81": "<p>不过请注意，加入负虚部后会发生什么。按照标准约定，复折射率定义为 {0}，其中 {1} 保持原来的含义，而 {2} 项会使光在介质内部随着深度 {3} 增加而呈指数衰减，也就是 {4}。因此，{5} 称为<em>吸收系数</em>。它表面上类似于第&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#sec:volume-scattering-processes\">11.1</a> 节定义的体吸收系数，但这两种过程发生的尺度相差极大，不应混为一谈。</p>",
+  "specular-u82": "<figcaption class=\"caption\">图 9.12：金的吸收系数和折射率。<span class=\"legend\">图中显示了金的吸收系数 {0} 和折射率 {1} 随光谱变化的数值，横轴表示以 nm 为单位的波长。</span> </figcaption>",
+  "specular-u83": "<figcaption class=\"caption\">图 9.13：具有金质表面的 Killeroo。<span class=\"legend\">此处使用 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 渲染 Killeroo 模型。关联的吸收系数和折射率曲线见图&nbsp;<a href=\"#fig:gold-eta-k-plots\">9.12</a>，它们决定了模型的外观。<em>（Killeroo 模型由 headus/Rezard 提供。）</em> </span> </figcaption>",
+  "specular-u84": "<p>图&nbsp;<a href=\"#fig:gold-eta-k-plots\">9.12</a> 展示了金的折射率和吸收系数曲线；这两个量都随波长变化。图&nbsp;<a href=\"#fig:gold-killeroo\">9.13</a> 展示了使用金属材质渲染的模型。</p>",
+  "specular-u85": "<p>Fresnel 方程有一个奇妙之处：这两个看似简单的公式涵盖了所有主要的材料行为类别，包括电介质、导体和半导体。对于后两类材料，只需使用复数运算求解这些方程即可。<tt>FrComplex()</tt> 函数实现了这种改变。它接收入射方向的角度余弦，以及通过复数除法得到的相对折射率 {0}。</p>",
+  "specular-u86": "<p>与 <a href=\"#FrDielectric\"><tt>FrDielectric()</tt></a> 相比，实现中的主要变化是将 <tt>Float</tt> 类型替换为 <tt>pstd::complex&lt;Float&gt;</tt>。函数 <tt>pstd::norm(x)</tt> 计算模的平方，也就是复平面上点 {0} 到原点的距离的平方。</p>",
+  "specular-u87": "<p>使用 Snell 定律计算 {0} 时会发现另一个有趣的差异：由于它依赖于 {1}，这个值现在通常包含虚部，不再具有透射角余弦的原有含义。</p>",
+  "specular-u88": "<p>对于 Fresnel 方程而言，这种情况是预期之中的：吸收材料中的实际透射角计算更为复杂，而 <tt>pbrt</tt> 避开了这种情形（回想一下，导体被假设为不透明）。</p>",
+  "specular-u89": "<p>对偏振进行建模时，复数在 Fresnel 方程中发挥着更大的作用：回想一下，当平方根下的数变为负数时，我们会检测到全内反射；这在实数运算中没有意义。利用复数运算，可以成功计算这个虚数平方根。所得复数 {0} 和 {1} 相对于复平面原点的辐角编码了一种延迟（也称为<em>相位</em>），它会影响平行偏振波和垂直偏振波叠加反射后的偏振状态。还要注意，存在多种不同的符号约定；例如，根据平面波的定义，导体复折射率的虚部 <tt>k</tt> 可以为正，也可以为负。有些资料还会翻转 {2} 分量的符号。这类细微差别常常会导致考虑偏振的渲染器出现错误，但对 <tt>pbrt</tt> 并无影响，因为它只需要反射波的振幅。</p>",
+  "specular-u90": "<p>在转向使用前面几个小节定义的辅助函数的 <a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a> 之前，我们先定义一个方便的封装函数，它围绕 <a href=\"#FrComplex\"><tt>FrComplex()</tt></a> 工作。该函数接收一个按 <tt>eta</tt> 和 <tt>k</tt> 拆分的、随光谱变化的复折射率，并对其求值 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#NSpectrumSamples\"><tt>NSpectrumSamples</tt></a> 次。</p>"
+}

@@ -1,0 +1,130 @@
+== Page: Reflection_Models/Scattering_from_Hair.html
+== Chunk n09-02: 20 units, ~804 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[hair-u21] <p>For the following scattering model, we will make a few assumptions. (Approaches for relaxing some of them are discussed in the exercises at the end of this chapter.) First, we assume that the cuticle can be modeled as a rough dielectric cylinder with scales that are all angled at the same angle {0} (effectively giving a nested series of cones; see Figure&nbsp;<a href="#fig:hair-scales">9.43</a>). We also treat the hair interior as a homogeneous medium that only absorbs light&mdash;scattering inside the hair is not modeled directly. (Chapters&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> and&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> have detailed discussion of light transport in participating media.) </p>
+      {0}: math: alpha
+
+[hair-u22] <figcaption class="caption">Figure 9.43: <span class="legend"> The surface of hair is formed by scales that deviate by a small angle {0} from the ideal cylinder. ({1} is generally around {2}; the angle shown here is larger for illustrative purposes.) </span> </figcaption>
+      {0}: math: alpha
+      {1}: math: alpha
+      {2}: math: 2 minus 4 Superscript ring
+
+[hair-u23] <p>We will also make the assumption that scattering can be modeled accurately by a BSDF&mdash;we model light as entering and exiting the hair at the same place. (A BSSRDF could certainly be used instead; the &ldquo;Further Reading&rdquo; section has pointers to work that has investigated that alternative.) Note that this assumption requires that the hair&rsquo;s diameter be fairly small with respect to how quickly illumination changes over the surface; this assumption is generally fine in practice at typical viewing distances. </p>
+
+[hair-u24] <figcaption class="caption">Figure 9.44: <span class="legend"> Incident light arriving at a hair can be scattered in a variety of ways. {0} corresponds to light reflected from the surface of the cuticle. Light may also be transmitted through the hair and leave the other side: {1}. It may be transmitted into the hair and reflected back into it again before being transmitted back out: {2}, and so forth. </span> </figcaption>
+      {0}: math: p equals 0
+      {1}: math: p equals 1
+      {2}: math: p equals 2
+
+[hair-u25] <p>Incident light arriving at a hair may be scattered one or more times before leaving the hair; Figure&nbsp;<a href="#fig:hair-r-tt-trt">9.44</a> shows a few of the possible cases. We will use {0} to denote the number of path segments it follows inside the hair before being scattered back out to air. We will sometimes refer to terms with a shorthand that describes the corresponding scattering events at the boundary: {1} corresponds to {2}, for reflection, {3} is {4}, for two transmissions {5} is {6}, {7} is {8}, and so forth. </p>
+      {0}: math: p
+      {1}: math: p equals 0
+      {2}: math: upper R
+      {3}: math: p equals 1
+      {4}: math: upper T upper T
+      {5}: math: p equals 2
+      {6}: math: upper T upper R upper T
+      {7}: math: p equals 3
+      {8}: math: upper T upper R upper R upper T
+
+[hair-u26] <p>In the following, we will find it useful to consider these scattering modes separately and so will write the hair BSDF as a sum over terms {0}: </p>
+      {0}: math: p
+
+[hair-u27] <p>To make the scattering model evaluation and sampling easier, many hair scattering models factor {0} into terms where one depends only on the angles {1} and another on {2}, the difference between {3} and {4}. This <em>semi-separable</em> model is given by: </p>
+      {0}: math: f Subscript
+      {1}: math: theta
+      {2}: math: phi
+      {3}: math: phi Subscript o
+      {4}: math: phi Subscript i
+
+[hair-u28] <p> where we have a <em>longitudinal scattering function</em> {0}, an <em>attenuation function</em> {1}, and an <em>azimuthal scattering function</em> {2}.{3} The division by {4} cancels out the corresponding factor in the reflection equation. </p>
+      {0}: math: upper M Subscript p
+      {1}: math: upper A Subscript p
+      {2}: math: upper N Subscript p
+      {3}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {4}: math: StartAbsoluteValue cosine theta Subscript i Baseline EndAbsoluteValue
+
+[hair-u29] <p>In the following implementation, we will evaluate the first few terms of the sum in Equation&nbsp;(<a href="#eq:hair-s-sum">9.47</a>) and then represent all higher-order terms with a single one. The <tt>pMax</tt> constant controls how many are evaluated before the switch-over. </p>
+
+[hair-u30] <p>The model implemented in the <tt>HairBxDF</tt> is parameterized by six values: </p>
+
+[hair-u31] <li> <tt>h</tt>: the {0} offset along the curve width where the ray intersected the oriented ribbon.
+      {0}: math: [ negative 1 , 1 ]
+
+[hair-u32] <li> <tt>eta</tt>: the index of refraction of the interior of the hair (typically, 1.55).
+
+[hair-u33] <li> <tt>sigma_a</tt>: the absorption coefficient of the hair interior, where distance is measured with respect to the hair cylinder&rsquo;s diameter. (The absorption coefficient is introduced in Section&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#sec:volumetric-absorption">11.1.1</a>.)
+
+[hair-u34] <li> <tt>beta_m</tt>: the longitudinal roughness of the hair, mapped to the range {0}.
+      {0}: math: [ 0 , 1 ]
+
+[hair-u35] <li> <tt>beta_n</tt>: the azimuthal roughness, also mapped to {0}.
+      {0}: math: [ 0 , 1 ]
+
+[hair-u36] <li> <tt>alpha</tt>: the angle at which the small scales on the surface of hair are offset from the base cylinder, expressed in degrees (typically, 2). </ul>
+
+[hair-u37] <p>Beyond initializing corresponding member variables, the <tt>HairBxDF</tt> constructor performs some additional precomputation of values that will be useful for sampling and evaluation of the scattering model. The corresponding code will be added to the &lt;&lt;<span class="fragmentname"><a href="#fragment-monoHairBxDFconstructorimplementation-0"><tt>HairBxDF</tt> constructor implementation</a></span>&gt;&gt; fragment in the following, closer to where the corresponding values are defined and used. Note that <tt>alpha</tt> is not stored in a member variable; it is used to compute a few derived quantities that will be, however. </p>
+
+[hair-u38] <p>We will start with the method that evaluates the BSDF. </p>
+
+[hair-u39] <p>There are a few quantities related to the directions {0} and {1} that are needed for evaluating the hair scattering model&mdash;specifically, the sine and cosine of the angle {2} that each direction makes with the plane perpendicular to the curve, and the angle {3} in the azimuthal coordinate system. </p>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript i
+      {2}: math: theta
+      {3}: math: phi
+
+[hair-u40] <p>As explained in Section&nbsp;<a href="#sec:hair-geometry">9.9.1</a>, {0} is given by the {1} component of {2} in the BSDF coordinate system. Given {3}, because {4}, we know that {5} must be positive, and so we can compute {6} using the identity {7}. The angle {8} in the perpendicular plane can be computed with <tt>std::atan</tt>. </p>
+      {0}: math: sine theta Subscript o
+      {1}: math: x
+      {2}: math: omega Subscript o
+      {3}: math: sine theta Subscript o
+      {4}: math: theta Subscript o Baseline in [ negative pi slash 2 , pi slash 2 ]
+      {5}: math: cosine theta Subscript o
+      {6}: math: cosine theta Subscript o
+      {7}: math: sine squared theta plus cosine squared theta equals 1
+      {8}: math: phi Subscript o

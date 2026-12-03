@@ -1,0 +1,17 @@
+{
+  "hair-u101": "<p>接下来根据光谱 {0} 值及其亮度将其转换为标量，并对这些值归一化，使其成为有效的 PDF。 </p>",
+  "hair-u102": "<p>完成这些准备工作后，现在可以实现 <tt>Sample_f()</tt> 方法。 </p>",
+  "hair-u103": "<p>给定 {0} 项对应的 PDF 后，调用 <a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete\"><tt>SampleDiscrete()</tt></a> 即可选出一项。由于只需根据 PDF 分布生成一个样本，因此显式计算 CDF 数组（例如使用 <a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D\"><tt>PiecewiseConstant1D</tt></a>）并不值得。注意，我们利用了 <tt>SampleDiscrete()</tt> 可选的返回新均匀随机样本功能，它会覆盖 <tt>uc</tt> 中的值。稍后会用该样本值对 {1} 进行采样。 </p>",
+  "hair-u104": "<p>现在给定 {1}，即可对相应的 {0} 项进行采样，找到 {2}。这一采样方法的推导相当复杂，因此此处不列出推导过程或实现代码。代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SampleM_ptocomputethetai-0\">采样 {3} 以计算 {4}</a></span>&gt;&gt; 使用样本值 <tt>u[0]</tt> 和 <tt>u[1]</tt>，并根据采样方向初始化变量 <tt>sinTheta_i</tt> 和 <tt>cosTheta_i</tt>。 </p>",
+  "hair-u105": "<p>接下来对方位角分布 {0} 采样。对于不超过 {1} 的各项，我们从以 {2} 给出的出射方向为中心的逻辑斯蒂分布中采样。最后一项则从均匀分布中采样。 </p>",
+  "hair-u106": "<p>给定 {0} 和 {1} 后，可以计算采样方向 <tt>wi</tt>。其数学过程与 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#SphericalDirection\"><tt>SphericalDirection()</tt></a> 函数类似，但有两个重要区别。第一，由于此处 {2} 是相对于垂直于圆柱轴的平面来测量，而非相对于圆柱轴，因此需要针对圆柱轴方向的坐标计算 {3}，而不是 {4}。第二，由于毛发着色坐标系的 {5} 坐标相对于 {6} 轴定向，因此需相应调整传给 <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\"><tt>Vector3f</tt></a> 构造函数的维度顺序，因为 <tt>Sample_f()</tt> 返回的方向应位于 BSDF 坐标系中。 </p>",
+  "hair-u107": "<p>由于可以直接从 {0} 和 {1} 分布中采样，总体 PDF 为 </p>",
+  "hair-u108": "<p>其中 {0} 是归一化的 PDF 项。注意，计算 PDF 时必须调整 {1}，以考虑毛发鳞片的影响；其处理方式与 BSDF 评估相同，并使用相同的代码片段。 </p>",
+  "hair-u109": "<p><span class=\"anchor\" id=\"HairBxDF::PDF\"></span><tt>HairBxDF::PDF()</tt> 方法执行相同计算，因此此处不再列出实现。 </p>",
+  "hair-u110": "<h3>9.9.8 毛发吸收系数</h3>",
+  "hair-u111": "<p>毛发的颜色由皮质层中色素对光的吸收决定，而吸收由归一化吸收系数描述，其中距离以毛发直径为单位测量。如果希望得到特定毛发颜色，归一化吸收系数与渲染图像中毛发颜色之间的关系并不直观。改变吸收系数的光谱值与单根毛发外观之间的联系难以预测，而且许多毛发之间的多重散射也会显著影响每根毛发呈现出的颜色。因此，<tt>pbrt</tt> 提供了另外两种更直观的指定毛发颜色的方法。 </p>",
+  "hair-u112": "<p>第一种方法基于这样一个事实：人发颜色由两种色素的浓度决定。真黑素的浓度是造成黑发、棕发和金发差异的主要因素。（黑发的真黑素最多，金发最少；白发则不含真黑素。）第二种色素，褐黑素，会使头发呈橙色或红色。<tt>HairBxDF</tt> 类提供了一个便捷方法，根据用户给定的色素浓度和色素吸收系数的乘积计算吸收系数。 </p>",
+  "hair-u113": "<figcaption class=\"caption\">图 9.55：多重散射对金发的重要性。<span class=\"legend\">(a)&nbsp;渲染金发时，模拟光在毛发内部最多反弹三次。(b)&nbsp;最多模拟五十次反弹。对于浅色毛发，多次散射的光对其视觉外观有重要贡献。因此，准确渲染很浅的金发或白发比渲染深色头发需要更多计算。<em>（毛发几何由 Cem Yuksel 提供。）</em></span> </figcaption>",
+  "hair-u114": "<p>真黑素浓度约为 8、1.3 和 0.3 时，分别可以较好地表示黑发、棕发和金发。不过，要准确渲染浅色毛发，需要模拟光的多次互反射；见图&nbsp;<a href=\"#fig:hair-multiple-scattering\">9.55</a>。 </p>",
+  "hair-u115": "<p>有时也需要直接指定目标毛发颜色；<tt>SigmaAFromReflectance()</tt><span class=\"anchor\" id=\"HairBxDF::SigmaAFromReflectance\"></span> 方法基于预先计算的拟合关系，从散射后毛发颜色拟合吸收系数，此处不再列出。 </p>"
+}

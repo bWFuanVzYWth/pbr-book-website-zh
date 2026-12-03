@@ -1,0 +1,13 @@
+{
+  "measuredbsdf-u61": "<p>随后按式&nbsp;(<a href=\"#eq:measbrdf-brdf-final\">9.45</a>) 所述的方法计算 BRDF。 </p>",
+  "measuredbsdf-u62": "<p>如果给定方向对应于光线透射穿过表面，则返回零反射。否则，必要时将方向 {0} 和 {1} 镜映到上半球。 </p>",
+  "measuredbsdf-u63": "<p>接下来的代码片段确定对应的微面元法线，并处理接近掠射构型时出现的一种边界情况。 </p>",
+  "measuredbsdf-u64": "<p>后续步骤需要将 {0} 和 {1} 映射到单位正方形 {2} 上；我们分两步完成：先将方向转换为球坐标，再通过辅助方法 <tt>theta2u()</tt> 和 <tt>phi2u()</tt> 作进一步变换。 </p>",
+  "measuredbsdf-u65": "<p>在各向同性情形下，{0} 使用的映射会从 {2} 中减去 {1}，因此存储表对绕表面法线的旋转保持不变。这可能使 <tt>u_wm</tt> 的第二维落到区间 {3} 之外；随后利用方位角参数的周期性进行修正。 </p>",
+  "measuredbsdf-u66": "<p>这两个辅助函数封装了存储表示的一个实现细节。<tt>phi2u()</tt> 将 {0} 均匀映射到 {1}；<tt>theta2u()</tt> 则使用非线性变换，在 {2} 附近分配更多分辨率，以便存储高度镜面材料的微面元分布。 </p>",
+  "measuredbsdf-u67": "<p>掌握这些信息后，我们现在可以计算逆参数化，确定会使可见法线采样生成当前入射方向（即 {0}）的样本值 <tt>ui.p</tt>。 </p>",
+  "measuredbsdf-u68": "<p>随后使用该位置对一个五维线性插值函数求值，其参数包括重新参数化入射半球上的二维小数位置 {0}、{1}、{2}，以及以纳米为单位的波长。对于 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 的每个样本，都必须对该插值函数求值一次。 </p>",
+  "measuredbsdf-u69": "<p>最后，必须对 <tt>fr</tt> 进行缩放，以撤销为提高插值质量和降低所需测量密度而对数据施加的变换；由此得到对应式&nbsp;(<a href=\"#eq:measbrdf-brdf-final\">9.45</a>) 的计算过程。 </p>",
+  "measuredbsdf-u70": "<p>原则上，实现 <tt>BxDF</tt> 接口要求的 <tt>Sample_f()</tt> 和 <tt>PDF()</tt> 方法很直接：<tt>Sample_f()</tt> 可计算正向映射 {0}，并使用 <tt>PiecewiseLinear2D::Sample()</tt> 根据测得的微面元分布执行可见法线采样；<tt>PDF()</tt> 则可计算式&nbsp;(<a href=\"#eq:measbrdf-density-simplified\">9.44</a>) 中对应的采样密度。然而，这种基本采样方案有一个缺陷：式&nbsp;(<a href=\"#eq:measbrdf-weighted\">9.42</a>) 中变换后的 BRDF 测量值通常在 {1} 上分布不均匀，这会给渲染过程带来不必要的方差。因此，实现中又采用了一种基于亮度张量的重新参数化。该张量存储了 <a href=\"#MeasuredBxDFData::spectra\"><tt>MeasuredBxDFData::spectra</tt></a> 的光谱维度与 CIE Y 配色函数的乘积积分。 </p>",
+  "measuredbsdf-u71": "<p>实际的 BRDF 采样例程分为两步。首先，它将 {0} 上均匀分布的样本转换为另一个样本 {1}，使其服从重新参数化 BRDF 的亮度分布。然后，可见法线采样将 {2} 变换为一个采样方向 {3}，以及一个亮度近似恒定的采样权重。除此之外，<tt>Sample_f()</tt> 和 <tt>PDF()</tt> 的实现与求值方法相似，因此这里不再列出。 </p>"
+}

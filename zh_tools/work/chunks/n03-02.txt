@@ -1,0 +1,117 @@
+== Page: Reflection_Models/Specular_Reflection_and_Transmission.html
+== Chunk n03-02: 20 units, ~475 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[specular-u21] <td>Ice</td>
+
+[specular-u22] <td>Water ({0}C)</td>
+      {0}: math: 20 Superscript ring
+
+[specular-u23] <td>Fused quartz</td>
+
+[specular-u24] <td>Glass</td>
+
+[specular-u25] <td> 1.5&ndash;1.6</td>
+
+[specular-u26] <td>Sapphire</td>
+
+[specular-u27] <td>Diamond</td>
+
+[specular-u28] <figcaption class="caption">Figure 9.5: Plots of the Wavelength-Dependent Index of Refraction for Various Materials. <span class="legend"> All have only a few percent variation in index of refraction over the range of visible wavelengths, though even that is sufficient to be visible in rendered images. </span> </figcaption>
+
+[specular-u29] <p>Table&nbsp;<a href="#tab:dielectric-iors">9.1</a> provides IOR values for a number of dielectric materials and Figure&nbsp;<a href="#fig:wavelength-dependent-ior-plots">9.5</a> shows plots of the wavelength-dependent IOR for a few materials. <tt>pbrt</tt> also includes wavelength-dependent IORs for various materials that can be referred to by name in scene description files; see the file format documentation for more information. </p>
+
+[specular-u30] <p>In the following, we assume that the IOR on both sides of the surface in question is known. We first review <em>in which direction(s)</em> light travels following an interaction, which is described by the law of specular reflection and Snell&rsquo;s law. Subsequently, we discuss <em>how much</em> of the scattered light travels in those directions, which is given by the Fresnel equations. </p>
+
+[specular-u31] <h3>9.3.3 The Law of Specular Reflection</h3>
+
+[specular-u32] <p>Given incident light from a direction {0}, the single reflected direction {1} following an interaction with a perfect specular surface is easy to characterize: it makes the same angle with the normal as the incoming direction and is rotated around it by {2}&mdash;that is, </p>
+      {0}: math: ( theta Subscript i Baseline , phi Subscript i Baseline )
+      {1}: math: ( theta Subscript r Baseline , phi Subscript r Baseline )
+      {2}: math: 180 Superscript ring
+
+[specular-u33] <p> This direction can also be computed using vectorial arithmetic instead of angles, which is more convenient in subsequent implementation. For this, note that surface normal, incident, and outgoing directions all lie in the same plane. </p>
+
+[specular-u34] <p>We can decompose vectors {0} that lie in a plane into a sum of two components: one parallel to {1}, which we will denote by {2}, and one perpendicular to it, denoted {3}. These vectors are easily computed: if {4} and {5} are normalized, then {6} is {7} (Figure&nbsp;<a href="#fig:perp-parallel-basics">9.6</a>). Because {8}, </p>
+      {0}: math: omega Subscript
+      {1}: math: bold n Subscript
+      {2}: math: omega Subscript parallel-to
+      {3}: math: omega Subscript up-tack
+      {4}: math: bold n Subscript
+      {5}: math: omega Subscript
+      {6}: math: omega Subscript parallel-to
+      {7}: math: ( cosine theta ) bold n Subscript Baseline equals ( bold n Subscript Baseline dot omega Su
+      {8}: math: omega Subscript parallel-to Baseline plus omega Subscript up-tack Baseline equals omega Su
+
+[specular-u35] <figcaption class="caption">Figure 9.6: <span class="legend"> The parallel projection of a vector {0} on to the normal {1} is given by {2}. The perpendicular component is given by {3} but is more easily computed by {4}. </span> </figcaption>
+      {0}: math: omega Subscript
+      {1}: math: bold n Subscript
+      {2}: math: omega Subscript parallel-to Baseline equals ( cosine theta ) bold n Subscript Baseline equ
+      {3}: math: omega Subscript up-tack Baseline equals ( sine theta ) bold n Subscript
+      {4}: math: omega Subscript up-tack Baseline equals omega Subscript Baseline minus omega Subscript par
+
+[specular-u36] <p>Figure&nbsp;<a href="#fig:specular-reflection-dir">9.7</a> shows the setting for computing the reflected direction {0}. We can see that both vectors have the same {1} component, and the value of {2} is the negation of {3}. Therefore, we have </p>
+      {0}: math: omega Subscript r
+      {1}: math: omega Subscript parallel-to
+      {2}: math: omega Subscript r up-tack
+      {3}: math: omega Subscript o up-tack
+
+[specular-u37] <figcaption class="caption">Figure 9.7: <span class="legend"> Because the angles {0} and {1} are equal, the parallel component of the perfect reflection direction {2} is the same as the incident direction&rsquo;s: {3}. Its perpendicular component is just the incident direction&rsquo;s perpendicular component, negated. </span> </figcaption>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript r
+      {2}: math: omega Subscript r parallel-to
+      {3}: math: omega Subscript r parallel-to Baseline equals omega Subscript o parallel-to
+
+[specular-u38] <p>The <tt>Reflect()</tt> function implements this computation. </p>
+
+[specular-u39] <h3>9.3.4 Snell&rsquo;s Law</h3>
+
+[specular-u40] <p>At a specular interface, incident light with direction {0} about the surface normal <em>refracts</em> into a single transmitted direction {1} located on the opposite side of the interface. The specifics of this process are described by <em>Snell&rsquo;s law</em>, which depends on the directions and IOR values {2} and {3} on both sides of the interface. </p>
+      {0}: math: ( theta Subscript i Baseline , phi Subscript i Baseline )
+      {1}: math: ( theta Subscript t Baseline , phi Subscript t Baseline )
+      {2}: math: eta Subscript i
+      {3}: math: eta Subscript t

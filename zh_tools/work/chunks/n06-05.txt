@@ -1,0 +1,118 @@
+== Page: Reflection_Models/Roughness_Using_Microfacet_Theory.html
+== Chunk n06-05: 20 units, ~750 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[microfacet-u81] <figcaption class="caption">Figure 9.30: <span class="legend"> Microfacet normals, incident directions, and outgoing directions satisfy an interesting geometric relationship. We hold the outgoing direction {0} fixed and visualize the set of microfacets (shaded in blue) that will yield a valid reflection from an arc/cone of directions around the incident direction (shaded in green). In the flatland setting shown in (a), the set of admissible microfacets is simply a smaller arc. The 3D case is more complex and involves spherical conic sections. In (b), with the center of the {1} cone aligned with {2}, the admissible microfacets form a spherical circle. (c)&nbsp;With a {3} angle between {4} and the central {5} direction, the microfacets form a spherical ellipse. (d)&nbsp;A spherical hyperbola is the result with a {6} angle. The Torrance&ndash;Sparrow model depends on the ratio of the surface area of these shaded sets, which has a succinct analytic solution in the infinitesimally small case.</span> </figcaption>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript i
+      {2}: math: omega Subscript o
+      {3}: math: 140 Superscript ring
+      {4}: math: omega Subscript o
+      {5}: math: omega Subscript i
+      {6}: math: 170 Superscript ring
+
+[microfacet-u82] <p>Transitioning between half- and incident directions is effectively a change of variables, and the Jacobian determinant {0} of the associated mapping enables the conversion of probability densities between these two spaces. The determinant is simple to find in flatland, as shown in Figure&nbsp;<a href="#fig:reflection-geometry">9.30</a>(a). In the two-dimensional setting, the half-direction mapping simplifies to </p>
+      {0}: math:  d omega Subscript i slash d omega Subscript m
+
+[microfacet-u83] <p>A slight perturbation of the incident angle {0} (shaded green region) while keeping {1} fixed requires a corresponding change to the microfacet angle {2} (shaded blue region) to ensure that the law of specular reflection continues to hold. However, this perturbation to {3} is smaller&mdash;half as small, to be precise&mdash;which directly follows from Equation&nbsp;(<a href="#eq:half-direction-flatland">9.26</a>). Indeed, the derivative of Equation&nbsp;(<a href="#eq:half-direction-flatland">9.26</a>) yields {4} for the 2D case. </p>
+      {0}: math: theta Subscript i
+      {1}: math: theta Subscript o
+      {2}: math: theta Subscript m
+      {3}: math: theta Subscript m
+      {4}: math:  d theta Subscript m Baseline slash d theta Subscript i Baseline equals 1 slash 2
+
+[microfacet-u84] <p>The 3D case initially appears challenging due to the varied behavior shown in Figure&nbsp;<a href="#fig:reflection-geometry">9.30</a>(b&ndash;d). Fortunately, working with infinitesimal sets leads to a simple analytic expression that can be derived by expressing differential solid angles around {0} and {1} using spherical coordinates: </p>
+      {0}: math: omega Subscript m
+      {1}: math: omega Subscript r
+
+[microfacet-u85] <p>The expression can be simplified by noting that the law of specular reflection implies {0} and {1} in a spherical coordinate system oriented around {2}: </p>
+      {0}: math: theta Subscript i Baseline equals 2 theta Subscript m
+      {1}: math: phi Subscript i Baseline equals phi Subscript m
+      {2}: math: omega Subscript o
+
+[microfacet-u86] <p> The resulting Jacobian determinant can be thus conveniently expressed in terms of the microfacet normal and either {0} or {1}. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+
+[microfacet-u87] <h4>Torrance&ndash;Sparrow PDF</h4>
+
+[microfacet-u88] <p>With the relationship of Equation&nbsp;(<a href="#eq:reflect-dwm-dwo">9.27</a>) at hand, we are now able to evaluate the probability per unit solid angle of the sampled incident directions {0} obtained through the combination of visible normal sampling and the reflection mapping: </p>
+      {0}: math: omega Subscript i
+
+[microfacet-u89] <p> where {0} depends on {1} via the half-direction transform in Equation&nbsp;(<a href="#eq:half-direction-fwd">9.25</a>). The following previously undefined fragment incorporates these observations into <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF::PDF"><tt>ConductorBxDF::PDF()</tt></a>. </p>
+      {0}: math: omega Subscript m
+      {1}: math: omega Subscript i
+
+[microfacet-u90] <p>The sign-related differences between equation and implementation ensure correct operation when the incident ray lies below the surface. </p>
+
+[microfacet-u91] <h4>Torrance&ndash;Sparrow BRDF</h4>
+
+[microfacet-u92] <p>The sampling routine of any BRDF model encodes a local strategy for importance sampling the scattering equation, (<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation">4.14</a>). Here, we are dealing with an opaque surface, so the integral is only over the hemisphere. The single-sample Monte Carlo estimator is then </p>
+
+[microfacet-u93] <p> where {0} denotes the sample&rsquo;s probability per unit solid angle. </p>
+      {0}: math: p ( omega Subscript i Baseline )
+
+[microfacet-u94] <p>Recall our earlier introduction of the Torrance&ndash;Sparrow sampling routine as a composition of physically intuitive steps: intersecting a ray against the random microstructure via visible normal sampling, computation of {0} via the law of reflection, and attenuation of the incident radiance by the Fresnel and masking factors. The radiance computed in this way should agree with the Monte Carlo estimate from Equation&nbsp;(<a href="#eq:transport-eqn-recap-reflection-only">9.29</a>), which means that {1} must satisfy the identity </p>
+      {0}: math: omega Subscript i
+      {1}: math: f Subscript r
+
+[microfacet-u95] <p>We will simply solve this equation to obtain {0}. Further substituting the PDF of the Torrance&ndash;Sparrow model from Equation&nbsp;(<a href="#eq:torrance-sparrow-pdf">9.28</a>) yields the BRDF </p>
+      {0}: math: f Subscript r Baseline ( p Subscript Baseline , omega Subscript o Baseline , omega Subscri
+
+[microfacet-u96] <p>Inserting the definition of the visible normal distribution from Equation&nbsp;(<a href="#eq:microfacet-visible-normal-distrib">9.23</a>) and assuming directions in the positive hemisphere results in the common form of the Torrance&ndash;Sparrow BRDF: </p>
+
+[microfacet-u97] <p>We will, however, make a small adjustment to the above expression: Section&nbsp;<a href="#sec:torrance-sparrow-shadowing-masking">9.6.3</a> introduced a more accurate bidirectional masking-shadowing factor {0} that accounts for height correlations on the microstructure. We use it to replace the product of unidirectional {1} factors: </p>
+      {0}: math: upper G
+      {1}: math: upper G 1
+
+[microfacet-u98] <p>One of the nice things about the Torrance&ndash;Sparrow model is that the derivation does not depend on the particular microfacet distribution being used. Furthermore, it does not depend on a particular Fresnel function and can be used for both conductors and dielectrics. However, the relationship between {0} and {1} used in the derivation does depend on the assumption of specular reflection from microfacets, and the refractive variant of this model will require suitable modifications. </p>
+      {0}: math:  d omega Subscript m
+      {1}: math:  d omega Subscript o
+
+[microfacet-u99] <p>Evaluating the terms of the Torrance&ndash;Sparrow BRDF is straightforward. </p>
+
+[microfacet-u100] <p>Incident and outgoing directions at glancing angles need to be handled explicitly to avoid the generation of NaN values: </p>

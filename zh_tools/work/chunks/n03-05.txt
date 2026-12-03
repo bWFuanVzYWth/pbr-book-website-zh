@@ -1,0 +1,82 @@
+== Page: Reflection_Models/Specular_Reflection_and_Transmission.html
+== Chunk n03-05: 10 units, ~586 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[specular-u81] <p>Note, however, what happens when a negative imaginary component is added. By standard convention, the complex index of refraction is defined as {0}, where {1} retains the former meaning and the {2} term now leads to an exponential decay with increasing depth {3} inside the medium&mdash;that is, {4}. For this reason, {5} is referred to as the <em>absorption coefficient</em>. Although it superficially resembles the volumetric absorption coefficient defined in Section&nbsp;<a href="../Volume_Scattering/Volume_Scattering_Processes.html#sec:volume-scattering-processes">11.1</a>, those two processes occur at vastly different scales and should not be confused. </p>
+      {0}: math: eta minus i k
+      {1}: math: eta
+      {2}: math: k greater-than 0
+      {3}: math: z
+      {4}: math:  fraktur upper R [ upper E ( z ) ] equals e Superscript minus alpha z k Baseline cosine (
+      {5}: math: k
+
+[specular-u82] <figcaption class="caption">Figure 9.12: Absorption Coefficient and Index of Refraction of Gold. <span class="legend"> This plot shows the spectrally varying values of the absorption coefficient {0} and the index of refraction {1} for gold, where the horizontal axis is wavelength in nm.</span> </figcaption>
+      {0}: math: k
+      {1}: math: eta
+
+[specular-u83] <figcaption class="caption">Figure 9.13: Killeroo with a Gold Surface. <span class="legend"> The killeroo model is rendered here using the <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a>. See Figure&nbsp;<a href="#fig:gold-eta-k-plots">9.12</a> for a plot of the associated absorption coefficient and index of refraction that lead to its appearance. <em>(Killeroo model courtesy of headus/Rezard.)</em> </span> </figcaption>
+
+[specular-u84] <p>Figure&nbsp;<a href="#fig:gold-eta-k-plots">9.12</a> shows a plot of the index of refraction and absorption coefficient for gold; both of these are wavelength-dependent quantities. Figure&nbsp;<a href="#fig:gold-killeroo">9.13</a> shows a model rendered with a metal material. </p>
+
+[specular-u85] <p>A wondrous aspect of the Fresnel equations is that these two deceptively simple formulae span all major classes of material behavior including dielectrics, conductors, and semiconductors. In the latter two cases, one must simply evaluate these equations using complex arithmetic. The <tt>FrComplex()</tt> function realizes this change. It takes the angle cosine of the incident direction and a relative index of refraction {0} obtained using complex division. </p>
+      {0}: math: eta equals frac eta Subscript t Baseline/eta Subscript i Baseline
+
+[specular-u86] <p>Compared to <a href="#FrDielectric"><tt>FrDielectric()</tt></a>, the main change in the implementation is the type replacement of <tt>Float</tt> by <tt>pstd::complex&lt;Float&gt;</tt>. The function <tt>pstd::norm(x)</tt> computes the squared magnitude&mdash;that is, the square of the distance from the origin of the complex plane to the point {0}. </p>
+      {0}: math: monospace x
+
+[specular-u87] <p>Computation of {0} using Snell&rsquo;s law reveals another curious difference: due to the dependence on {1}, this value now generally has an imaginary component, losing its original meaning as the cosine of the transmitted angle. </p>
+      {0}: math: cosine theta Subscript t
+      {1}: math: eta
+
+[specular-u88] <p>This is expected in the case of the Fresnel equations&mdash;computation of the actual transmitted angle in absorbing materials is more involved, and we sidestep this case in <tt>pbrt</tt> (recall that conductors were assumed to be opaque). </p>
+
+[specular-u89] <p>Complex numbers play a larger role within the Fresnel equations when polarization is modeled: recall how we detected the total internal reflection when a number under a square root became negative, which is nonsensical in real arithmetic. With complex arithmetic, this imaginary square root can be computed successfully. The angles of the resulting complex numbers {0} and {1} relative to the origin of the complex plane encode a delay (also known as the <em>phase</em>) that influences the polarization state of the reflected superposition of parallel and perpendicularly polarized waves. It is also worth noting that a number of different sign conventions exist&mdash;for example, depending on the definition of a plane wave, the imaginary IOR component <tt>k</tt> of conductors is either positive or negative. Some sources also flip the sign of the {2} component. Such subtle details are a common source of bugs in renderers that account for polarization, but they are of no concern for <tt>pbrt</tt> since it only requires the amplitude of the reflected wave. </p>
+      {0}: math: r Subscript parallel-to
+      {1}: math: r Subscript up-tack
+      {2}: math: r Subscript parallel-to
+
+[specular-u90] <p>Before turning to <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>s using the helper functions defined in the last subsections, we define a convenient wrapper around <a href="#FrComplex"><tt>FrComplex()</tt></a> that takes a spectrally varying complex IOR split into the <tt>eta</tt> and <tt>k</tt>, evaluating it <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#NSpectrumSamples"><tt>NSpectrumSamples</tt></a> times. </p>

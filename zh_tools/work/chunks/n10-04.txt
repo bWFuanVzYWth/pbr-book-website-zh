@@ -1,0 +1,77 @@
+== Page: Reflection_Models/Further_Reading.html
+== Chunk n10-04: 14 units, ~1027 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectread-u49] <h4>Wave Optics</h4>
+
+[reflectread-u50] <p>Essentially all physically based renderers are based on laws that approximate wave-optical behavior geometrically. At a high level, these approximations are sound given the large scale of depicted objects compared to the wavelength of light. At the same time, wave-optical properties tend to make themselves noticeable whenever geometric features occur at scales resembling the wavelength of light, and such features may indeed be present even on objects that are themselves drastically larger. </p>
+
+[reflectread-u51] <p>For example, consider a thin film of oil on a puddle, a tiny scratch on an otherwise smooth metallic surface, or an object with micron-scale surface microstructure. These cases can feature striking structural coloration caused by the interference of light, which a purely geometric simulation would not be able to reproduce. It may be tempting to switch to a full wave-optical simulation of light in such cases, though this line of thought quickly runs into fundamental limits: for example, using the Finite Difference Time Domain (FDTD) method, the simulation domain would need to be discretized at resolutions of {0} and simulated using sub-femtosecond timesteps. This can still work when studying local behavior at the micron scale, but it is practically infeasible for scenes measured in centimeters or even meters. These challenges have motivated numerous specialized methods that reintroduce such wave-optical effects within an otherwise geometric simulation. </p>
+      {0}: math: less-than 100 n m
+
+[reflectread-u52] <p>Moravec (<a href="#cite:Moravec81">1981</a>) was the first to apply a wave optics model to computer graphics. Other early work in this area includes Bahar and Chakrabarti (<a href="#cite:Bahar87">1987</a>) and Stam (<a href="#cite:Stam99">1999</a>), who modeled diffraction effects from random and periodic structures. Cuypers et&nbsp;al. (<a href="#cite:Cuypers2012">2012</a>) modeled multiple diffraction phenomena using signed BSDFs based on Wigner Distribution Functions. </p>
+
+[reflectread-u53] <p>Musbach et&nbsp;al. (<a href="#cite:Musbach2013">2013</a>) applied the FDTD to obtain a BRDF of the iridescent microstructure of a Morpho butterfly. Their paper provides extensive references to previous work on this topic. Dhillon et&nbsp;al. (<a href="#cite:Dhillon2014">2014</a>) developed a model of diffraction from small-scale biological features such as are present in snake skin. Belcour and Barla (<a href="#cite:Belcour2017:irid">2017</a>) modeled thin film iridescence on a rough microfacet surface and showed the importance of this effect for materials such as leather and how the resulting spectral variation can be efficiently calculated in an RGB-based simulation. Werner et&nbsp;al. (<a href="#cite:Werner2017">2017</a>) developed a model for rendering surfaces with iridescent scratches. Yan et&nbsp;al. (<a href="#cite:Yan2018">2018</a>) presented a surface microstructure model that integrates over a coherence area to produce iridescent glints, revealing substantial differences between geometric and wave-based modeling. Toisoul and Ghosh&nbsp;(<a href="#cite:Toisoul2017">2017</a>) presented a method for capturing and reproducing the appearance of periodic grating-like structures. Xia et&nbsp;al. (<a href="#cite:Xia2020:wave">2020b</a>) showed that diffraction and interference are meaningful at the scale of fibers and developed a wave optics-based model for scattering from fibers that they validated with measured data. </p>
+
+[reflectread-u54] <p>In contrast to the above applications that reproduce dramatic goniochromatic effects, several works have studied how wave-based modeling can improve modeling of common materials (e.g., rough plastic or conductive surfaces). L&ouml;w et&nbsp;al.&nbsp;(<a href="#cite:Low2012">2012</a>) proposed and compared geometric and wave-based BRDF models in fits to materials to the MERL database. Dong et al.&nbsp;(<a href="#cite:Dong2015">2015</a>) measured the surface microstructure of metal samples using a profilometer and used it to construct geometric and wave-based models that they then compared to goniophotometric measurements. Holzschuch and Pacanowski (<a href="#cite:Holzschuch2017">2017</a>) integrated diffraction effects into a microfacet model and showed that this gives a closer fit to measured data. </p>
+
+[reflectread-u55] <h4>Additional Topics</h4>
+
+[reflectread-u56] <p>The Lambertian BRDF is an idealized model; as noted earlier, it does not match many real-world BRDFs precisely. Oren and Nayar (<a href="#cite:Oren94">1994</a>) proposed an improved model based on Lambertian microfacets that allowed the specification of surface roughness. d&rsquo;Eon has recently (<a href="#cite:dEon2021">2021</a>) proposed a model based on scattering Lambertian spheres that matches the appearance of many materials well. </p>
+
+[reflectread-u57] <p>A number of researchers have investigated BRDFs based on modeling the small-scale geometric features of a reflective surface. This work includes the computation of BRDFs from bump maps by Cabral, Max, and Springmeyer (<a href="#cite:Cabral87">1987</a>); Fournier&rsquo;s normal distribution functions (<a href="#cite:Fournier92">Fournier 1992</a>); and a technique by Westin, Arvo, and Torrance (<a href="#cite:Westin92">1992</a>), who applied Monte Carlo ray tracing to statistically model reflection from microgeometry and represented the resulting BRDFs with spherical harmonics. Wu et&nbsp;al. (<a href="#cite:Wu2011">2011</a>) developed a system that made it possible to model microgeometry and specify its underlying BRDF while interactively previewing the resulting macro-scale BRDF, and Falster et&nbsp;al. (<a href="#cite:Falster2020">2020</a>) computed BSDFs of microgeometry, accounting for both multiple scattering and diffraction. </p>
+
+[reflectread-u58] <p>The effect of the polarization of light is not modeled in <tt>pbrt</tt>, although for some scenes it can be an important effect; see, for example, the paper by Tannenbaum, Tannenbaum, and Wozny (<a href="#cite:Tannenbaum94">1994</a>) for information about how to extend a renderer to account for this effect. Fluorescence, where light is reflected at different wavelengths than the incident illumination, is also not modeled by <tt>pbrt</tt>; see Glassner (<a href="#cite:Glassner94">1994</a>) and Wilkie et&nbsp;al. (<a href="#cite:Wilkie06">2006</a>) for more information on this topic. </p>
+
+[reflectread-u59] <p>Modeling reflection from a variety of specific types of surfaces has received attention from researchers, leading to specialized reflection models. Examples include wood (<a href="#cite:Marschner05">Marschner et&nbsp;al. 2005</a>), car paint (<a href="#cite:Ergun2016">Ergun et al. 2016</a>), paper (<a href="#cite:Papas2014">Papas et al. 2014</a>), and pearlescent materials (<a href="#cite:Guillen2020">Guill&eacute;n et al. 2020</a>). Cloth remains a particularly challenging material to render; see the recent survey by Castillo et&nbsp;al. (<a href="#cite:Castillo2019">2019</a>) for comprehensive coverage of work in this area. </p>
+
+[reflectread-u60] <p>Sampling BSDFs well is a key component of efficient image synthesis. Sz&eacute;csi et&nbsp;al. (<a href="#cite:Szesci2003">2003</a>) evaluated different approaches for sampling BSDFs that are comprised of multiple lobes. It is often only possible to sample some factors of a BSDF (e.g., when sampling the Torrance&ndash;Sparrow BRDF using the distribution of visible microfacet normals); Herholz et&nbsp;al. fit parametric sampling distributions to BSDFs in an effort to sample them more effectively (<a href="#cite:Herholz2018">Herholz et al. 2018</a>). </p>
+
+[reflectread-u61] <p><tt>pbrt</tt>&rsquo;s test suite uses statistical hypothesis tests to verify the correctness of its BSDF sampling routines. The idea of verifying such graphics-related Monte Carlo sampling routines using statistical tests was introduced by Subr and Arvo (<a href="#cite:Subr2007a">2007a</a>). The {0} test variant that is used in <tt>pbrt</tt> was originally developed as part of the <em>Mitsuba</em> renderer by Jakob (<a href="#cite:Jakob2010">2010</a>). </p>
+      {0}: math: chi squared
+
+[reflectread-u62] <h3>References</h3>

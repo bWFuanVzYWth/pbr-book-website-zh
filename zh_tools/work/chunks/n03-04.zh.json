@@ -1,0 +1,22 @@
+{
+  "specular-u61": "<p>还需处理一个可能的复杂情况：当光进入光学密度<em>较低</em>的介质（即 {0}）时，在某些入射角下，界面会变成理想反射面，不再有光透射。这种特殊情况称为<em>全内反射</em>；当 {1} 大于<em>临界角</em> {2} 时就会发生，此时式&nbsp;(<a href=\"#eq:snells-law-sine-cosine-identity\">9.5</a>) 中平方根的被开方数变为<em>负数</em>。对于空气与玻璃界面，这种情况大约发生在 {3}。在游泳池里很容易亲身体验全内反射：从水下观察空气与水的界面，会看到一个醒目的圆形区域，将外部的折射景象与池内的纯反射景象分隔开来；这个圆恰好对应于视角 {4}。</p>",
+  "specular-u62": "<p>发生全内反射时，折射方向 <tt>*wt</tt> 未定义，函数会返回 <tt>false</tt> 表示这一点。</p>",
+  "specular-u63": "<h3>9.3.5 Fresnel 方程</h3>",
+  "specular-u64": "<p>前面两个小节关注的是光与镜面材料相互作用后<em>沿什么方向</em>传播。现在我们转而讨论<em>有多少光</em>会沿这些方向传播。</p>",
+  "specular-u65": "<p>折射率不同的两种材料交界处通常会同时发生反射和透射，不过在导体中，透射会迅速衰减。为了进行物理准确的渲染，我们必须考虑反射光和透射光所占的比例；这个比例取决于方向，因此无法用固定的表面缩放常数来表示。<em>Fresnel 方程</em>是光滑表面处 Maxwell 方程的解，它给出了反射光的精确比例。</p>",
+  "specular-u66": "<p>回想一下，我们在第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry\">4.1</a> 节有意忽略了偏振效应。尽管如此，为了以电磁学框架自然导出的形式表达 Fresnel 方程，我们仍需简要补充偏振的表示方式。</p>",
+  "specular-u67": "<p>在表面问题中，方便的做法是区分偏振方向垂直（“{0}”）或平行（“{1}”）于入射平面的波；入射平面由入射方向和表面法线张成。这样做并不失一般性，因为任意入射波的偏振状态都可以表示为这两种正交振荡的叠加。</p>",
+  "specular-u68": "<p>对于振幅已知的入射波 {1}，Fresnel 方程给出反射波的<em>振幅</em> {0}。这两个振幅的比值取决于镜面界面的性质（由折射率 {2} 和 {3} 表示）以及入射光线的角度 {4}。此外，平行偏振波与垂直偏振波的反射率不同，因此需要<em>两个</em>方程：</p>",
+  "specular-u69": "<p>（透射光的仰角 {0} 由 Snell 定律确定。）</p>",
+  "specular-u70": "<p>与 Snell 定律一样，起作用的只有<em>相对折射率</em> {0}，因此我们更倾向于使用等价表达式：</p>",
+  "specular-u71": "<p>在波动光学框架中，关注的量是反射波的振幅和相位。相比之下，<tt>pbrt</tt> 对光进行几何模拟，我们关心波所携带的总<em>功率</em>，它等于振幅的平方。</p>",
+  "specular-u72": "<p>将这种转换与非偏振光的假设结合起来，就得到<em>Fresnel 反射率</em>，即平行和垂直振荡的平均值：</p>",
+  "specular-u73": "<p>电介质、导体和半导体都遵循相同的 Fresnel 方程。对于常见的电介质情形，还可以进一步简化；因此，先定义专用的电介质求值例程是合理的。更一般的情形将在第&nbsp;<a href=\"#sec:complex-ior\">9.3.6</a> 节讨论。</p>",
+  "specular-u74": "<p><a href=\"#FrDielectric\"><tt>FrDielectric()</tt></a> 函数根据相对折射率 {0} 和角度余弦 {1}，计算电介质界面的非偏振 Fresnel 反射；这两个量分别通过参数 <tt>cosTheta_i</tt> 和 <tt>eta</tt> 提供。</p>",
+  "specular-u75": "<p>回想一下，我们数值实现 Snell 定律时包含了片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-PotentiallyflipinterfaceorientationforSnellslaw-0\">Potentially flip interface orientation for Snell&rsquo;s law</a></span>&gt;&gt;，以实现这样的约定：由表面法线确定的 <tt>eta</tt> 始终表示物体内部相对于外部的折射率。我们在 <tt>FrDielectric()</tt> 中也执行类似步骤，以确保这两个函数保持一致。</p>",
+  "specular-u76": "<p>省略的片段 &lt;&lt;<span class=\"fragmentname\">Compute {0} for Fresnel equations using Snell&rsquo;s law</span>&gt;&gt; 与前面介绍的片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Computecostheta_romantusingSnellslaw-0\">Compute {1} using Snell&rsquo;s law</a></span>&gt;&gt; 相同，只有一处细微差异：发生全内反射时，前一个片段会返回无法计算折射方向；这里则必须返回反射率 1，以表示所有散射都通过反射分量发生。</p>",
+  "specular-u77": "<h3>9.3.6 导体的 Fresnel 方程</h3>",
+  "specular-u78": "<p>描述导体的反射行为时还要考虑一个额外因素：折射率变成了复数！其实部和前面一样，描述光速的降低；新增的虚部则模拟光向材料深处传播时的衰减。这种衰减发生得非常快，也会显著影响反射分量，因此即使我们不关心透射部分，也必须将其纳入考虑。</p>",
+  "specular-u79": "<p>此时引入复数看起来或许有些违背直觉。最好将它们视为一种方便的数学工具，用于电磁学推导；它利用了虚数指数运算会产生带有正弦分量的复数这一性质：</p>",
+  "specular-u80": "<p>入射光和出射光通常用<em>平面波</em>建模，即电场随时间以及沿波传播方向的距离 {0} 而振荡变化。例如，这种波的振幅在空间中的变化可以用指数函数 {1} 表示，其指数中包含虚数单位 {2}。{3} 表示空间频率，{4} 是折射率。只有该电场的实部有意义，它等于 {5}。换言之，平面波描述的是在材料中不受阻碍地传播的正弦振荡，这正是透明电介质中预期的行为。</p>"
+}

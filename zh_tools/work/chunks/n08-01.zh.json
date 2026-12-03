@@ -1,0 +1,22 @@
+{
+  "measuredbsdf-u1": "<h2>9.8 实测 BSDF{0} </h2>",
+  "measuredbsdf-u2": "<p>到目前为止介绍的反射模型，描述了光在光滑或粗糙界面处因折射率变化而产生的反射和透射；这些构成了表面外观的基本构件。更复杂的材料（例如底漆上的油漆、搪瓷层下的金属）有时可以用多个界面及其间的参与介质近似表示；第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered\">14.3</a> 节介绍的分层材质模型就基于这种方法。 </p>",
+  "measuredbsdf-u3": "<p>然而，许多现实材料甚至超出了这类分层模型的适用范围。例如： </p>",
+  "measuredbsdf-u4": "<li><em>具有波动光学现象、会产生显著方向性色彩变化的材料。</em>例如，虹彩涂料、昆虫翅膀和全息纸。",
+  "measuredbsdf-u5": "<li><em>界面粗糙的材料。</em>在 <tt>pbrt</tt> 中，我们选择使用微表面理论和 Trowbridge&ndash;Reitz 分布来模拟这类表面。但要注意，这两者都是模型，通常无法完美匹配真实世界的行为。",
+  "measuredbsdf-u6": "<li><em>具有非标准微观结构的表面。</em>例如，由两种不同纱线织成的织物，远看像一个表面；但由于纤维微观几何结构具有不同的反射特性，其方向强度和颜色变化无法用任何标准 BRDF 模型准确描述。 </ul>",
+  "measuredbsdf-u7": "<p>我们不再开发大量额外的专用 <a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>，而是尝试在渲染器中重现这类复杂材料的另一种方法：对真实材料样品的测量结果进行插值，构造一种<em>数据驱动</em>的反射模型。所得的 <a href=\"#MeasuredBxDF\"><tt>MeasuredBxDF</tt></a> 只模拟表面反射，不过原则上该方法也可以推广到透射。 </p>",
+  "measuredbsdf-u8": "<p>如何以实用的方式测量反射，并将信息表示为便于渲染的形式，是一个颇具挑战的问题。我们先说明其中的困难，以此作为引入。 </p>",
+  "measuredbsdf-u9": "<p>考虑测量一块拉丝铝板的 BRDF：我们可以从一组 {0} 入射方向 {1} 照亮材料样品（其 {2}），再用某种传感器（例如光电二极管）记录沿一组 {3} 出射方向 {4} 散射的反射光（其 {5}）。这些 {6} 测量值可以存入磁盘，并在运行时插值，以近似中间构型 {7} 下的 BRDF。然而，仔细考察就会发现，这种方法存在若干问题： </p>",
+  "measuredbsdf-u10": "<figcaption class=\"caption\">图 9.33：用于采集 BSDF 的专用硬件。<span class=\"legend\"><em>测角光度计</em>（或<em>测角反射计</em>）通常指可移动平台，能够从任意成对方向同时照射和观测材料样品。左侧设备（位于康奈尔大学，由 Cyberware Inc. 制造，图片由 Steve Marschner 提供）可将相机臂（2 个自由度）和光源臂（1 个自由度）绕中央样品台旋转；样品台还可绕竖直轴旋转。右侧设备（位于 EPFL，由 pab advanced technologies Ltd 制造）则使用固定光源和可旋转传感器臂（2 个自由度）。竖直样品夹具再提供 2 个旋转自由度，以覆盖 BSDF 的完整 4 维定义域。</span> </figcaption>",
+  "measuredbsdf-u11": "<li>抛光材料的 BSDF 具有很强的方向尖峰。入射或出射方向即使只偏移 1 度，测得的反射率也可能相差几个数量级。这意味着必须相当密集地采样入射和出射方向。",
+  "measuredbsdf-u12": "<li>很难手动准确定位球坐标中的方向，通常需要机械辅助。因此，这类测量一般使用称为<em>测角光度计</em>或<em>测角反射计</em>的电动龙门架进行。图&nbsp;<a href=\"#fig:gonio-photometer\">9.33</a> 展示了这类设备的两个例子。有时也会使用由数百个 LED 围绕样品组成的<em>光照穹顶</em>来加速测量，但代价是方向分辨率降低。",
+  "measuredbsdf-u13": "<li>在球坐标中以 1&nbsp;度间隔采样每个方向，大约需要 10 亿个样本点。存储数 GB 的测量数据虽然可行，但并不理想；更大的问题是完整测量所需的时间：假设测角光度计能在 1 秒内到达构型 {0}（对图&nbsp;<a href=\"#fig:gonio-photometer\">9.33</a> 所示设备而言，这是合理估计），那么持续运行超过 34 年才能测量一种材料。 </ul>",
+  "measuredbsdf-u14": "<p>总而言之，高频信号、BRDF 的 4 维定义域以及维数灾难共同作用，使标准测量方法几乎无法实际应用。 </p>",
+  "measuredbsdf-u15": "<figcaption class=\"caption\">图 9.34：自适应 BRDF 样本布置。<span class=\"legend\">(a)&nbsp;由于维数灾难（此处仅显示 4 个维度中的 2 个），对入射和出射方向作规则采样，会使 BRDF 的测量与存储代价高得难以承受。(b)&nbsp;如果根据材料的反射行为来安排样本位置，较少的样本也能得到更准确的插值。</span> </figcaption>",
+  "measuredbsdf-u16": "<p>虽然没有通用方法可以消除维数灾难，但前例中对 4 维定义域进行密集离散显然过于极端。例如，大部分能量集中在少数角度范围内的尖峰 BSDF，在峰值以外通常较为平滑。图&nbsp;<a href=\"#fig:brdf-adaptation\">9.34</a> 展示了如何利用镜面反射原理来安排样本位置，从而大幅减少达到目标精度所需的样本点数量。图&nbsp;<a href=\"#fig:adaptation-rough-smooth\">9.35</a> 展示了表面粗糙度如何影响理想的样本分布：例如，光滑表面在镜面瓣以外可以稀疏采样。 </p>",
+  "measuredbsdf-u17": "<figcaption class=\"caption\">图 9.35：表面粗糙度对自适应 BRDF 样本布置的影响。<span class=\"legend\">两个图分别显示两种粗糙度不同的材料在方向 {0} 变化、{1} 固定时的 BRDF 值。圆圈表示自适应选择的测量位置，用于构造 <tt>MeasuredBxDF</tt> 类实现的插值函数。(a)&nbsp;对于相对粗糙的材料，测量位置大致覆盖整个半球。(b)&nbsp;对于镜面性更强的材料，样本集中在镜面峰附近。改变出射方向会移动镜面峰，因此样本位置必须依赖于 {2}。</span> </figcaption>",
+  "measuredbsdf-u18": "<p>因此，<tt>MeasuredBxDF</tt> 基于微表面理论和可见法线分布，构造出更高效且利用物理信息的采样模式。其依据是：尽管微表面理论可能无法准确预测某种特定材料的反射率，但至少能近似表示能量在 4 维定义域中的重新分布情况。采用该方法后，只需相对稀疏的一组测量位置，就足以捕捉函数的行为。 </p>",
+  "measuredbsdf-u19": "<p>具体而言，该方法利用可见法线采样（第&nbsp;<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:visible-normal-sampling\">9.6.4</a> 节）对规则网格点进行变换，并在每个采样位置测量。如果微面元采样例程由函数 {0} 给出，且 {1} 表示覆盖二维单位正方形的网格输入样本，那么测量序列为 {3}，其中 {2}： </p>",
+  "measuredbsdf-u20": "<p>其中，{0} 表示通过测角光度计（或类似设备）测得的材料样品真实 BRDF，其测量方向为 {1} 和 {2}。还必须针对 {3} 的不同取值重复此过程，才能捕捉另一个方向参数的变化。计算 BRDF 时，需要对变换作逆变换 {4}，得到 {5} 上的位置，以便对测量值 {6} 进行插值。图&nbsp;<a href=\"#fig:measbrdf-forward-inverse\">9.36</a> 展示了映射的两个方向。 </p>"
+}

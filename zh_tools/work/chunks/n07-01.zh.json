@@ -1,0 +1,22 @@
+{
+ "roughdielectric-u1": "<h2>9.7 粗糙电介质 BSDF</h2>",
+ "roughdielectric-u2": "<p>现在把第&nbsp;<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet\">9.6</a>&nbsp;节的微表面方法推广到粗糙电介质。这涉及两处重要变化。由于电介质既能反射也能透射，模型须分别处理这两个分量。对于透射，确定入射方向时还须用 Snell 定律代替反射定律。 </p>",
+ "roughdielectric-u3": "<p>图&nbsp;<a href=\"#fig:dragon-ts\">9.32</a> 展示了用同时具有反射和透射的 Torrance–Sparrow 模型渲染的龙。 </p>",
+ "roughdielectric-u4": "<figcaption class=\"caption\">图 9.32 <span class=\"legend\"> 用 Torrance–Sparrow 微表面模型渲染的龙，展示了（a）反射和（b）透射。<em>（模型由 Christian Sch&uuml;ller 提供。）</em></span> </figcaption>",
+ "roughdielectric-u5": "<p>和前面一样，先描述生成的样本的概率密度。然后根据这个密度和散射交互涉及的一系列步骤，就能直接推导出对应的 BSDF。这些步骤依次是采样可见法线、反射或折射，以及由 Fresnel 项和遮蔽项确定的衰减。 </p>",
+ "roughdielectric-u6": "<h4>粗糙电介质的概率密度</h4>",
+ "roughdielectric-u7": "<p>求值概率密度的过程在下面的片段中实现。讨论光滑电介质时，曾省略了这个片段。 </p>",
+ "roughdielectric-u8": "<p>接下来看广义半程向量。为此，需要仔细考察 Snell 定律（式&nbsp;(<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:snells-law\">9.2</a>)），它将折射界面上入射方向和出射方向的仰角与方位角联系起来： </p>",
+ "roughdielectric-u9": "<p> 由于折射发生在微观几何层面，所有这些角都应在与微面元法线 {0} 对齐的坐标系中理解。还要记得，第一个方程中的正弦值分别是 {1} 和 {2} 垂直于 {3} 的切向分量的长度。 </p>",
+ "roughdielectric-u10": "<p>广义半程向量利用这一点，对两个方向分别缩放再相加，使其切向分量相抵消，随后归一化就得到导致该次折射的表面法线。它定义为 </p>",
+ "roughdielectric-u11": "<p> 其中 {0} 是朝向采样方向 {1} 的相对折射率。这个定义也直接涵盖了反射，因为未发生折射时 {2}。下一个片段实现了这项计算，也处理无效情形，例如恰好沿掠射方向入射。此时 BSDF 及其采样概率密度的值均为零。 </p>",
+ "roughdielectric-u12": "<p>最后一行体现了一个重要的实现细节。根据前面式&nbsp;(<a href=\"#eq:wm-microfacet-transmission\">9.34</a>) 的定义，{0} 始终指向光密介质，而 <tt>pbrt</tt> 约定微观法线和宏观法线的朝向一致，即 {1}。因此，实际计算的是以下经过修正的半程向量，其中在局部坐标系中 {2}： </p>",
+ "roughdielectric-u13": "<p>接下来剔除相对于入射方向或出射方向背向的微面元，因为它们不产生贡献。 </p>",
+ "roughdielectric-u14": "<p>给定 {0} 后，可以用专门针对电介质的 Fresnel 方程求值方法来计算 Fresnel 反射项和透射项。 </p>",
+ "roughdielectric-u15": "<p>现在已有计算 {0} 的概率密度所需的值。该密度取决于这个方向对应表面反射还是透射。 </p>",
+ "roughdielectric-u16": "<p>和前面一样，{0} 与 {1} 之间的双射对应着一次变量替换，其 Jacobian 行列式是正确推导采样方向 {2} 的概率密度所必需的。折射情形下的推导较为复杂，参见「延伸阅读」一节中的相关资料。最终得到的行列式为 </p>",
+ "roughdielectric-u17": "<p>同样，借助这一关系，可以求出通过可见法线采样并散射而获得的入射方向 {0} 在单位立体角上的概率密度： </p>",
+ "roughdielectric-u18": "<p>下面的片段实现这项计算，并进一步计入抽到透射分量的离散概率 <tt>pt / (pr + pt)</tt>。 </p>",
+ "roughdielectric-u19": "<p>最后，反射分量的概率密度与导体模型一致，只需额外乘上选中反射分量的离散概率 <tt>pr / (pr + pt)</tt>。 </p>",
+ "roughdielectric-u20": "<h4>粗糙电介质 BSDF</h4>"
+}

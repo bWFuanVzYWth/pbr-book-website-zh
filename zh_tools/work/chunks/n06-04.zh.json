@@ -1,0 +1,22 @@
+{
+  "microfacet-u61": "<figcaption class=\"caption\">图 9.28：<span class=\"legend\">对 Trowbridge&ndash;Reitz 分布的各向异性版本采样，需要将均匀分布的点垂直投影到截断椭球上。对问题中的所有部分（椭球和入射光线）应用椭球缩放变换的逆变换，可将问题化简为较容易处理的半球/各向同性情形。</span> </figcaption>",
+  "microfacet-u62": "<p>图&nbsp;<a href=\"#fig:microfacet-sampling-anisotropic\">9.28</a> 所示的观察可进一步简化这一任务：应用椭球缩放变换的逆变换后，问题就化为更简单的各向同性情形。为此，先将入射方向 {0} 变换到半球构型，执行半球采样，再将所得点变换回椭球构型。<tt>Sample_wm()</tt> 方法实现了这一系列步骤。 </p>",
+  "microfacet-u63": "<p>首先，对入射方向 {2} 逐分量应用缩放因子 {0} 和 {1}，然后重新归一化，从而变换到半球构型。按照约定，微面元法线指向上半球；必要时，我们会翻转入射方向，使两个方向的朝向保持一致。 </p>",
+  "microfacet-u64": "<p>接下来，将单位向量 {0} 补全为正交基（<tt>T1</tt>、<tt>T2</tt>、<tt>wh</tt>）。下面的构造还满足一个额外约束：<tt>T1</tt> 与宏观法线 {1} 垂直。 </p>",
+  "microfacet-u65": "<figcaption class=\"caption\">图 9.29：<span class=\"legend\">截断半球的垂直投影可以分解为两个半圆盘的投影，图中以红色和蓝色标出。切向半圆盘（蓝色）投影后的大小和形状取决于入射方向 {0}，并在掠射入射时缩为零。</span> </figcaption>",
+  "microfacet-u66": "<p>图&nbsp;<a href=\"#fig:microfacet-sampling-explanation\">9.29</a> 展示了投影的几何关系。当 {0} 垂直入射（第一列）时，半球投影为一个圆盘。非垂直入射（第 2 至第 4 列）会产生更有趣的情况：对应于切向半圆盘（蓝色）垂直投影的下半部分，沿竖直方向（即 <tt>T2</tt> 轴）按 {1} 缩放。由于该变换是均匀的，可以对圆盘上均匀分布的点施加竖直仿射变换来对此集合采样。 </p>",
+  "microfacet-u67": "<p>令 {0} 表示单位圆盘上的一点。给定 {1} 后，{2} 分量位于区间 {3} 上，其中 {4} 表示最大高度。由于不是垂直投影，该区间现在必须缩减为 {5}，这需要采用缩放量为 {6}、偏移量为 {7} 的仿射变换。下面的代码片段使用 <a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp\"><tt>Lerp()</tt></a> 函数高效地完成这一变换。 </p>",
+  "microfacet-u68": "<p>最后一步是将计算所得的位置投影到半球上，并计算其三维坐标。最后，再次应用椭球变换并返回结果。 </p>",
+  "microfacet-u69": "<p>请注意，为了实现片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Transformmonowtohemisphericalconfiguration-0\">将 <tt>w</tt> 变换到半球构型</a></span>&gt;&gt; 中变换的逆变换，我们似乎应该<em>除以</em> {0} 和 {1}，而不是乘以它们。这个看似明显的错误，实际上可由法线按线性变换的逆转置变换这一性质解释（第&nbsp;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#sec:normal-transform\">3.10.3</a> 节）。 </p>",
+  "microfacet-u70": "<h3>9.6.5 Torrance&ndash;Sparrow 模型</h3>",
+  "microfacet-u71": "<p>现在终于可以说明，<a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 如何通过 Torrance 和 Sparrow（<a href=\"Further_Reading.html#cite:Torrance67\">1967</a>）提出的 BRDF 模型处理粗糙微观结构。我们不直接从第一原理推导他们的方法，而是先说明 <tt>pbrt</tt> 如何对此模型采样，再反向推导其中隐含的 BRDF。 </p>",
+  "microfacet-u72": "<p>结合可见法线采样方法，该模型的采样例程包含三个符合物理直觉的步骤： </p>",
+  "microfacet-u73": "<li>给定来自方向 {0} 的观察光线，从可见法线分布 {2} 中采样一个微面元法线 {1}。这一步概括了观察光线与随机微观结构求交的过程。",
+  "microfacet-u74": "<li>根据镜面反射定律和 Fresnel 方程，对从采样微面元上的反射建模，由此得到入射方向 {0} 和一个反射系数，用于衰减光路携带的光。",
+  "microfacet-u75": "<li>最后，将散射光乘以 {0}，以考虑其他微面元造成的遮蔽效应。 </ol>",
+  "microfacet-u76": "<p>我们的目标是确定表示这一系列步骤的 BRDF。首先必须求出采样所得入射方向 {0} 的概率密度。虽然这里用到了可见法线采样，但要注意，{1}<em>并不</em>服从可见法线分布；要找到它的密度，必须考虑从 {3} 得到 {2} 所经历的一系列步骤。 </p>",
+  "microfacet-u77": "<p>汇总已有信息可知，{0} 的概率密度为 {1}，而 {2} 是根据 {3} 和 {4} 由镜面反射定律得到的，即 </p>",
+  "microfacet-u78": "<p>这一反射映射也有逆映射：可以通过以下方式求出产生特定反射的法线 </p>",
+  "microfacet-u79": "<p>这称为<em>半角</em>或<em>半方向</em>变换，因为它给出唯一的方向向量，该向量恰好位于 {0} 和 {1} 之间的中间方向。 </p>",
+  "microfacet-u80": "<h4>半方向变换</h4>"
+}

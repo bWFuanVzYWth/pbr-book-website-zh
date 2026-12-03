@@ -1,0 +1,13 @@
+{
+ "diffuse-u1": "<h2>9.2 漫反射</h2>",
+ "diffuse-u2": "<p>Lambert 模型是最简单的 BRDF 之一，用于描述向所有方向均匀散射入射光的理想漫反射表面。对于纸张或哑光漆等许多真实表面，它是合理的近似。Lambert 模型能较好地描述这类漫反射材质的行为，但当光以掠射角入射时，镜面反射使散射明显偏离均匀分布，近似效果往往较差。第&nbsp;<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet\">9.6</a>&nbsp;节介绍的微表面模型可以描述这类现象。 </p>",
+ "diffuse-u3": "<p>值得一提的是，用聚四氟乙烯（PTFE）粉末制成的表面是特别好的 Lambert 反射体，因而常用于校准实验室设备。 </p>",
+ "diffuse-u4": "<p>构造函数接受反射率光谱 <tt>R</tt>，取值在 {0} 范围内，表示入射光被散射的比例。 </p>",
+ "diffuse-u5": "<p>反射分布函数是一个常量，但需要乘以归一化因子 {0}，使反射率的积分等于 {1}。 </p>",
+ "diffuse-u6": "<p>作此修正后，<tt>f()</tt> 的实现如下。 </p>",
+ "diffuse-u7": "<p>如果调用方指定不对 BSDF 的反射分量采样，采样函数就返回无效样本。否则，它从一个合适的分布中抽取一个方向，并通过 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample\"><tt>BSDFSample</tt></a> 实例返回与样本有关的所有信息。 </p>",
+ "diffuse-u8": "<p>在标准反射坐标系中计算能大幅简化核心的采样步骤。具体来说，<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere\"><tt>SampleCosineHemisphere()</tt></a> 生成的方向可以直接使用，只须根据 <tt>wo.z</tt> 和 <tt>wi.z</tt> 判断 <tt>wo</tt> 与 <tt>wi</tt> 是否位于同一半球。 </p>",
+ "diffuse-u9": "<p>虽然 Lambert BRDF 在半球上均匀分布，但 BSDF 是在光传输方程（式&nbsp;<a href=\"../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation\">1.1</a>）中采样的，其中 BSDF 会乘以入射辐亮度和一个余弦因子。如果可行，值得让 <tt>BxDF</tt> 在采样分布中计入余弦因子。图&nbsp;<a href=\"#fig:lambertian-unif-vs-cosine\">9.4</a> 比较了 <tt>DiffuseBxDF</tt> 的均匀半球采样与余弦加权半球采样。 </p>",
+ "diffuse-u10": "<figcaption class=\"caption\">图 9.4 Lambert BSDF 的采样方法对比。 <span class=\"legend\"> 两幅图均以每像素 4 个样本渲染。（a）均匀半球采样。（b）余弦加权半球采样。余弦加权半球采样将光传输方程被积函数中的余弦因子纳入采样分布，使该测试场景的均方误差（MSE）降到原先的 1/2.34，且无需额外的计算开销。</span> </figcaption>",
+ "diffuse-u11": "<p><tt>PDF()</tt> 方法只需确认调用方感兴趣的散射类型包括反射，而且两个方向都在同一半球内。 </p>"
+}

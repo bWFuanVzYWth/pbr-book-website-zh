@@ -5,13 +5,11 @@ format is fixed: UTF-8, no ASCII escaping, one-space indent, trailing newline.
 """
 import json
 import os
+import tempfile
 
 
 def save_json(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    write_text(path, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
 def load_json(path):
@@ -25,6 +23,19 @@ def read_text(path):
 
 
 def write_text(path, text):
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    """Publish a changed file only after all UTF-8 bytes have been written."""
+    contents = text.encode("utf-8")
+    try:
+        with open(path, "rb") as f:
+            if f.read() == contents:
+                return
+    except FileNotFoundError:
+        pass
+
+    directory = os.path.dirname(path) or "."
+    os.makedirs(directory, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory, prefix=".zhtrans-") as temp_dir:
+        temp_path = os.path.join(temp_dir, "output")
+        with open(temp_path, "wb") as f:
+            f.write(contents)
+        os.replace(temp_path, path)

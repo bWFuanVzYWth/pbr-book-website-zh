@@ -1,0 +1,93 @@
+== Page: Reflection_Models/Specular_Reflection_and_Transmission.html
+== Chunk n03-01: 20 units, ~947 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[specular-u1] <h2>9.3 Specular Reflection and Transmission</h2>
+
+[specular-u2] <p>Following the discussion of diffuse surfaces with their perfectly uniform reflectance, we now turn to the opposite extreme: specular materials that only reflect light into a discrete set of directions. Following a review of the physical principles underlying such materials in this section, we will introduce concrete <tt>BxDF</tt> implementations in Sections&nbsp;<a href="../Reflection_Models/Conductor_BRDF.html#sec:smooth-conductors">9.4</a> and&nbsp;<a href="../Reflection_Models/Dielectric_BSDF.html#sec:smooth-dielectrics">9.5</a>. </p>
+
+[specular-u3] <p>Our initial focus is on perfect specular surfaces. However, many real-world materials are fairly rough at a microscopic scale, and this can have a profound influence on their reflection behavior. Sections&nbsp;<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet">9.6</a> and&nbsp;<a href="../Reflection_Models/Rough_Dielectric_BSDF.html#sec:rough-dielectric">9.7</a> will generalize our understanding of the perfect specular case to such rough surface microstructures. </p>
+
+[specular-u4] <h3>9.3.1 Physical Principles</h3>
+
+[specular-u5] <p>For the most part, this book is concerned with <em>geometric optics</em>, which describes the scattering and transport of radiance along rays. This is an approximation of the wave nature of light, albeit an excellent one: visible light waves occur at scales that are negligible ({0}m) compared to the size of objects rendered in <tt>pbrt</tt>&nbsp;({1} millimeters to meters), and hence wave-like phenomena normally do not manifest in rendered images. </p>
+      {0}: math: tilde one-half mu
+      {1}: math: tilde
+
+[specular-u6] <p>Yet, to understand and model what happens when light strikes a surface, it is helpful to briefly turn toward this deeper understanding of light in terms of waves. Using wave-optical results within an overall geometric simulation is often possible and has become a common design pattern in computer graphics. </p>
+
+[specular-u7] <p> The theory of electromagnetism describes light as an oscillation of the <em>electric and magnetic fields</em>. What does this mean? These terms refer to <em>vector fields</em>, which are convenient mathematical abstractions that assign a 3D vector to every point in space. These vectors describe the force that a small charged particle would feel due to such a light wave passing around it. For our purposes, only the electric field is interesting, and the charged particle that will be influenced by this force is an <em>electron</em> surrounding the nucleus of an atom. </p>
+
+[specular-u8] <p>When a beam of light arrives at a surface, it stimulates the electrons of the atoms comprising the material, causing them to begin to oscillate rapidly. These moving electric charges induce secondary oscillations in the electric field, whose superposition is then subject to constructive and destructive interference. This constitutes the main mechanism in which atoms reflect light, though the specifics of this process can vary significantly based on the type of atom and the way in which it is bound to other atoms. The electromagnetic theory of light distinguishes the following three major classes of behaviors. </p>
+
+[specular-u9] <p>The large class of <em>dielectrics</em> includes any substance (whether gaseous, liquid, or solid) that acts as an electric insulator, including glass, water, mineral oil, and air. In such materials, the oscillating electrons are firmly bound to their atoms. Note that a liquid like water can be made electrically conductive by adding ions (e.g., table salt), but that is irrelevant in this classification of purely atomic properties. </p>
+
+[specular-u10] <p>The second class of electric <em>conductors</em> includes metals and metal alloys, but also semi-metals like graphite. Some of the electrons can freely move within their atomic lattice; hence an oscillation induced by an incident electromagnetic wave can move electrons over larger distances. At the same time, migration through the lattice dissipates some of the incident energy in the form of heat, causing rapid absorption of the light wave as it travels deeper into the material. Total absorption typically occurs within the top 0.1 {0}m of the material; hence only extremely thin metal films are capable of transmitting appreciable amounts of light. We ignore this effect in <tt>pbrt</tt> and treat metallic surfaces as opaque. </p>
+      {0}: math: mu
+
+[specular-u11] <p>A third class of <em>semiconductors</em>, such as silicon or germanium, exhibits properties of both dielectrics and conductors. For example, silicon appears metallic in the visible spectrum. At the same time, its transparency in the infrared range makes it an excellent material for optical elements in IR cameras. We do not explicitly consider semiconductors in <tt>pbrt</tt>, though adding a suitable&nbsp;<tt>BxDF</tt> to handle them would be relatively easy. </p>
+
+[specular-u12] <h3>9.3.2 The Index of Refraction</h3>
+
+[specular-u13] <p> When an incident light wave stimulates an electron, the oscillation induces its own electromagnetic oscillation. The oscillation of this re-emitted light incurs a small delay compared to the original wave. The compound effect of many such delays within a solid material causes the light wave to travel at a slower velocity compared to the original speed of light. </p>
+
+[specular-u14] <p>The speed reduction is commonly summarized using the <em>index of refraction</em> (IOR). For example, a material with an IOR of 2 propagates light at half the speed of light. For common materials, the value is in the range 1.0&ndash;2.5 and furthermore varies with the wavelength of light. We will use the Greek letter {0}, pronounced &ldquo;eta,&rdquo; to denote this quantity. </p>
+      {0}: math: eta
+
+[specular-u15] <p>Light waves undergo significant reflection when they encounter boundaries with a sudden change in the IOR value. For example, an air&ndash;diamond interface with a comparably high IOR difference of 2.42 will appear more reflective than an air&ndash;glass surface with a difference around 1.5. In this sense, the IOR provides the main mathematical explanation of why we perceive objects around us: it is because their IOR differs from the surrounding medium (e.g., air). The specific value of {0} controls the appearance of surfaces; hence a good estimate of this value is important for physically based rendering. </p>
+      {0}: math: eta
+
+[specular-u16] <figcaption class="caption">Table 9.1: <span class="legend"> Indices of refraction for a variety of objects, giving the ratio of the speed of light in a vacuum to the speed of light in the medium. These are generally wavelength-dependent quantities; these values are averages over the visible wavelengths.</span> </figcaption>
+
+[specular-u17] <th>Medium</th>
+
+[specular-u18] <th> Index of refraction {0}</th>
+      {0}: math: eta
+
+[specular-u19] <td>Vacuum</td>
+
+[specular-u20] <td>Air at sea level</td>

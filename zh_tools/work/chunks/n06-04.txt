@@ -1,0 +1,122 @@
+== Page: Reflection_Models/Roughness_Using_Microfacet_Theory.html
+== Chunk n06-04: 20 units, ~764 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[microfacet-u61] <figcaption class="caption">Figure 9.28: <span class="legend"> Sampling the anisotropic variant of the Trowbridge&ndash;Reitz distribution entails perpendicular projection of uniformly distributed points onto a truncated ellipsoid. Applying the inverse of the ellipsoid&rsquo;s scaling transformation to all parts of this problem (ellipsoid and incident ray) reduces this problem to the easier hemispherical/isotropic case.</span> </figcaption>
+
+[microfacet-u62] <p>An observation illustrated in Figure&nbsp;<a href="#fig:microfacet-sampling-anisotropic">9.28</a> can be used to further simplify this task: by applying the inverse of the ellipsoid&rsquo;s scaling transformation, the problem reduces to the simpler isotropic case. For this, we must transform the incident direction {0} to the hemispherical configuration, perform a hemispherical sampling step, and then re-transform the resulting points back to the ellipsoidal state. The <tt>Sample_wm()</tt> method realizes this sequence of steps. </p>
+      {0}: math: omega Subscript
+
+[microfacet-u63] <p>The first transformation to the hemispherical configuration is accomplished by applying the component-wise scaling factors {0} and {1} to the incident direction {2} and renormalizing. By convention, microfacet normals point into the upper hemisphere, and we potentially flip the incident direction so that both directions are consistently oriented. </p>
+      {0}: math: alpha Subscript x
+      {1}: math: alpha Subscript y
+      {2}: math: omega Subscript
+
+[microfacet-u64] <p>Next, we complete the unit vector {0} to an orthonormal basis (<tt>T1</tt>, <tt>T2</tt>, <tt>wh</tt>). The particular construction below satisfies the additional constraint that <tt>T1</tt> is perpendicular to the macroscopic normal {1}. </p>
+      {0}: math: monospace w monospace h
+      {1}: math: ( 0 , 0 , 1 )
+
+[microfacet-u65] <figcaption class="caption">Figure 9.29: <span class="legend"> The perpendicular projection of a truncated hemisphere can be decomposed into the projection of two half-disks highlighted in red and blue. The size and shape of the projected tangential half-disk (blue) depends on the incident direction {0} and vanishes at grazing incidence. </span> </figcaption>
+      {0}: math: omega Subscript
+
+[microfacet-u66] <p> Figure&nbsp;<a href="#fig:microfacet-sampling-explanation">9.29</a> illustrates the geometry of the projection. When {0} is perpendicularly incident (first column), the hemisphere projects onto a disk. Non-perpendicular incidence (columns 2&ndash;4) reveals more interesting behavior: the bottom half that corresponds to the perpendicular projection of the tangential half-disk (blue) undergoes a scaling given by {1} along the vertical axis (i.e., the <tt>T2</tt> axis). Because the transformation is uniform, we can sample this set using a vertical affine transformation of uniform points on the disk. </p>
+      {0}: math: omega Subscript
+      {1}: math: cosine theta equals omega Subscript Baseline dot bold n Subscript
+
+[microfacet-u67] <p>Let {0} denote a point on the unit disk. For a given {1}, the {2}-component lies on the interval {3}, where {4} specifies the maximum height. Due to non-perpendicular projection, this interval must now be reduced to {5}, which requires an affine transformation with scale {6} and offset {7}. The following fragment efficiently performs this transformation using the <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp"><tt>Lerp()</tt></a> function. </p>
+      {0}: math: p equals ( x , y )
+      {1}: math: x in [ negative 1 , 1 ]
+      {2}: math: y
+      {3}: math: [ negative h , h ]
+      {4}: math: h equals StartRoot 1 minus x squared EndRoot
+      {5}: math: [ minus h cosine theta , h ]
+      {6}: math: one-half ( 1 plus cosine theta )
+      {7}: math: frac h/2 ( 1 minus cosine theta )
+
+[microfacet-u68] <p>The last step projects the computed position onto the hemisphere and computes its 3D coordinates. Finally, it reapplies the ellipsoidal transformation and returns the result. </p>
+
+[microfacet-u69] <p>Note that it may seem that we should <em>divide</em> instead of multiplying by {0} and {1} to realize the inverse of the transformation from the fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-Transformmonowtohemisphericalconfiguration-0">Transform <tt>w</tt> to hemispherical configuration</a></span>&gt;&gt;. This ostensible blunder is explained by the property that normals transform according to the inverse transpose of linear transformations&nbsp;(Section&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:normal-transform">3.10.3</a>). </p>
+      {0}: math: alpha Subscript x
+      {1}: math: alpha Subscript y
+
+[microfacet-u70] <h3>9.6.5 The Torrance&ndash;Sparrow Model</h3>
+
+[microfacet-u71] <p>We can finally explain how the <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a> handles rough microstructures via a BRDF model due to Torrance and Sparrow (<a href="Further_Reading.html#cite:Torrance67">1967</a>). Instead of directly deriving their approach from first principles, we will instead explain how this model is sampled in <tt>pbrt</tt>, and then reverse-engineer the implied BRDF. </p>
+
+[microfacet-u72] <p>Combined with the visible normal sampling approach, the sampling routine of this model consists of three physically intuitive steps: </p>
+
+[microfacet-u73] <li> Given a viewing ray from direction {0}, a microfacet normal {1} is sampled from the visible normal distribution {2}. This step encapsulates the process of intersecting the viewing ray with the random microstructure.
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript m
+      {2}: math: upper D Subscript omega Sub Subscript o Baseline ( omega Subscript m Baseline )
+
+[microfacet-u74] <li> Reflection from the sampled microfacet is modeled using the law of specular reflection and the Fresnel equations, which yields the incident direction {0} and a reflection coefficient that attenuates the light carried by the path.
+      {0}: math: omega Subscript i
+
+[microfacet-u75] <li> The scattered light is finally scaled by {0} to account for the effect of masking by other microfacets. </ol>
+      {0}: math: upper G 1 ( omega Subscript i Baseline )
+
+[microfacet-u76] <p>Our goal will be to determine the BRDF that represents this sequence of steps. For this, we must first find the probability density of the sampled incident direction {0}. Although visible normal sampling was involved, it is important to note that {1} is <em>not</em> distributed according to the visible normal distribution&mdash;to find its density, we must consider the sequence of steps that were used to obtain {2} from {3}. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript i
+      {2}: math: omega Subscript i
+      {3}: math: omega Subscript m
+
+[microfacet-u77] <p>Taking stock of the available information, we know that the probability density of {0} is given by {1}, and that {2} is obtained from {3} and {4} using the law of specular reflection&mdash;that is, </p>
+      {0}: math: omega Subscript m
+      {1}: math: upper D Subscript omega Sub Subscript o Baseline ( omega Subscript m Baseline )
+      {2}: math: omega Subscript i
+      {3}: math: omega Subscript m
+      {4}: math: omega Subscript o
+
+[microfacet-u78] <p>This reflection mapping also has an inverse: the normal responsible for a specific reflection can be determined via </p>
+
+[microfacet-u79] <p> which is known as the <em>half-angle</em> or <em>half-direction</em> transform, as it gives the unique direction vector that lies halfway between {0} and {1}. </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+
+[microfacet-u80] <h4>The Half-Direction Transform</h4>

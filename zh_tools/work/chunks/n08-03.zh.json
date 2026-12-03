@@ -1,0 +1,22 @@
+{
+  "measuredbsdf-u41": "<h4>确定初始微面元模型</h4>",
+  "measuredbsdf-u42": "<p>最后回到前面提到的先有鸡还是先有蛋的问题：采用上述方法进行实际测量，需要合适的微面元模型，具体而言，需要微面元分布 {0}。然而，如果无法获得现成的 BRDF 测量数据，就不清楚该如何得到这一分布。 </p>",
+  "measuredbsdf-u43": "<p>解决这一难题的关键在于：微面元分布 {0} 是一个二维量，因此基本不受维数灾难影响。获取该函数的成本远低于测量完整的四维 BRDF。 </p>",
+  "measuredbsdf-u44": "<p>假设待测材料完全符合微面元理论，即可以用式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:torrance-sparrow\">9.33</a>) 中的 Torrance&ndash;Sparrow BRDF 描述。那么，我们可以测量材料的逆反射（即 {0}），其表达式为 </p>",
+  "measuredbsdf-u45": "<p>上述方程的最后一步去除了包括 Fresnel 反射率在内的常数项，并作出一个合理假设：给定 {0} 时，阴影和遮蔽完全相关，因此只发生一次。代入式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-g1-smith\">9.18</a>) 中 {1} 的定义并整理，可得以下比例关系： </p>",
+  "measuredbsdf-u46": "<p>通过测量 {1} 个方向 {2} 上的 {0}，可以求解该积分方程，并用这些测量值作为 {3} 的初始猜测。随后可以通过迭代求解得到更准确的 {4} 估计：在所有 {6} 上，用估计值 {5} 计算式&nbsp;(<a href=\"#eq:measbrdf-retro-2\">9.46</a>) 右侧的积分。经过几次迭代后，这一过程会迅速收敛。 </p>",
+  "measuredbsdf-u47": "<h3>9.8.1 基本数据结构</h3>",
+  "measuredbsdf-u48": "<p><tt>MeasuredBxDFData</tt> 保存与反射率测量和底层参数化相关的数据。各向同性 BRDF 的数据通常只有几 MB，而各向异性 BRDF 的数据可能超过 100 MB，因此场景中使用的每个测量 BRDF 在内存中只存储一次。渲染过程中，在表面交点处创建 <tt>MeasuredBxDF</tt> 实例时，只需保存指向相应 <tt>MeasuredBxDFData</tt> 的指针。此处未列出的代码还支持从包含已有测量数据的二进制 <tt>.bsdf</tt> 文件初始化此类型的实例。{0} </p>",
+  "measuredbsdf-u49": "<p>测量得到的 BRDF 由一组离散波长上的光谱测量值表示，这些波长存储在 <tt>wavelengths</tt> 中。实际测量值存储在 <tt>spectra</tt> 中。 </p>",
+  "measuredbsdf-u50": "<p>模板类 <span class=\"anchor\" id=\"PiecewiseLinear2D\"></span><tt>PiecewiseLinear2D</tt> 表示定义在二维单位正方形上、样本按规则网格排列的分段线性插值函数。它的实现细节比较技术化，也与本书其他插值函数相似，因此这里只概述其功能，不列出完整实现。 </p>",
+  "measuredbsdf-u51": "<p>该类由模板参数 <tt>Dimension</tt> 指定维度，从而将二维插值扩展到更高维。例如，<tt>PiecewiseLinear2D&lt;1&gt;</tt> 存储三维值网格；上文用于 <tt>spectra</tt> 的 <tt>PiecewiseLinear2D&lt;3&gt;</tt> 则表示一个五维量。该类提供三个关键方法： </p>",
+  "measuredbsdf-u52": "<p><tt>PLSample</tt><span class=\"anchor\" id=\"PLSample\"></span> 定义如下： </p>",
+  "measuredbsdf-u53": "<p><span class=\"anchor\" id=\"PiecewiseLinear2D::Evaluate\"></span><tt>Evaluate()</tt> 接收位置 {0} 以及额外的 <tt>Float</tt> 参数，并根据 <tt>Dimension</tt> 的取值进行多维线性插值查询。 </p>",
+  "measuredbsdf-u54": "<p><span class=\"anchor\" id=\"PiecewiseLinear2D::Sample\"></span><tt>Sample()</tt> 通过逆变换采样扭曲 {0}（即按照存储的线性插值函数进行采样），并返回在 {1} 上采样得到的位置及对应的概率密度，封装在 <tt>PLSample</tt> 中。通过 <tt>params</tt> 传入的额外参数用作条件变量，将采样限制在高维函数的一个二维切片上。例如，调用 <tt>PiecewiseLinear2D&lt;3&gt;::Sample()</tt>，传入二维均匀随机变量以及参数 {2}、{3} 和 {4}，就会对五线性插值函数 {6} 的二维切片 {5} 进行重要性采样。 </p>",
+  "measuredbsdf-u55": "<p>最后，<span class=\"anchor\" id=\"PiecewiseLinear2D::Invert\"></span><tt>Invert()</tt> 实现了 <tt>Sample()</tt> 的精确逆变换。将 <tt>Sample()</tt> 计算出的点传给它，可以在舍入误差范围内恢复输入的 <tt>u</tt> 值。 </p>",
+  "measuredbsdf-u56": "<p>此外，还使用 <tt>PiecewiseLinear1D</tt> 实例（冗余地）存储法线分布 {0}（位于 <tt>ndf</tt>）、由 {2} 参数化的可见法线分布 {1}（位于 <tt>vndf</tt>），以及归一化常数 {3}（位于 <tt>sigma</tt>）。数据结构还会记录材料是否为各向同性；若是，则可降低某些分段线性插值函数的维数。 </p>",
+  "measuredbsdf-u57": "<h3>9.8.2 计算</h3>",
+  "measuredbsdf-u58": "<figcaption class=\"caption\">图 9.38：三种实测 BRDF。<span class=\"legend\">(a)&nbsp;TeckWrap <em>琥珀黄玉</em>乙烯基包覆膜。(b)&nbsp;紫色丙烯酸毡。(c)&nbsp;由两种颜色纱线织成的印度纱丽丝绸。</span> </figcaption>",
+  "measuredbsdf-u59": "<p>完成这些准备工作后，我们现在可以计算一对方向下的实测 BRDF。图&nbsp;<a href=\"#fig:measured-brdf-rendered\">9.38</a> 展示了实测表示能够重现的多种反射类型。 </p>",
+  "measuredbsdf-u60": "<p>要实现 <tt>BxDF</tt> 接口方法，<tt>MeasuredBxDF</tt> 只需将 BRDF 测量数据的指针以及 BRDF 求值所用的一组波长保存为成员变量。 </p>"
+}

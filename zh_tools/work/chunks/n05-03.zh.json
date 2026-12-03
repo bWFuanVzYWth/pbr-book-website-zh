@@ -1,0 +1,14 @@
+{
+  "dielectric-u41": "<p> 或 </p>",
+  "dielectric-u42": "<p>将 Snell 定律和这一关系代入式&nbsp;(<a href=\"#eq:spherical-L-transmitted\">9.11</a>) 并化简，可得：</p>",
+  "dielectric-u43": "<p>最后，{0}，由此得到入射辐射亮度与透射辐射亮度之间的最终关系：</p>",
+  "dielectric-u44": "<p>因此，BTDF 满足以下对称关系：</p>",
+  "dielectric-u45": "<p>对于双向光传输算法，非对称散射尤其棘手，因为这类算法会分别从相机和光源开始采样光线路径。如果不考虑非对称性，算法可能产生错误结果，因为其设计从根本上建立在对称性原理之上。</p>",
+  "dielectric-u46": "<p>我们将从光源开始采样的光线路径所携带的量称为<em>重要性</em>，而从相机开始的路径携带辐射亮度。这些术语对应于路径起点处记录的量。在重要性传输中，如果不采取特殊措施，BSDF 的入射方向和出射方向参数就会被（错误地）互换。</p>",
+  "dielectric-u47": "<p>因此，我们定义<em>伴随 BSDF</em> {0}，它唯一的作用是交换参数后求值原始 BSDF：</p>",
+  "dielectric-u48": "<p>基于重要性传输的所有采样步骤都使用 BSDF 的伴随形式，而非原始形式。<tt>pbrt</tt> 中的大多数 BSDF 都是对称的，因此 {0} 和 {1} 实际上没有区别。不过，非对称情形需要额外处理。</p>",
+  "dielectric-u49": "<p><a href=\"#TransportMode\"><tt>TransportMode</tt></a> 枚举用于告知这类非对称 BSDF 当前传输的量，使它们能够在伴随形式和非伴随形式之间正确切换。</p>",
+  "dielectric-u50": "<p>因此，伴随 BTDF 为：</p>",
+  "dielectric-u51": "<p>这实际上抵消了式&nbsp;(<a href=\"#eq:transmitted-radiance-change\">9.12</a>) 中的缩放因子。</p>",
+  "dielectric-u52": "<p>利用这些方程，我们现在可以补上 <a href=\"#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 求值和采样方法实现中缺失的部分。每当辐射亮度穿过折射边界传输时，我们都会应用式&nbsp;(<a href=\"#eq:transmitted-radiance-change\">9.12</a>) 中的缩放因子。对于重要性传输，我们使用伴随 BTDF；结合式&nbsp;(<a href=\"#eq:transmitted-radiance-change\">9.12</a>) 和&nbsp;(<a href=\"#eq:btdf-symmetry\">9.13</a>) 可知，伴随 BTDF 不包含该缩放因子。</p>"
+}

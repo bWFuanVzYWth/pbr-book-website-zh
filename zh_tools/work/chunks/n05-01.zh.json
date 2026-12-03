@@ -1,0 +1,22 @@
+{
+  "dielectric-u1": "<h2>9.5 电介质 BSDF</h2>",
+  "dielectric-u2": "<p>对于电介质，相对折射率为实数，除反射外还必须考虑镜面透射。<tt>DielectricBxDF</tt> 处理光滑和粗糙界面的这种情形。</p>",
+  "dielectric-u3": "<p>图&nbsp;<a href=\"#fig:transparent-machines-glass\">9.14</a> 展示了使用此 <tt>BxDF</tt> 对玻璃材质建模的抽象模型图像。</p>",
+  "dielectric-u4": "<figcaption class=\"caption\">图 9.14：<span class=\"legend\">将镜面反射的 BRDF 和镜面透射的 BTDF 分别乘以电介质的 Fresnel 公式后，反射量和透射量随角度变化的逼真效果，能准确呈现玻璃的视觉外观。<em>（场景由 Beeple 提供。）</em> </span> </figcaption>",
+  "dielectric-u5": "<p>构造函数接收一个 <tt>Float</tt> 类型的 <tt>eta</tt> 参数和一个微表面分布 <tt>mfDistrib</tt>。对于随光谱变化、会使光沿不同方向色散的折射率，通过随机采样单个波长并据此实例化相应的 <tt>DielectricBxDF</tt> 来处理。第&nbsp;<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#sec:dielectric-material\">10.5.1</a> 节会更详细地讨论这一主题。</p>",
+  "dielectric-u6": "<p><tt>Flags()</tt><span class=\"anchor\" id=\"DielectricBxDF::Flags\"></span> 方法处理三种不同情形。第一种是电介质界面<em>折射率匹配</em>，也就是界面两侧的折射率相同（此时 {0}），并且光只发生透射。除此之外的两种情形中，BSDF 都同时包含反射和透射分量。在这两种情形下，<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution\"><tt>TrowbridgeReitzDistribution</tt></a> 的 <tt>EffectivelySmooth()</tt> 方法会区分镜面散射和光泽散射。</p>",
+  "dielectric-u7": "<p><tt>Sample_f()</tt> 方法必须在采样理想镜面反射和透射之间做出选择。和之前一样，我们暂且不处理粗糙表面，现在只讨论理想镜面情形。</p>",
+  "dielectric-u8": "<figcaption class=\"caption\">图 9.15：使用 <a href=\"#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 渲染的玻璃物体。<span class=\"legend\">(a)&nbsp;在每次散射事件中，以相同概率在镜面反射和透射之间选择。(b)&nbsp;根据 Fresnel 方程的值确定选择概率，这正是 <tt>Sample_f()</tt> 方法的实现方式。按各散射模式贡献的比例进行选择，可以减少低贡献路径的数量，从而显著降低误差。</span> </figcaption>",
+  "dielectric-u9": "<p>由于电介质既会反射也会透射，采样方案必须随机选择这两个分量之一，这会影响概率密度函数。原则上，任何离散分布都可以使用；但从蒙特卡洛方差的角度看，一种高效方法是按这两个分量各自的贡献来采样，也就是说，概率与 Fresnel 反射率 <tt>R</tt> 及其互补透射率 <tt>1-R</tt> 成正比。图&nbsp;<a href=\"#fig:dielectric-scatter-by-fresnel\">9.15</a> 展示了这种采样方式相较于将反射和透射等概率划分的优势。</p>",
+  "dielectric-u10": "<p>由于可以通过 <tt>sampleFlags</tt> 参数选择性地启用或禁用 BSDF 分量，分量选择会依据调整后的概率 <tt>pr</tt> 和 <tt>pt</tt> 进行，并将这些设置考虑在内。</p>",
+  "dielectric-u11": "<p>在最常见的反射和透射都参与采样的情形下，BSDF 值和样本概率都包含公共因子 <tt>R</tt> 或 <tt>T</tt>，计算两者之比时该因子会抵消。因此，所有采样光线最终贡献相同，而 Fresnel 因子则体现在反射光线和透射光线的相对比例中。</p>",
+  "dielectric-u12": "<p>综合以上内容，与类似片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"Conductor_BRDF.html#fragment-SampleperfectspecularconductorBRDF-0\">Sample perfect specular conductor BRDF</a></span>&gt;&gt; 相比，下面代码唯一的变化是加入了样本的离散概率。</p>",
+  "dielectric-u13": "<p>镜面透射的处理方式类似，不过 <tt>wi</tt> 使用折射光线方向。相应 BTDF 的方程与理想镜面反射的情形（式&nbsp;(<a href=\"../Reflection_Models/Conductor_BRDF.html#eq:fresnel-perfect-specular\">9.9</a>)）类似，但还有一个微妙的技术细节：根据折射率 {0}，折射会在角度域压缩或扩展辐射亮度，因此实现必须相应缩放 <tt>ft</tt>。这一修正不会改变场景中的辐射功率，而是模拟相同功率分布在不同立体角中的情况。双向渲染算法中，这一步的细节会随传播方向而异，因此相应片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Accountfornon-symmetrywithtransmissiontodifferentmedium-0\">Account for non-symmetry with transmission to different medium</a></span>&gt;&gt; 将留到第&nbsp;<a href=\"#sec:non-symmetric\">9.5.2</a> 节讨论。</p>",
+  "dielectric-u14": "<p><a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#Refract\"><tt>Refract()</tt></a> 函数根据 Snell 定律计算折射方向 <tt>wi</tt>；全内反射时该计算会失败。原则上这不应发生：透射情形以概率 <tt>T</tt> 采样，而全内反射时该概率为零。不过，浮点舍入误差偶尔会导致不一致。我们通过返回无效样本来处理这一边界情况。</p>",
+  "dielectric-u15": "<p>与 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 一样，如果界面光滑且所有散射都是理想镜面散射，<tt>f()</tt> 方法会返回零。</p>",
+  "dielectric-u16": "<p>如果 BSDF 用狄拉克分布表示，PDF 值也会返回零。</p>",
+  "dielectric-u17": "<p>缺失的三个片段——&lt;&lt;<span class=\"fragmentname\"><a href=\"Rough_Dielectric_BSDF.html#fragment-SampleroughdielectricBSDF-0\">Sample rough dielectric BSDF</a></span>&gt;&gt;、&lt;&lt;<span class=\"fragmentname\"><a href=\"Rough_Dielectric_BSDF.html#fragment-EvaluateroughdielectricBSDF-0\">Evaluate rough dielectric BSDF</a></span>&gt;&gt; 和 &lt;&lt;<span class=\"fragmentname\"><a href=\"Rough_Dielectric_BSDF.html#fragment-EvaluatesamplingPDFofroughdielectricBSDF-0\">Evaluate sampling PDF of rough dielectric BSDF</a></span>&gt;&gt;——将在第&nbsp;<a href=\"../Reflection_Models/Rough_Dielectric_BSDF.html#sec:rough-dielectric\">9.7</a> 节介绍。</p>",
+  "dielectric-u18": "<h3>9.5.1 薄电介质 BSDF</h3>",
+  "dielectric-u19": "<p>电介质界面很少单独出现：一种特别常见的构型包含两个相距很近的折射率变化界面，它们光滑、局部平行且彼此互逆，也就是说，相对折射率为 {0}，而另一个界面的相对折射率则为其倒数 {1}。常见例子包括窗户中的平板玻璃和亚克力玻璃，以及用于密封和保存食物的塑料薄膜。</p>",
+  "dielectric-u20": "<p>由于两个界面之间的空间距离相对于其横向尺寸很小，这种重要的特殊情形称为<em>薄电介质</em>。入射光在两个独立界面处分成反射和透射分量时，会以递归过程发生散射，使部分光被困在两个界面之间（不过，随着反射次数增加，这部分光会逐渐衰减）。</p>"
+}

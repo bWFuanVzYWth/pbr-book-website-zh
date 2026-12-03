@@ -1,0 +1,18 @@
+{
+ "conductor-u1": "<h2>9.4 导体 BRDF</h2>",
+ "conductor-u2": "<p>介绍过相关的物理原理后，现在来实现模拟电介质（如空气或水）与导体（如抛光金属表面）界面上镜面反射的 BRDF。我们先讨论光滑界面，再在第&nbsp;<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet\">9.6</a>&nbsp;节把实现推广到粗糙界面。 </p>",
+ "conductor-u3": "<p><tt>ConductorBxDF</tt> 的内部状态包括折射率的实部（<tt>eta</tt>）和虚部（<tt>k</tt>）。此外，实现还需要一个从统计上描述粗糙度的微面元分布，相关细节由 <a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution\"><tt>TrowbridgeReitzDistribution</tt></a> 类处理。这里省略的构造函数将这些字段作为输入，并存入 <tt>ConductorBxDF</tt> 实例。 </p>",
+ "conductor-u4": "<p>本节暂且搁置对微面元的讨论，只处理<em>可视为光滑</em>的情况，即表面完全光滑，或足够接近光滑表面，因而可以按完全光滑的表面来建模。<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution\"><tt>TrowbridgeReitzDistribution</tt></a> 提供 <tt>EffectivelySmooth()</tt> 方法判断这种情况，此时微面元分布不再起作用。<tt>ConductorBxDF::Flags()</tt> 方法据此返回相应的 <a href=\"../Reflection_Models/BSDF_Representation.html#BxDFFlags\"><tt>BxDFFlags</tt></a>。 </p>",
+ "conductor-u5": "<p>导体 BRDF 基于两个物理原理：镜面反射定律为每条光线确定唯一的反射方向，Fresnel 方程决定有多少光被反射。其余的光折射进入导体，迅速被吸收并转化为热。 </p>",
+ "conductor-u6": "<p>用 {0} 表示给定方向 {1} 上非偏振光的 Fresnel 反射率。它只取决于该方向与表面法线 {3} 的夹角 {2}。根据镜面反射定律，{4}，因此 {5}。于是所需的 BRDF {6} 必须满足 </p>",
+ "conductor-u7": "<p> 其中 {0} 是 {1} 关于表面法线&nbsp;{2} 作镜面反射得到的向量。用表示无限尖峰信号的狄拉克 delta 分布可以构造这样的 BRDF。回想第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-theory\">8.1</a>&nbsp;节介绍过 delta 分布的一个有用性质： </p>",
+ "conductor-u8": "<p> 首先可以尝试用 delta 函数将入射方向限制在镜面反射方向 {0} 上，如此得到的 BRDF 为 </p>",
+ "conductor-u9": "<p> 这个形式看似合理，但把它代入散射方程，即式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation\">4.14</a>)，就会发现一个问题： </p>",
+ "conductor-u10": "<p>结果多出了一个因子 {0}。除以该因子，即得到正确的理想镜面反射 BRDF： </p>",
+ "conductor-u11": "<p><a href=\"#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 的 <tt>Sample_f()</tt> 方法实现了式&nbsp;(<a href=\"#eq:fresnel-perfect-specular\">9.9</a>)。 </p>",
+ "conductor-u12": "<p>注意，狄拉克 delta 分布与通常的函数相比需要特殊处理。具体而言，除非采样概率也是 delta 分布，否则恰好抽中峰值所在点的概率为零。换言之，必须用该分布来确定样本位置。 </p>",
+ "conductor-u13": "<p>由于表面法线 {0} 在反射坐标系中为 {1}，求理想镜面反射方向的式&nbsp;(<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:specular-reflection-direction\">9.1</a>) 可以大幅简化。只需将 {2} 和 {3} 分量取反即可，无须调用 <a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#Reflect\"><tt>Reflect()</tt></a>（粗糙表面仍需用到该函数）。 </p>",
+ "conductor-u14": "<p>按照第&nbsp;<a href=\"../Reflection_Models/BSDF_Representation.html#sec:bxdf-interface\">9.1.2</a>&nbsp;节对 delta 分布 BSDF 的讨论，返回的 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample\"><tt>BSDFSample</tt></a> 中的概率密度值设为 1。按照该节的其他约定，光滑表面上的 BRDF 求值始终返回零，因为认为其他采样方法无法抽到镜面峰值。 </p>",
+ "conductor-u15": "<p>同样的约定也适用于 <tt>PDF()</tt> 方法。 </p>",
+ "conductor-u16": "<p>尚未给出的三个片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"Roughness_Using_Microfacet_Theory.html#fragment-SampleroughconductorBRDF-0\">Sample rough conductor BRDF</a></span>&gt;&gt;、&lt;&lt;<span class=\"fragmentname\"><a href=\"Roughness_Using_Microfacet_Theory.html#fragment-EvaluateroughconductorBRDF-0\">Evaluate rough conductor BRDF</a></span>&gt;&gt; 和 &lt;&lt;<span class=\"fragmentname\"><a href=\"Roughness_Using_Microfacet_Theory.html#fragment-EvaluatesamplingPDFofroughconductorBRDF-0\">Evaluate sampling PDF of rough conductor BRDF</a></span>&gt;&gt; 将在第&nbsp;<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:microfacet\">9.6</a>&nbsp;节给出。 </p>"
+}

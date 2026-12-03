@@ -1,0 +1,116 @@
+== Page: Reflection_Models/Roughness_Using_Microfacet_Theory.html
+== Chunk n06-03: 20 units, ~840 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[microfacet-u41] <p> Anisotropic masking reuses the isotropic {0} with this definition of {1}. The &ldquo;Further Reading&rdquo; section at the end of this chapter provides more details on these steps. The <tt>Lambda()</tt> function implements Equation&nbsp;(<a href="#eq:microfacet-tr-lambda">9.20</a>) in the general case. </p>
+      {0}: math:  upper Lamda
+      {1}: math: alpha
+
+[microfacet-u42] <figcaption class="caption">Figure 9.25: <span class="legend"> Spheres rendered with (left)&nbsp;an anisotropic microfacet distribution and (right)&nbsp;an isotropic distribution. Note the different specular highlight shapes from the anisotropic model. We have used spheres here instead of the dragon, since anisotropic models like these depend on a globally consistent set of tangent vectors over the surface to orient the direction of anisotropy in a reasonable way.</span> </figcaption>
+
+[microfacet-u43] <p>Figure&nbsp;<a href="#fig:aniso-spheres">9.25</a> compares the appearance of two spheres with an isotropic and an anisotropic microfacet model lit by a light source simulating a distant environment. </p>
+
+[microfacet-u44] <p>Figure&nbsp;<a href="#fig:tr-g1-plot">9.26</a> shows a plot of the Trowbridge&ndash;Reitz {0} function for a few values of {1}. Observe how the function is close to one over much of the domain but falls to zero at grazing angles, where masking becomes dominant. Increasing the surface roughness (i.e., higher values of {2}) causes the function to fall off more quickly. </p>
+      {0}: math: upper G 1 ( omega Subscript Baseline )
+      {1}: math: alpha
+      {2}: math: alpha
+
+[microfacet-u45] <figcaption class="caption">Figure 9.26: The Masking Function {0} for the Trowbridge&ndash;Reitz Distribution. <span class="legend"> Increasing surface roughness (higher {1} values) causes the function to fall off to zero more quickly.</span> </figcaption>
+      {0}: math: upper G 1 ( omega Subscript Baseline )
+      {1}: math: alpha
+
+[microfacet-u46] <h3>9.6.3 The Masking-Shadowing Function</h3>
+
+[microfacet-u47] <p>The BSDF is a function of two directional arguments, and each is subject to occlusion effects caused by the surface microstructure. For viewing and lighting directions, these are respectively denoted as <em>masking</em> and <em>shadowing</em>. To handle both cases, the masking function {0} must be generalized into a <em>masking-shadowing function</em> {1} that gives the fraction of microfacets in a differential area that are simultaneously visible from both directions {2} and {3}. </p>
+      {0}: math: upper G 1
+      {1}: math: upper G
+      {2}: math: omega Subscript o
+      {3}: math: omega Subscript i
+
+[microfacet-u48] <p>We know that {0} gives the fraction of microfacets that are visible from the direction {1}, and {2} gives the fraction for {3}. If we assume that masking and shadowing are statistically independent events, then these probabilities can simply be multiplied together: </p>
+      {0}: math: upper G 1 ( omega Subscript o Baseline )
+      {1}: math: omega Subscript o
+      {2}: math: upper G 1 ( omega Subscript i Baseline )
+      {3}: math: omega Subscript i
+
+[microfacet-u49] <p> However, this independence assumption is a rather severe approximation that tends to overestimate the amount of shadowing and masking. This can produce undesirable dark regions in rendered images. </p>
+
+[microfacet-u50] <p>We instead rely on an approximation that accounts for the property that a microfacet with a higher amount of elevation relative to the macrosurface is more likely to be observed from both {0} and {1}. If the heights of microfacets are normally distributed, a less conservative model for {2} taking height-based correlation into account can be derived: </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math: upper G
+
+[microfacet-u51] <p>The bidirectional form of {0} implements this equation based on the previously defined <tt>Lambda()</tt> function. </p>
+      {0}: math: upper G
+
+[microfacet-u52] <h3>9.6.4 Sampling the Distribution of Visible Normals</h3>
+
+[microfacet-u53] <p>Efficient rendering using microfacet theory hinges on our ability to determine the microfacet encountered by a particular incident ray&mdash;in essence, this operation must emulate the process of finding an intersection with the surface microstructure. Thanks to its stochastic definition, an actual ray tracing operation is fortunately not needed: the intersected microfacet follows a known statistical distribution that depends on the roughness and the direction of the incident ray. </p>
+
+[microfacet-u54] <p>Recall the normalization criterion from Equation&nbsp;(<a href="#eq:microfacet-g1-condition">9.17</a>), which stated that the set of visible microfacets (left hand side) occupy the same area as the underlying macrosurface (right hand side) when observed from given direction {0} with elevation angle {1}: </p>
+      {0}: math: omega Subscript
+      {1}: math: theta
+
+[microfacet-u55] <p> The probability of a ray interacting with a particular microfacet is directly proportional to its visible area; hence this equation can be seen to encapsulate the distribution that should be used. Following division of both sides by {0}, the integral on the left hand side equals one&mdash;in other words, it turns into a normalized density {1} that we shall refer to as the distribution of <em>visible normals</em>: </p>
+      {0}: math: cosine theta
+      {1}: math: upper D Subscript omega Sub Subscript Baseline ( omega Subscript m Baseline )
+
+[microfacet-u56] <p> It describes the projected area of forward-facing normals, where the first term involving the masking function specifies an {0}-dependent normalization factor. The method <tt>D()</tt> evaluates this density function. </p>
+      {0}: math: omega Subscript
+
+[microfacet-u57] <p>Two upcoming microfacet BSDFs will rely on the ability to sample microfacet normals {0} according to this density. At this point, one would ordinarily apply the inversion method (Section&nbsp;<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method">2.3</a>) to Equation&nbsp;(<a href="#eq:microfacet-visible-normal-distrib">9.23</a>) to build a sampling algorithm, but this leads to a relatively complex and approximate method: part of the problem is that the central inversion step lacks an analytic solution. We instead follow a simple geometric approach that exploits the definition of the microsurface in terms of an arrangement of many identical truncated spheres or ellipsoids. </p>
+      {0}: math: omega Subscript m
+
+[microfacet-u58] <p>Before implementing the sampling routine, we will quickly take care of the method that returns the associated PDF, which is simply another name for the <tt>D()</tt> method. </p>
+
+[microfacet-u59] <figcaption class="caption">Figure 9.27: <span class="legend"> Sampling the distribution of visible normals {0} is equivalent to casting rays against the surface microstructure that is composed of many truncated spherical or ellipsoidal bumps. It suffices to consider a single bump in this process.</span> </figcaption>
+      {0}: math: upper D Subscript omega Sub Subscript Baseline ( omega Subscript m Baseline )
+
+[microfacet-u60] <p>Figure&nbsp;<a href="#fig:microfacet-sampling-ellipsoid">9.27</a> illustrates the high-level idea: it suffices to focus on a single ellipsoidal or spherical bump and perpendicularly project parallel rays from an incident direction {0} onto its surface. The resulting normal directions {1} will then be distributed according to the density function {2}. </p>
+      {0}: math: omega
+      {1}: math: omega Subscript m
+      {2}: math: upper D Subscript omega Sub Subscript Baseline ( omega Subscript m Baseline )

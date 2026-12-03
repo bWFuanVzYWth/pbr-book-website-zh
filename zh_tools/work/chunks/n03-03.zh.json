@@ -1,0 +1,22 @@
+{
+  "specular-u41": "<figcaption class=\"caption\">图 9.8：<span class=\"legend\">龙模型分别采用 (a)&nbsp;理想镜面反射和 (b)&nbsp;理想镜面透射进行渲染。图像 (b) 未包含外部和内部反射的影响；由此造成的能量损失形成了明显的暗区。<em>（模型由 Christian Sch&uuml;ller 提供。）</em></span> </figcaption>",
+  "specular-u42": "<p>Snell 定律指出：</p>",
+  "specular-u43": "<p>如果目标介质在光学上更致密（即 {0}），这意味着折射光会向表面法线偏折。Snell 定律可以通过费马原理推导，这也是本章末尾一道习题的主题。图&nbsp;<a href=\"#fig:dragon-reflect-refract\">9.8</a> 展示了理想镜面反射和透射的效果。</p>",
+  "specular-u44": "<figcaption class=\"caption\">图 9.9：渲染玻璃时的色散效应。<span class=\"legend\">(a)&nbsp;使用恒定折射率渲染；(b)&nbsp;使用基于玻璃测量数据、随波长变化的折射率渲染，因此不同波长的光会沿不同方向散射。结果是白色被分解，各个波长的光清晰可辨。<em>（场景由 Beeple 提供。）</em> </span> </figcaption>",
+  "specular-u45": "<p>折射率通常随波长而变化，因此由多个波长组成的光在两种不同介质的边界处会分裂成多个透射方向，这种效应称为<em>色散</em>。棱镜将入射白光分解为其光谱成分时，就能观察到这种效应。图&nbsp;<a href=\"#fig:dispersion-rendered\">9.9</a> 展示了包含色散效果的渲染图像。</p>",
+  "specular-u46": "<p>关于 Snell 定律，一个有用的观察是：严格来说，它并不取决于 {0} 和 {1} 的具体数值，而只取决于两者的比值。换言之，该定律可以改写为：</p>",
+  "specular-u47": "<p>其中，<em>相对折射率</em> {0} 表示光通过界面时速度按比例减慢的程度。通常，我们会遵循这样的约定：相关定律和实现都基于这个相对量。</p>",
+  "specular-u48": "<figcaption class=\"caption\">图 9.10：镜面透射的几何关系。<span class=\"legend\">给定入射方向 {0} 和表面法线 {1}，两者夹角为 {2}；镜面透射方向与表面法线的夹角为 {3}。方向 {4} 可以通过 Snell 定律求出其垂直分量 {5}，再计算出使结果归一化的 {6}，从而得到 {7}。</span> </figcaption>",
+  "specular-u49": "<p>与镜面反射定律一样，下面将推导这种关系更便于计算的向量形式，如图&nbsp;<a href=\"#fig:specular-transmission-geom\">9.10</a> 所示。</p>",
+  "specular-u50": "<p>上面的三角函数表达式与入射方向和透射方向的平行、垂直分量密切相关。例如，垂直分量的大小等于相应仰角的正弦。由于这些方向都处于同一反射平面内，式&nbsp;(<a href=\"#eq:snells-law-relative\">9.3</a>) 可以改写为：</p>",
+  "specular-u51": "<p>等价地，由于 {0}，</p>",
+  "specular-u52": "<p>平行分量指向 {0} 的方向，其大小由 {1} 给出；也就是说：</p>",
+  "specular-u53": "<p>综合以上结果，向量 {0} 等于：</p>",
+  "specular-u54": "<p><tt>Refract()</tt> 函数根据式&nbsp;(<a href=\"#eq:refracted-direction\">9.4</a>) 计算折射方向 <tt>wt</tt>；参数包括入射方向 <tt>wi</tt>、与 <tt>wi</tt> 位于同一半球的表面法线 <tt>n</tt>，以及相对折射率 <tt>eta</tt>。函数也可以通过 <tt>*etap</tt> 返回调整后的相对折射率；稍后我们会讨论这一细节。函数返回一个布尔变量，表示折射方向是否成功计算。</p>",
+  "specular-u55": "<p>该函数对相对折射率 <tt>eta</tt> 的约定与前面的定义略有不同：它指定物体内部相对于外部的折射率比，如表面法线 {0} 所示；该法线确定了诸如 {1} 和 {2} 这些量所用球坐标系的基准。</p>",
+  "specular-u56": "<p>当入射光线位于物体<em>内部</em>时，若仍假设角余弦为正，且相对折射率关联入射光线与透射光线，那么这个约定就不再与我们先前使用 Snell 定律的方式相符。我们会检测这种情况；必要时翻转界面，即反转 <tt>n</tt> 和 <tt>cosTheta_i</tt> 的符号并交换折射率值，这等价于取相对折射率的倒数。图&nbsp;<a href=\"#fig:dielectric-which-side\">9.11</a> 展示了这个特殊情形。将这一逻辑直接放入 <tt>Refract()</tt>，便于在渲染算法中使用该函数。</p>",
+  "specular-u57": "<figcaption class=\"caption\">图 9.11：<span class=\"legend\">方向 {1} 与几何表面法线之间的夹角 {0} 的余弦，可指示该方向是朝向表面外部（与法线处于同一半球）还是内部。在标准反射坐标系中，只需检查方向向量的 {2} 分量即可。这里 {3} 位于上半球，其余弦为正；而 {4} 位于下半球。</span> </figcaption>",
+  "specular-u58": "<p>有时，调用方希望在处理光线从物体内部到达的情形时，知道 <tt>Refract()</tt> 沿光线方向使用的相对折射率。为此，如果提供了 <tt>etap</tt> 指针，我们就将更新后的 <tt>eta</tt> 值存入其中。</p>",
+  "specular-u59": "<p>我们还没有解释如何计算透射角 {0} 的余弦。根据式&nbsp;(<a href=\"#eq:snells-law-relative\">9.3</a>) 和恒等式 {1} 可以推导出它，结果为：</p>",
+  "specular-u60": "<p>下面的代码片段实现了这一计算。</p>"
+}

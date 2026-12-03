@@ -1,0 +1,122 @@
+== Page: Reflection_Models/Measured_BSDFs.html
+== Chunk n08-02: 20 units, ~838 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[measuredbsdf-u21] <figcaption class="caption">Figure 9.36: Visible Normal Sampling as a Parameterization. <span class="legend"> The <tt>MeasuredBxDF</tt> leverages visible normal sampling as a parameterization {0} of the unit sphere. Here, it is used in a deterministic fashion to transform a set of grid points {1} with {2} into spherical directions to be measured. Evaluating the resulting BRDF representation requires the inverse {3} followed by linear interpolation within the regular grid of measurements.</span> </figcaption>
+      {0}: math: upper R
+      {1}: math: u Superscript ( k )
+      {2}: math: k equals 1 , ellipsis , n
+      {3}: math: upper R Superscript negative 1
+
+[measuredbsdf-u22] <p>This procedure raises several questions: first, the non-random use of a method designed for Monte Carlo sampling may be unexpected. To see why this works, remember that the inversion method&nbsp;(Section&nbsp;<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method">2.3</a>) evaluates the inverse of a distribution&rsquo;s cumulative distribution function (CDF). Besides being convenient for sampling, this inverse CDF can also be interpreted as a parameterization of the target domain from the unit square. This parameterization smoothly warps the domain so that regions with a high contribution occupy a correspondingly large amount of the unit square. The <tt>MeasuredBxDF</tt> then simply measures and stores BRDF values in these &ldquo;improved&rdquo; coordinates. Note that the material does not have to agree with microfacet theory for this warping to be valid, though the sampling pattern is much less efficient and requires a denser discretization when the material&rsquo;s behavior deviates significantly. </p>
+
+[measuredbsdf-u23] <p>Another challenge is that parameterization guiding the measurement requires a microfacet approximation of the material, but such an approximation would normally be derived from an existing measurement. We will shortly show how to resolve this chicken-and-egg problem and assume for now that a suitable model is available. </p>
+
+[measuredbsdf-u24] <h4>Measurement Through a Parameterization</h4>
+
+[measuredbsdf-u25] <p>A flaw of the reparameterized measurement sequence in Equation&nbsp;(<a href="#eq:measbrdf-reparam-idea">9.41</a>) is that the values {0} may differ by many orders of magnitude, which means that simple linear interpolation between neighboring data points is unlikely to give satisfactory results. We instead use the following representation that transforms measurements prior to storage in an effort to reduce this variation: </p>
+      {0}: math: script upper M Superscript ( k )
+
+[measuredbsdf-u26] <p> where {0}, and {1} denotes the density of direction {2} according to visible normal sampling. </p>
+      {0}: math: omega Subscript i Baseline Superscript ( k ) Baseline equals upper R ( omega Subscript o B
+      {1}: math: p ( omega Subscript i Baseline Superscript ( k ) Baseline )
+      {2}: math: omega Subscript i Baseline Superscript ( k )
+
+[measuredbsdf-u27] <p>If {0} was an analytic BRDF (e.g., a microfacet model) and {1} a 2D uniform variate, then Equation&nbsp;(<a href="#eq:measbrdf-weighted">9.42</a>) would simply be the weight of a Monte Carlo importance sampling strategy, typically with a carefully designed mapping {2} and density {3} that make this weight near-constant to reduce variance. </p>
+      {0}: math: f Subscript r
+      {1}: math: u Superscript ( k )
+      {2}: math: upper R
+      {3}: math: p
+
+[measuredbsdf-u28] <p>In the present context, {0} represents real-world data, while {1} and {2} encapsulate a microfacet approximation of the material under consideration. We therefore expect {3} to take on near-constant values when the material is well-described by a microfacet model, and more marked deviations otherwise. This can roughly be interpreted as measuring the difference (in a multiplicative sense) between the real world and the microfacet simplification. Figure&nbsp;<a href="#fig:measbrdf-slices">9.37</a> visualizes the effect of the transformation in Equation&nbsp;(<a href="#eq:measbrdf-weighted">9.42</a>). </p>
+      {0}: math: f Subscript r
+      {1}: math: p
+      {2}: math: upper R
+      {3}: math: script upper M Superscript ( k )
+
+[measuredbsdf-u29] <figcaption class="caption">Figure 9.37: Reparameterized BRDF Visualization. <span class="legend"> This figure illustrates the representation of two material samples: a metallic sample swatch from the L3-37 robot in the film <em>Solo: A Star Wars Story</em> (Walt Disney Studios Motion Pictures) and a pearlescent vehicle vinyl wrap (TeckWrap International Inc.). Each column represents a measurement of a separate outgoing direction {0}. For both materials, the first row visualizes the measured directions {1}. The subsequent row plots the &ldquo;raw&rdquo; reparameterized BRDF of Equation&nbsp;(<a href="#eq:measbrdf-reparam-idea">9.41</a>), where each pixel represents one of the grid points {2} identified with {3}. The final row shows transformed measurements corresponding to Equation&nbsp;(<a href="#eq:measbrdf-weighted">9.42</a>) that are more uniform and easier to interpolate. Note that these samples are both isotropic, which is why a few measurements for different elevation angles suffice. In the anisotropic case, the {4} domain must be covered more densely.</span> </figcaption>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript i Baseline Superscript ( k )
+      {2}: math: u Superscript ( k ) Baseline in [ 0 , 1 ] squared
+      {3}: math: omega Subscript i Baseline Superscript ( k )
+      {4}: math: ( theta Subscript o Baseline , phi Subscript o Baseline )
+
+[measuredbsdf-u30] <h4>BRDF Evaluation</h4>
+
+[measuredbsdf-u31] <p>Evaluating the data-driven BRDF requires the inverse of these steps. Suppose that {0} implements an interpolation based on the grid of measurement points {1}. Furthermore, suppose that we have access to the inverse {2} that returns the &ldquo;random numbers&rdquo; {3} that would cause visible normal sampling to generate a particular incident direction (i.e., {4}). Accessing {5} through {6} then provides a spherical interpolation of the measurement data. </p>
+      {0}: math: script upper M ( dot )
+      {1}: math: script upper M Superscript ( k )
+      {2}: math: upper R Superscript negative 1 Baseline ( omega Subscript o Baseline , omega Subscript i B
+      {3}: math: u
+      {4}: math: upper R ( omega Subscript o Baseline , u ) equals omega Subscript i
+      {5}: math: script upper M ( dot )
+      {6}: math: upper R Superscript negative 1
+
+[measuredbsdf-u32] <p>We must additionally multiply by the density {0}, and divide by the cosine factor{1} to undo corresponding transformations introduced in Equation&nbsp;(<a href="#eq:measbrdf-weighted">9.42</a>), which yields the final form of the data-driven BRDF: </p>
+      {0}: math: p ( omega Subscript i Baseline )
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[measuredbsdf-u33] <h4>Generalized Microfacet Model</h4>
+
+[measuredbsdf-u34] <p>A major difference between the microfacet model underlying the <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a> and the approximation used here is that we replace the Trowbridge&ndash;Reitz model with an arbitrary data-driven microfacet distribution. This improves the model&rsquo;s ability to approximate the material being measured. At the same time, it implies that previously used simplifications and analytic solutions are no longer available and must be revisited. </p>
+
+[measuredbsdf-u35] <p>We begin with the Torrance&ndash;Sparrow sampling density from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:torrance-sparrow-pdf">9.28</a>), </p>
+
+[measuredbsdf-u36] <p> which references the visible normal sampling density {0} from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-visible-normal-distrib">9.23</a>). Substituting the definition of the masking function from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-g1-smith">9.18</a>) into {1} and rearranging terms yields </p>
+      {0}: math: upper D Subscript omega Sub Subscript Baseline ( omega Subscript m Baseline )
+      {1}: math: upper D Subscript omega Sub Subscript o Baseline ( omega Subscript m Baseline )
+
+[measuredbsdf-u37] <p> where </p>
+
+[measuredbsdf-u38] <p> provides a direction-dependent normalization of the visible normal distribution. For valid reflection directions ({0}), the PDF of generated samples then simplifies to </p>
+      {0}: math: omega Subscript o Baseline dot omega Subscript m Baseline greater-than 0
+
+[measuredbsdf-u39] <p> Substituting this density into the BRDF from Equation&nbsp;(<a href="#eq:measbrdf-brdf">9.43</a>) produces </p>
+
+[measuredbsdf-u40] <p> The <tt>MeasuredBxDF</tt> implements this expression using data-driven representations of {0} and {1}. </p>
+      {0}: math: upper D ( dot )
+      {1}: math: sigma ( dot )

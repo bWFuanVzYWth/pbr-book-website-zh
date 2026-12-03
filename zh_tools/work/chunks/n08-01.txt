@@ -1,0 +1,111 @@
+== Page: Reflection_Models/Measured_BSDFs.html
+== Chunk n08-01: 20 units, ~1192 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[measuredbsdf-u1] <h2>9.8 Measured BSDFs{0} </h2>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[measuredbsdf-u2] <p>The reflection models introduced up to this point represent index of refraction changes at smooth and rough boundaries, which constitute the basic building blocks of surface appearance. More complex materials (e.g., paint on primer, metal under a layer of enamel) can sometimes be approximated using multiple interfaces with participating media between them; the layered material model presented in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a> is based on that approach. </p>
+
+[measuredbsdf-u3] <p>However, many real-world materials are beyond the scope of even such layered models. Examples include: </p>
+
+[measuredbsdf-u4] <li> <em>Materials characterized by wave-optical phenomena that produce striking directionally varying coloration.</em> Examples include iridescent paints, insect wings, and holographic paper.
+
+[measuredbsdf-u5] <li> <em>Materials with rough interfaces.</em> In <tt>pbrt</tt>, we have chosen to model such surfaces using microfacet theory and the Trowbridge&ndash;Reitz distribution. However, it is important to remember that both of these are models that generally do not match real-world behavior perfectly.
+
+[measuredbsdf-u6] <li> <em>Surfaces with non-standard microstructure.</em> For example, a woven fabric composed of two different yarns looks like a surface from a distance, but its directional intensity and color variation are not well-described by any standard BRDF model due to the distinct reflectance properties of fiber-based microgeometry. </ul>
+
+[measuredbsdf-u7] <p>Instead of developing numerous additional specialized <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a>s, we will now pursue another way of reproducing such challenging materials in a renderer: by interpolating measurements of real-world material samples to create a <em>data-driven</em> reflectance model. The resulting <a href="#MeasuredBxDF"><tt>MeasuredBxDF</tt></a> only models surface reflection, though the approach can in principle generalize to transmission as well. </p>
+
+[measuredbsdf-u8] <p>Measuring reflection in a way that is practical while producing information in a form that is convenient for rendering is a challenging problem. We begin by explaining these challenges for motivation. </p>
+
+[measuredbsdf-u9] <p>Consider the task of measuring the BRDF of a sheet of brushed aluminum: we could illuminate a sample of the material from a set of {0} incident directions {1} with {2} and use some kind of sensor (e.g., a photodiode) to record the reflected light scattered along a set of {3} outgoing directions {4} with {5}. These {6} measurements could be stored on disk and interpolated at runtime to approximate the BRDF at intermediate configurations {7}. However, closer scrutiny of such an approach reveals several problems: </p>
+      {0}: math: n
+      {1}: math: ( theta Subscript i Superscript ( k ) Baseline , phi Subscript i Superscript ( k ) Baselin
+      {2}: math: k equals 1 , ellipsis , n
+      {3}: math: m
+      {4}: math: ( theta Subscript o Superscript ( l ) Baseline , phi Subscript o Superscript ( l ) Baselin
+      {5}: math: l equals 1 , ellipsis , m
+      {6}: math: n times m
+      {7}: math: ( theta Subscript i Baseline , phi Subscript i Baseline , theta Subscript o Baseline , phi
+
+[measuredbsdf-u10] <figcaption class="caption">Figure 9.33: Specialized Hardware for BSDF Acquisition. <span class="legend"> The term <em>goniophotometer</em> (or <em>gonioreflectometer</em>) refers to a typically motorized platform that can simultaneously illuminate and observe a material sample from arbitrary pairs of directions. The device on the left (at Cornell University, built by Cyberware Inc., image courtesy of Steve Marschner) rotates camera (2 degrees of freedom) and light arms (1 degree of freedom) around a centered sample pedestal that can also rotate about its vertical axis. The device on the right (at EPFL, built by pab advanced technologies Ltd) instead uses a static light source and a rotating sensor arm (2 degrees of freedom). The vertical material sample holder then provides 2 rotational degrees of freedom to cover the full 4D domain of the BSDF.</span> </figcaption>
+
+[measuredbsdf-u11] <li> BSDFs of polished materials are highly directionally peaked. Perturbing the incident or outgoing direction by as little as 1 degree can change the measured reflectance by orders of magnitude. This implies that the set of incident and outgoing directions must be sampled fairly densely.
+
+[measuredbsdf-u12] <li> Accurate positioning in spherical coordinates is difficult to perform by hand and generally requires mechanical aids. For this reason, such measurements are normally performed using a motorized gantry known as a <em>goniophotometer</em> or <em>gonioreflectometer</em>. Figure&nbsp;<a href="#fig:gonio-photometer">9.33</a> shows two examples of such machines. <em>Light stages</em> consisting of a rigid assembly of hundreds of LEDs around a sample are sometimes used to accelerate measurement, though at the cost of reduced directional resolution.
+
+[measuredbsdf-u13] <li> Sampling each direction using a 1&nbsp;degree spacing in spherical coordinates requires roughly one billion sample points. Storing gigabytes of measurement data is possible but undesirable, yet the time that would be spent for a full measurement is even more problematic: assuming that the goniophotometer can reach a configuration {0} within 1 second (a reasonable estimate for the devices shown in Figure&nbsp;<a href="#fig:gonio-photometer">9.33</a>), over 34 years of sustained operation would be needed to measure a single material. </ul>
+      {0}: math: ( theta Subscript i Baseline , phi Subscript i Baseline , theta Subscript o Baseline , phi
+
+[measuredbsdf-u14] <p>In sum, the combination of high-frequency signals, the 4D domain of the BRDF, and the curse of dimensionality conspire to make standard measurement approaches all but impractical. </p>
+
+[measuredbsdf-u15] <figcaption class="caption">Figure 9.34: Adaptive BRDF Sample Placement. <span class="legend"> (a)&nbsp;Regular sampling of the incident and outgoing directions is a prohibitively expensive way of measuring and storing BRDFs due to the curse of dimensionality (here, only 2 of the 4 dimensions are shown). (b)&nbsp;A smaller number of samples can yield a more accurate interpolant if their placement is informed by the material&rsquo;s reflectance behavior.</span> </figcaption>
+
+[measuredbsdf-u16] <p>While there is no general antidote against the curse of dimensionality, the previous example involving a dense discretization of the 4D domain is clearly excessive. For example, peaked BSDFs that concentrate most of their energy into a small set of angles tend to be relatively smooth away from the peak. Figure&nbsp;<a href="#fig:brdf-adaptation">9.34</a> shows how a more specialized sample placement that is informed by the principles of specular reflection can drastically reduce the number of sample points that are needed to obtain a desired level of accuracy. Figure&nbsp;<a href="#fig:adaptation-rough-smooth">9.35</a> shows how the roughness of the surface affects the desired distribution of samples&mdash;for example, smooth surfaces allow sparse sampling outside of the specular lobe. </p>
+
+[measuredbsdf-u17] <figcaption class="caption">Figure 9.35: The Effect of Surface Roughness on Adaptive BRDF Sample Placement. <span class="legend"> The two plots visualize BRDF values of two materials with different roughnesses for varying directions {0} and fixed {1}. Circles indicate adaptively chosen measurement locations, which are used to create the interpolant implemented in the <tt>MeasuredBxDF</tt> class. (a)&nbsp;The measurement locations broadly cover the hemisphere given a relatively rough material. (b) For a more specular material the samples are concentrated in the region around the specular peak. Changing the outgoing direction moves the specular peak; hence the sample locations must depend on {2}.</span> </figcaption>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math: omega Subscript o
+
+[measuredbsdf-u18] <p>The <tt>MeasuredBxDF</tt> therefore builds on microfacet theory and the distribution of visible normals to create a more efficient physically informed sampling pattern. The rationale underlying this choice is that while microfacet theory may not perfectly predict the reflectance of a specific material, it can at least approximately represent how energy is (re-)distributed throughout the 4D domain. Applying it enables the use of a relatively coarse set of measurement locations that suffice to capture the function&rsquo;s behavior. </p>
+
+[measuredbsdf-u19] <p>Concretely, the method works by transforming regular grid points using visible normal sampling (Section&nbsp;<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#sec:visible-normal-sampling">9.6.4</a>) and performing a measurement at each sampled position. If the microfacet sampling routine is given by a function {0} and {1} with {2} denotes input samples arranged on a grid covering the 2D unit square, then we have a sequence of measurements {3}: </p>
+      {0}: math: upper R colon script upper S squared times [ 0 , 1 ] squared right-arrow script upper S sq
+      {1}: math: u Superscript ( k )
+      {2}: math: k equals 1 , ellipsis , n
+      {3}: math: script upper M Superscript ( k )
+
+[measuredbsdf-u20] <p> where {0} refers to the real-world BRDF of a material sample, as measured by a goniophotometer (or similar device) in directions {1} and {2}. This process must be repeated for different values of {3} to also capture variation in the other direction argument. Evaluating the BRDF requires the inverse {4} of the transformation, which yields a position on {5} that can be used to interpolate the measurements {6}. Figure&nbsp;<a href="#fig:measbrdf-forward-inverse">9.36</a> illustrates both directions of this mapping. </p>
+      {0}: math: f Subscript r Baseline ( omega Subscript o Baseline , omega Subscript i Baseline )
+      {1}: math: omega Subscript o
+      {2}: math: omega Subscript i Baseline equals upper R ( omega Subscript o Baseline , u Superscript ( k
+      {3}: math: omega Subscript o
+      {4}: math: upper R Superscript negative 1
+      {5}: math: [ 0 , 1 ] squared
+      {6}: math: script upper M Superscript ( k )

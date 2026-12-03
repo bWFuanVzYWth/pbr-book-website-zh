@@ -1,0 +1,113 @@
+== Page: Reflection_Models/Specular_Reflection_and_Transmission.html
+== Chunk n03-03: 20 units, ~816 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[specular-u41] <figcaption class="caption">Figure 9.8: <span class="legend"> Dragon model rendered with (a)&nbsp;perfect specular reflection and (b)&nbsp;perfect specular transmission. Image (b) excludes the effects of external and internal reflection; the resulting energy loss produces conspicuous dark regions. <em>(Model courtesy of Christian Sch&uuml;ller.)</em></span> </figcaption>
+
+[specular-u42] <p>Snell&rsquo;s law states that </p>
+
+[specular-u43] <p> If the target medium is optically denser (i.e., {0}), this means that the refracted light bends toward the surface normal. Snell&rsquo;s law can be derived using Fermat&rsquo;s principle, which is the subject of one of the exercises at the end of this chapter. Figure&nbsp;<a href="#fig:dragon-reflect-refract">9.8</a> shows the effect of perfect specular reflection and transmission. </p>
+      {0}: math: eta Subscript t Baseline greater-than eta Subscript i
+
+[specular-u44] <figcaption class="caption">Figure 9.9: The Effect of Dispersion When Rendering Glass. <span class="legend"> (a)&nbsp;Rendered using a constant index of refraction, and (b)&nbsp;rendered using a wavelength-dependent index of refraction based on measurements of glass, which causes different wavelengths of light to be scattered in different directions. As a result, white colors are separated, making their individual wavelengths of light distinct. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+
+[specular-u45] <p>The index of refraction normally varies with respect to wavelength; hence light consisting of multiple wavelengths will split into multiple transmitted directions at the boundary between two different media&mdash;an effect known as <em>dispersion</em>. This effect can be seen when a prism splits incident white light into its spectral components. See Figure&nbsp;<a href="#fig:dispersion-rendered">9.9</a> for a rendered image that includes dispersion. </p>
+
+[specular-u46] <p>One useful observation about Snell&rsquo;s law is that it technically does not depend on the precise values of {0} and {1}, but rather on their ratio. In other words, the law can be rewritten as </p>
+      {0}: math: eta Subscript i
+      {1}: math: eta Subscript t
+
+[specular-u47] <p> where the <em>relative index of refraction</em> {0} specifies the proportional slowdown incurred when light passes through the interface. We will generally follow the convention that relevant laws and implementations are based on this relative quantity. </p>
+      {0}: math: eta equals frac eta Subscript t Baseline/eta Subscript i Baseline
+
+[specular-u48] <figcaption class="caption">Figure 9.10: The Geometry of Specular Transmission. <span class="legend"> Given an incident direction {0} and surface normal {1} with angle {2} between them, the specularly transmitted direction makes an angle {3} with the surface normal. This direction, {4}, can be computed by using Snell&rsquo;s law to find its perpendicular component {5} and then computing the {6} that gives a normalized result {7}. </span> </figcaption>
+      {0}: math: omega Subscript i
+      {1}: math: bold n Subscript
+      {2}: math: theta Subscript i
+      {3}: math: theta Subscript t
+      {4}: math: omega Subscript t
+      {5}: math: omega Subscript t up-tack
+      {6}: math: omega Subscript t parallel-to
+      {7}: math: omega Subscript t
+
+[specular-u49] <p>As with the law of specular reflection, we shall now derive a more convenient vectorial form of this relationship, illustrated in Figure&nbsp;<a href="#fig:specular-transmission-geom">9.10</a>. </p>
+
+[specular-u50] <p>The trigonometric expressions above are closely related to the parallel and perpendicular components of the incident and transmitted directions. For example, the magnitudes of the perpendicular components equal the sines of the corresponding elevation angles. Since these directions all lie in a common reflection plane, Equation&nbsp;(<a href="#eq:snells-law-relative">9.3</a>) can be rewritten as </p>
+
+[specular-u51] <p>Equivalently, because {0}, </p>
+      {0}: math: omega Subscript up-tack Baseline equals omega Subscript Baseline minus omega Subscript par
+
+[specular-u52] <p> The parallel component points into the direction {0}, and its magnitude is given by {1}&mdash;that is, </p>
+      {0}: math: minus bold n Subscript
+      {1}: math: cosine theta Subscript t
+
+[specular-u53] <p> Putting all the above together, then, the vector {0} equals </p>
+      {0}: math: omega Subscript t
+
+[specular-u54] <p>The function <tt>Refract()</tt> computes the refracted direction <tt>wt</tt> via Equation&nbsp;(<a href="#eq:refracted-direction">9.4</a>) given an incident direction <tt>wi</tt>, surface normal <tt>n</tt> in the same hemisphere as <tt>wi</tt>, and the relative index of refraction <tt>eta</tt>. An adjusted relative IOR may be returned via <tt>*etap</tt>&mdash;we will discuss this detail shortly. The function returns a Boolean variable to indicate if the refracted direction was computed successfully. </p>
+
+[specular-u55] <p>The function&rsquo;s convention for the relative index of refraction <tt>eta</tt> slightly differs from the previous definition: it specifies the IOR ratio of the object interior relative to the outside, as indicated by the surface normal {0} that anchors the spherical coordinate system of quantities like {1} and {2}. </p>
+      {0}: math: bold n Subscript
+      {1}: math: theta Subscript i
+      {2}: math: theta Subscript t
+
+[specular-u56] <p> When the incident ray lies <em>within</em> the object, this convention is no longer compatible with our previous use of Snell&rsquo;s law, assuming positive angle cosines and a relative IOR relating the incident and transmitted rays. We detect this case and, if needed, flip the interface by inverting the sign of <tt>n</tt> and <tt>cosTheta_i</tt> and swapping the IOR values, which is equivalent to taking the reciprocal of the relative IOR. Figure&nbsp;<a href="#fig:dielectric-which-side">9.11</a> illustrates this special case. Including this logic directly in <tt>Refract()</tt> facilitates its usage in rendering algorithms. </p>
+
+[specular-u57] <figcaption class="caption">Figure 9.11: <span class="legend"> The cosine of the angle {0} between a direction {1} and the geometric surface normal indicates whether the direction is pointing outside the surface (in the same hemisphere as the normal) or inside the surface. In the standard reflection coordinate system, this test just requires checking the&nbsp;{2} component of the direction vector. Here, {3} is in the upper hemisphere, with a positive-valued cosine, while {4} is in the lower hemisphere.</span> </figcaption>
+      {0}: math: theta
+      {1}: math: omega Subscript
+      {2}: math: z
+      {3}: math: omega Subscript
+      {4}: math: omega prime Subscript
+
+[specular-u58] <p>It is sometimes useful for the caller of <tt>Refract()</tt> to know the relative IOR along the ray, while handling the case when the ray arrives from the object&rsquo;s interior. To make this accessible, we store the updated <tt>eta</tt> value into the <tt>etap</tt> pointer if provided. </p>
+
+[specular-u59] <p>We have not yet explained how the cosine of the transmitted angle {0} should be computed. It can be derived from Equation&nbsp;(<a href="#eq:snells-law-relative">9.3</a>) and the identity {1}, which yields </p>
+      {0}: math: theta Subscript t
+      {1}: math: sine squared theta plus cosine squared theta equals 1
+
+[specular-u60] <p>The following fragment implements this computation. </p>

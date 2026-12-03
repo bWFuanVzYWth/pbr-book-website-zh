@@ -95,11 +95,22 @@ SECTION_TITLES = {
     "Sampling_and_Reconstruction/Image_Reconstruction.html": "8.8 图像重建",
     "Sampling_and_Reconstruction/Further_Reading.html": "延伸阅读",
     "Sampling_and_Reconstruction/Exercises.html": "习题",
+    "Reflection_Models.html": "9 反射模型",
+    "Reflection_Models/BSDF_Representation.html": "9.1 BSDF 表示",
+    "Reflection_Models/Diffuse_Reflection.html": "9.2 漫反射",
+    "Reflection_Models/Specular_Reflection_and_Transmission.html": "9.3 镜面反射与透射",
+    "Reflection_Models/Conductor_BRDF.html": "9.4 导体 BRDF",
+    "Reflection_Models/Dielectric_BSDF.html": "9.5 电介质 BSDF",
+    "Reflection_Models/Roughness_Using_Microfacet_Theory.html": "9.6 用微表面理论描述粗糙度",
+    "Reflection_Models/Rough_Dielectric_BSDF.html": "9.7 粗糙电介质 BSDF",
+    "Reflection_Models/Measured_BSDFs.html": "9.8 实测 BSDF",
+    "Reflection_Models/Scattering_from_Hair.html": "9.9 毛发散射",
+    "Reflection_Models/Further_Reading.html": "延伸阅读",
+    "Reflection_Models/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Reflection_Models.html", "9 Reflection Models"),
     ("/4ed/Textures_and_Materials.html", "10 Textures and Materials"),
     ("/4ed/Volume_Scattering.html", "11 Volume Scattering"),
     ("/4ed/Light_Sources.html", "12 Light Sources"),

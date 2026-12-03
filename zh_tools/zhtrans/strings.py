@@ -7,10 +7,8 @@ lives here:
 * footnote tooltips, which are HTML attributes rather than text nodes
 
 Both are extracted by `extract` as `@@S<k>@@` placeholders whose payload is
-the English string; this module supplies the Chinese for each key.  Entries
-are keyed by the *exact* English text, including its markup and newlines, so
-a changed source string fails loudly (as "untranslated") instead of silently
-reusing a stale translation.
+the English string; this module supplies the Chinese for each key. Footnote
+lookup tolerates source line wrapping while still matching the text and markup.
 """
 
 from . import marking
@@ -285,6 +283,48 @@ CHROME = {
 
     # links into chapters that are not translated yet
     "Reflection Models": "反射模型",
+    "BSDF Representation": "BSDF 表示",
+    "Diffuse Reflection": "漫反射",
+    "Specular Reflection and Transmission": "镜面反射与透射",
+    "Conductor BRDF": "导体 BRDF",
+    "Dielectric BSDF": "电介质 BSDF",
+    "Roughness Using Microfacet Theory": "用微表面理论描述粗糙度",
+    "Rough Dielectric BSDF": "粗糙电介质 BSDF",
+    "Measured BSDFs": "实测 BSDF",
+    "Scattering from Hair": "毛发散射",
+    "Textures and Materials": "纹理与材质",
+    "(a)_Uniform_hemisphere25": "Lambert BSDF 半球采样方法对比",
+    "(a) Uniform hemisphere": "（a）均匀半球采样",
+    "(b) Cosine hemisphere": "（b）余弦加权半球采样",
+    "(a)_Specular_reflection26": "镜面反射与透射对比",
+    "(a) Specular reflection": "（a）镜面反射",
+    "(b) Specular transmission": "（b）镜面透射",
+    "(a)_Constant_IOR27": "折射率的波长依赖性对比",
+    "(a) Constant IOR": "（a）恒定折射率",
+    "(b) Wavelength-dependent IOR": "（b）与波长有关的折射率",
+    "(a)_Equal_probability28": "电介质 BSDF 采样方法对比",
+    "(a) Equal probability": "（a）等概率采样",
+    "(b) Sampling using Fresnel": "（b）按 Fresnel 项采样",
+    "(a)_Sampling_the_full_distribution29": "微面元法线分布采样对比",
+    "(a) Sampling the full distribution": "（a）按完整分布采样",
+    "(b) Sampling the visible distribution": "（b）按可见分布采样",
+    "(a)_Microfacet_reflection30": "粗糙电介质的反射与透射对比",
+    "(a) Microfacet reflection": "（a）微面元反射",
+    "(b) Microfacet transmission": "（b）微面元透射",
+    "(a)_Coated_diffuse31": "覆层漫反射与毛发 BSDF 对比",
+    "(a) Coated diffuse": "（a）覆层漫反射",
+    "(b) Hair BSDF": "（b）毛发 BSDF",
+    "(a)_Low_roughness32": "毛发粗糙度对比",
+    "(a) Low roughness": "（a）低粗糙度",
+    "(b) Medium roughness": "（b）中等粗糙度",
+    "(c) High roughness": "（c）高粗糙度",
+    "(a)_High_absorption33": "毛发吸收强度对比",
+    "(a) High absorption": "（a）高吸收",
+    "(b) Moderate absorption": "（b）中等吸收",
+    "(c) Low absorption": "（c）低吸收",
+    "(a)_3_bounces34": "毛发渲染的反弹次数对比",
+    "(a) 3 bounces": "（a）3 次反弹",
+    "(b) 50 bounces": "（b）50 次反弹",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -307,6 +347,45 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "It could be argued that a shortcoming of the <tt>BxDF</tt> sampling interface is that "
+    "there are not entry points to sample from the 4D distribution of <i>f</i>(&omega;, &omega;'). "
+    "This is a reasonably esoteric case for the applications envisioned for <tt>pbrt</tt>, however.":
+        "<tt>BxDF</tt> 的采样接口没有提供直接从 <i>f</i>(&omega;, &omega;') 的四维分布取样的方法，"
+        "这一点可以视作它的不足。不过，在 <tt>pbrt</tt> 预期的应用中，很少需要这种操作。",
+    "Strictly speaking, this is not always true: for example, the other method might also involve "
+    "a delta distribution with matching direction &omega;'. <tt>pbrt</tt>&nbsp;does not consider this case, "
+    "which may lead to a small loss of sampling efficiency in this rare corner case.":
+        "严格说来，这个结论并非总是成立。例如，另一种方法也可能包含方向同为 &omega;' 的 delta 分布。"
+        "<tt>pbrt</tt>&nbsp;省略了对这种情况的处理，在这一罕见的边界情况下，采样效率可能略有下降。",
+    'The same model was also independently derived by Walter et&nbsp;al. '
+    '(<a href="Further_Reading.html#cite:Walter07">2007</a>), who dubbed it &ldquo;GGX.&rdquo;':
+        'Walter et&nbsp;al.（<a href="Further_Reading.html#cite:Walter07">2007</a>）也独立推导出了同一模型，'
+        '并将它命名为「GGX」。',
+    "Both steps use &omega;<sub>i</sub> instead of &omega;<sub>i</sub><sup>(k)</sup> "
+    "to improve the smoothness of the interpolation.":
+        "为了使插值更加平滑，这两步都用 &omega;<sub>i</sub> 代替 &omega;<sub>i</sub><sup>(k)</sup>。",
+    "A repository of compatible files that cover the 360&ndash;1000&nbsp;nm interval at roughly "
+    "4&nbsp;nm resolution is available at <tt>http://rgl.epfl.ch/materials</tt>.":
+        "<tt>http://rgl.epfl.ch/materials</tt> 提供格式兼容的数据文件，覆盖 360&ndash;1000&nbsp;nm 波段，"
+        "波长间隔约为 4&nbsp;nm。",
+    "Other authors generally include <i>A<sub>p</sub></i> in the <i>N<sub>p</sub></i> term, "
+    "though we find it more clear to keep them separate for the following exposition. Here we also "
+    "use <i>f</i> for the BSDF, which most hair scattering papers denote by <i>S</i>.":
+        "其他作者一般将 <i>A<sub>p</sub></i> 纳入 <i>N<sub>p</sub></i> 项。为了让后面的论述更清楚，这里将两者分开。"
+        "本文也用 <i>f</i> 表示 BSDF，多数关于毛发散射的论文用 <i>S</i> 表示。",
+    "This is due to the <em>Bravais properties</em> of cylindrical scattering. "
+    "See Appendix B of Marschner et&nbsp;al. (2003) for a derivation and further explanation.":
+        "这是圆柱体散射的<em>Bravais 性质</em>所致。推导和进一步说明见 Marschner et&nbsp;al.（2003）的附录 B。",
+    "This approach is applicable since the BSDF&rsquo;s definition includes the product of "
+    "<i>M<sub>p</sub></i> and <i>N<sub>p</sub></i> and so their joint PDF is separable.":
+        "BSDF 的定义包含 <i>M<sub>p</sub></i> 与 <i>N<sub>p</sub></i> 的乘积，因此二者的联合概率密度可分离，"
+        "可以采用此方法。",
+    "An area light and not a point or directional light is necessary due to subtleties in how "
+    "lights are seen in specular surfaces. With the light transport algorithms used in <tt>pbrt</tt>, "
+    "infinitesimal point sources are never visible in mirrored surfaces. This is a typical limitation "
+    "of ray-tracing renderers and usually not bothersome in practice.":
+        "这里必须用面光源，因为光源在镜面中的可见性有些特殊。用 <tt>pbrt</tt> 的光传输算法时，"
+        "镜面中始终看不到无限小的点光源。这是光线追踪渲染器常见的局限，实际应用中通常影响不大。",
     "Randomly permuting the current digit based on either\n"
     "the previous digits or their permuted values is equivalent in terms of Owen\nscrambling.":
         "就 Owen 扰码而言，依据前面各位的原值，或依据它们置换后的值，来随机置换当前位，二者等价。",
@@ -700,9 +779,17 @@ FOOTNOTES = {
 }
 
 
+WRAPPED_FOOTNOTES = {
+    marking.collapse_ws(text).strip(): zh for text, zh in FOOTNOTES.items()
+}
+
+
 MARKED_FOOTNOTES = {
     "Note that these are coefficients to the equation {0} and not {1}, {2}, and {3} plane coefficients.":
         "这些是方程 {0} 的系数，与平面系数 {1}、{2} 和 {3} 含义不同。",
+    "Note that this is a different usage of {0} than in earlier chapters when it was used for the "
+    "parametric coordinate along the width of a curve.":
+        "注意，{0} 的含义在此处有所变化，前面章节用它表示沿曲线宽度方向的参数坐标。",
 }
 
 
@@ -712,6 +799,9 @@ def lookup(text):
         return CHROME[text]
     if text in FOOTNOTES:
         return FOOTNOTES[text]
+    wrapped = marking.collapse_ws(text).strip()
+    if wrapped in WRAPPED_FOOTNOTES:
+        return WRAPPED_FOOTNOTES[wrapped]
     if " / " in text:
         section = text.split(" / ")
         if all(part in CHROME for part in section):

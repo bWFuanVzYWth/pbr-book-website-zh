@@ -1,0 +1,235 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/4ed-zh/pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>反射模型</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="/4ed-zh/contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="contents.html">Physically Based Rendering： </a></li>
+    <li class="nav-item"><a class="nav-link" href="#">反射模型</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Reflection_Models.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="/4ed-zh/Sampling_and_Reconstruction/Exercises.html">（上一页：习题）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="jumbotron jumbotron-fluid bg-cover-100 opener-image" style="background-image: url('/4ed/openers/transparent-machines-dispersion.jpg'); background-position: center;">
+</div>
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="chap:reflection-models"></span><h1>9 反射模型</h1><p>
+
+
+
+</p>
+<p>
+
+</p>
+<p>本章定义了一组类，用来描述光在表面上的散射方式。回顾第&nbsp;<a href="Radiometry,_Spectra,_and_Color/Surface_Reflection.html#sec:brdf">4.3.1</a>&nbsp;节，我们引入了双向反射分布函数（BRDF）这一抽象来描述表面的光反射，用双向透射分布函数（BTDF）描述表面的光透射，并用双向散射分布函数（BSDF）囊括这两种效应。本章先为这些表面反射和透射函数定义通用接口。</p>
+<p>表面反射模型有多种来源。</p>
+<ul>
+<li> <em>实测数据。</em> 许多真实表面的反射分布特性已在实验室中测得。这些数据可以直接以表格形式使用，也可以用来计算一组基函数的系数。
+
+<li> <em>唯象模型。</em> 试图描述真实表面的定性特征的方程，往往能很好地模拟这种表面的外观。这类 BSDF 通常具有直观的参数，例如「粗糙度」，可以调节它们的行为，因此特别易用。
+
+<li> <em>模拟。</em> 有时我们知道一些关于表面组成的微观信息，例如某种涂料是由具有一定平均尺寸的有色颗粒悬浮在介质中形成的，或某种织物是由反射特性已知的两类纱线构成的。这时可以先模拟微结构中的光学行为，再拟合出近似的 BSDF，也可以在渲染时直接模拟。
+
+<li> <em>物理光学（波动光学）。</em> 一些反射模型基于更详细的光学描述，将光视为波并求解 Maxwell 方程组，确定光遇到特性已知的表面时如何散射。这类模型主要适用于含有微米级几何细节、波动光学现象显著的场景，例如有薄膜、涂层或 CD、DVD 等光学数字存储介质上的周期结构。
+
+<li> <em>几何光学。</em> 与模拟方法类似，如果已知表面的微观散射和几何特性，有时就能直接从中推导出闭式反射模型。几何光学可以忽略衍射等复杂的波动效应，因此更容易对光与表面的相互作用建模。 </ul><p>
+
+
+</p>
+<p>本章讨论其中若干模型的实现及相关理论。另见第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a>&nbsp;节，那里介绍了基于分层材质中光散射模拟的反射模型。本章末尾的「延伸阅读」还列出了多种其他反射模型的资料。</p>
+<p>反射和透射特性随表面位置变化，是决定表面外观的重要因素。第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a>&nbsp;章的纹理和材质类会处理这个问题，这里介绍的抽象只考虑表面上单个点的散射。具体来说，BRDF 和 BTDF 只对光从表面同一点入射与出射的散射建模。对于次表面光传输显著的表面，需要更完整地模拟材质内部的光散射，例如采用第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>&nbsp;章的体积光传输算法。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#x0-BasicTerminology"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="x0-BasicTerminology"></span><h4>基本术语</h4><p>
+
+
+</p>
+<p>下面介绍描述表面反射的基本术语。为了比较反射带来的外观，我们将其分为四大类：<em>漫反射</em>、<em>有光泽的镜面反射</em>、<em>理想镜面反射</em>和<em>逆反射</em>，见图&nbsp;<a href="#fig:reflection-types">9.1</a>。大多数真实表面都表现为这四种行为的混合。漫反射表面向各个方向等量散射光。虽然理想漫反射表面在物理上无法实现，但黯淡的黑板和哑光漆等表面与之接近。有光泽的镜面表面，如塑料或高光漆，优先将光散射到某些反射方向，因此会呈现其他物体模糊的倒影。理想镜面表面只沿一个出射方向散射入射光，例如镜子和玻璃。最后，天鹅绒和月球表面等逆反射表面主要将光沿入射方向反向散射。本章的插图会在渲染场景中展示这些行为之间的差异。</p>
+<p>
+</p>
+<span class="anchor" id="fig:reflection-types"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+  <a href="/4ed/Reflection_Models%2Fpha09f01.svg" title=""><img src="/4ed/Reflection_Models%2Fpha09f01.svg" width=1050 height=486 style="max-width: 100%;"></a>
+</div>
+<p>
+
+
+
+</p>
+<figcaption class="caption">图 9.1 <span class="legend"> 根据来自某一入射方向（粗线）的光的反射分布，可大致将表面反射分为以下几类：（a）漫反射，（b）有光泽的镜面反射，（c）近乎理想的镜面反射，以及（d）逆反射。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>同一类反射的反射分布函数可以是<em>各向同性</em>的，也可以是<em>各向异性</em>的。对于各向同性材质，选择表面上的任意一点，将表面绕该点的法线旋转，该点的反射光分布保持不变。纸张或墙漆等漫反射材质往往是各向同性的，因为木纤维或涂料颗粒的取向是随机的。</p>
+<p>各向异性材质这样旋转时反射的光量会变化。毛发和许多织物都具有各向异性。铣削、轧制、挤压和 3D 打印等工业工艺也往往会产生高度各向异性的表面，拉丝金属就是一个显著例子。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="Reflection_Models/BSDF_Representation.html">反射模型 / BSDF 表示</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

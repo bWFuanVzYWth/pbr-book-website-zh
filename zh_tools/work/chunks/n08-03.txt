@@ -1,0 +1,112 @@
+== Page: Reflection_Models/Measured_BSDFs.html
+== Chunk n08-03: 20 units, ~764 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[measuredbsdf-u41] <h4>Finding the Initial Microfacet Model</h4>
+
+[measuredbsdf-u42] <p>We finally revisit the chicken-and-egg problem from before: practical measurement using the presented approach requires a suitable microfacet model&mdash;specifically, a microfacet distribution {0}. Yet it remains unclear how this distribution could be obtained without access to an already existing BRDF measurement. </p>
+      {0}: math: upper D ( omega Subscript m Baseline )
+
+[measuredbsdf-u43] <p>The key idea to resolve this conundrum is that the microfacet distribution {0} is a 2D quantity, which means that it remains mostly unaffected by the curse of dimensionality. Acquiring this function is therefore substantially cheaper than a measurement of the full 4D BRDF. </p>
+      {0}: math: upper D ( omega Subscript m Baseline )
+
+[measuredbsdf-u44] <p>Suppose that the material being measured perfectly matches microfacet theory in the sense that it is described by the Torrance&ndash;Sparrow BRDF from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:torrance-sparrow">9.33</a>). Then we can measure the material&rsquo;s retroreflection (i.e., {0}), which is given by </p>
+      {0}: math: omega Subscript i Baseline equals omega Subscript o Baseline equals omega Subscript
+
+[measuredbsdf-u45] <p> The last step of the above equation removes constant terms including the Fresnel reflectance and introduces the reasonable assumption that shadowing/masking is perfectly correlated given {0} and thus occurs only once. Substituting the definition of {1} from Equation&nbsp;(<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-g1-smith">9.18</a>) and rearranging yields the following relationship of proportionality: </p>
+      {0}: math: omega Subscript i Baseline equals omega Subscript o
+      {1}: math: upper G 1
+
+[measuredbsdf-u46] <p> This integral equation can be solved by measuring {0} for {1} directions {2} and using those measurements for initial guesses of {3}. A more accurate estimate of {4} can then be found using an iterative solution procedure where the estimated values of {5} are used to estimate the integrals on the right hand side of Equation&nbsp;(<a href="#eq:measbrdf-retro-2">9.46</a>) for all of the {6}s. This process quickly converges within a few iterations. </p>
+      {0}: math: f Subscript r Baseline ( p Subscript Baseline , omega Subscript Baseline Subscript j Basel
+      {1}: math: n
+      {2}: math: omega Subscript Baseline Subscript j
+      {3}: math: upper D ( omega Subscript Baseline Subscript j Baseline )
+      {4}: math: upper D
+      {5}: math: upper D
+      {6}: math: omega Subscript Baseline Subscript j
+
+[measuredbsdf-u47] <h3>9.8.1 Basic Data Structures</h3>
+
+[measuredbsdf-u48] <p><tt>MeasuredBxDFData</tt> holds data pertaining to reflectance measurements and the underlying parameterization. Because the data for an isotropic BRDF is typically a few megabytes and the data for an anisotropic BRDF may be over 100, each measured BRDF that is used in the scene is stored in memory only once. As instances of <tt>MeasuredBxDF</tt> are created at surface intersections during rendering, they can then store just a pointer to the appropriate <tt>MeasuredBxDFData</tt>. Code not included here adds the ability to initialize instances of this type from binary <tt>.bsdf</tt> files containing existing measurements.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[measuredbsdf-u49] <p>Measured BRDFs are represented by spectral measurements at a set of discrete wavelengths that are stored in <tt>wavelengths</tt>. The actual measurements are stored in <tt>spectra</tt>. </p>
+
+[measuredbsdf-u50] <p>The template class <span class="anchor" id="PiecewiseLinear2D"></span><tt>PiecewiseLinear2D</tt> represents a piecewise-linear interpolant on the 2D unit square with samples arranged on a regular grid. The details of its implementation are relatively technical and reminiscent of other interpolants in this book; hence we only provide an overview of its capabilities and do not include its full implementation here. </p>
+
+[measuredbsdf-u51] <p>The class is parameterized by a <tt>Dimension</tt> template parameter that extends the 2D interpolant to higher dimensions&mdash;for example, <tt>PiecewiseLinear2D&lt;1&gt;</tt> stores a 3D grid of values, and <tt>PiecewiseLinear2D&lt;3&gt;</tt> used above for <tt>spectra</tt> is a 5D quantity. The class provides three key methods: </p>
+
+[measuredbsdf-u52] <p>where <tt>PLSample</tt><span class="anchor" id="PLSample"></span> is defined as </p>
+
+[measuredbsdf-u53] <p><span class="anchor" id="PiecewiseLinear2D::Evaluate"></span><tt>Evaluate()</tt> takes a position {0} and then additional <tt>Float</tt> parameters to perform a lookup using multidimensional linear interpolation according to the value of <tt>Dimension</tt>. </p>
+      {0}: math: monospace p monospace o monospace s in [ 0 , 1 ] squared
+
+[measuredbsdf-u54] <p><span class="anchor" id="PiecewiseLinear2D::Sample"></span><tt>Sample()</tt> warps {0} via inverse transform sampling (i.e., proportional to the stored linear interpolant), returning both the sampled position on {1} and the associated density as a <tt>PLSample</tt>. The additional parameters passed via <tt>params</tt> are used as conditional variables that restrict sampling to a 2D slice of a higher-dimensional function. For example, invoking the method <tt>PiecewiseLinear2D&lt;3&gt;::Sample()</tt> with a uniform 2D variate and parameters {2}, {3}, and {4} would importance sample the 2D slice {5} of a pentalinear interpolant {6}. </p>
+      {0}: math: u in [ 0 , 1 ] squared
+      {1}: math: [ 0 , 1 ] squared
+      {2}: math: 0.1
+      {3}: math: 0.2
+      {4}: math: 0.3
+      {5}: math: upper I ( 0.1 , 0.2 , 0.3 , dot , dot )
+      {6}: math: upper I
+
+[measuredbsdf-u55] <p>Finally, <span class="anchor" id="PiecewiseLinear2D::Invert"></span><tt>Invert()</tt> implements the exact inverse of <tt>Sample()</tt>. Invoking it with the position computed by <tt>Sample()</tt> will recover the input <tt>u</tt> value up to rounding error. </p>
+
+[measuredbsdf-u56] <p>Additional <tt>PiecewiseLinear1D</tt> instances are used to (redundantly) store the normal distribution {0} in <tt>ndf</tt>, the visible normal distribution {1} parameterized by {2} in <tt>vndf</tt>, and the normalization constant {3} in <tt>sigma</tt>. The data structure also records whether the material is isotropic, in which case the dimensionality of some of the piecewise-linear interpolants can be reduced. </p>
+      {0}: math: upper D ( omega Subscript m Baseline )
+      {1}: math: upper D Subscript omega Sub Subscript o Baseline ( omega Subscript m Baseline )
+      {2}: math: omega Subscript o Baseline equals ( theta Subscript o Baseline , phi Subscript o Baseline
+      {3}: math: sigma ( omega Subscript o Baseline )
+
+[measuredbsdf-u57] <h3>9.8.2 Evaluation</h3>
+
+[measuredbsdf-u58] <figcaption class="caption">Figure 9.38: Three Measured BRDFs. <span class="legend"> (a)&nbsp;TeckWrap <em>Amber Citrine</em> vinyl wrapping film. (b)&nbsp;Purple acrylic felt. (c)&nbsp;Silk from an Indian sari with two colors of yarn. </span> </figcaption>
+
+[measuredbsdf-u59] <p>Following these preliminaries, we can now turn to evaluating the measured BRDF for a pair of directions. See Figure&nbsp;<a href="#fig:measured-brdf-rendered">9.38</a> for examples of the variety of types of reflection that the measured representation can reproduce. </p>
+
+[measuredbsdf-u60] <p>The only information that must be stored as <tt>MeasuredBxDF</tt> member variables in order to implement the <tt>BxDF</tt> interface methods is a pointer to the BRDF measurement data and the set of wavelengths at which the BRDF is to be evaluated. </p>

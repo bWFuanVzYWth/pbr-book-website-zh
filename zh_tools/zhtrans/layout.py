@@ -96,6 +96,19 @@ PAGE_KEYS = {
     "Sampling_and_Reconstruction/Image_Reconstruction.html": "reconstruct",
     "Sampling_and_Reconstruction/Further_Reading.html": "sampleread",
     "Sampling_and_Reconstruction/Exercises.html": "sampleex",
+    # Reflection Models
+    "Reflection_Models.html": "reflectch",
+    "Reflection_Models/BSDF_Representation.html": "bsdfrep",
+    "Reflection_Models/Diffuse_Reflection.html": "diffuse",
+    "Reflection_Models/Specular_Reflection_and_Transmission.html": "specular",
+    "Reflection_Models/Conductor_BRDF.html": "conductor",
+    "Reflection_Models/Dielectric_BSDF.html": "dielectric",
+    "Reflection_Models/Roughness_Using_Microfacet_Theory.html": "microfacet",
+    "Reflection_Models/Rough_Dielectric_BSDF.html": "roughdielectric",
+    "Reflection_Models/Measured_BSDFs.html": "measuredbsdf",
+    "Reflection_Models/Scattering_from_Hair.html": "hair",
+    "Reflection_Models/Further_Reading.html": "reflectread",
+    "Reflection_Models/Exercises.html": "reflectex",
 }
 
 # The mapping preserves the source book order.

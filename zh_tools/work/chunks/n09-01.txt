@@ -1,0 +1,143 @@
+== Page: Reflection_Models/Scattering_from_Hair.html
+== Chunk n09-01: 20 units, ~1172 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[hair-u1] <h2>9.9 Scattering from Hair{0} </h2>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[hair-u2] <p>Human hair and animal fur can be modeled with a rough dielectric interface surrounding a pigmented translucent core. Reflectance at the interface is generally the same for all wavelengths and it is therefore wavelength-variation in the amount of light that is absorbed inside the hair that determines its color. While these scattering effects could be modeled using a combination of the <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> and the volumetric scattering models from Chapters&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> and&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>, not only would doing so be computationally expensive, requiring ray tracing within the hair geometry, but importance sampling the resulting model would be difficult. Therefore, this section introduces a specialized BSDF for hair and fur that encapsulates these lower-level scattering processes into a model that can be efficiently evaluated and sampled. </p>
+
+[hair-u3] <p>See Figure&nbsp;<a href="#fig:hair-vs-coated-diffuse">9.39</a> for an example of the visual complexity of scattering in hair and a comparison to rendering using a conventional BRDF model with hair geometry. </p>
+
+[hair-u4] <figcaption class="caption">Figure 9.39: Comparison of a BSDF that Models Hair to a Coated Diffuse BSDF. <span class="legend"> (a)&nbsp;Geometric model of hair rendered using a BSDF based on a diffuse base layer with a rough dielectric interface above it (Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:coated-bxdf-specializations">14.3.3</a>). (b)&nbsp;Model rendered using the <a href="#HairBxDF"><tt>HairBxDF</tt></a> from this section. Because the <a href="#HairBxDF"><tt>HairBxDF</tt></a> is based on an accurate model of the hair microgeometry and also models light transmission through hair, it gives a much more realistic appearance. <em>(Hair geometry courtesy of Cem Yuksel.)</em> </span> </figcaption>
+
+[hair-u5] <h3>9.9.1 Geometry</h3>
+
+[hair-u6] <p>Before discussing the mechanisms of light scattering from hair, we will start by defining a few ways of measuring incident and outgoing directions at ray intersection points on hair. In doing so, we will assume that the hair BSDF is used with the <a href="../Shapes/Curves.html#Curve"><tt>Curve</tt></a> shape from Section&nbsp;<a href="../Shapes/Curves.html#sec:curves">6.7</a>, which allows us to make assumptions about the parameterization of the hair geometry. For the geometric discussion in this section, we will assume that the <tt>Curve</tt> variant corresponding to a flat ribbon that is always facing the incident ray is being used. However, in the BSDF model, we will interpret intersection points as if they were on the surface of the corresponding swept cylinder. If there is no interpenetration between hairs and if the hair&rsquo;s width is not much larger than a pixel&rsquo;s width, there is no harm in switching between these interpretations. </p>
+
+[hair-u7] <p>Throughout the implementation of this scattering model, we will find it useful to separately consider scattering in the longitudinal plane, effectively using a side view of the curve, and scattering in the azimuthal plane, considering the curve head-on at a particular point along it. To understand these parameterizations, first recall that <tt>Curve</tt>s are parameterized such that the {0} direction is along the length of the curve and {1} spans its width. At a given {2}, all the possible surface normals of the curve are given by the surface normals of the circular cross-section at that point. All of these normals lie in a plane that is called the <em>normal plane</em> (Figure&nbsp;<a href="#fig:normal-plane">9.40</a>). </p>
+      {0}: math: u
+      {1}: math: v
+      {2}: math: u
+
+[hair-u8] <figcaption class="caption">Figure 9.40: <span class="legend"> At any parametric point along a <tt>Curve</tt> shape, the cross-section of the curve is defined by a circle. All of the circle&rsquo;s surface normals (arrows) lie in a plane (dashed lines), dubbed the &ldquo;normal plane.&rdquo; </span> </figcaption>
+
+[hair-u9] <figcaption class="caption">Figure 9.41: <span class="legend"> (a) Given a direction {0} at a point on a curve, the longitudinal angle {1} is defined by the angle between {2} and the normal plane at the point (thick line). The curve&rsquo;s tangent vector at the point is aligned with the {3} axis in the BSDF coordinate system. (b) For a direction {4}, the azimuthal angle {5} is found by projecting the direction into the normal plane and computing its angle with the {6} axis, which corresponds to the curve&rsquo;s {7} in the BSDF coordinate system. </span> </figcaption>
+      {0}: math: omega Subscript
+      {1}: math: theta
+      {2}: math: omega Subscript
+      {3}: math: x
+      {4}: math: omega Subscript
+      {5}: math: phi
+      {6}: math: y
+      {7}: math: partial-differential p slash partial-differential v
+
+[hair-u10] <p>We will find it useful to represent directions at a ray&ndash;curve intersection point with respect to coordinates {0} that are defined with respect to the normal plane at the {1} position where the ray intersected the curve. The angle {2} is the <em>longitudinal angle</em>, which is the offset of the ray with respect to the normal plane (Figure&nbsp;<a href="#fig:curve-parameterization">9.41</a>(a)); {3} ranges from {4} to {5}, where {6} corresponds to a direction aligned with {7} and {8} corresponds to {9}. As explained in Section&nbsp;<a href="../Reflection_Models/BSDF_Representation.html#sec:bsdf-geom-and-conventions">9.1.1</a>, in <tt>pbrt</tt>&rsquo;s regular BSDF coordinate system, {10} is aligned with the {11} axis, so given a direction in the BSDF coordinate system, we have {12}, since the normal plane is perpendicular to {13}. </p>
+      {0}: math: ( theta , phi )
+      {1}: math: u
+      {2}: math: theta
+      {3}: math: theta
+      {4}: math: negative pi slash 2
+      {5}: math: pi slash 2
+      {6}: math: pi slash 2
+      {7}: math: partial-differential p slash partial-differential u
+      {8}: math: negative pi slash 2
+      {9}: math: minus partial-differential p slash partial-differential u
+      {10}: math: partial-differential p slash partial-differential u
+      {11}: math: plus x
+      {12}: math: sine theta equals omega Subscript Baseline Subscript x
+      {13}: math: partial-differential p slash partial-differential u
+
+[hair-u11] <p>In the BSDF coordinate system, the normal plane is spanned by the {0} and {1} coordinate axes. ({2} corresponds to {3} for curves, which is always perpendicular to the curve&rsquo;s {4}, and {5} is aligned with the ribbon normal.) The <em>azimuthal angle</em> {6} is found by projecting a direction {7} into the normal plane and computing its angle with the {8} axis. It thus ranges from {9} to {10} (Figure&nbsp;<a href="#fig:curve-parameterization">9.41</a>(b)). </p>
+      {0}: math: y
+      {1}: math: z
+      {2}: math: y
+      {3}: math: partial-differential p slash partial-differential v
+      {4}: math: partial-differential p slash partial-differential u
+      {5}: math: z
+      {6}: math: phi
+      {7}: math: omega Subscript
+      {8}: math: y
+      {9}: math: 0
+      {10}: math: 2 pi
+
+[hair-u12] <p>One more measurement with respect to the curve will be useful in the following. Consider incident rays with some direction {0}: at any given parametric {1} value, all such rays that intersect the curve can only possibly intersect one half of the circle swept along the curve (Figure&nbsp;<a href="#fig:curve-h-gamma">9.42</a>). We will parameterize the circle&rsquo;s diameter with the variable {2}, where {3} corresponds to the ray grazing the edge of the circle, and {4} corresponds to hitting it edge-on. Because <tt>pbrt</tt> parameterizes curves with {5} across the curve, we can compute {6}. </p>
+      {0}: math: omega Subscript
+      {1}: math: u
+      {2}: math: h
+      {3}: math: h equals plus-or-minus 1
+      {4}: math: h equals 0
+      {5}: math: v in [ 0 , 1 ]
+      {6}: math: h equals negative 1 plus 2 v
+
+[hair-u13] <p>Given the {0} for a ray intersection, we can compute the angle between the surface normal of the inferred swept cylinder (which is by definition in the normal plane) and the direction {1}, which we will denote by {2}. (Note: this is unrelated to the {3} notation used for floating-point error bounds in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:fp-error">6.8</a>.) See Figure&nbsp;<a href="#fig:curve-h-gamma">9.42</a>, which shows that {4}. </p>
+      {0}: math: h
+      {1}: math: omega Subscript
+      {2}: math: gamma
+      {3}: math: gamma Subscript n
+      {4}: math: sine gamma equals h
+
+[hair-u14] <figcaption class="caption">Figure 9.42: <span class="legend"> Given an incident direction {0} of a ray that intersected a <a href="../Shapes/Curves.html#Curve"><tt>Curve</tt></a> projected to the normal plane, we can parameterize the curve&rsquo;s width with {1}. Given the {2} for a ray that has intersected the curve, trigonometry shows how to compute the angle {3} between {4} and the surface normal on the curve&rsquo;s surface at the intersection point. The two angles {5} are equal, and because the circle&rsquo;s radius is 1, {6}. </span> </figcaption>
+      {0}: math: omega Subscript
+      {1}: math: h in [ negative 1 , 1 ]
+      {2}: math: h
+      {3}: math: gamma
+      {4}: math: omega Subscript
+      {5}: math: gamma
+      {6}: math: sine gamma equals h
+
+[hair-u15] <h3>9.9.2 Scattering from Hair</h3>
+
+[hair-u16] <p>Geometric setting in hand, we will now turn to discuss the general scattering behaviors that give hair its distinctive appearance and some of the assumptions that we will make in the following. </p>
+
+[hair-u17] <p>Hair and fur have three main components: </p>
+
+[hair-u18] <li> <em>Cuticle:</em> The outer layer, which forms the boundary with air. The cuticle&rsquo;s surface is a nested series of scales at a slight angle to the hair surface.
+
+[hair-u19] <li> <em>Cortex:</em> The next layer inside the cuticle. The cortex generally accounts for around 90% of hair&rsquo;s volume but less for fur. It is typically colored with pigments that mostly absorb light.
+
+[hair-u20] <li> <em>Medulla:</em> The center core at the middle of the cortex. It is larger and more significant in thicker hair and fur. The medulla is also pigmented. Scattering from the medulla is much more significant than scattering from the medium in the cortex. </ul>

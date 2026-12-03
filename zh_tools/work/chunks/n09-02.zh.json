@@ -1,0 +1,22 @@
+{
+ "hair-u21": "<p>对于接下来的散射模型，我们将采用若干假设。（本章末尾的习题会讨论放宽其中一些假设的方法。）首先，假设毛小皮可以建模为粗糙介电圆柱，其表面鳞片都以相同角度 {0} 倾斜（实际形成一系列嵌套圆锥；见图&nbsp;<a href=\"#fig:hair-scales\">9.43</a>）。我们还将毛发内部视为只吸收光的均匀介质，不直接模拟毛发内部的散射。（第&nbsp;<a href=\"../Volume_Scattering.html#chap:volume-scattering\">11</a> 章和第&nbsp;<a href=\"../Light_Transport_II_Volume_Rendering.html#chap:volume-integration\">14</a> 章详细讨论参与介质中的光传输。） </p>",
+ "hair-u22": "<figcaption class=\"caption\">图 9.43：<span class=\"legend\">毛发表面由鳞片构成，它们相对于理想圆柱偏转一个较小的角度 {0}。（{1} 通常约为 {2}；为便于说明，图中所示角度较大。）</span> </figcaption>",
+ "hair-u23": "<p>我们还假设散射可以用 BSDF 准确建模——光线在同一位置进入并离开毛发。（当然也可以使用 BSSRDF；“延伸阅读”一节列出了研究这一替代方案的资料。）注意，这一假设要求毛发直径相对于表面照明变化的速度足够小；在典型观察距离下，实践中通常满足这一假设。 </p>",
+ "hair-u24": "<figcaption class=\"caption\">图 9.44：<span class=\"legend\">入射到毛发上的光可以通过多种方式散射。{0} 表示光从毛小皮表面反射。光也可以透过毛发并从另一侧离开：{1}。光还可以透入毛发，在内部反射后再透射出来：{2}，依此类推。 </span> </figcaption>",
+ "hair-u25": "<p>入射光离开毛发之前可能经历一次或多次散射；图&nbsp;<a href=\"#fig:hair-r-tt-trt\">9.44</a> 展示了几种可能情形。我们用 {0} 表示光在毛发内部传播、随后散射回空气之前所经过的路径段数。有时会用简写描述边界处相应的散射事件：反射对应 {1} 和 {2}，{3} 表示 {4}；经过两次透射时，{5} 是 {6}，{7} 是 {8}，以此类推。 </p>",
+ "hair-u26": "<p>接下来我们会分别考虑这些散射模式，因此将毛发 BSDF 写成各项 {0} 之和： </p>",
+ "hair-u27": "<p>为简化散射模型的评估和采样，许多毛发散射模型会将 {0} 分解为多个因子：一个仅依赖角度 {1}，另一个依赖 {2}，也就是 {3} 与 {4} 之差。这种<em>半可分离</em>模型为： </p>",
+ "hair-u28": "<p>其中包含<em>纵向散射函数</em> {0}、<em>衰减函数</em> {1} 和<em>方位角散射函数</em> {2}。{3} 除以 {4}，会抵消反射方程中的相应因子。 </p>",
+ "hair-u29": "<p>以下实现会计算式&nbsp;(<a href=\"#eq:hair-s-sum\">9.47</a>) 求和中的前几项，然后用单独一项表示所有更高阶项。常量 <tt>pMax</tt> 控制在切换到该近似前计算多少项。 </p>",
+ "hair-u30": "<p><tt>HairBxDF</tt> 模型由六个值参数化： </p>",
+ "hair-u31": "<li> <tt>h</tt>：光线与定向带状曲线相交处沿曲线宽度的 {0} 偏移量。",
+ "hair-u32": "<li> <tt>eta</tt>：毛发内部的折射率（通常为 1.55）。",
+ "hair-u33": "<li> <tt>sigma_a</tt>：毛发内部的吸收系数，距离以毛发圆柱直径为单位测量。（吸收系数见第&nbsp;<a href=\"../Volume_Scattering/Volume_Scattering_Processes.html#sec:volumetric-absorption\">11.1.1</a> 节。）",
+ "hair-u34": "<li> <tt>beta_m</tt>：毛发的纵向粗糙度，映射到范围 {0}。",
+ "hair-u35": "<li> <tt>beta_n</tt>：毛发的方位角粗糙度，同样映射到范围 {0}。",
+ "hair-u36": "<li> <tt>alpha</tt>：毛发表面小鳞片相对于基准圆柱的偏转角，以度为单位（通常为 2）。 </ul>",
+ "hair-u37": "<p>除了初始化相应的成员变量外，<tt>HairBxDF</tt> 构造函数还会预先计算一些有助于散射模型采样与评估的量。稍后会在相应量定义和使用的位置附近，将相应代码添加到 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-monoHairBxDFconstructorimplementation-0\"><tt>HairBxDF</tt> constructor implementation</a></span>&gt;&gt; 代码片段中。注意，<tt>alpha</tt> 不会存储在成员变量中；它用于计算一些派生量，而这些派生量会存储起来。 </p>",
+ "hair-u38": "<p>我们先从评估 BSDF 的方法开始。 </p>",
+ "hair-u39": "<p>评估毛发散射模型时，需要一些与方向 {0} 和 {1} 有关的量：具体而言，是每个方向与垂直于曲线的平面之间夹角 {2} 的正弦和余弦，以及方位角坐标系中的角度 {3}。 </p>",
+ "hair-u40": "<p>如第&nbsp;<a href=\"#sec:hair-geometry\">9.9.1</a> 节所述，{0} 等于 BSDF 坐标系中 {2} 的 {1} 分量。给定 {3}，由于 {4}，我们知道 {5} 必为正，因此可用恒等式 {7} 求出 {6}。垂直平面中的角度 {8} 可通过 <tt>std::atan</tt> 计算。 </p>"
+}

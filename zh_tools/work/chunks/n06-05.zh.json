@@ -1,0 +1,22 @@
+{
+  "microfacet-u81": "<figcaption class=\"caption\">图 9.30：<span class=\"legend\">微面元法线、入射方向和出射方向之间存在有趣的几何关系。固定出射方向 {0}，并观察从入射方向周围一段弧/锥形方向区域（绿色）反射后仍然有效的一组微面元（蓝色阴影）。在图 (a) 所示的二维平面情形中，允许的微面元只构成一段较小的圆弧。三维情况更复杂，涉及球面圆锥曲线。(b)&nbsp;当 {1} 锥体的中心与 {2} 对齐时，允许的微面元构成一个球面圆。(c)&nbsp;当 {4} 与中心 {5} 方向之间夹角为 {3} 时，微面元构成球面椭圆。(d)&nbsp;当夹角为 {6} 时则形成球面双曲线。Torrance&ndash;Sparrow 模型取决于这些阴影区域的表面积之比；在无穷小情形下，该比值有简洁的解析解。</span> </figcaption>",
+  "microfacet-u82": "<p>在半方向与入射方向之间转换，本质上是变量替换；相关映射的雅可比行列式 {0} 可用于在这两个空间之间转换概率密度。如图&nbsp;<a href=\"#fig:reflection-geometry\">9.30</a>(a) 所示，在二维平面中很容易求出该行列式。在二维情形下，半方向映射简化为 </p>",
+  "microfacet-u83": "<p>固定 {1} 时，入射角 {0}（绿色区域）发生微小扰动，需要相应改变微面元角度 {2}（蓝色区域），才能继续满足镜面反射定律。不过，{3} 的这一扰动更小——确切地说，小一半——这可直接由式&nbsp;(<a href=\"#eq:half-direction-flatland\">9.26</a>) 得出。实际上，对式&nbsp;(<a href=\"#eq:half-direction-flatland\">9.26</a>) 求导即可得到二维情形下的 {4}。 </p>",
+  "microfacet-u84": "<p>图&nbsp;<a href=\"#fig:reflection-geometry\">9.30</a>(b&ndash;d) 展示了多种不同表现，乍看之下，三维情形颇具挑战。幸运的是，考虑无穷小区域后可以得到简单的解析表达式：用球坐标表示 {0} 和 {1} 周围的微分立体角即可推导得到： </p>",
+  "microfacet-u85": "<p>注意到镜面反射定律在以 {2} 为中心的球坐标系中意味着 {0} 和 {1}，即可化简该表达式： </p>",
+  "microfacet-u86": "<p>因此，所得雅可比行列式可以方便地用微面元法线以及 {0} 或 {1} 表示。 </p>",
+  "microfacet-u87": "<h4>Torrance&ndash;Sparrow PDF</h4>",
+  "microfacet-u88": "<p>有了式&nbsp;(<a href=\"#eq:reflect-dwm-dwo\">9.27</a>) 给出的关系，现在可以计算由可见法线采样和反射映射共同产生的采样入射方向 {0} 的单位立体角概率： </p>",
+  "microfacet-u89": "<p>其中，{0} 通过式&nbsp;(<a href=\"#eq:half-direction-fwd\">9.25</a>) 中的半方向变换依赖于 {1}。下面这个此前未定义的代码片段，将这些观察应用到 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF::PDF\"><tt>ConductorBxDF::PDF()</tt></a> 中。 </p>",
+  "microfacet-u90": "<p>方程与实现之间与符号有关的差异，确保入射光线位于表面下方时仍能正确运行。 </p>",
+  "microfacet-u91": "<h4>Torrance&ndash;Sparrow BRDF</h4>",
+  "microfacet-u92": "<p>任何 BRDF 模型的采样例程都编码了一种对散射方程（<a href=\"../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:scattering-equation\">4.14</a>）进行重要性采样的局部策略。这里处理的是不透明表面，因此积分范围仅为半球。单样本蒙特卡洛估计量为 </p>",
+  "microfacet-u93": "<p>其中，{0} 表示该样本的单位立体角概率。 </p>",
+  "microfacet-u94": "<p>回顾前面对 Torrance&ndash;Sparrow 采样例程的介绍：它由一系列符合物理直觉的步骤组成，包括通过可见法线采样使光线与随机微观结构求交、根据反射定律计算 {0}，以及通过 Fresnel 因子和遮蔽因子衰减入射辐亮度。按此方法计算出的辐亮度应与式&nbsp;(<a href=\"#eq:transport-eqn-recap-reflection-only\">9.29</a>) 的蒙特卡洛估计一致，这意味着 {1} 必须满足恒等式 </p>",
+  "microfacet-u95": "<p>只需解这个方程即可得到 {0}。进一步代入式&nbsp;(<a href=\"#eq:torrance-sparrow-pdf\">9.28</a>) 中 Torrance&ndash;Sparrow 模型的 PDF，可得 BRDF </p>",
+  "microfacet-u96": "<p>代入式&nbsp;(<a href=\"#eq:microfacet-visible-normal-distrib\">9.23</a>) 中可见法线分布的定义，并假设方向位于上半球，就得到常见形式的 Torrance&ndash;Sparrow BRDF： </p>",
+  "microfacet-u97": "<p>不过，我们会对上述表达式作一处小调整：第&nbsp;<a href=\"#sec:torrance-sparrow-shadowing-masking\">9.6.3</a> 节介绍了更准确的双向遮蔽-阴影因子 {0}，它考虑了微观结构中的高度相关性。我们用它替代单向 {1} 因子的乘积： </p>",
+  "microfacet-u98": "<p>Torrance&ndash;Sparrow 模型的一个优点是，其推导不依赖于所采用的具体微面元分布。此外，它也不依赖特定的 Fresnel 函数，因此既可用于导体，也可用于电介质。不过，推导中使用的 {0} 与 {1} 之间的关系依赖于微面元发生镜面反射这一假设，而该模型的折射版本需要作相应修改。 </p>",
+  "microfacet-u99": "<p>计算 Torrance&ndash;Sparrow BRDF 各项的过程很直接。 </p>",
+  "microfacet-u100": "<p>必须显式处理掠射角下的入射方向和出射方向，以避免产生 NaN 值： </p>"
+}

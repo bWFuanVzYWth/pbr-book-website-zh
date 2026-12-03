@@ -1,0 +1,104 @@
+== Page: Reflection_Models/Roughness_Using_Microfacet_Theory.html
+== Chunk n06-01: 20 units, ~1047 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[microfacet-u1] <h2>9.6 Roughness Using Microfacet Theory</h2>
+
+[microfacet-u2] <p>The preceding discussion of the <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a> and <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> only considered the perfect specular case, where the interface between materials was assumed to be ideally smooth and devoid of any roughness or other surface imperfections. However, many real-world materials are rough at a microscopic scale, which affects the way in which they reflect or transmit light. </p>
+
+[microfacet-u3] <p>We will now turn to a generalization of these <tt>BxDF</tt>s using <em>microfacet theory</em>, which models rough surfaces as a collection of small surface patches denoted as <em>microfacets</em>. These microfacets are assumed to be individually very small so that they cannot be resolved by the camera. Yet, despite their small size, they can have a profound impact on the angular distribution of scattered light. Figure&nbsp;<a href="#fig:microfacet">9.20</a> shows cross sections of a relatively rough surface and a much smoother microfacet surface. We will use the term <em>macrosurface</em> to describe the original coarse surface (e.g., as represented by a <tt>Shape</tt>) and <em>microsurface</em> to describe the fine-scale geometry based on microfacets. </p>
+
+[microfacet-u4] <figcaption class="caption">Figure 9.20: <span class="legend"> Microfacet surface models are often described by a function that gives the distribution of microfacet normals {0} with respect to the surface normal&nbsp;{1}. (a)&nbsp;The greater the variation of microfacet normals, the rougher the surface is. (b)&nbsp;Smooth surfaces have relatively little variation of microfacet normals.</span> </figcaption>
+      {0}: math: omega Subscript m
+      {1}: math: bold n Subscript
+
+[microfacet-u5] <p>It is worth noting that <tt>pbrt</tt>&nbsp;can in principle already render rough surfaces without resorting to microfacet theory: users could simply create extremely high-resolution triangular meshes containing such micro-scale surface variations and render them using perfect specular <tt>BxDF</tt>s. There are two fundamental problems with such an approach: </p>
+
+[microfacet-u6] <li> <em>Storage and ray tracing efficiency:</em> Representing micro-scale roughness using triangular geometry would require staggeringly large triangle budgets. The overheads to store and ray trace such large scenes are prohibitive.
+
+[microfacet-u7] <li> <em>Monte Carlo sampling efficiency:</em> A fundamental issue with perfect specular scattering distributions is that they contain Dirac delta terms, which preclude BSDF evaluation (their <tt>f()</tt> method returns zero, making BSDF sampling the only supported operation). This aspect disables <em>light sampling</em> strategies&nbsp;(Section&nbsp;<a href="../Light_Sources/Light_Interface.html#sec:light">12.1</a>), which are crucial for efficiency in Monte Carlo rendering. </ul>
+
+[microfacet-u8] <p>A key insight of microfacet theory is that large numbers of microfacets can be efficiently modeled statistically, since it is only their aggregate behavior that determines the observed scattering. (A similar statistical physics approach is used to avoid the costly storage of vast numbers of small particles comprising participating media in Chapter&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a>.) This approach addresses both of the above issues: BSDF models based on microfacet theory do not require explicit storage of the microgeometry, and they replace the infinitely peaked Dirac delta terms with smooth distributions that enable more efficient Monte Carlo sampling. </p>
+
+[microfacet-u9] <figcaption class="caption">Figure 9.21: Three Important Geometric Effects to Consider with Microfacet Reflection Models. <span class="legend"> (a)&nbsp;<em>Masking</em>: the microfacet of interest is not visible to the viewer due to occlusion by another microfacet. (b)&nbsp;<em>Shadowing</em>: analogously, light does not reach the microfacet. (c)&nbsp;<em>Interreflection</em>: light bounces among the microfacets before reaching the viewer.</span> </figcaption>
+
+[microfacet-u10] <p>Several factors related to the geometry of the microfacets affect how they scatter light (Figure&nbsp;<a href="#fig:mf-effects">9.21</a>): for example, a microfacet may be occluded (&ldquo;masked&rdquo;) or lie in the shadow of a neighboring microfacet, and incident light may interreflect among microfacets. Widely used microfacet BSDFs ignore interreflection and model the remaining masking and shadowing effects using statistical approximations with efficient evaluation procedures. </p>
+
+[microfacet-u11] <p>The two main components of microfacet models are a representation of the statistical distribution of facets and a BSDF that describes how light scatters from an individual microfacet. For the latter part, <tt>pbrt</tt>&nbsp;supports perfect specular conductors and dielectrics, though other choices are in principle also possible. Given these two ingredients, the aggregate BSDF arising from the microsurface can be determined. </p>
+
+[microfacet-u12] <h3>9.6.1 The Microfacet Distribution</h3>
+
+[microfacet-u13] <p>Microgeometry principally affects scattering via variation of the surface normal, which is a consequence of the central role of the surface normal in Snell&rsquo;s law and the law of specular reflection. Under the assumption that the light source and observer are distant with respect to the scale of the microfacets, the precise surface profile has a lesser effect on masking and shadowing that we will study in Section&nbsp;<a href="#sec:microfacet-masking">9.6.2</a>. For now, our focus is on the <em>microfacet distribution</em>, which represents roughness in terms of its effect on the surface normal. </p>
+
+[microfacet-u14] <p>Let us denote a small region of a macrosurface as {0}. The corresponding microsurface {1} is obtained by displacing the macrosurface along its normal {2}, which means that perpendicular projection of the microsurface exactly covers the macrosurface: </p>
+      {0}: math:  d upper A Subscript
+      {1}: math:  d upper A Subscript mu
+      {2}: math: bold n Subscript
+
+[microfacet-u15] <p> where {0} specifies the microfacet normal at {1}. However, tracking the orientation of vast numbers of microfacets would be impractical as previously discussed. </p>
+      {0}: math: omega Subscript m Baseline ( p )
+      {1}: math:  p
+
+[microfacet-u16] <p>We therefore turn to a statistical approach: the <em>microfacet distribution function</em> {0} gives the relative differential area of microfacets with the surface normal {1}. For example, a perfectly smooth surface has a Dirac delta peak in the direction of the original surface normal&mdash;that is, {2}. The function is generally expressed in the standard reflection coordinate system with {3}. </p>
+      {0}: math: upper D ( omega Subscript m Baseline )
+      {1}: math: omega Subscript m
+      {2}: math: upper D ( omega Subscript m Baseline ) equals delta ( omega Subscript m Baseline minus bol
+      {3}: math: bold n Subscript Baseline equals ( 0 , 0 , 1 )
+
+[microfacet-u17] <p>Cast into the directional domain, Equation&nbsp;(<a href="#eq:ufacet-normalization-p">9.14</a>) provides a useful normalization condition ensuring that a particular microfacet distribution is physically plausible, as illustrated in Figure&nbsp;<a href="#fig:microfacet-projected-area">9.22</a>. </p>
+
+[microfacet-u18] <figcaption class="caption">Figure 9.22: <span class="legend"> Given a differential area on a surface {0}, the microfacet normal distribution function {1} must be normalized such that the projected surface area of the microfacets above the area is equal to {2}.</span> </figcaption>
+      {0}: math:  d upper A Subscript
+      {1}: math: upper D ( omega Subscript m Baseline )
+      {2}: math:  d upper A Subscript
+
+[microfacet-u19] <p>The most common type of microfacet distribution is <em>isotropic</em>, which also leads to an isotropic aggregate BSDF. Recall that the local scattering behavior of an isotropic BSDF does not change when the surface is rotated about the macroscopic surface normal. In the isotropic case, a spherical coordinate parameterization {0} yields a distribution that only depends on the elevation angle {1}. </p>
+      {0}: math: omega Subscript m Baseline equals ( theta Subscript m Baseline , phi Subscript m Baseline
+      {1}: math: theta Subscript m
+
+[microfacet-u20] <p>In contrast, an anisotropic microfacet distribution also depends on the azimuth {0} to capture directional variation in the surface roughness. Many real-world materials are anisotropic: for example, rolled or milled steel surfaces feature grooves that are aligned with the direction of extrusion. Rotating a flat sheet of such material about the surface normal results in noticeable variation&mdash;for example, in the reflection profile of indirectly observed light sources. Brushed metal is an extreme case: its microfacet distribution varies from almost a single direction to almost uniform over the hemisphere. </p>
+      {0}: math: phi Subscript m

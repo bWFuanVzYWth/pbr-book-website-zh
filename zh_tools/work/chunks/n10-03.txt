@@ -1,0 +1,91 @@
+== Page: Reflection_Models/Further_Reading.html
+== Chunk n10-03: 16 units, ~1242 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectread-u33] <p>Sadeghi et&nbsp;al. (<a href="#cite:Sadeghi2010">2010</a>) developed a hair scattering model with artist-friendly controls; Ou et&nbsp;al. (<a href="#cite:Ou2012">2012</a>) showed how to sample from its distribution. Ogaki et&nbsp;al. (<a href="#cite:Ogaki2010">2010</a>) created a tabularized model by explicitly modeling hair microgeometry and following random walks through it. </p>
+
+[reflectread-u34] <p>D&rsquo;Eon et&nbsp;al. (<a href="#cite:dEon2011">2011</a>, <a href="#cite:dEon2013">2013</a>) made a number of improvements to Marschner et&nbsp;al.&rsquo;s model. They showed that their {0} term was not actually energy conserving and derived a new one that was; this is the model from Equation&nbsp;(<a href="../Reflection_Models/Scattering_from_Hair.html#eq:hair-mp">9.49</a>) that our implementation uses. (See also d&rsquo;Eon (<a href="#cite:dEon2013:notes">2013</a>) for a more numerically stable formulation of {1} for low roughness, as well as Jakob (<a href="#cite:Jakob2012">2012</a>) for notes related to sampling their {2} term in a numerically stable way.) They also introduced a Gaussian to the azimuthal term, allowing for varying azimuthal roughness. A 1D quadrature method was used to integrate the model across the width of the hair&nbsp;{3}. </p>
+      {0}: math: upper M Subscript p
+      {1}: math: upper M Subscript p
+      {2}: math: upper M Subscript p
+      {3}: math: h
+
+[reflectread-u35] <p>The RGB values used for the hair pigments in <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF::SigmaAFromConcentration"><tt>HairBxDF::SigmaAFromConcentration()</tt></a> were computed by d&rsquo;Eon et al. (<a href="#cite:dEon2011">2011</a>), based on a model by Donner and Jensen (<a href="#cite:Donner06a">2006</a>). The function implemented in the <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF::SigmaAFromReflectance"><tt>HairBxDF::SigmaAFromReflectance()</tt></a> method is due to Chiang et&nbsp;al. (<a href="#cite:Chiang2016">2016a</a>), who created a cube of hair and rendered it with a variety of absorption coefficients and roughnesses while it was illuminated with a uniform white dome. They then fit a function that mapped from the hair&rsquo;s azimuthal roughness and average color at the center of the front face of the cube to an absorption coefficient. </p>
+
+[reflectread-u36] <p>D&rsquo;Eon et&nbsp;al. (<a href="#cite:dEon2014">2014</a>) performed extensive Monte Carlo simulations of scattering from dielectric cylinders with explicitly modeled scales and glossy scattering at the boundary based on a Beckmann microfacet distribution. They showed that separable models did not model all the observed effects and that in particular the specular term modeled by {0} varies over the surface of the cylinder and also depends on {1}. They developed a non-separable scattering model, where both {2} and {3} vary as a function of {4}, and showed that it fit their simulations very accurately. </p>
+      {0}: math: upper M Subscript p
+      {1}: math: phi
+      {2}: math: alpha
+      {3}: math: beta Subscript m
+      {4}: math: h
+
+[reflectread-u37] <p>All the scattering models we have described so far have been BCSDFs&mdash;they represent the overall scattering across the entire width of the hair in a single model. Such &ldquo;far field&rdquo; models assume both that the viewer is far away and that incident illumination is uniform across the hair&rsquo;s width. In practice, both of these assumptions are invalid if one is using path tracing to model multiple scattering inside hair. Two recent models have considered scattering at a single point along the hair&rsquo;s width, making them more suitable for accurately modeling &ldquo;near field&rdquo; scattering. </p>
+
+[reflectread-u38] <p>Yan et&nbsp;al. (<a href="#cite:Yan2015:fur">2015</a>) generalized d&rsquo;Eon et&nbsp;al.&rsquo;s model to account for scattering in the medulla, modeling a scattering cylinder in the interior of fur, and validated their model with a variety of measurements of actual animal fur. Subsequent work developed an efficient model that allows both near- and far-field evaluation (<a href="#cite:Yan2017:near-far-field">Yan et al. 2017a</a>). </p>
+
+[reflectread-u39] <p>Chiang et&nbsp;al. (<a href="#cite:Chiang2016">2016a</a>) showed that eliminating the integral over width from d&rsquo;Eon et&nbsp;al.&rsquo;s model works well in practice and that the sampling rates necessary for path tracing also worked well to integrate scattering over the curve width, giving a much more efficient implementation. They also developed the perceptually uniform parameterization of {0} and {1} that we have implemented in the <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF"><tt>HairBxDF</tt></a> as well as the inverse mapping from reflectance to {2} used in our <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF::SigmaAFromReflectance"><tt>HairBxDF::SigmaAFromReflectance()</tt></a> method. </p>
+      {0}: math: beta Subscript m
+      {1}: math: beta Subscript n
+      {2}: math: sigma Subscript a
+
+[reflectread-u40] <p>Further recent advances in hair and fur rendering include work by Khungurn and Marschner (<a href="#cite:Khungurn2017">2017</a>), who developed a scattering model from elliptical fibers and showed that modeling fibers as elliptical rather than cylindrical gives a closer match to measured data. Benamira and Pattanaik (<a href="#cite:Benamira2021">2021</a>) recently proposed a model that accounts for both elliptical fibers and diffraction effects, which are significant at the scale of human hair. </p>
+
+[reflectread-u41] <p>Modeling and rendering the individual fibers of fabric is closely related to doing so for hair and fur. Recent work includes Zhao et&nbsp;al. (<a href="#cite:Zhao2016:yarn">2016</a>), who fit a procedural yarn model to CT-scanned yarn, and Aliaga et&nbsp;al. (<a href="#cite:Aliaga2017">2017</a>), who demonstrated the complexity of scattering from a variety of cloth fibers and developed tabularized scattering functions for them using a precomputed simulation. </p>
+
+[reflectread-u42] <h4>Glints and Microstructure</h4>
+
+[reflectread-u43] <p>The microfacet reflection models in this chapter are all based on the assumption that so many microfacets are visible in a pixel that they can be accurately described by their aggregate statistical behavior. This assumption is not true for many real-world surfaces, where a relatively small number of microfacets may be visible in each pixel; examples of such surfaces include glittery car paint and plastics. Additionally, many types of rough surfaces that aren&rsquo;t considered glittery (e.g., bead-blasted plastic) are characterized by bright high-frequency glints under directionally peaked illumination (e.g., the sun). </p>
+
+[reflectread-u44] <p>A common characteristic of many glint-rendering techniques is that they replace point evaluations of reflectance functions with a directional and/or spatial average covering a small region (e.g., a ray differential). With such an approach, a single sample suffices to find all glints visible within one pixel, which dramatically accelerates the rendering process. </p>
+
+[reflectread-u45] <p>One approach to rendering glints was introduced by Jakob et&nbsp;al. (<a href="#cite:Jakob2014b">2014b</a>), who developed a temporally consistent stochastic process that samples glint positions on the fly during evaluation of a spatio-directional average. Wang et&nbsp;al. (<a href="#cite:Wang2018">2018</a>) showed that the performance of this method could be improved by a separable approximation of the spatial and directional dimensions. These stochastic methods are compact but also very limited in terms of the glint distributions that can be modeled. </p>
+
+[reflectread-u46] <p>In production rendering systems, fine surface details are often modeled using bump- or normal maps. Glinty surface appearance tends to result when such surfaces have high-resolution detail as well as a specular BRDF, and when they are furthermore subject to sharp (e.g., point or directional) illumination. At the same time, such configurations produce an extremely challenging Monte Carlo integration problem that has motivated numerous specialized methods for rendering normal-mapped specular surfaces. </p>
+
+[reflectread-u47] <p>Yan et&nbsp;al. (<a href="#cite:Yan2014">2014</a>) proposed a method that organizes the normal maps into a 4D spatio-directional data structure that can be queried to find reflecting surface regions. Yan et&nbsp;al. (<a href="#cite:Yan2016">2016</a>) drastically reduced the cost of reflectance queries by converting the normal map into a large superposition of 4D Gaussian functions termed a <em>position-normal distribution</em>. Though image fidelity is excellent, the overheads of these methods can be significant: slow rendering in the former case, and lengthy preprocessing and storage requirements in the second case. Zhu et&nbsp;al. (<a href="#cite:Zhu2019">2019</a>) addressed both of these issues via clustering and runtime synthesis of normal map detail. Wang et&nbsp;al. (<a href="#cite:Wang2020:microstructure">2020a</a>) substantially reduced the storage requirements by using a semi-procedural model that matches the statistics of an input texture. Zeltner et&nbsp;al. (<a href="#cite:Zeltner2020">2020</a>) proposed a Newton-like equation-solving iteration that stochastically finds glints within texels of a normal map. Atanasov et&nbsp;al.&nbsp;(<a href="#cite:Atanasov2021">2021</a>) developed a multi-level data structure for finding glints around a given half vector. </p>
+
+[reflectread-u48] <p>Other work in this area includes Raymond et&nbsp;al. (<a href="#cite:Raymond2016">2016</a>), who developed methods for rendering scratched surfaces, and Kuznetsov et&nbsp;al., who trained generative adversarial networks to represent microgeometry (<a href="#cite:Kuznetsov2019">Kuznetsov et al. 2019</a>). Chermain et&nbsp;al. (<a href="#cite:Chermain2019">2019</a>) incorporated the effect of multiple scattering among the microstructure facets in such models, and Chermain et&nbsp;al. (<a href="#cite:Chermain2021">2021</a>) proposed a visible normal sampling technique for glint NDF. Loubet et&nbsp;al. recently developed a technique for sampling specular paths that is applicable to rendering caustics as well as rendering glints (<a href="#cite:Loubet2020">2020</a>). </p>

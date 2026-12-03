@@ -1,0 +1,67 @@
+== Page: Reflection_Models/Roughness_Using_Microfacet_Theory.html
+== Chunk n06-06: 7 units, ~306 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[microfacet-u101] <p>Note that the Fresnel term is based on the angle of incidence relative to the microfacet (i.e., {0}) rather than the macrosurface. </p>
+      {0}: math: omega Subscript o Baseline dot omega Subscript m
+
+[microfacet-u102] <h4>Torrance&ndash;Sparrow Sampling</h4>
+
+[microfacet-u103] <p>The sampling procedure follows the sequence of steps outlined at the beginning of this subsection. It first uses <tt>Sample_wm()</tt> to find a microfacet orientation and reflects the outgoing direction about the microfacet&rsquo;s normal to find {0} before evaluating the BRDF and density function. </p>
+      {0}: math: omega Subscript i
+
+[microfacet-u104] <p>A curious situation arises when the sampled microfacet normal leads to a computed direction that lies <em>below</em> the macroscopic surface. In a real microstructure, this would mean that light travels deeper into a crevice, to be scattered a second or third time. However, the presented <tt>ConductorBxDF</tt> only simulates a single interaction and thus marks such samples as invalid. This reveals one of the main flaws of the presented model: objects with significant roughness may appear too dark due to this lack of multiple scattering. Addressing issues related to energy loss is an active topic of research; see the &ldquo;Further Reading&rdquo; section for more information. </p>
+
+[microfacet-u105] <p>We omit the fragment &lt;&lt;<span class="fragmentname">Compute PDF of <tt>wi</tt> for microfacet reflection</span>&gt;&gt; that follows <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF::PDF"><tt>ConductorBxDF::PDF()</tt></a>. </p>
+
+[microfacet-u106] <p>Visible normal sampling is still a relatively new development: for several decades, microfacet models relied on sampling {0} directly proportional to the microfacet distribution, which tends to produce noisier renderings since some terms of the BRDF are not sampled exactly. Figure&nbsp;<a href="#fig:microfacet-visible-area-renders">9.31</a> compares this classical approach to what is now implemented in <tt>pbrt</tt>. </p>
+      {0}: math: omega Subscript m
+
+[microfacet-u107] <figcaption class="caption">Figure 9.31: Comparison of Microfacet Sampling Techniques. <span class="legend"> The ground plane under the spheres has a metal material modeled using the Torrance&ndash;Sparrow BRDF with a roughness of {0}. Even with this relatively smooth microsurface, (a) sampling the full microfacet distribution {1} gives visibly higher error from unusable samples taken from backfacing microfacets than (b) directly sampling the visible microfacet distribution {2}.</span> </figcaption>
+      {0}: math: alpha equals 0.01
+      {1}: math: upper D ( omega Subscript m Baseline )
+      {2}: math: upper D Subscript omega Sub Subscript o Baseline ( omega Subscript m Baseline )

@@ -1,0 +1,13 @@
+{
+ "roughdielectric-u21": "<p>BSDF 的求值同样分为反射和透射分量。 </p>",
+ "roughdielectric-u22": "<p>反射分量沿用片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"Roughness_Using_Microfacet_Theory.html#fragment-EvaluateroughconductorBRDF-0\">Evaluate rough conductor BRDF</a></span>&gt;&gt; 中为导体采用的方法。 </p>",
+ "roughdielectric-u23": "<p>对于透射分量，可以再次令渲染方程的单样本蒙特卡洛估计等于 Fresnel 透射项、遮蔽项和入射辐亮度的乘积，从而推导出等效散射分布。得到的方程为 </p>",
+ "roughdielectric-u24": "<p>代入式&nbsp;(<a href=\"#eq:torrance-sparrow-pdf-refractive\">9.37</a>) 中的概率密度，并求解 BTDF {0}，得到 </p>",
+ "roughdielectric-u25": "<p>最后，代入式&nbsp;(<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#eq:microfacet-visible-normal-distrib\">9.23</a>) 中可见法线分布的定义，并换用更精确的双向遮蔽-阴影因子 {0}，可得 </p>",
+ "roughdielectric-u26": "<p>下一个片段实现了这个表达式。其中也包含前面的方向检验，以及理想镜面情况下见过的非对称散射处理，见第&nbsp;<a href=\"../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric\">9.5.2</a>&nbsp;节。 </p>",
+ "roughdielectric-u27": "<h4>粗糙电介质采样</h4>",
+ "roughdielectric-u28": "<p>采样时，从可见法线分布中抽取一个微面元法线，计算 Fresnel 项，再随机选择反射或透射。 </p>",
+ "roughdielectric-u29": "<p>反射分量的处理仍然很简单，基本与导体的情况相同，但要计入从反射和透射分量中作离散选择时引入的因子。 </p>",
+ "roughdielectric-u30": "<p>对于透射，调用 <a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#Refract\"><tt>Refract()</tt></a> 确定 <tt>wi</tt>。随后再作一次检验，排除浮点运算近似导致的少数不一致结果。例如，<tt>Refract()</tt> 有时会判断发生全内反射，而这种情况下不应抽到透射分量。 </p>",
+ "roughdielectric-u31": "<p>最后，根据式&nbsp;(<a href=\"#eq:torrence-sparrow-step-3-refractive\">9.40</a>) 计算 BTDF，并将样本信息打包到 <a href=\"../Reflection_Models/BSDF_Representation.html#BSDFSample\"><tt>BSDFSample</tt></a> 中。 </p>"
+}

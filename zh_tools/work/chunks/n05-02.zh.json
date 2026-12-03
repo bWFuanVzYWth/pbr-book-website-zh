@@ -1,0 +1,22 @@
+{
+  "dielectric-u21": "<p>一般电介质内部的散射过程可能十分复杂，但对于满足上述简化条件的薄电介质，可以用简单的解析解完整描述其内部现象。<tt>pbrt</tt> 提供了一种专用 BSDF，名为 <tt>ThinDielectricBxDF</tt>，利用这些认识高效表示无限次内部相互作用。它还允许用单个界面表示这类表面，省去追踪两界面间光线路径所需的光线求交开销。</p>",
+  "dielectric-u22": "<p>此 <tt>BxDF</tt> 唯一的参数是内部介质的相对折射率。</p>",
+  "dielectric-u23": "<p>此 <tt>BxDF</tt> 只对理想镜面散射建模，因此其 <tt>f()</tt> 和 <tt>PDF()</tt> 方法都只返回零，故此处不列出。</p>",
+  "dielectric-u24": "<figcaption class=\"caption\">图 9.16：平行平面薄电介质中的光线路径。<span class=\"legend\">一条入射光线（红色）会在玻璃板（蓝色）内部引发无限次散射。每次散射时，都会有一部分光逃逸，使被困能量逐次衰减。</span> </figcaption>",
+  "dielectric-u25": "<p>薄电介质 BSDF 理论源于 Stokes 的开创性工作（<a href=\"Further_Reading.html#cite:Stokes1860\">1860</a>），他研究了光在玻璃板堆叠中的传播。图&nbsp;<a href=\"#fig:plane-parallel-specular-dielectric\">9.16</a> 展示了最常见的情形，即只有一块玻璃板：入射光线（红色）按比例 {0} 和 {1} 发生反射和透射。透射光线到达底部界面时，由互易性可知，它仍按相同比例反射和透射。这个过程会无限重复。</p>",
+  "dielectric-u26": "<p>当然，第一次相互作用之后的光线会相对于入射点发生位移。由于假设电介质<em>很薄</em>，这种空间偏移被视为可以忽略；我们只关心反射光或透射光的总量。通过这一简化，可以将无限次散射事件的影响合并为对反射率和透射率因子的简单修正。</p>",
+  "dielectric-u27": "<p>考虑从顶层反射出去的光线路径。它们合成的反射率 {0} 可表示为一个几何级数，并可化为显式形式：</p>",
+  "dielectric-u28": "<p>类似的级数可以给出透射光量，但根据能量守恒，也可以直接计算为 {0}。图&nbsp;<a href=\"#fig:stokes-R-vs-Rprime\">9.17</a> 绘出了 {1} 和 {2} 随入射角 {3} 的变化。与单次 Fresnel 相互作用相比，第二个界面会增加整体反射量。</p>",
+  "dielectric-u29": "<figcaption class=\"caption\">图 9.17：Fresnel 界面和薄电介质的反射率。<span class=\"legend\">该图将单个电介质界面的反射率与 {0}（由 Fresnel 方程&nbsp;(<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:fresnel\">9.6</a>) 确定）和匹配薄电介质的反射率（根据式&nbsp;(<a href=\"#eq:stokes-plates-R\">9.10</a>)）进行了比较。</span> </figcaption>",
+  "dielectric-u30": "<p><tt>Sample_f()</tt> 方法计算系数 {0} 和 {1}，然后计算反射和透射的采样概率，方式与 <a href=\"#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 中相同，并复用相应代码片段。</p>",
+  "dielectric-u31": "<p>使用式 (<a href=\"#eq:stokes-plates-R\">9.10</a>) 很容易计算修正后的反射和透射系数，但当 {0} 时必须小心避免除以零。</p>",
+  "dielectric-u32": "<p>该方法的实现也复用了 <a href=\"#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 中采样理想镜面反射的代码片段，并继承已计算出的 <tt>R</tt> 值。透射情形则与 <tt>DielectricBxDF</tt> 略有不同，因为透射方向就是 <tt>wo</tt> 的反方向。</p>",
+  "dielectric-u33": "<h3>9.5.2 非对称散射与折射{0} </h3>",
+  "dielectric-u34": "<figcaption class=\"caption\">图 9.18：Snell 窗。<span class=\"legend\">人在游泳池水下向上看时，只能透过一个圆形窗口看到天空，因为超过临界角后光不会发生折射。窗口之外只能看到池底的反射像。</span> </figcaption>",
+  "dielectric-u35": "<p>所有基于物理的 BRDF 都具有对称性：交换入射方向和出射方向不会改变函数值。但 BTDF 通常并非如此。BTDF 的非对称性源于这样一个事实：光折射进入折射率高于入射介质的材料时，能量会压缩到更小的一组角度内；反向传播时则相反。比如，在安静的室外游泳池中从水下看天空，就很容易亲自观察到这种效应。由于超过水的临界角（{0}）后光不会发生折射，入射半球上的光会被压缩到半球中小得多的一部分角度范围内，剩余角度由反射光覆盖（见图&nbsp;<a href=\"#fig:snells-window\">9.18</a>）。因此，为了在光通过界面时守恒能量，发生折射的光线上的辐射亮度必须增大。</p>",
+  "dielectric-u36": "<figcaption class=\"caption\">图 9.19：<span class=\"legend\">在折射率不同的介质边界处，透射辐射亮度按两个折射率之比的平方进行缩放。直观地说，这是因为透射会压缩或扩展辐射亮度所对应的微分立体角。</span> </figcaption>",
+  "dielectric-u37": "<p>更形式化地说，考虑辐射亮度入射到折射率分别为 {0} 和 {1} 的两种介质边界处的情形（见图&nbsp;<a href=\"#fig:radiance-boundary\">9.19</a>）。暂且假设所有入射光都发生透射，则透射的微分通量为：</p>",
+  "dielectric-u38": "<p>根据辐射亮度的定义，即式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#eq:radiance\">4.3</a>)，等价地可得：</p>",
+  "dielectric-u39": "<p>将立体角展开为球坐标角，可得：</p>",
+  "dielectric-u40": "<p>对式&nbsp;(<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:snells-law\">9.2</a>) 中的 Snell 定律关于 {0} 求导，可得有用关系式：</p>"
+}

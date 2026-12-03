@@ -192,6 +192,12 @@ class TestValidation(unittest.TestCase):
 
 
 class TestFootnotes(unittest.TestCase):
+    def test_matches_wrapped_source_without_changing_inline_markup(self):
+        en = ("Both steps use &omega;<sub>i</sub> instead of\n    "
+              "&omega;<sub>i</sub><sup>(k)</sup> to improve the smoothness of the interpolation.")
+        self.assertEqual(strings.lookup(en),
+                         "为了使插值更加平滑，这两步都用 &omega;<sub>i</sub> 代替 &omega;<sub>i</sub><sup>(k)</sup>。")
+
     def test_translates_footnote_with_intact_embedded_formulae(self):
         svg = [f"<svg><title>{i}</title></svg>" for i in range(4)]
         en = ("Note that these are coefficients to the equation %s and not "
@@ -206,6 +212,18 @@ class TestPageStrings(unittest.TestCase):
                          "采样与重建 / Halton 采样器")
         self.assertEqual(strings.lookup("(Previous: Sobol&rsquo; Samplers)"),
                          "（上一页：Sobol 采样器）")
+
+
+class TestIO(unittest.TestCase):
+    def test_keeps_previous_file_when_replacement_fails(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "translation.json"
+            io.save_json(path, {"unit": "旧译"})
+            with patch.object(io.os, "replace", side_effect=OSError("destination unavailable")):
+                with self.assertRaises(OSError):
+                    io.save_json(path, {"unit": "新译"})
+            self.assertEqual(io.load_json(path), {"unit": "旧译"})
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
 
 class TestImport(unittest.TestCase):

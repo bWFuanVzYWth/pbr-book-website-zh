@@ -1,0 +1,94 @@
+== Page: Reflection_Models/BSDF_Representation.html
+== Chunk n01-02: 20 units, ~859 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bsdfrep-u21] <p>The function also takes a <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode"><tt>TransportMode</tt></a> enumerator that indicates whether the outgoing direction is toward the camera or toward a light source (and the corresponding opposite for the incident direction). This is necessary to handle cases where scattering is non-symmetric; this subtle aspect is discussed further in Section&nbsp;<a href="../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric">9.5.2</a>. </p>
+
+[bsdfrep-u22] <p><tt>BxDF</tt>s must also provide a method that uses importance sampling to draw a direction from a distribution that approximately matches the scattering function&rsquo;s shape. Not only is this operation crucial for efficient Monte Carlo integration of the light transport equation&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>), it is the only way to evaluate some BSDFs. For example, perfect specular objects like a mirror, glass, or water only scatter light from a single incident direction into a single outgoing direction. Such <a href="#BxDF"><tt>BxDF</tt></a>s are best described with <em>Dirac delta distributions</em> (covered in more detail in Section&nbsp;<a href="#sec:dirac-delta">9.1.4</a>) that are zero except for the single direction where light is scattered. Their <tt>f()</tt> and <tt>PDF()</tt> methods always return zero. </p>
+
+[bsdfrep-u23] <p>Implementations of the <tt>Sample_f()</tt> method should determine the direction of incident light {0} given an outgoing direction {1} and return the value of the <a href="#BxDF"><tt>BxDF</tt></a> for the pair of directions. They take three uniform samples in the range {2} via the <tt>uc</tt> and <tt>u</tt> parameters. Implementations can use these however they wish, though it is generally best if they use the 1D sample <tt>uc</tt> to choose between different types of scattering (e.g., reflection or transmission) and the 2D sample to choose a specific direction. Using <tt>uc</tt> and <tt>u[0]</tt> to choose a direction, for example, would likely give inferior results to using <tt>u[0]</tt> and <tt>u[1]</tt>, since <tt>uc</tt> and <tt>u[0]</tt> are not necessarily jointly well distributed. Not all the sample values need be used, and <tt>BxDF</tt>s that need additional sample values must generate them themselves. (The <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> described in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a> is one such example.) </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math: [ 0 , 1 ) squared
+
+[bsdfrep-u24] <p>Note the potentially counterintuitive direction convention: the outgoing direction {0} is given, and the implementation then samples an incident direction {1}. The Monte Carlo methods in this book construct light paths in <em>reverse</em> order&mdash;that is, counter to the propagation direction of the transported quantity (radiance or importance)&mdash;motivating this choice. </p>
+      {0}: math: omega Subscript o
+      {1}: math: omega Subscript i
+
+[bsdfrep-u25] <p>Callers of this method must be prepared for the possibility that sampling fails, in which case an unset <tt>optional</tt> value will be returned. </p>
+
+[bsdfrep-u26] <p>The sample generation can optionally be restricted to the reflection or transmission component via the <tt>sampleFlags</tt> parameter. A sampling failure will occur in invalid cases&mdash;for example, if the caller requests a transmission sample on an opaque surface. </p>
+
+[bsdfrep-u27] <p>If sampling succeeds, the method returns a <tt>BSDFSample</tt> that includes the value of the BSDF <tt>f</tt>, the sampled direction <tt>wi</tt>, its probability density function (PDF) measured with respect to solid angle, and a <a href="#BxDFFlags"><tt>BxDFFlags</tt></a> instance that describes the characteristics of the particular sample. <tt>BxDF</tt>s should specify the direction <tt>wi</tt> with respect to the local reflection coordinate system, though <a href="#BSDF::Sample_f"><tt>BSDF::Sample_f()</tt></a> will transform this direction to rendering space before returning it. </p>
+
+[bsdfrep-u28] <p>Some <tt>BxDF</tt> implementations (notably, the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> described in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a>) generate samples via simulation, following a random light path. The distribution of paths that escape is the <tt>BxDF</tt>&rsquo;s exact (probabilistic) distribution, but the returned <tt>f</tt> and <tt>pdf</tt> are only proportional to their true values. (Fortunately, by the same proportion!) This case needs special handling in light transport algorithms, and is indicated by the <tt>pdfIsProportional</tt> field. For all the <tt>BxDF</tt>s in this chapter, it can be left set to its default <tt>false</tt> value. </p>
+
+[bsdfrep-u29] <p>Several convenience methods can be used to query characteristics of the sample using previously defined functions like <a href="#BxDFFlags::IsReflective"><tt>BxDFFlags::IsReflective()</tt></a>, etc. </p>
+
+[bsdfrep-u30] <p>The <tt>PDF()</tt> method returns the value of the PDF for a given pair of directions, which is useful for techniques like multiple importance sampling that compare probabilities of multiple strategies for obtaining a given sample. </p>
+
+[bsdfrep-u31] <h3>9.1.3 Hemispherical Reflectance</h3>
+
+[bsdfrep-u32] <p>With the <tt>BxDF</tt> methods described so far, it is possible to implement methods that compute the reflectance of a <a href="#BxDF"><tt>BxDF</tt></a> by applying the Monte Carlo estimator to the definitions of reflectance from Equations&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:rho-hd">4.12</a>) and&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:rho-hh">4.13</a>). </p>
+
+[bsdfrep-u33] <p>A first variant of <a href="#BxDF::rho"><tt>BxDF::rho()</tt></a> computes the reflectance function {0}. Its caller is responsible for determining how many samples should be taken and for providing the uniform sample values to be used in computing the estimate. Thus, depending on the context, callers have control over sampling and the quality of the returned estimate. </p>
+      {0}: math: rho Subscript h d
+
+[bsdfrep-u34] <p>Each term of the estimator </p>
+
+[bsdfrep-u35] <p> is easily evaluated. </p>
+
+[bsdfrep-u36] <p>The hemispherical-hemispherical reflectance is found in the second <tt>BxDF::rho()</tt> method that evaluates Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:rho-hh">4.13</a>). As with the first <tt>rho()</tt> method, the caller is responsible for passing in uniform sample values&mdash;in this case, five dimensions&rsquo; worth of them. </p>
+
+[bsdfrep-u37] <p>Our implementation samples the first direction <tt>wo</tt> uniformly over the hemisphere. Given this, the second direction can be sampled using <a href="#BxDF::Sample_f"><tt>BxDF::Sample_f()</tt></a>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[bsdfrep-u38] <h3>9.1.4 Delta Distributions in BSDFs</h3>
+
+[bsdfrep-u39] <p>Several BSDF models in this chapter make use of Dirac delta distributions to represent interactions with perfect specular materials like smooth metal or glass surfaces. They represent a curious corner case in implementations, and we therefore establish a few important conventions. </p>
+
+[bsdfrep-u40] <p>Recall from Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:fourier">8.1.1</a> that the Dirac delta distribution is defined such that </p>

@@ -1,0 +1,22 @@
+{
+ "bsdfrep-u1": "<h2>9.1 BSDF 表示</h2>",
+ "bsdfrep-u2": "<p><tt>pbrt</tt> 的 BSDF 表示由两部分组成：<tt>BxDF</tt> 接口及其实现（见第&nbsp;<a href=\"#sec:bxdf-interface\">9.1.2</a>&nbsp;节），以及 <a href=\"#BSDF\"><tt>BSDF</tt></a> 类（见第&nbsp;<a href=\"#sec:bsdf\">9.1.5</a>&nbsp;节）。前者为表面散射的具体类型建模，后者对指向特定 <tt>BxDF</tt> 实现的指针作了封装，以便使用。<tt>BSDF</tt> 类还集中提供通用功能，各个 <tt>BxDF</tt> 实现无须重复处理，并记录表面的局部几何特性。 </p>",
+ "bsdfrep-u3": "<h3>9.1.1 几何设置与约定</h3>",
+ "bsdfrep-u4": "<p><tt>pbrt</tt> 在反射坐标系中计算反射。该坐标系中，着色点的两个切向量和一个法线向量分别沿 {0}、{1} 和 {2} 轴，见图&nbsp;<a href=\"#fig:bsdf-basic-interface\">9.2</a>。传给 <tt>BxDF</tt> 求值和采样函数的方向向量，以及这些函数返回的方向向量，都用该坐标系表示。要看懂本章的 <tt>BxDF</tt> 实现，需要先理解这个坐标系。 </p>",
+ "bsdfrep-u5": "<p>第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-geometry\">3.8</a>&nbsp;节介绍了一系列实用函数，如 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#SinTheta\"><tt>SinTheta()</tt></a> 和 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#CosPhi\"><tt>CosPhi()</tt></a>。它们能高效计算按这里的约定在笛卡儿坐标系中表示的单位向量对应的三角函数值。本章会频繁用到这些函数，因为仰角的余弦等量在大多数反射模型中都起着重要作用。 </p>",
+ "bsdfrep-u6": "<figcaption class=\"caption\">图 9.2 BSDF 的基本坐标设置。 <span class=\"legend\"> 着色坐标系由标准正交基向量 {0} 定义。我们将这些向量定向为分别沿坐标系的 {1}、{2} 和 {3} 轴。调用任何 BRDF 或 BTDF 方法之前，先将渲染空间中的方向向量 {4} 变换到着色坐标系。</span> </figcaption>",
+ "bsdfrep-u7": "<p>在 BSDF 坐标系中，经常需要判断两个方向向量是否位于表面法线所确定的同一半球内。<tt>SameHemisphere()</tt> 函数负责这一检查。 </p>",
+ "bsdfrep-u8": "<p>阅读本章的代码以及向 <tt>pbrt</tt> 添加 BRDF、BTDF 时，还需留意以下约定。 </p>",
+ "bsdfrep-u9": "<li> 入射光方向 {0} 和出射观察方向 {1} 变换到表面的局部坐标系后，均为单位向量，且都<em>朝向外侧</em>。换言之，方向的约定并不反映光的实际传播方向，这样便于在双向渲染算法中反向生成光路。",
+ "bsdfrep-u10": "<li> 在 <tt>pbrt</tt> 中，表面法线 {0} 始终指向物体「外部」。这样就容易判断光正在进入还是离开可透射的物体：如果入射光方向 {1} 与 {2} 位于同一半球，光就在进入物体，否则就在离开物体。因此，法线可能与 {3}、{4} 其中之一或两者分处表面两侧。和很多其他渲染器不同，<tt>pbrt</tt> 不会为了让法线与 {5} 同侧而翻转法线。",
+ "bsdfrep-u11": "<li> 着色采用的局部坐标系可能与第&nbsp;<a href=\"../Shapes.html#chap:shapes\">6</a>&nbsp;章的 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Intersect\"><tt>Shape::Intersect()</tt></a> 函数返回的坐标系有所不同。从求交到着色的过程中，坐标系可能已经修改过，以实现凹凸贴图等效果。有关这种修改的例子，见第&nbsp;<a href=\"../Textures_and_Materials.html#chap:materials\">10</a>&nbsp;章。 </ul>",
+ "bsdfrep-u12": "<h3>9.1.2 BxDF 接口</h3>",
+ "bsdfrep-u13": "<p>各个 BRDF 和 BTDF 函数的接口由 <a href=\"#BxDF\"><tt>BxDF</tt></a> 定义，位于文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/bxdf.h\"><tt>base/bxdf.h</tt></a> 中。 </p>",
+ "bsdfrep-u14": "<p><a href=\"#BxDF\"><tt>BxDF</tt></a> 接口提供方法，可以按前文的分类查询材质类型。第&nbsp;<a href=\"../Light_Transport_I_Surface_Reflection.html#chap:light-transport\">13</a> 至第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>&nbsp;章的一些光传输算法据此为特定材质采取专门的处理方式。 </p>",
+ "bsdfrep-u15": "<p><a href=\"#BxDFFlags\"><tt>BxDFFlags</tt></a> 枚举列出了前面提到的类型，也区分了反射与透射。注意，逆反射在这里归入有光泽的反射。 </p>",
+ "bsdfrep-u16": "<p>这些常量也可通过按位<span style=\"font-variant: small-caps;\">或</span>运算组合，以描述同时具有多种特征的材质。为方便使用，还为若干常见组合单独命名： </p>",
+ "bsdfrep-u17": "<p>几个实用函数封装了检查标志各项特征的逻辑。 </p>",
+ "bsdfrep-u18": "<p><a href=\"#BxDF\"><tt>BxDF</tt></a> 的核心方法是 <tt>f()</tt>，它返回给定方向对的分布函数值。所传入的方向必须用上一节介绍的局部反射坐标系表示。 </p>",
+ "bsdfrep-u19": "<p>该接口隐含地假设各波长的光互不耦合，即某一波长的能量反射后不会转移到其他波长。这种情况下，可以把反射的效果表示为逐波长的系数，以 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 的形式返回。对于会在不同波长间重新分配能量的荧光材质，该方法就需要返回 {0} 矩阵，描述 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 的 {1} 个光谱样本之间的能量转移。 </p>",
+ "bsdfrep-u20": "<p>一般来说，<tt>BxDF</tt> 实现的构造函数和方法都不用知道 <tt>SampledSpectrum</tt> 各条目对应的具体波长，因为它们不需要这些信息。 </p>"
+}

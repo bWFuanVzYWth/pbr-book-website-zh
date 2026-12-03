@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 8 章中文译本
+# 4ed-zh：前言至第 9 章中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 8 章的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 9 章的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -24,6 +24,7 @@
 | [Shapes.html](Shapes.html) | 第 6 章 形状 |
 | [Primitives_and_Intersection_Acceleration.html](Primitives_and_Intersection_Acceleration.html) | 第 7 章 图元与求交加速 |
 | [Sampling_and_Reconstruction.html](Sampling_and_Reconstruction.html) | 第 8 章 采样与重建 |
+| [Reflection_Models.html](Reflection_Models.html) | 第 9 章 反射模型 |
 
 ## 本地浏览
 

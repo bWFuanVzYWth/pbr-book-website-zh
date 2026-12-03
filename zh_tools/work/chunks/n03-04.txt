@@ -1,0 +1,111 @@
+== Page: Reflection_Models/Specular_Reflection_and_Transmission.html
+== Chunk n03-04: 20 units, ~968 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[specular-u61] <p>We must deal with one potential complication: when light travels into a medium that is <em>less</em> optically dense (i.e., {0}), the interface turns into an ideal reflector at certain angles so that no light is transmitted. This special case denoted <em>total internal reflection</em> arises when {1} is greater than <em>critical angle</em> {2}, at which point the argument of the square root function in Equation&nbsp;(<a href="#eq:snells-law-sine-cosine-identity">9.5</a>) turns <em>negative</em>. This occurs at roughly {3} in the case of an air&ndash;glass interface. Total internal reflection is easy to experience personally inside a swimming pool: observing the air&ndash;water interface from below reveals a striking circular pattern that separates a refracted view of the outside from a pure reflection of the pool&rsquo;s interior, and this circle exactly corresponds to a viewing angle of {4}. </p>
+      {0}: math: eta Subscript t Baseline less-than eta Subscript i
+      {1}: math: theta Subscript i
+      {2}: math: theta Subscript c Baseline equals sine Superscript negative 1 Baseline ( 1 slash eta )
+      {3}: math: 42 Superscript ring
+      {4}: math: theta Subscript c
+
+[specular-u62] <p>In the case of total internal reflection, the refracted direction <tt>*wt</tt> is undefined, and the function returns <tt>false</tt> to indicate this. </p>
+
+[specular-u63] <h3>9.3.5 The Fresnel Equations</h3>
+
+[specular-u64] <p>The previous two subsections focused on <em>where</em> light travels following an interaction with a specular material. We now turn to the question of <em>how much</em>? </p>
+
+[specular-u65] <p>Light is normally both reflected and transmitted at the boundary between two materials with a different index of refraction, though the transmission rapidly decays in the case of conductors. For physically accurate rendering, we must account for the fraction of reflected and transmitted light, which is directionally dependent and therefore cannot be captured by a fixed per-surface scaling constant. The <em>Fresnel equations</em>, which are the solution to Maxwell&rsquo;s equations at smooth surfaces, specify the precise proportion of reflected light. </p>
+
+[specular-u66] <p>Recall the conscious decision to ignore polarization effects in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry">4.1</a>. In spite of that, we must briefly expand on how polarization is represented to express the Fresnel equations in their natural form that emerges within the framework of electromagnetism. </p>
+
+[specular-u67] <p>At surfaces, it is convenient to distinguish between waves, whose polarization is perpendicular (&ldquo;{0}&rdquo;) or parallel (&ldquo;{1}&rdquo;) to the place of incidence containing the incident direction and surface normal. There is no loss of generality, since the polarization state of any incident wave can be modeled as a superposition of two such orthogonal oscillations. </p>
+      {0}: math: up-tack
+      {1}: math: parallel-to
+
+[specular-u68] <p>The Fresnel equations relate the <em>amplitudes</em> of the reflected wave ({0}) given an incident wave with a known amplitude ({1}). The ratio of these amplitudes depends on the properties of the specular interface specified in terms of the IOR values {2} and {3}, and the angle {4} of the incident ray. Furthermore, parallel and perpendicularly polarized waves have different amounts of reflectance, which is the reason there are <em>two</em> equations: </p>
+      {0}: math: upper E Subscript r
+      {1}: math: upper E Subscript i
+      {2}: math: eta Subscript i
+      {3}: math: eta Subscript t
+      {4}: math: theta Subscript i
+
+[specular-u69] <p> (The elevation angle of the transmitted light {0} is determined by Snell&rsquo;s law.) </p>
+      {0}: math: theta Subscript t
+
+[specular-u70] <p>As with Snell&rsquo;s law, only the <em>relative index of refraction</em> {0} matters, and we therefore prefer the equivalent expressions </p>
+      {0}: math: eta equals frac eta Subscript t Baseline/eta Subscript i Baseline
+
+[specular-u71] <p>In the wave-optics framework, the quantities of interest are the amplitude and phase of the reflected wave. In contrast, <tt>pbrt</tt> simulates light geometrically, and we care about the overall <em>power</em> carried by the wave, which is given by the square of the amplitude. </p>
+
+[specular-u72] <p>Combining this transformation together with the assumption of unpolarized light leads to the <em>Fresnel reflectance,</em> expressing an average of the parallel and perpendicular oscillations: </p>
+
+[specular-u73] <p>Dielectrics, conductors, and semiconductors are all governed by the same Fresnel equations. In the common dielectric case, there are additional simplification opportunities; hence it makes sense to first define specialized dielectric evaluation routines. We discuss the more general case in Section&nbsp;<a href="#sec:complex-ior">9.3.6</a>. </p>
+
+[specular-u74] <p>The function <a href="#FrDielectric"><tt>FrDielectric()</tt></a> computes the unpolarized Fresnel reflection of a dielectric interface given its relative IOR {0} and angle cosine {1} provided via parameters <tt>cosTheta_i</tt> and <tt>eta</tt>. </p>
+      {0}: math: eta
+      {1}: math: cosine theta Subscript i
+
+[specular-u75] <p>Recall that our numerical implementation of Snell&rsquo;s law included a fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-PotentiallyflipinterfaceorientationforSnellslaw-0">Potentially flip interface orientation for Snell&rsquo;s law</a></span>&gt;&gt; to implement the convention that <tt>eta</tt> always specifies a relative IOR relating the inside to the outside of an object, as determined by the surface normal. We include a similar step in <tt>FrDielectric()</tt> so that these two functions are consistent with each other. </p>
+
+[specular-u76] <p>The omitted fragment &lt;&lt;<span class="fragmentname">Compute {0} for Fresnel equations using Snell&rsquo;s law</span>&gt;&gt; matches the previously explained fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecostheta_romantusingSnellslaw-0">Compute {1} using Snell&rsquo;s law</a></span>&gt;&gt; except for one small difference: in the case of total internal reflection, the previous fragment returned a failure to compute a refracted direction. Here, we must instead return a reflectance value of&nbsp;1 to indicate that all scattering takes place via the reflection component. </p>
+      {0}: math: cosine theta Subscript t
+      {1}: math: cosine theta Subscript t
+
+[specular-u77] <h3>9.3.6 The Fresnel Equations for Conductors</h3>
+
+[specular-u78] <p>Characterizing the reflection behavior of conductors involves an additional twist: the IOR turns into a complex number! Its real component describes the decrease in the speed of light as before. The newly added imaginary component models the decay of light as it travels deeper into the material. This decay occurs so rapidly that it also has a significant effect on the reflection component; hence it is important that we account for it even if the transmitted portion of light is of no interest. </p>
+
+[specular-u79] <p>The emergence of complex numbers may appear counterintuitive at this stage. They are best thought of as a convenient mathematical tool employed in derivations based on electromagnetism; they exploit the property that imaginary exponentiation produces complex values with sinusoidal components: </p>
+
+[specular-u80] <p> Incident and outgoing light is normally modeled using <em>plane waves</em> describing an oscillatory electric field that varies with respect to both time and distance {0} along the wave&rsquo;s direction of travel. For example, the spatial variation in the amplitude of such a wave can be expressed using an exponential function {1} containing the imaginary unit {2} in the exponent. The value {3} denotes the spatial frequency, and {4} is the index of refraction. Only the real component of this field matters, which equals {5}. In other words, the plane wave describes a sinusoidal oscillation that propagates unimpeded through the material, which is the expected behavior in a transparent dielectric. </p>
+      {0}: math: z
+      {1}: math: upper E ( z ) equals e Superscript minus i alpha eta z
+      {2}: math:  i
+      {3}: math: alpha
+      {4}: math: eta
+      {5}: math:  fraktur upper R [ upper E ( z ) ] equals cosine ( alpha eta z )

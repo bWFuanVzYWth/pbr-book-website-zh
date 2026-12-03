@@ -1,0 +1,92 @@
+== Page: Reflection_Models/Exercises.html
+== Chunk n11: 12 units, ~1057 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectex-u1] <h2>Exercises</h2>
+
+[reflectex-u2] <li class="exercise"><span class="exerciseicon">&#9312;</span> A consequence of Fermat&rsquo;s principle from optics is that light traveling from a point {0} in a medium with index of refraction {1} to a point {2} in a medium with index of refraction {3} will follow a path that minimizes the time to get from the first point to the second point. Snell&rsquo;s law can be shown to follow directly from this fact. <span class="anchor" id="fig:snell-fermat-derive"></span>
+      {0}: math:  p 1
+      {1}: math: eta 1
+      {2}: math:  p 2
+      {3}: math: eta 2
+
+[reflectex-u3] <figcaption class="caption">Figure 9.56: Derivation of Snell&rsquo;s Law. <span class="legend"> Snell&rsquo;s law can be derived using Fermat&rsquo;s principle, which says that light will follow the path that takes the least amount of time to pass between two points. The angle of refraction {0} at the boundary between two media can thus be shown to be the one that minimizes the time spent going from {1} to a point {2} on the boundary plus the time spent traveling the distance from that point to {3}.</span> </figcaption>
+      {0}: math: theta
+      {1}: math:  p 1
+      {2}: math:  p Subscript
+      {3}: math:  p 2
+
+[reflectex-u4] Consider light traveling between two points {0} and {1} separated by a planar boundary. The light could potentially pass through the boundary while traveling from {2} to {3} at any point on the boundary (see Figure&nbsp;<a href="#fig:snell-fermat-derive">9.56</a>, which shows two such possible points {4} and {5}). Recall that the time it takes light to travel between two points in a medium with a constant index of refraction is proportional to the distance between them times the index of refraction in the medium. Using this fact, show that the point {6} on the boundary that minimizes the total time to travel from {7} to {8} is the point where {9}.
+      {0}: math:  p 1
+      {1}: math:  p 2
+      {2}: math:  p 1
+      {3}: math:  p 2
+      {4}: math:  p prime
+      {5}: math:  p double-prime
+      {6}: math:  p prime
+      {7}: math:  p 1
+      {8}: math:  p 2
+      {9}: math: eta 1 sine theta 1 equals eta 2 sine theta 2
+
+[reflectex-u5] <li class="exercise"><span class="exerciseicon">&#9313;</span> Read the recent paper by d&rsquo;Eon (<a href="Further_Reading.html#cite:dEon2021">2021</a>) that describes a BRDF based on a model of the aggregate scattering of large collections of spherical particles that are themselves Lambertian. Implement this approach as a new <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> in <tt>pbrt</tt> and render images comparing its visual appearance to that of the <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF"><tt>DiffuseBxDF</tt></a>.
+
+[reflectex-u6] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read the paper of Wolff and Kurlander (<a href="Further_Reading.html#cite:Wolff90">1990</a>) and the course notes of Wilkie and Weidlich (<a href="Further_Reading.html#cite:Wilkie2012">2012</a>) and apply some of the techniques described to modify <tt>pbrt</tt> to model the effect of light polarization. (A more in-depth review of the principles of polarization is provided by Collett (<a href="Further_Reading.html#cite:Collett93">1993</a>).) Set up scenes and render images of them that demonstrate a significant difference when polarization is accurately modeled. For this, you will need to implement a polarized version of the Fresnel equations and add BSDFs that model optical elements like linear polarizers and retarders.
+
+[reflectex-u7] <li class="exercise"><span class="exerciseicon">&#9314;</span> Construct a scene with an actual geometric model of a rough plane with a large number of mirrored microfacets, and illuminate it with an area light source.{0} Place the camera in the scene such that a very large number of microfacets are in each pixel&rsquo;s area, and render images of this scene using hundreds or thousands of pixel samples. Compare the result to using a flat surface with a microfacet-based BRDF model. How well can you get the two approaches to match if you try to tune the microfacet BRDF parameters? Can you construct examples where images rendered with the true microfacets are actually visibly more realistic due to better modeling the effects of masking, self-shadowing, and interreflection between microfacets?
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[reflectex-u8] <li class="exercise"><span class="exerciseicon">&#9314;</span> One shortcoming of the microfacet-based BSDFs in this chapter is that they do not account for multiple scattering among microfacets. Investigate previous work in this area, including the stochastic multiple scattering model of Heitz et&nbsp;al. (<a href="Further_Reading.html#cite:Heitz2016:smith-multi">2016b</a>) and the analytic models of Lee et&nbsp;al. (<a href="Further_Reading.html#cite:Lee2018">2018</a>) and Xie and Hanrahan (<a href="Further_Reading.html#cite:Xie2018">2018</a>), and implement one of these approaches in <tt>pbrt</tt>. Then implement an approximate model for multiple scattering, such as the one presented by Kulla and Conty Estevez (<a href="Further_Reading.html#cite:Kulla2017">2017</a>) or by Turquin (<a href="Further_Reading.html#cite:Turquin2019">2019</a>). How do rendered images differ from <tt>pbrt</tt>&rsquo;s current implementation? How closely do the approximate approaches match the more comprehensive ones? How does execution time compare?
+
+[reflectex-u9] <li class="exercise"><span class="exerciseicon">&#9314;</span> Review the algorithms for efficiently finding an approximation of a material&rsquo;s normal distribution function and using that to measure BRDFs that are outlined in Section&nbsp;<a href="../Reflection_Models/Measured_BSDFs.html#sec:measured-bsdfs">9.8</a> and explained in more detail in Dupuy and Jakob (<a href="Further_Reading.html#cite:Dupuy2018">2018</a>). Follow this approach to implement a <em>virtual gonioreflectometer</em>, where you provide <tt>pbrt</tt> with a description of the microgeometry of a complex surface (cloth, velvet, etc.) and its low-level reflection properties and then perform virtual measurements of the BSDF by simulating light paths in the microgeometry. Store the results of this simulation in the file format used by the <a href="../Reflection_Models/Measured_BSDFs.html#MeasuredBxDFData"><tt>MeasuredBxDFData</tt></a> and then render images that compare using the tabularized representation to directly rendering the microgeometry. How do the images compare? How much more computationally efficient is using the <a href="../Reflection_Models/Measured_BSDFs.html#MeasuredBxDFData"><tt>MeasuredBxDFData</tt></a>?
+
+[reflectex-u10] <li class="exercise"><span class="exerciseicon">&#9313;</span> Marschner et&nbsp;al. (<a href="Further_Reading.html#cite:Marschner03">2003</a>) note that human hair actually has an elliptical cross section that causes glints in human hair due to caustics; subsequent work by Khungurn and Marschner (<a href="Further_Reading.html#cite:Khungurn2017">2017</a>) proposes a model that accounts for this effect and shows that it matches measurements of scattering from human hair well. Extend the <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF"><tt>HairBxDF</tt></a> implementation here, following their approach. One issue that you will need to address is that the {0} returned by <a href="../Shapes/Curves.html#Curve::Intersect"><tt>Curve::Intersect()</tt></a> is always perpendicular to the incident ray, which leads to different orientations of the azimuthal coordinate system. This is not an issue for the model we have implemented, since it operates only on the difference between angles {1} in the hair coordinate system. For elliptical hairs, a consistent azimuthal coordinate system is necessary.
+      {0}: math: partial-differential p slash partial-differential v
+      {1}: math: phi
+
+[reflectex-u11] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read Yan et&nbsp;al.&rsquo;s paper on fur scattering (<a href="Further_Reading.html#cite:Yan2015:fur">2015</a>) and implement their model, which accounts for scattering in the medulla in fur. Render images that show the difference from accounting for this in comparison to the current implementation. You may want to also see Section 4.3 of Chiang et&nbsp;al. (<a href="Further_Reading.html#cite:Chiang2016">2016a</a>), which discusses extensions for modeling the undercoat (which is shorter and curlier hair underneath the top level) and a more <em>ad hoc</em> approach to account for the influence of scattering from the medulla.
+
+[reflectex-u12] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read one or more papers from the &ldquo;Further Reading&rdquo; section of this chapter on efficiently rendering glints, which are evident when the surface microstructure is large enough or viewed closely enough that the assumption of a continuous distribution of microfacet orientations is no longer valid. Then, choose one such approach and implement it in <tt>pbrt</tt>. Render images that show off the effects it is capable of producing. </ol>

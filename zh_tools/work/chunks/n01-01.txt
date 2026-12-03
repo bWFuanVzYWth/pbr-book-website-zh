@@ -1,0 +1,105 @@
+== Page: Reflection_Models/BSDF_Representation.html
+== Chunk n01-01: 20 units, ~819 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bsdfrep-u1] <h2>9.1 BSDF Representation</h2>
+
+[bsdfrep-u2] <p>There are two components of <tt>pbrt</tt>&rsquo;s representation of BSDFs: the <tt>BxDF</tt> interface and its implementations (described in Section&nbsp;<a href="#sec:bxdf-interface">9.1.2</a>) and the <a href="#BSDF"><tt>BSDF</tt></a> class (described in Section&nbsp;<a href="#sec:bsdf">9.1.5</a>). The former models specific types of scattering at surfaces, while the latter provides a convenient wrapper around a pointer to a specific <tt>BxDF</tt> implementation. The <tt>BSDF</tt> class also centralizes general functionality so that <tt>BxDF</tt> implementations do not individually need to handle it, and it records information about the local geometric properties of the surface. </p>
+
+[bsdfrep-u3] <h3>9.1.1 Geometric Setting and Conventions</h3>
+
+[bsdfrep-u4] <p>Reflection computations in <tt>pbrt</tt> are performed in a reflection coordinate system where the two tangent vectors and the normal vector at the point being shaded are aligned with the {0}, {1}, and {2} axes, respectively (Figure&nbsp;<a href="#fig:bsdf-basic-interface">9.2</a>). All direction vectors passed to and returned from the <tt>BxDF</tt> evaluation and sampling routines will be defined with respect to this coordinate system. It is important to understand this coordinate system in order to understand the <tt>BxDF</tt> implementations in this chapter. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[bsdfrep-u5] <p>Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-geometry">3.8</a> introduced a range of utility functions&mdash;like <a href="../Geometry_and_Transformations/Spherical_Geometry.html#SinTheta"><tt>SinTheta()</tt></a>, <a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosPhi"><tt>CosPhi()</tt></a>, etc.&mdash;that efficiently evaluate trigonometric functions of unit vectors expressed in Cartesian coordinates matching the convention used here. They will be used extensively in this chapter, as quantities like the cosine of the elevation angle play a central role in most reflectance models. </p>
+
+[bsdfrep-u6] <figcaption class="caption">Figure 9.2: The Basic BSDF Coordinate Setting. <span class="legend"> The shading coordinate system is defined by the orthonormal basis vectors {0}. We will orient these vectors such that they lie along the {1}, {2}, and {3} axes in this coordinate system. Direction vectors {4} in rendering space are transformed into the shading coordinate system before any of the BRDF or BTDF methods are called.</span> </figcaption>
+      {0}: math: ( bold s , bold t , bold n )
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+      {4}: math: omega Subscript
+
+[bsdfrep-u7] <p>We will frequently find it useful to check whether two direction vectors lie in the same hemisphere with respect to the surface normal in the BSDF coordinate system; the <tt>SameHemisphere()</tt> function performs this check. </p>
+
+[bsdfrep-u8] <p>There are some additional conventions that are important to keep in mind when reading the code in this chapter and when adding BRDFs and BTDFs to <tt>pbrt</tt>: </p>
+
+[bsdfrep-u9] <li> The incident light direction {0} and the outgoing viewing direction {1} will both be normalized and <em>outward facing</em> after being transformed into the local coordinate system at the surface. In other words, the directions will not model the physical propagation of light, which is helpful in bidirectional rendering algorithms that generate light paths in reverse order.
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+
+[bsdfrep-u10] <li> In <tt>pbrt</tt>, the surface normal {0} always points to the &ldquo;outside&rdquo; of the object, which makes it easy to determine if light is entering or exiting transmissive objects: if the incident light direction {1} is in the same hemisphere as {2}, then light is entering; otherwise, it is exiting. Therefore, the normal may be on the opposite side of the surface than one or both of the {3} and {4} direction vectors. Unlike many other renderers, <tt>pbrt</tt> does not flip the normal to lie on the same side as {5}.
+      {0}: math: bold n Subscript
+      {1}: math: omega Subscript i
+      {2}: math: bold n Subscript
+      {3}: math: omega Subscript i
+      {4}: math: omega Subscript o
+      {5}: math: omega Subscript o
+
+[bsdfrep-u11] <li> The local coordinate system used for shading may not be exactly the same as the coordinate system returned by the <a href="../Shapes/Basic_Shape_Interface.html#Shape::Intersect"><tt>Shape::Intersect()</tt></a> routines from Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a>; it may have been modified between intersection and shading to achieve effects like bump mapping. See Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:materials">10</a> for examples of this kind of modification. </ul>
+
+[bsdfrep-u12] <h3>9.1.2 BxDF Interface</h3>
+
+[bsdfrep-u13] <p>The interface for the individual BRDF and BTDF functions is defined by <a href="#BxDF"><tt>BxDF</tt></a>, which is in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/bxdf.h"><tt>base/bxdf.h</tt></a>. </p>
+
+[bsdfrep-u14] <p>The <a href="#BxDF"><tt>BxDF</tt></a> interface provides a method to query the material type following the earlier categorization, which some light transport algorithms in Chapters&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> through <a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> use to specialize their behavior. </p>
+
+[bsdfrep-u15] <p>The <a href="#BxDFFlags"><tt>BxDFFlags</tt></a> enumeration lists the previously mentioned categories and also distinguishes reflection from transmission. Note that retroreflection is treated as glossy reflection in this list. </p>
+
+[bsdfrep-u16] <p>These constants can also be combined via a binary <span style="font-variant: small-caps;">or</span> operation to characterize materials that simultaneously exhibit multiple traits. A number of commonly used combinations are provided with their own names for convenience: </p>
+
+[bsdfrep-u17] <p>A few utility functions encapsulate the logic for testing various flag characteristics. </p>
+
+[bsdfrep-u18] <p>The key method that <a href="#BxDF"><tt>BxDF</tt></a>s provide is <tt>f()</tt>, which returns the value of the distribution function for the given pair of directions. The provided directions must be expressed in the local reflection coordinate system introduced in the previous section. </p>
+
+[bsdfrep-u19] <p>This interface implicitly assumes that light in different wavelengths is decoupled&mdash;energy at one wavelength will not be reflected at a different wavelength. In this case, the effect of reflection can be described by a per-wavelength factor returned in the form of a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>. Fluorescent materials that redistribute energy between wavelengths would require that this method return an {0} matrix to encode the transfer between the {1} spectral samples of <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>. </p>
+      {0}: math: n times n
+      {1}: math: n
+
+[bsdfrep-u20] <p>Neither constructors nor methods of <tt>BxDF</tt> implementations will generally be informed about the specific wavelengths associated with <tt>SampledSpectrum</tt> entries, since they do not require this information. </p>

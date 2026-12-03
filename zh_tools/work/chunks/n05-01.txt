@@ -1,0 +1,91 @@
+== Page: Reflection_Models/Dielectric_BSDF.html
+== Chunk n05-01: 20 units, ~915 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[dielectric-u1] <h2>9.5 Dielectric BSDF</h2>
+
+[dielectric-u2] <p>In the dielectric case, the relative index of refraction is real-valued, and specular transmission must be considered in addition to reflection. The <tt>DielectricBxDF</tt> handles this scenario for smooth and rough interfaces. </p>
+
+[dielectric-u3] <p>Figure&nbsp;<a href="#fig:transparent-machines-glass">9.14</a> shows an image of an abstract model using this <tt>BxDF</tt> to model a glass material. </p>
+
+[dielectric-u4] <figcaption class="caption">Figure 9.14: <span class="legend"> When the BRDF for specular reflection and the BTDF for specular transmission are modulated with the Fresnel formula for dielectrics, the realistic angle-dependent variation of the amount of reflection and transmission gives a visually accurate representation of the glass. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+
+[dielectric-u5] <p>The constructor takes a single <tt>Float</tt>-valued <tt>eta</tt> parameter and a microfacet distribution <tt>mfDistrib</tt>. Spectrally varying IORs that disperse light into different directions are handled by randomly sampling a single wavelength to follow and then instantiating a corresponding <tt>DielectricBxDF</tt>. Section&nbsp;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#sec:dielectric-material">10.5.1</a> discusses this topic in more detail. </p>
+
+[dielectric-u6] <p>The <tt>Flags()</tt><span class="anchor" id="DielectricBxDF::Flags"></span> method handles three different cases. The first is when the dielectric interface is <em>index-matched</em>&mdash;that is, with an equal IOR on both sides (in which case {0})&mdash;and light is only transmitted. Otherwise, in the other two cases, the BSDF has both reflected and transmitted components. In both of these cases, the <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution"><tt>TrowbridgeReitzDistribution</tt></a>&rsquo;s <tt>EffectivelySmooth()</tt> method differentiates between specular and glossy scattering. </p>
+      {0}: math: eta equals 1
+
+[dielectric-u7] <p>The <tt>Sample_f()</tt> method must choose between sampling perfect specular reflection or transmission. As before, we postpone handling of rough surfaces and only discuss the perfect specular case for now. </p>
+
+[dielectric-u8] <figcaption class="caption">Figure 9.15: Glass Object Rendered Using the <a href="#DielectricBxDF"><tt>DielectricBxDF</tt></a>. <span class="legend"> (a)&nbsp;Choosing between specular reflection and transmission with equal probability at each scattering event. (b)&nbsp;Choosing with probability based on the value of the Fresnel equations, as is implemented in the <tt>Sample_f()</tt> method. Choosing between scattering modes with probability proportional to their contribution significantly reduces error by following fewer paths with low contributions.</span> </figcaption>
+
+[dielectric-u9] <p>Since dielectrics are characterized by both reflection and transmission, the sampling scheme must randomly choose between these two components, which influences the density function. While any discrete distribution is in principle admissible, an efficient approach from a Monte Carlo variance standpoint is to sample according to the contribution that these two components make&mdash;in other words, proportional to the Fresnel reflectance <tt>R</tt> and the complementary transmittance <tt>1-R</tt>. Figure&nbsp;<a href="#fig:dielectric-scatter-by-fresnel">9.15</a> shows the benefit of sampling in this way compared to an equal split between reflection and transmission. </p>
+
+[dielectric-u10] <p>Because BSDF components can be selectively enabled or disabled via the <tt>sampleFlags</tt> argument, the component choice is based on adjusted probabilities <tt>pr</tt> and <tt>pt</tt> that take this into account. </p>
+
+[dielectric-u11] <p>In the most common case where both reflection and transmission are sampled, the BSDF value and sample probability contain the common factor <tt>R</tt> or <tt>T</tt>, which cancels when their ratio is taken. Thus, all sampled rays end up making the same contribution, and the Fresnel factor manifests in the relative proportion of reflected and transmitted rays. </p>
+
+[dielectric-u12] <p>Putting all of this together, the only change in the following code compared to the analogous fragment &lt;&lt;<span class="fragmentname"><a href="Conductor_BRDF.html#fragment-SampleperfectspecularconductorBRDF-0">Sample perfect specular conductor BRDF</a></span>&gt;&gt; is the incorporation of the discrete probability of the sample. </p>
+
+[dielectric-u13] <p>Specular transmission is handled along similar lines, though using the refracted ray direction for <tt>wi</tt>. The equation for the corresponding BTDF is similar to the case for perfect specular reflection, Equation&nbsp;(<a href="../Reflection_Models/Conductor_BRDF.html#eq:fresnel-perfect-specular">9.9</a>), though there is an additional subtle technical detail: depending on the IOR {0}, refraction either compresses or expands radiance in the angular domain, and the implementation must scale <tt>ft</tt> to account for this. This correction does not change the amount of radiant power in the scene&mdash;rather, it models how the same power is contained in a different solid angle. The details of this step differ depending on the direction of propagation in bidirectional rendering algorithms, and we therefore defer the corresponding fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-Accountfornon-symmetrywithtransmissiontodifferentmedium-0">Account for non-symmetry with transmission to different medium</a></span>&gt;&gt; to Section&nbsp;<a href="#sec:non-symmetric">9.5.2</a>. </p>
+      {0}: math: eta
+
+[dielectric-u14] <p>The function <a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#Refract"><tt>Refract()</tt></a> computes the refracted direction <tt>wi</tt> via Snell&rsquo;s law, which fails in the case of total internal reflection. In principle, this should never happen: the transmission case is sampled with probability <tt>T</tt>, which is zero in the case of total internal reflection. However, due to floating-point rounding errors, inconsistencies can occasionally arise here. We handle this corner case by returning an invalid sample. </p>
+
+[dielectric-u15] <p>As with the <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a>, zero is returned from the <tt>f()</tt> method if the interface is smooth and all scattering is perfect specular. </p>
+
+[dielectric-u16] <p>Also, a PDF value of zero is returned if the BSDF is represented using delta distributions. </p>
+
+[dielectric-u17] <p>The missing three fragments&mdash;&lt;&lt;<span class="fragmentname"><a href="Rough_Dielectric_BSDF.html#fragment-SampleroughdielectricBSDF-0">Sample rough dielectric BSDF</a></span>&gt;&gt;, &lt;&lt;<span class="fragmentname"><a href="Rough_Dielectric_BSDF.html#fragment-EvaluateroughdielectricBSDF-0">Evaluate rough dielectric BSDF</a></span>&gt;&gt;, and &lt;&lt;<span class="fragmentname"><a href="Rough_Dielectric_BSDF.html#fragment-EvaluatesamplingPDFofroughdielectricBSDF-0">Evaluate sampling PDF of rough dielectric BSDF</a></span>&gt;&gt;&mdash;will be presented in Section&nbsp;<a href="../Reflection_Models/Rough_Dielectric_BSDF.html#sec:rough-dielectric">9.7</a>. </p>
+
+[dielectric-u18] <h3>9.5.1 Thin Dielectric BSDF</h3>
+
+[dielectric-u19] <p>Dielectric interfaces rarely occur in isolation: a particularly common configuration involves two nearby index of refraction changes that are smooth, locally parallel, and mutually reciprocal&mdash;that is, with relative IOR {0} and a corresponding interface with the inverse {1}. Examples include plate- and acrylic glass in windows or plastic foil used to seal and preserve food. </p>
+      {0}: math: eta
+      {1}: math: 1 slash eta
+
+[dielectric-u20] <p>This important special case is referred to as a <em>thin dielectric</em> due to the spatial proximity of the two interfaces compared to the larger lateral dimensions. When incident light splits into a reflected and a transmitted component with two separate interfaces, it is scattered in a recursive process that traps some of the light within the two interfaces (though this amount progressively decays as it undergoes an increasing number of reflections). </p>

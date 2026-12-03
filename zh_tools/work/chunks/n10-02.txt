@@ -1,0 +1,80 @@
+== Page: Reflection_Models/Further_Reading.html
+== Chunk n10-02: 16 units, ~1153 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reflectread-u17] <p>Many materials are naturally composed of multiple layers&mdash;for example, a metal base surface tarnished with patina, or wood with a varnish coating. Using a specialized BRDF to represent such structures can be vastly more efficient than resolving internal reflections using standard light transport methods. </p>
+
+[reflectread-u18] <p>Hanrahan and Krueger (<a href="#cite:Hanrahan93">1993</a>) modeled the layers of skin, accounting for just a single scattering event in each layer, and Dorsey and Hanrahan (<a href="#cite:Dorsey1996">1996</a>) rendered layered materials using the Kubelka&ndash;Munk theory, which accounts for multiple scattering within layers but assumes that radiance distribution does not vary as a function of direction. </p>
+
+[reflectread-u19] <p>Pharr and Hanrahan (<a href="#cite:Pharr00">2000</a>) showed that Monte Carlo integration could be used to solve the <em>adding equations</em> to efficiently compute BSDFs for layered materials without needing either of these simplifications. The adding equations are integral equations that accurately describe the effect of multiple scattering in layered media; they were derived by van de Hulst (<a href="#cite:vanDeHulst80">1980</a>) and Twomey et&nbsp;al. (<a href="#cite:Twomey1966">1966</a>). </p>
+
+[reflectread-u20] <p>Weidlich and Wilkie (<a href="#cite:Weidlich2007">2007</a>) rendered layered materials more efficiently by making a number of simplifying assumptions. Guo et&nbsp;al. (<a href="#cite:Guo2018">2018</a>) showed that both unidirectional and bidirectional Monte Carlo random walks through layers led to efficient algorithms for evaluation, sampling, and PDF evaluation. (Their unidirectional approach is implemented in <tt>pbrt</tt>&rsquo;s <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> in Section&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#sec:scattering-layered">14.3</a>.) Xia et&nbsp;al. (<a href="#cite:Xia2020">2020a</a>) described an improved importance sampling for this approach and Gamboa et&nbsp;al. (<a href="#cite:Gamboa2020">2020</a>) showed that bidirectional sampling was unnecessary and described a more efficient approach for multiple layers. </p>
+
+[reflectread-u21] <p>Another approach for layered materials is to represent the aggregate scattering behavior of a layered surface using a parametric representation. Examples include Jakob et&nbsp;al. (<a href="#cite:Jakob2014a">2014a</a>) and Zeltner and Jakob (<a href="#cite:Zeltner2018">2018</a>), who applied the adding equations to discretized scattering matrices describing volumetric layers and rough interfaces. Guo et&nbsp;al. (<a href="#cite:Guo2017">2017</a>) modeled coated surfaces using a modified microfacet scattering model. Belcour (<a href="#cite:Belcour2018:layered">2018</a>) characterized individual layers&rsquo; scattering statistically, computed aggregate scattering using the adding equations, and then mapped the result to sums of lobes based on the Trowbridge&ndash;Reitz microfacet distribution function. Weier and Belcour (<a href="#cite:Weier2020">2020</a>) generalized this approach to handle anisotropic reflection from the layer interfaces and Randrianandrasana et al. (<a href="#cite:Randrianandrasana2021">2021</a>) further generalized the model to improve accuracy and ensure energy conservation. </p>
+
+[reflectread-u22] <p>It is possible to apply similar approaches to aggregate scattering at other scales. For example, Blumer et&nbsp;al. precomputed the effect of multiple scattering in complex geometry like trees and stored the result in a form that allows for efficient evaluation and sampling (<a href="#cite:Blumer2016">Blumer et al. 2016</a>). </p>
+
+[reflectread-u23] <h4>BSDF (Re-)Parameterization and Acquisition</h4>
+
+[reflectread-u24] <p>Improvements in data-acquisition technology have led to increasing amounts of detailed real-world BRDF data, even including BRDFs that are spatially varying (sometimes called &ldquo;bidirectional texture functions,&rdquo; BTFs) (Dana et&nbsp;al.&nbsp;<a href="#cite:Dana99">1999</a>). See M&uuml;ller et&nbsp;al. (<a href="#cite:Muller05">2005</a>) for a survey of work in BRDF measurement until the year 2005 and Guarnera et&nbsp;al. (<a href="#cite:Guarnera2016">2016</a>) for a survey through the following decade. </p>
+
+[reflectread-u25] <p>Fitting measured BRDF data to parametric reflection models is a difficult problem. Rusinkiewicz (<a href="#cite:Rusinkiewicz98">1998</a>) made the influential observation that reparameterizing the measured data can make it substantially easier to compress or fit to models. The topic of BRDF parameterizations has also been investigated by Stark et&nbsp;al. (<a href="#cite:Stark05">2005</a>) and in Marscher&rsquo;s Ph.D. dissertation (<a href="#cite:MarschnerPhd">1998</a>). </p>
+
+[reflectread-u26] <p>Building on Rusinkiewicz&rsquo;s parameterization, Matusik et&nbsp;al. (<a href="#cite:Matusik03a">2003a</a>, <a href="#cite:Matusik03b">2003b</a>) designed a BRDF representation and an efficient measurement device that repeatedly photographs a spherical sample to simultaneously acquire BRDF evaluations for many directions. They used this device to assemble a collection of isotropic material measurements that is now known as the MERL BRDF database. Baek et&nbsp;al.&nbsp;(<a href="#cite:Baek2020">2020</a>) extended this approach with additional optics to capture polarimetric BRDFs, whose evaluation yields {0} Mueller matrices that characterize how reflection changes the polarization state of light. Nielsen et al.&nbsp;(<a href="#cite:Nielsen2015">2015</a>) analyzed the manifold of MERL BRDFs to show that as few as 10&ndash;20 carefully chosen measurements can produce high-quality BRDF approximations. </p>
+      {0}: math: 4 times 4
+
+[reflectread-u27] <p> Dupuy et&nbsp;al. (<a href="#cite:Dupuy2015">2015</a>) developed a simple iterative procedure for fitting standard microfacet distributions to measured BRDFs. Dupuy and Jakob&nbsp;(<a href="#cite:Dupuy2018">2018</a>) generalized this procedure to arbitrary data-driven microfacet distributions and used the resulting approximation to perform a measurement in reparameterized coordinates, which is the approach underlying the <a href="../Reflection_Models/Measured_BSDFs.html#MeasuredBxDF"><tt>MeasuredBxDF</tt></a>. They then used a motorized goniophotometer to spectroscopically acquire a collection of isotropic and anisotropic material samples that can be loaded into <tt>pbrt</tt>. </p>
+
+[reflectread-u28] <p>While the high-dimensional nature of reflectance functions can pose a serious impediment in any acquisition procedure, the resulting data can often be approximated much more compactly. Bagher et&nbsp;al. (<a href="#cite:Bagher2016">2016</a>) decomposed the MERL database into a set of 1D factors requiring 3.2 KiB per material. V&aacute;vra and Filip&nbsp;(<a href="#cite:Vavra2016">2016</a>) showed how lower-dimensional slices can inform a sparse measurement procedure for anisotropic materials. </p>
+
+[reflectread-u29] <h4>Hair, Fur, and Fibers</h4>
+
+[reflectread-u30] <p>Kajiya and Kay (<a href="#cite:Kajiya89">1989</a>) were the first to develop a reflectance model for hair fibers, observing the characteristic behavior of the underlying cylindrical reflectance geometry. For example, a thin and ideally specular cylinder under parallel illumination will reflect light into a 1D cone of angles. Reflection from a rough cylinder tends to concentrate around the specular 1D cone and decay with increasing angular distance. Kajiya and Kay proposed a phenomenological model combining diffuse and specular terms sharing these properties. For related work, see also the paper by Banks (<a href="#cite:Banks94">1994</a>), which discusses basic shading models for 1D primitives like hair. Goldman (<a href="#cite:Goldman97">1997</a>) developed a probabilistic shading model that models reflection from collections of short hairs. Ward et&nbsp;al.&rsquo;s survey (<a href="#cite:WardHair07">2007</a>) has extensive coverage of early research in modeling, animating, and rendering hair. </p>
+
+[reflectread-u31] <p>Marschner et&nbsp;al. (<a href="#cite:Marschner03">2003</a>) investigated the processes underlying scattering from hair and performed a variety of measurements of scattering from actual hair. They introduced the longitudinal/azimuthal decomposition and the use of the modified index of refraction to hair rendering. They then developed a scattering model where the longitudinal component was derived by first considering perfect specular paths and then allowing roughness by centering a Gaussian around them, and their azimuthal model assumed perfect specular reflections. They showed that this model agreed reasonably well with their measurements. Hery and Ramamoorthi (<a href="#cite:Hery2012">2012</a>) showed how to sample the first term of this model and Pekelis et&nbsp;al. (<a href="#cite:Pekelis2015">2015</a>) developed a more efficient approach to sampling all of its terms. </p>
+
+[reflectread-u32] <p>Zinke and Weber (<a href="#cite:Zinke2007">2007</a>) formalized different ways of modeling scattering from hair and clarified the assumptions underlying each of them. Starting with the <em>bidirectional fiber scattering distribution function</em> (BFSDF), which describes reflected differential radiance at a point on a hair as a fraction of incident differential power at another, they showed how assuming homogeneous scattering properties and a far-away viewer and illumination made it possible to simplify the eight-dimensional BFSDF to a four-dimensional <em>bidirectional curve scattering distribution function</em> (BCSDF). (Our implementation of the <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF"><tt>HairBxDF</tt></a> has glossed over some of these subtleties and opted for the simplicity of considering the scattering model as a BSDF.) </p>

@@ -1,0 +1,99 @@
+== Page: Reflection_Models/Scattering_from_Hair.html
+== Chunk n09-06: 15 units, ~740 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Reflection Models terminology:
+  diffuse reflection 漫反射                  Lambertian model Lambert 模型
+  glossy specular 有光泽的镜面反射            perfect specular 理想镜面
+  retroreflection 逆反射                     grazing angle 掠射角
+  index of refraction 折射率                  total internal reflection 全内反射
+  dielectric 电介质                          conductor 导体
+  microfacet 微面元                          microfacet theory 微表面理论
+  normal distribution function 法线分布函数   masking–shadowing function 遮蔽-阴影函数
+  Fresnel reflectance Fresnel 反射率         Fresnel equations Fresnel 方程
+  longitudinal 纵向                          azimuthal 方位角方向
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[hair-u101] <p>Next, the spectral {0} values are converted to scalars using their luminance and these values are normalized to make a proper PDF. </p>
+      {0}: math: upper A Subscript p
+
+[hair-u102] <p>With these preliminaries out of the way, we can now implement the <tt>Sample_f()</tt> method. </p>
+
+[hair-u103] <p>Given the PDF over {0} terms, a call to <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> takes care of choosing one. Because we only need to generate one sample from the PDF&rsquo;s distribution, the work to compute an explicit CDF array (for example, by using <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a>) is not worthwhile. Note that we take advantage of <tt>SampleDiscrete()</tt>&rsquo;s optional capability of returning a fresh uniform random sample, overwriting the value in <tt>uc</tt>. This sample value will be used shortly for sampling {1}. </p>
+      {0}: math: upper A Subscript p
+      {1}: math: upper N Subscript p
+
+[hair-u104] <p>We can now sample the corresponding {0} term given {1} to find {2}. The derivation of this sampling method is fairly involved, so we will include neither the derivation nor the implementation here. This fragment, &lt;&lt;<span class="fragmentname"><a href="#fragment-SampleM_ptocomputethetai-0">Sample {3} to compute {4}</a></span>&gt;&gt;, consumes both of the sample values <tt>u[0]</tt> and <tt>u[1]</tt> and initializes variables <tt>sinTheta_i</tt> and <tt>cosTheta_i</tt> according to the sampled direction. </p>
+      {0}: math: upper M Subscript p
+      {1}: math: theta Subscript o
+      {2}: math: theta Subscript i
+      {3}: math: upper M Subscript p
+      {4}: math: theta Subscript i
+
+[hair-u105] <p>Next we will sample the azimuthal distribution {0}. For terms up to {1}, we take a sample from the logistic distribution centered around the exit direction given by {2}. For the last term, we sample from a uniform distribution. </p>
+      {0}: math: upper N Subscript p
+      {1}: math: p Subscript m a x
+      {2}: math:  upper Phi ( p , h )
+
+[hair-u106] <p>Given {0} and {1}, we can compute the sampled direction <tt>wi</tt>. The math is similar to that used in the <a href="../Geometry_and_Transformations/Spherical_Geometry.html#SphericalDirection"><tt>SphericalDirection()</tt></a> function, but with two important differences. First, because here {2} is measured with respect to the plane perpendicular to the cylinder rather than the cylinder axis, we need to compute {3} for the coordinate with respect to the cylinder axis instead of {4}. Second, because the hair shading coordinate system&rsquo;s {5} coordinates are oriented with respect to the {6} axis, the order of dimensions passed to the <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a> constructor is adjusted correspondingly, since the direction returned from <tt>Sample_f()</tt> should be in the BSDF coordinate system. </p>
+      {0}: math: theta Subscript i
+      {1}: math: phi Subscript i
+      {2}: math: theta
+      {3}: math: cosine ( pi slash 2 minus theta ) equals sine theta
+      {4}: math: cosine theta
+      {5}: math: ( theta , phi )
+      {6}: math: plus x
+
+[hair-u107] <p>Because we could sample directly from the {0} and {1} distributions, the overall PDF is </p>
+      {0}: math: upper M Subscript p
+      {1}: math: upper N Subscript p
+
+[hair-u108] <p> where {0} are the normalized PDF terms. Note that {1} must be shifted to account for hair scales when evaluating the PDF; this is done in the same way (and with the same code fragment) as with BSDF evaluation. </p>
+      {0}: math: upper A overTilde Subscript p
+      {1}: math: theta Subscript o
+
+[hair-u109] <p>The <span class="anchor" id="HairBxDF::PDF"></span><tt>HairBxDF::PDF()</tt> method performs the same computation and therefore the implementation is not included here. </p>
+
+[hair-u110] <h3>9.9.8 Hair Absorption Coefficients</h3>
+
+[hair-u111] <p>The color of hair is determined by how pigments in the cortex absorb light, which in turn is described by the normalized absorption coefficient where distance is measured in terms of the hair diameter. If a specific hair color is desired, there is a non-obvious relationship between the normalized absorption coefficient and the color of hair in a rendered image. Not only does changing the spectral values of the absorption coefficient have an unpredictable connection to the appearance of a single hair, but multiple scattering between collections of many hairs has a significant effect on each one&rsquo;s apparent color. Therefore, <tt>pbrt</tt> provides implementations of two more intuitive ways to specify hair color. </p>
+
+[hair-u112] <p>The first is based on the fact that the color of human hair is determined by the concentration of two pigments. The concentration of eumelanin is the primary factor that causes the difference between black, brown, and blonde hair. (Black hair has the most eumelanin and blonde hair has the least. White hair has none.) The second pigment, pheomelanin, causes hair to be orange or red. The <tt>HairBxDF</tt> class provides a convenience method that computes an absorption coefficient using the product of user-supplied pigment concentrations and absorption coefficients of the pigments. </p>
+
+[hair-u113] <figcaption class="caption">Figure 9.55: The Importance of Multiple Scattering in Blonde Hair. <span class="legend"> (a)&nbsp;Blonde hair rendered with up to three bounces of light inside the hair. (b)&nbsp;Rendered with up to fifty bounces of light. In light-colored hair, light that has been scattered many times makes an important contribution to its visual appearance. Accurately rendering very blonde or white hair is consequently more computationally intensive than rendering dark hair. <em>(Hair geometry courtesy of Cem Yuksel.)</em> </span> </figcaption>
+
+[hair-u114] <p>Eumelanin concentrations of roughly 8, 1.3, and 0.3 give reasonable representations of black, brown, and blonde hair, respectively. Accurately rendering light-colored hair requires simulating many interreflections of light, however; see Figure&nbsp;<a href="#fig:hair-multiple-scattering">9.55</a>. </p>
+
+[hair-u115] <p>It is also sometimes useful to specify the desired hair color directly; the <tt>SigmaAFromReflectance()</tt><span class="anchor" id="HairBxDF::SigmaAFromReflectance"></span> method, not included here, is based on a precomputed fit of absorption coefficients to scattered hair color. </p>
