@@ -319,16 +319,16 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-FilterSamplerPublicMethods-0">FilterSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1208" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1208"><i></i></a><div id="fragbit-1208" class="collapse"><div class="fragmentcode">       <a href="#FilterSampler" class="code">FilterSampler</a>(<a href="#Filter" class="code">Filter</a> filter, Allocator alloc = {});
        std::string ToString() const;
-       <a href="#FilterSample" class="code">FilterSample</a> <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
+       <a href="#FilterSample" class="code">FilterSample</a> <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
            Float pdf;
            <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> pi;
-           <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::distrib" class="code">distrib</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;pdf, &amp;pi);
+           <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::distrib" class="code">distrib</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;pdf, &amp;pi);
            return <a href="#FilterSample" class="code">FilterSample</a>{p, <a href="#FilterSampler::f" class="code">f</a>[pi] / pdf};
        }</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-FilterSamplerPrivateMembers-0">FilterSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1209" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1209"><i></i></a><div id="fragbit-1209" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> domain;
        <a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; f;
-       <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> distrib;</div></div>
+       <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> distrib;</div></div>
 };</div><p>
 
 
@@ -348,7 +348,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
                                                (y + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>()));
                <a href="#FilterSampler::f" class="code">f</a>(x, y) = filter.<a href="#Filter::Evaluate" class="code">Evaluate</a>(p);
            }</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Computesamplingdistributionforfilter-0">Compute sampling distribution for filter</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1211" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1211"><i></i></a><div id="fragbit-1211" class="collapse"><div class="fragmentcode">       <a href="#FilterSampler::distrib" class="code">distrib</a> = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a>(<a href="#FilterSampler::f" class="code">f</a>, <a href="#FilterSampler::domain" class="code">domain</a>, alloc);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Computesamplingdistributionforfilter-0">Compute sampling distribution for filter</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1211" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1211"><i></i></a><div id="fragbit-1211" class="collapse"><div class="fragmentcode">       <a href="#FilterSampler::distrib" class="code">distrib</a> = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a>(<a href="#FilterSampler::f" class="code">f</a>, <a href="#FilterSampler::domain" class="code">domain</a>, alloc);</div></div>
 }</div><p>
 
 
@@ -383,12 +383,12 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 </p>
 <p>给定一个表格化函数后，初始化采样分布就很容易了。</p>
 <p></p>
-<span class="anchor" id="fragment-Computesamplingdistributionforfilter-0"></span><div class="fragmentname">&lt;&lt;Compute sampling distribution for filter&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#FilterSampler::distrib" class="code">distrib</a> = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a>(<a href="#FilterSampler::f" class="code">f</a>, <a href="#FilterSampler::domain" class="code">domain</a>, alloc);</div><p>
+<span class="anchor" id="fragment-Computesamplingdistributionforfilter-0"></span><div class="fragmentname">&lt;&lt;Compute sampling distribution for filter&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#FilterSampler::distrib" class="code">distrib</a> = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a>(<a href="#FilterSampler::f" class="code">f</a>, <a href="#FilterSampler::domain" class="code">domain</a>, alloc);</div><p>
 
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-FilterSamplerPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;FilterSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-FilterSamplerPrivateMembers-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="FilterSampler::distrib"></span>distrib;</div><p>
+<span class="anchor" id="fragment-FilterSamplerPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;FilterSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-FilterSamplerPrivateMembers-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="FilterSampler::distrib"></span>distrib;</div><p>
 
 
 </p>
@@ -580,7 +580,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 
 
 </p>
-<p>第二个重要细节是：使用 <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample"><tt>PiecewiseConstant2D::Sample()</tt></a> 返回的样本整数坐标对 <tt>f</tt> 进行索引，以计算滤波函数值。如果改为将点 <tt>p</tt> 乘以 <tt>f</tt> 数组各维的大小，再转换为整数，由于浮点舍入误差，所得结果偶尔会与 <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a> 在采样时计算出的整数坐标不同。（使用第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> 节的记号来说，问题在于浮点运算下 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="24.338ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 10479 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>第二个重要细节是：使用 <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample"><tt>PiecewiseConstant2D::Sample()</tt></a> 返回的样本整数坐标对 <tt>f</tt> 进行索引，以计算滤波函数值。如果改为将点 <tt>p</tt> 乘以 <tt>f</tt> 数组各维的大小，再转换为整数，由于浮点舍入误差，所得结果偶尔会与 <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a> 在采样时计算出的整数坐标不同。（使用第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> 节的记号来说，问题在于浮点运算下 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="24.338ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 10479 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis a circled-division-slash b right-parenthesis circled-times b not-equals left-parenthesis a slash b right-parenthesis b equals a</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
@@ -643,10 +643,10 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
  <use xlink:href="#E1-LATINMODERNNORMAL-1D450" x="778" y="0"></use>
 </g>
 </svg>。</p>
-<span class="anchor" id="fragment-FilterSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;FilterSampler Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#FilterSample" class="code">FilterSample</a> <span class="anchor" id="FilterSampler::Sample"></span><a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
+<span class="anchor" id="fragment-FilterSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;FilterSampler Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#FilterSample" class="code">FilterSample</a> <span class="anchor" id="FilterSampler::Sample"></span><a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
     Float pdf;
     <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> pi;
-    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::distrib" class="code">distrib</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;pdf, &amp;pi);
+    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::distrib" class="code">distrib</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;pdf, &amp;pi);
     return <a href="#FilterSample" class="code">FilterSample</a>{p, <a href="#FilterSampler::f" class="code">f</a>[pi] / pdf};
 }</div><p>
 
@@ -826,8 +826,8 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
                   std::max&lt;Float&gt;(0, <a href="#TriangleFilter::radius" class="code">radius</a>.y - std::abs(p.y));
        }
        <a href="#FilterSample" class="code">FilterSample</a> Sample(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
-           return {<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[0], <a href="#TriangleFilter::radius" class="code">radius</a>.x),
-                           <a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[1], <a href="#TriangleFilter::radius" class="code">radius</a>.y)), Float(1)};
+           return {<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[0], <a href="#TriangleFilter::radius" class="code">radius</a>.x),
+                           <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[1], <a href="#TriangleFilter::radius" class="code">radius</a>.y)), Float(1)};
        }
        Float Integral() const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.x) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.y); }</div></div>
   private:
@@ -874,11 +874,11 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 
 
 </p>
-<p>由于滤波器可分离，其 PDF 也可分离，因此可以独立地对每个维度采样。采样方法使用单独的工具函数 <tt>SampleTent()</tt>，该函数定义在第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-tent-function">A.4.1</a> 节。再次说明，<a href="#FilterSample"><tt>FilterSample</tt></a> 中返回的权重始终为&nbsp;1，因为滤波函数为正且采样是精确的。</p>
+<p>由于滤波器可分离，其 PDF 也可分离，因此可以独立地对每个维度采样。采样方法使用单独的工具函数 <tt>SampleTent()</tt>，该函数定义在第&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-tent-function">A.4.1</a> 节。再次说明，<a href="#FilterSample"><tt>FilterSample</tt></a> 中返回的权重始终为&nbsp;1，因为滤波函数为正且采样是精确的。</p>
 <p></p>
 <span class="anchor" id="fragment-TriangleFilterPublicMethods-1"></span><div class="fragmentname">&lt;&lt;TriangleFilter Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TriangleFilterPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TriangleFilterPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#FilterSample" class="code">FilterSample</a> <span class="anchor" id="TriangleFilter::Sample"></span>Sample(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
-    return {<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[0], <a href="#TriangleFilter::radius" class="code">radius</a>.x),
-                    <a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[1], <a href="#TriangleFilter::radius" class="code">radius</a>.y)), Float(1)};
+    return {<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[0], <a href="#TriangleFilter::radius" class="code">radius</a>.x),
+                    <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[1], <a href="#TriangleFilter::radius" class="code">radius</a>.y)), Float(1)};
 }</div><p>
 
 

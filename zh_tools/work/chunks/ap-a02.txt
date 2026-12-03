@@ -1,0 +1,80 @@
+== Page: Sampling_Algorithms/Reservoir_Sampling.html
+== Chunk ap-a02: 16 units, ~784 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reservoir-u1] <h2>A.2 Reservoir Sampling</h2>
+
+[reservoir-u2] <p>To perform the sampling operation, both <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> and alias tables require the number of outcomes being sampled from as well as all their probabilities to be stored in memory. Often this is not a problem, but for cases where we would like to draw a sample from a large number of events, or cases where each event requires a large amount of memory, it is useful to be able to generate samples without storing all of them at once. </p>
+
+[reservoir-u3] <p>A family of algorithms based on a technique called <em>reservoir sampling</em> makes this possible, by taking a stream of candidate samples one at a time and randomly keeping just one of them in a way that ensures that the sample that is kept is from the distribution defined by the samples that have been seen so far. Reservoir sampling algorithms date to the early days of computer tape drives, where data could only be accessed sequentially and there was often more of it than could be stored in main memory. Reservoir sampling made it possible to draw random samples from data stored on tape while only reading the tape once. </p>
+
+[reservoir-u4] <p>The basic reservoir sampling algorithm is easily expressed. Each candidate sample is stored in the reservoir with probability equal to one over the number of candidates that have been considered: </p>
+
+[reservoir-u5] <p> The correctness of this algorithm can be shown using induction. For the base case, it is clear that if there is a single sample, it will be stored in the reservoir, and the reservoir has successfully drawn a sample with the appropriate probability from the sample distribution. </p>
+
+[reservoir-u6] <p>Now consider the case where {0} samples have been considered and assume that the sample stored in the reservoir has been kept with probability {1}. When a new sample is considered, it will be kept with probability {2}, which is clearly the correct probability for it. The existing sample is kept with probability {3}; the product of the probability of keeping the existing sample and its probability of being stored in the reservoir gives the correct probability, {4}, as well. </p>
+      {0}: math: n
+      {1}: math: 1 slash n
+      {2}: math: 1 slash ( n plus 1 )
+      {3}: math: n slash ( n plus 1 )
+      {4}: math: 1 slash ( n plus 1 )
+
+[reservoir-u7] <p><em>Weighted reservoir sampling</em> algorithms generalize the basic algorithm by making it possible to associate a nonnegative weight with each sample. Samples are then kept with probability given by the ratio of their weight to the sum of weights of all of the candidate samples that have been seen so far. The <tt>WeightedReservoirSampler</tt> class implements this algorithm. It is parameterized by the type of object being sampled <tt>T</tt>. </p>
+
+[reservoir-u8] <p><tt>WeightedReservoirSampler</tt> stores an <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> object that provides the random numbers that are used in deciding whether to add each sample to the reservoir. The constructor correspondingly takes a seed value that is passed on to the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>. </p>
+
+[reservoir-u9] <p>If an array of <tt>WeightedReservoirSampler</tt>s is allocated, then the default constructor runs instead. In that case, the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>s in individual samplers can be seeded via the <tt>Seed()</tt> method. </p>
+
+[reservoir-u10] <p>The <tt>Add()</tt> method takes a single sample and a nonnegative weight value and updates the reservoir so that the stored sample is from the expected distribution. </p>
+
+[reservoir-u11] <p>The probability <tt>p</tt> for storing the sample candidate in the reservoir is easily found given <tt>weightSum</tt>. </p>
+
+[reservoir-u12] <p>The weight of the sample stored in the reservoir is stored in <tt>reservoirWeight</tt>; it is needed to compute the value of the probability mass function (PMF) for the sample that is kept. </p>
+
+[reservoir-u13] <p>A second <tt>Add()</tt> method takes a callback function that returns a sample. This function is only called when the sample is to be stored in the reservoir. This variant is useful in cases where the sample&rsquo;s weight can be computed independently of its value and where its value is relatively expensive to compute. The fragment that contains its implementation, &lt;&lt;<span class="fragmentname">Process weighted reservoir sample via callback</span>&gt;&gt;, otherwise follows the same structure as the first <tt>Add()</tt> method, so it is not included here. </p>
+
+[reservoir-u14] <p>A number of methods provide access to the sample and the probability that it was stored in the reservoir. </p>
+
+[reservoir-u15] <p>It is sometimes useful to reset a <tt>WeightedReservoirSampler</tt> and restart from scratch with a new stream of samples; the <tt>Reset()</tt> method handles this task. </p>
+
+[reservoir-u16] <p>Remarkably, it is possible to merge two reservoirs into one in such a way that the stored sample is kept with the same probability as if a single reservoir had considered all of the samples seen by the two. Merging two reservoirs is a matter of randomly taking the sample stored by the second reservoir with probability defined by its sum of sample weights divided by the sum of both reservoirs&rsquo; sums of sample weights, which in turn is exactly what the <tt>Add()</tt> method does. </p>

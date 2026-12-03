@@ -1,0 +1,87 @@
+== Page: Sampling_Algorithms/The_Rejection_Method.html
+== Chunk ap-a03: 9 units, ~590 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reject-u1] <h2>A.3 The Rejection Method</h2>
+
+[reject-u2] <p>Many functions cannot be integrated in order to normalize them to find their PDFs. Even given a PDF, it is often not possible to invert the associated CDF to generate samples using the inversion method. In such cases, the <em>rejection method</em> can be useful: it is a technique for generating samples according to a function&rsquo;s distribution without needing to do either of these steps. Assume that we want to draw samples from some function {0} where we have some PDF {1} that satisfies {2} for a constant {3}, and suppose that we do know how to sample from&nbsp;{4}. The rejection method is then: </p>
+      {0}: math: f ( x )
+      {1}: math: p ( x )
+      {2}: math: f ( x ) less-than c p ( x )
+      {3}: math: c
+      {4}: math: p
+
+[reject-u3] <p>This procedure repeatedly chooses a pair of random variables {0}. If the point {1} lies under {2}, then the sample {3} is accepted. Otherwise, it is rejected and a new sample pair is chosen. This idea is illustrated in Figure&nbsp;<a href="#fig:rejection-sample">A.2</a>; it works in any number of dimensions. It should be evident that the efficiency of this scheme depends on how tightly {4} bounds {5}. </p>
+      {0}: math: ( upper X , xi Subscript Baseline )
+      {1}: math: ( upper X , xi Subscript Baseline c p ( upper X ) )
+      {2}: math: f ( upper X )
+      {3}: math: upper X
+      {4}: math: c p ( x )
+      {5}: math: f ( x )
+
+[reject-u4] <figcaption class="caption">Figure A.2: <span class="legend"> Rejection sampling generates samples according to the distribution of a function {0} even if {1}&rsquo;s PDF is unknown or its CDF cannot be inverted. If some distribution {2} and a scalar constant {3} are known such that {4}, then samples can be drawn from {5} and randomly accepted in a way that causes the accepted samples to be from {6}&rsquo;s distribution. The closer the fit of {7} to {8}, the more efficient this process is.</span> </figcaption>
+      {0}: math: f ( x )
+      {1}: math: f
+      {2}: math: p ( x )
+      {3}: math: c
+      {4}: math: f ( x ) less-than c p ( x )
+      {5}: math: p ( x )
+      {6}: math: f
+      {7}: math: c p ( x )
+      {8}: math: f ( x )
+
+[reject-u5] <p>For example, suppose we want to select a uniformly distributed point inside a unit disk. Using the rejection method, we simply select a random {0} position inside the circumscribed square and return it if it falls inside the disk. This process is shown in Figure&nbsp;<a href="#fig:rejection-sample-disk">A.3</a>. </p>
+      {0}: math: ( x , y )
+
+[reject-u6] <figcaption class="caption">Figure A.3: Rejection Sampling a Disk. <span class="legend"> One approach to finding uniform points in the unit disk is to sample uniform random points in the unit square and reject all that lie outside the disk (red points). The remaining points will be uniformly distributed within the disk.</span> </figcaption>
+
+[reject-u7] <p>The function <a href="#RejectionSampleDisk"><tt>RejectionSampleDisk()</tt></a> implements this algorithm. A similar approach will work to generate uniformly distributed samples on the inside of any complex shape as long as it has an inside&ndash;outside test. </p>
+
+[reject-u8] <p>In general, the efficiency of rejection sampling depends on the percentage of samples that are expected to be rejected. For <a href="#RejectionSampleDisk"><tt>RejectionSampleDisk()</tt></a>, this is easy to compute. It is the area of the disk divided by the area of the square: {0}. If the method is applied to generate samples in hyperspheres in the general {1}-dimensional case, however, the volume of an {2}-dimensional hypersphere goes to&nbsp;0 as {3} increases, and this approach becomes increasingly inefficient. </p>
+      {0}: math: frac pi/4 ~= 78.5 percent-sign
+      {1}: math: n
+      {2}: math: n
+      {3}: math: n
+
+[reject-u9] <p>Rejection sampling is not used in any of the Monte Carlo algorithms currently implemented in <tt>pbrt</tt>. We will normally prefer to find distributions that are similar to the function that can be sampled directly, so that well-distributed sample points in {0} can be mapped to sample points that are in turn well distributed. Nevertheless, rejection sampling is an important technique to be aware of, particularly when debugging Monte Carlo implementations. For example, if one suspects the presence of a bug in code that draws samples from some distribution using the inversion method, then one can replace it with a straightforward implementation based on the rejection method and see if the Monte Carlo estimator converges to the same value. Of course, it is necessary to take many samples in situations like these, so that variance in the estimates does not mask errors. </p>
+      {0}: math: [ 0 , 1 ) Superscript n

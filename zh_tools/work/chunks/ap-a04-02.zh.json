@@ -1,0 +1,22 @@
+{
+  "sample1d-u21": "<p>其中，{0}是误差函数。令{1}并求解，可得： </p>",
+  "sample1d-u22": "<p>逆误差函数{0}可以用多项式很好地近似，进而得到一种采样技术。 </p>",
+  "sample1d-u23": "<p><tt>InvertNormalSample()</tt><span class=\"anchor\" id=\"InvertNormalSample\"></span>（此处未列出）会计算{0}。 </p>",
+  "sample1d-u24": "<p><em>Box-Muller 变换</em>是另一种正态分布采样技术：它接收一对随机样本，并返回一对服从正态分布的样本。该方法利用了这样一个事实：若将两个服从正态分布的变量视为二维点，并转换为二维极坐标{0}，那么{1}且{2}。 </p>",
+  "sample1d-u25": "<h3>A.4.4 Logistic 函数采样</h3>",
+  "sample1d-u26": "<p><em>Logistic 函数</em>的形状与高斯函数相似，但可以直接采样。因此，当需要类似高斯分布的分布、却不要求精确的高斯分布时，它很有用。（例如，<tt>pbrt</tt>的毛发散射模型实现中就使用了它。）以原点为中心的 Logistic 函数为 </p>",
+  "sample1d-u27": "<p>其中，{0}是控制衰减速率的参数，其作用类似于高斯函数中的{1}。图&nbsp;<a href=\"#fig:plot-logistic-gaussian\">A.4</a>展示了 Logistic 函数和高斯函数的曲线，两者的参数取值使曲线形状相似。 </p>",
+  "sample1d-u28": "<figcaption class=\"caption\">图 A.4：<span class=\"legend\">Logistic 函数（式&nbsp;(<a href=\"#eq:logistic-function\">A.17</a>)，其中{0}）和高斯函数（式&nbsp;(<a href=\"#eq:gaussian-function\">A.17</a>)，其中{1}）的曲线。（{2}是通过最小二乘拟合得到的，使图示定义域上的误差最小。） </span> </figcaption>",
+  "sample1d-u29": "<p>Logistic 函数按定义已经归一化，因此可以直接得到概率密度函数的求值函数。 </p>",
+  "sample1d-u30": "<p>它的累积分布函数为 </p>",
+  "sample1d-u31": "<p>该函数很容易求得，也可以求逆以推导出采样过程。结果实现在<a href=\"#SampleLogistic\"><tt>SampleLogistic()</tt></a>中。 </p>",
+  "sample1d-u32": "<p>与通常的一维情况一样，逆采样通过计算累积分布函数来完成。 </p>",
+  "sample1d-u33": "<h3>A.4.5 对区间上的函数采样</h3>",
+  "sample1d-u34": "<p>有时需要在指定区间{0}内，根据某个函数所定义的分布进行采样。若能计算该函数的累积分布函数，这件事就很容易实现。下面以 Logistic 函数为例说明，但此方法也适用于更一般的函数。 </p>",
+  "sample1d-u35": "<p>先考虑求函数限制在区间内后的概率密度函数{0}：我们需要对其重新归一化。为此，必须能够对{1}积分，也就是求它的累积分布函数： </p>",
+  "sample1d-u36": "<p>接下来可直接得到计算概率密度函数的函数。此处我们用一个简单的 lambda 表达式封装对<tt>InvertLogisticSample()</tt>的调用，以便更清楚地体现它与式&nbsp;(<a href=\"#eq:function-interval-pdf\">A.17</a>)的关系。 </p>",
+  "sample1d-u37": "<p>接下来考虑使用逆变换法采样。根据{0}的定义，可以看出与{1}对应的累积分布函数为 </p>",
+  "sample1d-u38": "<p>令{0}并求解{1}，可得 </p>",
+  "sample1d-u39": "<p>因此，我们先用{1}在{2}与{3}之间进行线性插值，计算出一个新的{0}值（这里稍微滥用了符号，它不在&nbsp;0 和&nbsp;1 之间），再应用原有采样算法，就能从区间{4}上的分布中生成样本。 </p>",
+  "sample1d-u40": "<p>逆变换过程可直接根据式&nbsp;(<a href=\"#eq:trimmed-logistic-cdf\">A.17</a>)实现。 </p>"
+}

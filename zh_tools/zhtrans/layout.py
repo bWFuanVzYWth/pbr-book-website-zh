@@ -166,6 +166,15 @@ PAGE_KEYS = {
     "Retrospective_and_the_Future/The_Future.html": "future",
     "Retrospective_and_the_Future/Conclusion.html": "conclusion",
     "Retrospective_and_the_Future/Further_Reading.html": "retroread",
+    # Sampling Algorithms
+    "Sampling_Algorithms.html": "samplalgs",
+    "Sampling_Algorithms/The_Alias_Method.html": "aliasmethod",
+    "Sampling_Algorithms/Reservoir_Sampling.html": "reservoir",
+    "Sampling_Algorithms/The_Rejection_Method.html": "reject",
+    "Sampling_Algorithms/Sampling_1D_Functions.html": "sample1d",
+    "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": "samplemd",
+    "Sampling_Algorithms/Further_Reading.html": "aparead",
+    "Sampling_Algorithms/Exercises.html": "apaex",
 }
 
 # The mapping preserves the source book order.

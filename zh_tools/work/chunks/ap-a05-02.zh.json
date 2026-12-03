@@ -1,0 +1,22 @@
+{
+  "samplemd-u21": "<p>单位半球的面积为 {0}，因此均匀采样所用的 PDF 必须为 {1}。 </p>",
+  "samplemd-u22": "<p>我们将使用球坐标推导采样算法。根据第&nbsp;<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-transform-multiple-dimensions\">2.4.1</a> 节的式&nbsp;(<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#eq:spherical-cartesian-pdf-relation\">2.23</a>)，可得 {0}。这个密度函数是可分离的。由于 {1} 的取值范围是 0 到 {2}，且其 PDF 必须为常数，因此 {3}，进而有 {4}。两个累积分布函数（CDF）如下： </p>",
+  "samplemd-u23": "<p>这些函数的逆变换很直接；在本例中，将 {0} 替换为 {1} 可以使结果更简洁，得到 </p>",
+  "samplemd-u24": "<p>转换回笛卡尔坐标后，得到最终的采样公式： </p>",
+  "samplemd-u25": "<p>下面的代码实现了这一采样策略。它从 <tt>u</tt> 中获取两个均匀随机数，并返回半球上的一个向量。 </p>",
+  "samplemd-u26": "<p>对每个 PDF 求值函数，都必须明确它计算的是哪种 PDF；例如，我们已经看到，方向概率既可以用立体角表示，也可以用 {0} 表示。对于半球（以及 <tt>pbrt</tt> 中所有其他方向采样），这些函数返回相对于立体角的概率。因此，均匀半球 PDF 函数非常简单，无需向它传入方向。 </p>",
+  "samplemd-u27": "<p>逆采样方法可以从式&nbsp;(<a href=\"#eq:uniform-hemi-sample\">A.17</a>) 出发推导得到。 </p>",
+  "samplemd-u28": "<p>在整个球面面积上进行均匀采样，推导过程几乎完全相同，这里省略。最终结果为 </p>",
+  "samplemd-u29": "<p>PDF 为 {0}，即单位球面面积的倒数。 </p>",
+  "samplemd-u30": "<p>采样的逆变换方法也可直接推导得到。 </p>",
+  "samplemd-u31": "<h3>A.5.3 半球余弦加权采样</h3>",
+  "samplemd-u32": "<p>正如重要性采样的讨论（第&nbsp;<a href=\"../Monte_Carlo_Integration/Improving_Efficiency.html#sec:importance-sampling\">2.2.2</a> 节）所述，按照形状类似于待估计被积函数的分布进行采样通常很有用。许多光传输积分都包含余弦因子，因此我们需要一种方法，按照半球上的余弦加权分布生成方向。这样得到的样本更可能靠近半球顶部（此处余弦项较大），而不太可能靠近底部（此处余弦项较小）。 </p>",
+  "samplemd-u33": "<p>从数学上说，这意味着我们希望按照 PDF {0} 对方向进行采样。 </p>",
+  "samplemd-u34": "<p>照常进行归一化， </p>",
+  "samplemd-u35": "<p>于是， </p>",
+  "samplemd-u36": "<p>我们可以像前面一样计算边缘密度和条件密度，但也可以改用一种称为<em>Malley 方法</em>的技术来生成这些余弦加权点。Malley 方法的思路是：先在单位圆盘上均匀选取点，再将这些点向上投影到圆盘上方的半球，从而生成方向；所得方向服从余弦加权分布（图&nbsp;<a href=\"#fig:malley\">A.10</a>）。 </p>",
+  "samplemd-u37": "<figcaption class=\"caption\">图 A.10：Malley 方法。<span class=\"legend\">要从余弦加权分布中采样方向向量，先在单位圆盘上均匀采样点，再将其向上投影到单位半球。</span> </figcaption>",
+  "samplemd-u38": "<p>为什么这种方法有效？设 {0} 为在圆盘上选取点的极坐标（注意，这里用 {1} 表示极角，而非通常使用的 {2}）。根据第&nbsp;<a href=\"#sec:unit-disk-sample\">A.5.1</a> 节，联合密度 {3} 给出了在圆盘上采样点的密度。 </p>",
+  "samplemd-u39": "<p>现在将该点映射到半球。垂直投影给出 {0}，从图&nbsp;<a href=\"#fig:malley\">A.10</a> 可轻易看出这一点。为了完成 {1} 变换，我们需要计算 Jacobian 行列式 </p>",
+  "samplemd-u40": "<p>因此， </p>"
+}

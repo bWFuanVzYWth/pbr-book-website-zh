@@ -1,0 +1,22 @@
+{
+  "samplemd-u41": "<p>这正是我们想要的结果！我们使用变换法证明了 Malley 方法可以生成服从余弦加权分布的方向。请注意，这种技术适用于任何均匀圆盘采样方法，因此既可以使用前面介绍的同心映射，也可以使用更简单的方法 {0}。 </p>",
+  "samplemd-u42": "<p>由于 <tt>pbrt</tt> 中的方向 PDF 都是相对于立体角定义的，PDF 函数返回值 {0}。 </p>",
+  "samplemd-u43": "<p>最后，可以仅根据方向样本在圆盘上的 {0} 坐标，反推出该样本。 </p>",
+  "samplemd-u44": "<h3>A.5.4 圆锥内采样</h3>",
+  "samplemd-u45": "<p>有时需要在方向圆锥内均匀采样光线。这一分布在 {0} 上是可分离的，其中 {1}；因此，我们需要推导一种方法，在圆锥最大角度 {3} 范围内采样方向 {2}。结合单位球面测度中的 {4} 项（见式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#eq:sintheta-dtheta-dphi\">4.8</a>），可得 </p>",
+  "samplemd-u46": "<p>因此，{0}，且 {1}。 </p>",
+  "samplemd-u47": "<p>对 PDF 积分可得到 CDF，进而得到 {0} 的采样方法： </p>",
+  "samplemd-u48": "<p>以下代码围绕 {0} 轴对规范圆锥进行采样；使用 <a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Frame\"><tt>Frame</tt></a> 类即可将样本变换到其他朝向的圆锥。 </p>",
+  "samplemd-u49": "<p>逆变换函数 <tt>InvertUniformConeSample()</tt><span class=\"anchor\" id=\"InvertUniformConeSample\"></span> 未在此处列出。 </p>",
+  "samplemd-u50": "<h3>A.5.5 分段常数二维分布</h3>",
+  "samplemd-u51": "<p>基于第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#sec:piecewise-constant-1d\">A.4.7</a> 节对分段常数一维分布进行采样的方法，我们可以使用边缘-条件方法对分段常数二维分布采样。考虑这样一种情况：用户指定的定义域由一个二维数组中的 {0} 个样本值定义二维函数。该情形特别适用于从图像贴图和环境贴图定义的分布中生成样本。 </p>",
+  "samplemd-u52": "<p>考虑由一组 {1} 个值 {2} 定义的二维函数 {0}，其中 {3}、{4}，且 {5} 给出了范围 {7} 上的常数值 {6}。给定连续值 {8}，我们用 {9} 表示对应的离散 {10} 索引，其中 {11}，且 {12}，从而有 {13}。 </p>",
+  "samplemd-u53": "<p>{0} 的积分是 {1} 的求和，因此例如，{2} 在该定义域上的积分为 </p>",
+  "samplemd-u54": "<p>根据 PDF 的定义以及 {0} 的积分，可得 {1} 的 PDF： </p>",
+  "samplemd-u55": "<p>回忆式&nbsp;(<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#eq:2d-marginal-density\">2.24</a>)，边缘密度 {0} 可以表示为一组 {1} 值的求和： </p>",
+  "samplemd-u56": "<p>由于该函数仅依赖于 {0}，它本身就是由 {2} 个值 {1} 定义的分段常数一维函数。可应用第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#sec:piecewise-constant-1d\">A.4.7</a> 节的一维采样机制，从其分布中采样。 </p>",
+  "samplemd-u57": "<p>给定一个 {0} 样本，条件密度 {1} 为 </p>",
+  "samplemd-u58": "<p>请注意，给定 {0} 的某个特定取值后，{1} 是关于 {2} 的分段常数一维函数，可以使用常规的一维方法进行采样。这样的不同一维条件密度共有 {3} 个，每个可能的 {4} 取值对应一个。 </p>",
+  "samplemd-u59": "<p>综合以上内容，<tt>PiecewiseConstant2D</tt> 类提供了与 <a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D\"><tt>PiecewiseConstant1D</tt></a> 类似的功能，但它生成的是来自分段常数二维分布的样本。 </p>",
+  "samplemd-u60": "<p>其构造函数有两项任务。首先，根据式&nbsp;(<a href=\"#eq:2d-discrete-conditional-density\">A.17</a>)，针对 {1} 个独立 {2} 值分别计算一维条件采样密度 {0}。然后，根据式&nbsp;(<a href=\"#eq:2d-discrete-marginal-density\">A.17</a>) 计算边缘采样密度 {3}。（<tt>PiecewiseConstant2D</tt> 还提供了多种此处未列出的构造函数，包括接收 <a href=\"../Utilities/Containers_and_Memory_Management.html#Array2D\"><tt>Array2D</tt></a> 来指定这些值的构造函数。详情请参见 <tt>pbrt</tt> 源代码。） </p>"
+}

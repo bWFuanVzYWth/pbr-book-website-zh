@@ -1,0 +1,22 @@
+{
+  "samplemd-u81": "<p>按照常规方法对查找点周围的四个值进行双线性插值，并使用 <tt>LookupInt()</tt> 查找给定整数坐标处的和值。 </p>",
+  "samplemd-u82": "<p><tt>LookupInt()</tt> 返回给定整数坐标处的和值。具体而言，它负责处理 <tt>sum</tt> 数组在定义域各层的上角处存储和值这一细节。 </p>",
+  "samplemd-u83": "<p>如果任一坐标为零，查找点就位于定义域的某条下边缘上（或位于原点）。此时返回和值&nbsp;0。 </p>",
+  "samplemd-u84": "<p>否则，将每个坐标减去 1，使对 <tt>sum</tt> 数组的索引正确考虑到下边缘处的零和值并未存储在 <tt>sum</tt> 中。 </p>",
+  "samplemd-u85": "<p>面积求和表计算任意矩形区域内的和值和积分，方法与初始化内部和值时类似。这里既可以代数验证这一计算，也可以从几何角度直观理解；参见图&nbsp;<a href=\"#fig:sat-arbitrary-rect\">A.14</a>。 </p>",
+  "samplemd-u86": "<figcaption class=\"caption\">图 A.14：计算任意矩形区域的和值。<span class=\"legend\">给定表示矩形区域两个角的点 {0} 和 {1}，可通过若干子区域的和值求出该矩形区域内的值之和。(a)&nbsp;位置 {2} 处的和值包含所需结果，但也包含更多区域。(b)&nbsp;减去 {3} 处的和值，可消除部分多余区域，剩下待移除区域下方的部分。(c)&nbsp;减去 {4} 处的和值，可继续消除多余部分；此时阴影区域被重复减去了一次。(d)&nbsp;再加上阴影区域的和值（即位置 {5} 处的和值），即可纠正过量减法，得到所需结果。</span> </figcaption>",
+  "samplemd-u87": "<p><tt>SummedAreaTable</tt> 类通过其 <tt>Integral()</tt> 方法提供这一能力，该方法返回分段常数函数在二维包围盒上的积分。这里，将区域内函数值之和除以定义域内函数层的尺寸，即可转换为积分。为提高精度，我们使用双精度计算最终和值：特别是每个维度包含数千个值时，和值可能很大，因此相减会导致灾难性消去。 </p>",
+  "samplemd-u88": "<p>利用 <a href=\"#SummedAreaTable\"><tt>SummedAreaTable</tt></a> 高效计算分段常数函数定义域中矩形区域积分的能力，<tt>WindowedPiecewiseConstant2D</tt> 类可以提供采样和 PDF 求值函数，并支持调用方任意指定区域。 </p>",
+  "samplemd-u89": "<p>构造函数既会复制给定的函数值，也会用这些值初始化面积求和表。 </p>",
+  "samplemd-u90": "<p>有了 <a href=\"#SummedAreaTable\"><tt>SummedAreaTable</tt></a>，现在可以整合各个部分来实现 <tt>Sample()</tt> 方法。由于指定边界内可能不存在有效样本（例如函数值为零），该方法使用可选返回值来指示这类情况。 </p>",
+  "samplemd-u91": "<p>第一步是检查函数在给定边界上的积分是否为零。这可能是因为 <tt>Bounds2f</tt> 退化，也可能只是函数在相应定义域部分上的值全为零。在这种情况下，无法返回有效样本。 </p>",
+  "samplemd-u92": "<p>如第&nbsp;<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-multidimensional-sampling\">2.4.2</a> 节所述，对多维分布进行采样时，可以先对除一个维度以外的所有维度积分消去，采样得到的函数，再使用该样本值对相应的条件分布进行采样。<tt>WindowedPiecewiseConstant2D</tt> 正是采用这一思路，并利用面积求和表按需高效计算所需积分。 </p>",
+  "samplemd-u93": "<p>对于定义在从 {1} 到 {2} 的矩形区域上的二维连续函数 {0}，其关于 {3} 的边缘分布定义为 </p>",
+  "samplemd-u94": "<p>而边缘分布的累积分布函数为 </p>",
+  "samplemd-u95": "<p>{0} 的分子和分母中的积分都可以通过面积求和表计算。下面的 lambda 函数计算 {1}；它将分母的归一化因子缓存于 <tt>bInt</tt> 中以提升性能，因为从该分布采样时需要反复计算 <tt>Px</tt>。 </p>",
+  "samplemd-u96": "<p>采样通过独立的工具方法 <tt>SampleBisection()</tt> 完成；它也可用于对 {0} 中的条件密度进行采样。 </p>",
+  "samplemd-u97": "<p><tt>SampleBisection()</tt> 对给定 CDF <tt>P</tt> 应用二分法，求解指定范围 {2} 上满足 {0} 的 {1}，由此从该密度中抽取样本。（它要求 {3} 在 <tt>min</tt> 处取值&nbsp;0，在 <tt>max</tt> 处取值&nbsp;1。）此函数内置假设：CDF 在 {5} 上均分为 {4} 段，并且每段内呈分段线性。这与 <a href=\"#SummedAreaTable\"><tt>SummedAreaTable</tt></a> 完全吻合，但也意味着若要在其他场景中使用 <tt>SampleBisection()</tt>，就需要修改它。 </p>",
+  "samplemd-u98": "<p>初始的 <tt>min</tt> 和 <tt>max</tt> 值将解夹在其中。因此，二分过程可以通过反复在两者的中点处求值 {0}，并更新其中一个端点以维持夹逼区间来进行。该过程持续进行，直到两个端点都落在函数离散化后宽度为 {1} 的同一层内。 </p>",
+  "samplemd-u99": "<p>一旦两个端点位于同一层中，就可以利用 {0} 已知为分段线性函数这一性质，闭式求出 {1} 的值。 </p>",
+  "samplemd-u100": "<p>给定样本 {0} 后，接下来需要从条件分布中抽取样本： </p>"
+}

@@ -1,0 +1,102 @@
+== Page: Sampling_Algorithms/Sampling_1D_Functions.html
+== Chunk ap-a04-01: 20 units, ~518 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sample1d-u1] <h2>A.4 Sampling 1D Functions</h2>
+
+[sample1d-u2] <p>Throughout the implementation of <tt>pbrt</tt> we have found it useful to draw samples from a wide variety of functions. This section therefore presents the implementations of additional functions for sampling in 1D to augment the ones in Section&nbsp;<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method-continuous">2.3.2</a>. All are based on the inversion method and most introduce useful tricks for sampling that are helpful to know when deriving new sampling algorithms. </p>
+
+[sample1d-u3] <h3>A.4.1 Sampling the Tent Function</h3>
+
+[sample1d-u4] <p><tt>SampleTent()</tt> uses <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear"><tt>SampleLinear()</tt></a> to sample the &ldquo;tent&rdquo; function with radius {0}, </p>
+      {0}: math: r
+
+[sample1d-u5] <p> The sampling algorithm first uses the provided uniform sample <tt>u</tt> with the <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> function to choose whether to sample a value greater than or less than zero, with each possibility having equal probability. Note the use of <tt>SampleDiscrete()</tt>&rsquo;s capability of returning a new uniform random sample here, overwriting <tt>u</tt>&rsquo;s original value. In turn, one of the two linear functions is sampled, with the result scaled so that the interval {0} is sampled. </p>
+      {0}: math: [ negative r , r ]
+
+[sample1d-u6] <p>One thing to note in this function is that the cases and expressions have been carefully crafted so that <tt>u==0</tt> maps to <tt>-r</tt> and then as <tt>u</tt> increases, the sampled value increases monotonically until <tt>u==1</tt> maps to <tt>r</tt>, without any jumps or reversals. This property is helpful for preserving well-distributed sample points (e.g., if they have low discrepancy). </p>
+
+[sample1d-u7] <p>The tent function is easily normalized to find its PDF. </p>
+
+[sample1d-u8] <p>The inversion function is based on <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#InvertLinearSample"><tt>InvertLinearSample()</tt></a>. </p>
+
+[sample1d-u9] <h3>A.4.2 Sampling Exponential Distributions</h3>
+
+[sample1d-u10] <p>Sampling the transmittance function when rendering images with participating media often requires samples from a distribution {0}. As before, the first step is to find a constant {1} that normalizes this distribution so that it integrates to one. In this case, we will assume for now that the range of values {2} we&rsquo;d like the generated samples to cover is {3} rather than {4}, so </p>
+      {0}: math: p ( x ) proportional-to e Superscript minus a x
+      {1}: math: c
+      {2}: math: x
+      {3}: math: [ 0 , infinity )
+      {4}: math: [ 0 , 1 ]
+
+[sample1d-u11] <p> Thus, {0} and our PDF is {1}. </p>
+      {0}: math: c equals a
+      {1}: math: p ( x ) equals a e Superscript minus a x
+
+[sample1d-u12] <p>We can integrate to find {0}: </p>
+      {0}: math: upper P ( x )
+
+[sample1d-u13] <p> which gives a function that is easy to invert: </p>
+
+[sample1d-u14] <p> Therefore, we can draw samples using </p>
+
+[sample1d-u15] <p>It may be tempting to simplify the log term from {0} to {1}, under the theory that because {2}, these are effectively the same and a subtraction can thus be saved. The problem with this idea is that {3} may have the value&nbsp;0 but never has the value&nbsp;1. With the simplification, it is possible that we would try to take the logarithm of&nbsp;0, which is undefined; this danger is avoided with the first formulation.{4} While a {5} value of&nbsp;0 may seem very unlikely, it is possible, especially in the world of floating-point arithmetic and not the real numbers. Sample generation algorithms based on the radical inverse function (Section&nbsp;<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#sec:hammersley-halton">8.6.1</a>) are particularly prone to generating the value&nbsp;0. </p>
+      {0}: math: ln ( 1 minus xi Subscript Baseline )
+      {1}: math: ln xi Subscript
+      {2}: math: xi Subscript Baseline in [ 0 , 1 )
+      {3}: math: xi Subscript
+      {4}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {5}: math: xi Subscript
+
+[sample1d-u16] <p>As before, the inverse sampling function is given by evaluating {0}. </p>
+      {0}: math: upper P ( x )
+
+[sample1d-u17] <h3>A.4.3 Sampling the Gaussian</h3>
+
+[sample1d-u18] <p>The Gaussian function is parameterized by its center {0} and standard deviation {1}: </p>
+      {0}: math: mu
+      {1}: math: sigma
+
+[sample1d-u19] <p> The probability distribution it defines is called the <em>normal distribution</em>. The Gaussian is already normalized, so the PDF follows directly. </p>
+
+[sample1d-u20] <p>However, the Gaussian&rsquo;s CDF cannot be expressed with elementary functions. It is </p>

@@ -1,0 +1,65 @@
+== Page: Sampling_Algorithms/The_Alias_Method.html
+== Chunk ap-a01-02: 8 units, ~347 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[aliasmethod-u21] <p>The probability {0} of <tt>un</tt> must be less than one. We can initialize its bin&rsquo;s <tt>q</tt> with {1}, as that is equal to the probability it should be sampled if its bin is chosen. In order to allocate the remainder of the bin&rsquo;s probability mass, the alias is set to <tt>ov</tt>. Because {2}, it certainly has enough probability to fill the remainder of the bin&mdash;we just need {3} of it. </p>
+      {0}: math: ModifyingAbove p With caret Subscript u n
+      {1}: math: ModifyingAbove p With caret Subscript u n
+      {2}: math: ModifyingAbove p With caret Subscript o v Baseline >= 1
+      {3}: math: 1 minus ModifyingAbove p With caret Subscript u n
+
+[aliasmethod-u22] <p>In initializing <tt>bins[un.index]</tt>, we have consumed {0} worth of the scaled probability mass. The remainder, <tt>un.pHat + ov.pHat - 1</tt>, is the as-yet unallocated probability for <tt>ov.index</tt>; it is added to the appropriate work list based on how much is left. </p>
+      {0}: math: ModifyingAbove p With caret equals 1
+
+[aliasmethod-u23] <p>Due to floating-point round-off error, there may be work items remaining on either of the two work lists with the other one empty. These items have probabilities slightly less than or slightly greater than one and should be given probability {0} in the alias table. The fragment that handles this, &lt;&lt;<span class="fragmentname">Handle remaining alias table work items</span>&gt;&gt;, is not included in the book. </p>
+      {0}: math: q equals 1
+
+[aliasmethod-u24] <p>Given an initialized alias table, sampling is easy. As described before, an entry is chosen with uniform probability and then either the corresponding sample or its alias is returned. As with the <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> function, a new uniform random sample derived from the original one is optionally returned. </p>
+
+[aliasmethod-u25] <p>The index for the chosen entry is found by multiplying the random sample by the number of entries. Because <tt>u</tt> was only used for the discrete sampling decision of selecting an initial entry, it is possible to derive a new uniform random sample from it. That computation is done here to get an independent uniform sample <tt>up</tt> that is used to decide whether to sample the alias at the current entry. </p>
+
+[aliasmethod-u26] <p>If the initial entry is selected, the various return values are easily computed. </p>
+
+[aliasmethod-u27] <p>Otherwise the appropriate values for the alias are returned. </p>
+
+[aliasmethod-u28] <p>Beyond sampling, it is useful to be able to query the size of the table and the probability of a given outcome. These two operations are easily provided. </p>

@@ -330,6 +330,12 @@ CHROME = {
     "The Future": "未来",
     "Conclusion": "结语",
     "Sampling Algorithms": "采样算法",
+    "The Alias Method": "别名法",
+    "Reservoir Sampling": "蓄水池采样",
+    "The Rejection Method": "拒绝采样法",
+    "Sampling 1D Functions": "一维函数采样",
+    "Sampling Multidimensional Functions": "多维函数采样",
+    "Utilities": "实用工具",
     "(a)_pbrt-v1_reference60": "pbrt-v1 与 pbrt-v4 渲染结果对比",
     "(a) pbrt-v1 reference": "（a）pbrt-v1 参考图像",
     "(b) pbrt-v1": "（b）pbrt-v1",
@@ -443,6 +449,12 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "Note that the use of &ldquo;alias&rdquo; in this context is unrelated to the aliasing in images "
+    'that is discussed in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:aliasing">8.1.3</a>.':
+        '这里的「别名」与第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:aliasing">8.1.3</a>&nbsp;'
+        "节讨论的图像混叠无关，两者的英文拼写相近。",
+    "This is a subtlety that the authors did not appreciate in the first two editions of the book.":
+        "本书前两版没有注意到这个细节。",
     "This is an inexact comparison for many reasons. Among them: <tt>pbrt</tt> is now a spectral "
     "renderer, while before it used RGB for lighting calculations; materials like <tt>CoatedDiffuseMaterial</tt> "
     "now require stochastic evaluation; its sampling algorithms are much better, but more computationally "

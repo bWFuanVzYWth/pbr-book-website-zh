@@ -8158,7 +8158,7 @@ pHit.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radiu
 
 
 </p>
-<p>二次曲面的 <tt>Sample()</tt> 方法也使用重投影。例如，<a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> 的面积采样方法基于 <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a>，而该方法使用 <tt>std::sin()</tt> 和 <tt>std::cos()</tt>。因此，计算得到的 <tt>pObj</tt> 值的误差界取决于这些函数的精度。将采样点重投影到球面后，就可以使用前面式&nbsp;(<a href="#eq:sphere-err-bounds">6.28</a>) 推导的误差界，而无需考虑这些函数的精度。</p>
+<p>二次曲面的 <tt>Sample()</tt> 方法也使用重投影。例如，<a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> 的面积采样方法基于 <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a>，而该方法使用 <tt>std::sin()</tt> 和 <tt>std::cos()</tt>。因此，计算得到的 <tt>pObj</tt> 值的误差界取决于这些函数的精度。将采样点重投影到球面后，就可以使用前面式&nbsp;(<a href="#eq:sphere-err-bounds">6.28</a>) 推导的误差界，而无需考虑这些函数的精度。</p>
 <p></p>
 <span class="anchor" id="fragment-ReprojectmonopObjtospheresurfaceandcomputemonopObjError-0"></span><div class="fragmentname">&lt;&lt;Reproject <tt>pObj</tt> to sphere surface and compute <tt>pObjError</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">pObj *= radius / <a href="../Geometry_and_Transformations/Points.html#Distance" class="code">Distance</a>(pObj, <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0));
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pObjError = <a href="#gamma" class="code">gamma</a>(5) * <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>((<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>)pObj);</div><p>

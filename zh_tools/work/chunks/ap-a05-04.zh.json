@@ -1,0 +1,22 @@
+{
+  "samplemd-u61": "<p><a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D\"><tt>PiecewiseConstant1D</tt></a> 可以直接从 {2} 个函数值的每个 {1} 行计算 {0} 分布，因为这些值在内存中是线性排列的。根据式&nbsp;(<a href=\"#eq:2d-discrete-conditional-density\">A.17</a>)，传给 <a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D\"><tt>PiecewiseConstant1D</tt></a> 的值无需包含 {3} 和 {4} 项，因为它们对所有 {5} 个值都相同，只是一个常数缩放，不会影响 <a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D\"><tt>PiecewiseConstant1D</tt></a> 计算出的归一化分布。 </p>",
+  "samplemd-u62": "<p>有了每个 {0} 值对应的条件密度，就可以得到用于采样这些值的一维边缘密度 {1}。由于 <tt>PiecewiseConstant1D</tt> 类有一个计算函数积分的方法，只需将这些值复制到 <tt>marginalFunc</tt> 缓冲区，使其在线性内存中存储，以供 <tt>PiecewiseConstant1D</tt> 构造函数使用。 </p>",
+  "samplemd-u63": "<p>可以通过 <tt>Integral()</tt> 方法获取该函数在 {0} 定义域上的积分。由于边缘分布是沿一个维度积分得到的，对它再积分便得到该函数的完整积分。 </p>",
+  "samplemd-u64": "<p>如前所述，要从二维分布中采样，首先从边缘分布 {0} 中抽取样本，以确定样本的 {1} 坐标。所采样函数值的偏移量给出整数 {2} 值，它决定了应使用哪一个预计算的条件分布来采样 {3} 值。图&nbsp;<a href=\"#fig:sample-2d-image\">A.11</a> 以低分辨率图像为例说明这一思路。 </p>",
+  "samplemd-u65": "<figcaption class=\"caption\">图 A.11：高动态范围环境贴图的分段常数采样分布。<span class=\"legend\"> (a)&nbsp;原始环境贴图。(b)&nbsp;低分辨率边缘密度函数 {0} 及图像各行条件分布。首先，使用一维边缘分布选择一个 {1} 值，从而确定要采样的图像行。亮像素所在的行更可能被选中。然后，给定一行后，从该行的一维分布中采样 {2} 值。</span> </figcaption>",
+  "samplemd-u66": "<p>给定样本值的 PDF 等于对其采样时使用的条件 PDF 与边缘 PDF 的乘积。 </p>",
+  "samplemd-u67": "<p>此处未列出的 <tt>Invert()</tt><span class=\"anchor\" id=\"PiecewiseConstant2D::Invert\"></span> 方法，先利用边缘分布对 {0} 样本求逆，再利用相应的条件分布对 {1} 求逆，从而反演给定样本。 </p>",
+  "samplemd-u68": "<h3>A.5.6 窗口化分段常数二维分布</h3>",
+  "samplemd-u69": "<p><a href=\"#WindowedPiecewiseConstant2D\"><tt>WindowedPiecewiseConstant2D</tt></a> 扩展了 <a href=\"#PiecewiseConstant2D\"><tt>PiecewiseConstant2D</tt></a> 类，允许调用方指定一个窗口，将采样定义域限制在其中给定的矩形子区域内。（这一功能是第&nbsp;<a href=\"../Light_Sources/Infinite_Area_Lights.html#sec:portal-image-infinite-light\">12.5.3</a> 节中实现 <tt>PortalImageInfiniteLight</tt> 的关键。）介绍其实现之前，我们先来看 <a href=\"#SummedAreaTable\"><tt>SummedAreaTable</tt></a> 类；它提供了一些便于实现该功能的能力。我们将这些能力封装为独立类，因为它们在其他场景中也很有用。 </p>",
+  "samplemd-u70": "<p>在二维情况下，<em>面积求和表</em>是一个二维数组，其中每个元素 {0} 都存储另一个数组 {1} 中若干值的和： </p>",
+  "samplemd-u71": "<p>这里采用的是 C++ 的数组从零开始计数的约定。 </p>",
+  "samplemd-u72": "<p>面积求和表可以在常数时间内计算原数组矩形区域内所有值的和。如果将数组 {0} 解释为某个函数的样本，面积求和表也可以用类似方式高效计算任意矩形区域上的积分。（因此，面积求和表有时也称为<em>积分图像</em>。）它可以直接推广到更高维度，不过 <tt>pbrt</tt> 只需要二维和一维两种情况。 </p>",
+  "samplemd-u73": "<p>构造函数接收一个二维值数组，并用它初始化保存相应和值的 <tt>sum</tt> 数组。第一个条目很简单：它就是所提供 <tt>values</tt> 数组中的 {0} 条目。 </p>",
+  "samplemd-u74": "<p><tt>sum</tt> 中其余条目都可以增量计算。最简单的做法是先分别计算沿 {0} 变化（此时 {1}）以及反过来的和值。 </p>",
+  "samplemd-u75": "<p>其余和值通过增量计算得到：将所提供数组中的相应值加到前两个和值上，再减去第三个和值。可以利用式&nbsp;(<a href=\"#eq:summed-area-table\">A.17</a>) 的定义验证该表达式确实给出所需结果，也可以从几何角度理解；参见图&nbsp;<a href=\"#fig:sat-previous-sums\">A.12</a>。 </p>",
+  "samplemd-u76": "<figcaption class=\"caption\">图 A.12：根据前面的和值计算面积求和表中的值。<span class=\"legend\"> (a)&nbsp;位置 {0} 处和值的初始值（实心圆）由位置 {1} 处的和值（阴影区域）给出。还需将所提供数组在 {2} 处的值加到此值上。(b)&nbsp;剩余部分是 {3} 下方列中的值之和（较浅阴影区域）；该值可通过取位置 {4} 处的和减去位置 {5} 处的和（较深阴影区域）得到。</span> </figcaption>",
+  "samplemd-u77": "<figcaption class=\"caption\">图 A.13：<tt>sum</tt> 数组值的解释。<span class=\"legend\">如果将样本数组 <tt>values</tt> 解释为在 {0} 上定义的分段常数函数，那么 <tt>sum</tt> 中存储的值就表示每个分段常数区域右上角处的和值。沿 {1} 和 {2} 的和值均为&nbsp;0，因此不予存储。</span> </figcaption>",
+  "samplemd-u78": "<p>我们希望能够将和值视为定义在 {0} 上的连续函数。为此，实现实际上将原先提供的值数组视为分段常数函数的定义。按照这种解释，存储在 <tt>sum</tt> 中的值实际上表示函数在定义域离散化得到的方框区域上角处的函数值。（参见图&nbsp;<a href=\"#fig:sat-sum-value-interpretation\">A.13</a>。） </p>",
+  "samplemd-u79": "<p>该 <tt>Lookup()</tt> 方法返回给定连续坐标值处插值得到的和值。 </p>",
+  "samplemd-u80": "<p>使用相对于数组尺寸的坐标更为方便，因此该方法首先按比例缩放所提供的坐标。请注意，这种重新映射没有加入 {0} 偏移量；像素值索引时会加入这一偏移（回忆第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a> 节的讨论）。这是因为 <tt>sum</tt> 定义的是离散区域上角处的函数值，而不是区域中心处的值。 </p>"
+}

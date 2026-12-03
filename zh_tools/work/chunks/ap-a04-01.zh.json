@@ -1,0 +1,22 @@
+{
+  "sample1d-u1": "<h2>A.4 一维函数采样</h2>",
+  "sample1d-u2": "<p>在<tt>pbrt</tt>的整个实现过程中，我们发现需要从各种函数中生成样本。因此，本节将介绍更多一维函数采样实现，以补充第&nbsp;<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#sec:inversion-method-continuous\">2.3.2</a>节中的内容。所有方法都基于逆变换法，其中大多数还介绍了在推导新采样算法时很有用的采样技巧。 </p>",
+  "sample1d-u3": "<h3>A.4.1 帐篷函数采样</h3>",
+  "sample1d-u4": "<p><tt>SampleTent()</tt>使用<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleLinear\"><tt>SampleLinear()</tt></a>对半径为{0}的“帐篷”函数采样， </p>",
+  "sample1d-u5": "<p>采样算法首先使用给定的均匀样本<tt>u</tt>调用<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete\"><tt>SampleDiscrete()</tt></a>，以相等概率选择采样大于零还是小于零的值。注意，这里利用了<tt>SampleDiscrete()</tt>能够返回新的均匀随机样本这一功能，从而覆盖<tt>u</tt>的原始值。随后，对两个线性函数之一进行采样，并缩放结果，使其落在区间{0}内。 </p>",
+  "sample1d-u6": "<p>值得注意的是，此函数中的分支和表达式经过精心设计，使得<tt>u==0</tt>映射到<tt>-r</tt>；随着<tt>u</tt>增大，采样值单调递增，直到<tt>u==1</tt>映射到<tt>r</tt>，中间没有跳跃或反向。这一性质有助于保持样本点的良好分布（例如低差异性）。 </p>",
+  "sample1d-u7": "<p>很容易对帐篷函数归一化，从而得到它的概率密度函数。 </p>",
+  "sample1d-u8": "<p>逆采样函数基于<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#InvertLinearSample\"><tt>InvertLinearSample()</tt></a>。 </p>",
+  "sample1d-u9": "<h3>A.4.2 指数分布采样</h3>",
+  "sample1d-u10": "<p>使用参与介质渲染图像时，对透射率函数采样通常需要从分布{0}中生成样本。与前面一样，第一步是求出常数{1}，使该分布归一化为积分值 1。这里先假设生成样本要覆盖的取值范围{2}为{3}，而非{4}，于是 </p>",
+  "sample1d-u11": "<p>因此，{0}，概率密度函数为{1}。 </p>",
+  "sample1d-u12": "<p>积分即可求得{0}： </p>",
+  "sample1d-u13": "<p>由此得到的函数很容易求逆： </p>",
+  "sample1d-u14": "<p>因此，可以用以下方式生成样本： </p>",
+  "sample1d-u15": "<p>或许会想把对数项从{0}简化为{1}，理由是由于{2}，两者实际上相同，因此可以省去一次减法。问题在于，{3}可能取值&nbsp;0，却绝不会取值&nbsp;1。若进行这种简化，就可能尝试计算 0 的对数，而这没有定义；第一种形式则避免了这一危险。{4}虽然{5}取值&nbsp;0似乎很不可能，但这种情况确实可能出现，尤其是在浮点运算而非实数运算中。基于辐射逆函数的样本生成算法（第&nbsp;<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#sec:hammersley-halton\">8.6.1</a>节）尤其容易生成 0。 </p>",
+  "sample1d-u16": "<p>与前文一样，对逆采样函数求值{0}即可得到逆采样函数。 </p>",
+  "sample1d-u17": "<h3>A.4.3 高斯分布采样</h3>",
+  "sample1d-u18": "<p>高斯函数由其中心{0}和标准差{1}参数化： </p>",
+  "sample1d-u19": "<p>它定义的概率分布称为<em>正态分布</em>。高斯函数已经归一化，因此可以直接得到其概率密度函数。 </p>",
+  "sample1d-u20": "<p>然而，高斯函数的累积分布函数无法用初等函数表示。它是 </p>"
+}

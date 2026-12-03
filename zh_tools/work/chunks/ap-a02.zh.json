@@ -1,0 +1,18 @@
+{
+  "reservoir-u1": "<h2>A.2 蓄水池采样</h2>",
+  "reservoir-u2": "<p>执行采样操作时，<a href=\"../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete\"><tt>SampleDiscrete()</tt></a>和别名表都要求将待采样结果的数量及其所有概率存入内存。很多情况下这不是问题，但如果要从大量事件中抽取样本，或每个事件都占用大量内存，那么无需一次性存储所有事件就能生成样本会很有用。</p>",
+  "reservoir-u3": "<p>一类基于<em>蓄水池采样</em>技术的算法可以实现这一点：它们逐个读取候选样本流，并随机保留其中一个，使保留的样本服从迄今所见样本定义的分布。蓄水池采样算法可追溯到计算机磁带驱动器早期，那时数据只能顺序访问，且数据量往往超过主存容量。蓄水池采样让人们只需读取磁带一次，就能从磁带存储的数据中随机抽样。</p>",
+  "reservoir-u4": "<p>基本的蓄水池采样算法很容易表达：每个候选样本被存入蓄水池的概率，等于 1 除以迄今考虑过的候选样本数：</p>",
+  "reservoir-u5": "<p>可以用归纳法证明该算法正确。对于基础情形，只有一个样本时，它显然会被存入蓄水池；此时蓄水池已按样本分布中相应的概率成功抽取了一个样本。</p>",
+  "reservoir-u6": "<p>现在考虑已考察{0}个样本的情形，并假设蓄水池中存放的样本以{1}的概率被保留。考察一个新样本时，它会以{2}的概率被保留，这显然是正确的概率。原有样本则以{3}的概率被保留；将保留原有样本的概率与它已存入蓄水池的概率相乘，也得到正确概率{4}。</p>",
+  "reservoir-u7": "<p><em>加权蓄水池采样</em>算法将基本算法推广到每个样本都可关联一个非负权重的情形。之后，每个样本被保留的概率等于其权重除以迄今所见全部候选样本权重之和。<tt>WeightedReservoirSampler</tt>类实现了该算法，并以待采样对象的类型<tt>T</tt>作为模板参数。</p>",
+  "reservoir-u8": "<p><tt>WeightedReservoirSampler</tt>存储一个<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>对象，用于生成随机数，以决定是否将每个样本加入蓄水池。因此，其构造函数接受一个种子值，并将其传递给<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>。</p>",
+  "reservoir-u9": "<p>如果分配了一个<tt>WeightedReservoirSampler</tt>数组，就会改为运行默认构造函数。这种情况下，可以通过<tt>Seed()</tt>方法为各个采样器中的<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>设定种子。</p>",
+  "reservoir-u10": "<p><tt>Add()</tt>方法接受一个样本和一个非负权重值，并更新蓄水池，使其中存放的样本服从预期分布。</p>",
+  "reservoir-u11": "<p>已知<tt>weightSum</tt>，即可容易地求出将候选样本存入蓄水池的概率<tt>p</tt>。</p>",
+  "reservoir-u12": "<p>蓄水池中所存样本的权重保存在<tt>reservoirWeight</tt>中；计算该保留样本的概率质量函数（PMF）时需要用到它。</p>",
+  "reservoir-u13": "<p>另一个<tt>Add()</tt>方法接受一个返回样本的回调函数。只有在样本即将存入蓄水池时才会调用此函数。当样本权重可以独立于样本值计算，且计算样本值的代价较高时，这种变体很有用。代码片段 &lt;&lt;<span class=\"fragmentname\">Process weighted reservoir sample via callback</span>&gt;&gt; 包含其实现，但它与第一个<tt>Add()</tt>方法的结构相同，因此未在此列出。</p>",
+  "reservoir-u14": "<p>有若干方法可用于访问样本以及查询该样本被存入蓄水池的概率。</p>",
+  "reservoir-u15": "<p>有时需要重置<tt>WeightedReservoirSampler</tt>，并用新的样本流重新开始；<tt>Reset()</tt>方法负责此操作。</p>",
+  "reservoir-u16": "<p>令人惊讶的是，可以将两个蓄水池合并为一个，使所存样本的保留概率与单个蓄水池处理过这两个蓄水池所见全部样本时相同。合并时，以第二个蓄水池的样本权重总和除以两个蓄水池的权重总和之和，作为选取第二个蓄水池所存样本的概率；这恰好就是<tt>Add()</tt>方法执行的操作。</p>"
+}

@@ -1,0 +1,127 @@
+== Page: Sampling_Algorithms/The_Alias_Method.html
+== Chunk ap-a01-01: 20 units, ~1052 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[aliasmethod-u1] <h2>A.1 The Alias Method</h2>
+
+[aliasmethod-u2] <p>If many samples need to be generated from a discrete distribution, using the approach implemented in the <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> function would be wasteful: each generated sample would require {0} computation. That approach could be improved to {1} time by computing a cumulative distribution function (CDF) table once and then using binary search to generate each sample, but there is another option that is even more efficient, requiring just {2} time for each sample; that approach is the <em>alias method</em>.{3} </p>
+      {0}: math: upper O ( n )
+      {1}: math: upper O ( log n )
+      {2}: math: upper O ( 1 )
+      {3}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[aliasmethod-u3] <p>To understand how the alias method works, first consider the task of sampling from {0} discrete outcomes, each with equal probability. In that case, computing the value {1} gives a uniformly distributed index between 0 and {2} and the corresponding outcome can be selected&mdash;no further work is necessary. The alias method allows a similar searchless sampling method if the outcomes have arbitrary probabilities {3}. </p>
+      {0}: math: n
+      {1}: math: left floor n xi right floor
+      {2}: math: n minus 1
+      {3}: math: p Subscript i
+
+[aliasmethod-u4] <p>The alias method is based on creating {0} bins, one for each outcome. Bins are sampled uniformly and then two values stored in each bin are used to generate the final sample: if the {1}th bin was sampled, then {2} gives the probability of sampling the {3}th outcome, and otherwise the <em>alias</em> is chosen; it is the index of a single alternative outcome. Though we will not include the proof here, it can be shown that this representation&mdash;the {4}th bin associated with the {5}th outcome and no more than a single alias per bin&mdash;is sufficient to represent arbitrary discrete probability distributions. </p>
+      {0}: math: n
+      {1}: math: i
+      {2}: math: q Subscript i
+      {3}: math: i
+      {4}: math: i
+      {5}: math: i
+
+[aliasmethod-u5] <p>With the alias method, if the probabilities are all the same, then each bin&rsquo;s probability {0} is one, and it reduces to the earlier example with uniform probabilities. Otherwise, for outcomes {1} where the associated probability {2} is greater than the average probability, the outcome {3} will be stored as the alias in one or more of the other bins. For outcomes {4} where the associated {5} is less than the average probability, {6} will be less than one and the alias will point to one of the higher-probability outcomes. </p>
+      {0}: math: q Subscript i
+      {1}: math: i
+      {2}: math: p Subscript i
+      {3}: math: i
+      {4}: math: i
+      {5}: math: p Subscript i
+      {6}: math: q Subscript i
+
+[aliasmethod-u6] <p>For a specific example, consider the probabilities {0}. A corresponding alias table is shown in Table&nbsp;<a href="#table:alias-table">A.1</a>. It is possible to see that, for example, the first sample is chosen with probability {1}: there is a {2} probability of choosing the first table entry, in which case the first sample is always chosen. Otherwise, there is a {3} probability of choosing the second and third table entries, and for each, there is a {4} chance of choosing the alias, giving in sum an additional {5} probability of choosing the first sample. The other probabilities can be verified similarly. </p>
+      {0}: math: p Subscript i Baseline equals StartSet 1 slash 2 , 1 slash 4 , 1 slash 8 , 1 slash 8 EndSe
+      {1}: math: 1 slash 2
+      {2}: math: 1 slash 4
+      {3}: math: 1 slash 4
+      {4}: math: 1 slash 2
+      {5}: math: 1 slash 4
+
+[aliasmethod-u7] <figcaption class="caption">Table A.1: A Simple Alias Table. <span class="legend"> This alias table makes it possible to generate samples from the distribution of discrete probabilities {0}. To generate a sample, an entry is first chosen with uniform probability. Given an entry {1}, its corresponding sample is chosen with probability {2} and the sample corresponding to its alias index is chosen with probability {3}.</span> </figcaption>
+      {0}: math: StartSet 1 slash 2 , 1 slash 4 , 1 slash 8 , 1 slash 8 EndSet
+      {1}: math: i
+      {2}: math: q Subscript i
+      {3}: math: 1 minus q Subscript i
+
+[aliasmethod-u8] <th> Index </th>
+
+[aliasmethod-u9] <th> {0}</th>
+      {0}: math: q Subscript i
+
+[aliasmethod-u10] <th>Alias Index</th>
+
+[aliasmethod-u11] <p>One way to interpret an alias table is that each bin represents {0} of the total probability mass function. If outcomes are first allocated to their corresponding bins, then the probability mass of outcomes that are greater than {1} must be distributed to other bins that have associated probabilities less than {2}. This idea is illustrated in Figure&nbsp;<a href="#fig:alias-table">A.1</a>, which corresponds to the example of Table&nbsp;<a href="#table:alias-table">A.1</a>. </p>
+      {0}: math: 1 slash n
+      {1}: math: 1 slash n
+      {2}: math: 1 slash n
+
+[aliasmethod-u12] <figcaption class="caption">Figure A.1: Graphical Representation of the Alias Table in Table&nbsp;<a href="#table:alias-table">A.1</a>. <span class="legend"> One bin is allocated for each outcome and is filled by the outcome&rsquo;s probability, up to {0}. Excess probability is allocated to other bins that have probabilities less than {1} and thus extra space.</span> </figcaption>
+      {0}: math: 1 slash n
+      {1}: math: 1 slash n
+
+[aliasmethod-u13] <p>The <tt>AliasTable</tt> class implements algorithms for generating and sampling from alias tables. As with the other sampling code, its implementation is found in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/sampling.h"><tt>util/sampling.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/sampling.cpp"><tt>util/sampling.cpp</tt></a>. </p>
+
+[aliasmethod-u14] <p>Its constructor takes an array of weights, not necessarily normalized, that give the relative probabilities for the possible outcomes. </p>
+
+[aliasmethod-u15] <p>The <tt>Bin</tt> structure represents an alias table bin. It stores the probability {0}, the corresponding outcome&rsquo;s probability {1}, and an alias. </p>
+      {0}: math: q
+      {1}: math: p
+
+[aliasmethod-u16] <p>We have found that with large numbers of outcomes, especially when the magnitudes of their weights vary significantly, it is important to use double precision to compute their sum so that the alias table initialization algorithm works correctly. Therefore, here <tt>std::accumulate</tt> takes the double-precision value <tt>0.</tt> as its initial value, which in turn causes all its computation to be in double precision. Given the sum of weights, the normalized probabilities can be computed. </p>
+
+[aliasmethod-u17] <p>The first stage of the alias table initialization algorithm is to split the outcomes into those that have probability less than the average and those that have probability higher than the average. Two <tt>std::vector</tt>s of the <tt>Outcome</tt> structure are used for this. </p>
+
+[aliasmethod-u18] <p>Here and in the remainder of the initialization phase, we will scale the individual probabilities by the number of bins {0}, working in terms of {1}. Thus, the average {2} value is 1, which will be convenient in the following. </p>
+      {0}: math: n
+      {1}: math: ModifyingAbove p With caret Subscript i Baseline equals p Subscript i Baseline n
+      {2}: math: ModifyingAbove p With caret
+
+[aliasmethod-u19] <p>To initialize the alias table, one outcome is taken from <tt>under</tt> and one is taken from <tt>over</tt>. Together, they make it possible to initialize the element of <tt>bins</tt> that corresponds to the outcome from <tt>under</tt>. After that bin has been initialized, the outcome from <tt>over</tt> will still have some excess probability that is not yet reflected in <tt>bins</tt>. It is added to the appropriate work list and the loop executes again until <tt>under</tt> and <tt>over</tt> are empty. This algorithm runs in {0} time. </p>
+      {0}: math: upper O ( n )
+
+[aliasmethod-u20] <p>It is not immediately obvious that this approach will successfully initialize the alias table, or that it will necessarily terminate. We will not rigorously show that here, but informally, we can see that at the start, there must be at least one item in each work list unless they all have the same probability (in which case, initialization is trivial). Then, each time through the loop, we initialize one bin, which consumes {0} worth of probability mass. With one less bin to initialize and that much less probability to distribute, we have the same average probability over the remaining bins. That brings us to the same setting as the starting condition: some of the remaining items in the list must be above the average and some must be below, unless they are all equal to it. </p>
+      {0}: math: ModifyingAbove p With caret equals 1

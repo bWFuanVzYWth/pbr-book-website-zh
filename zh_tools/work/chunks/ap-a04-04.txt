@@ -1,0 +1,97 @@
+== Page: Sampling_Algorithms/Sampling_1D_Functions.html
+== Chunk ap-a04-04: 14 units, ~590 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sample1d-u61] <p>The <tt>PiecewiseConstant1D</tt> constructor takes <tt>n</tt> values of a piecewise-constant function <tt>f</tt> defined over a range {0}. (The generalization to a non-{1} interval simply requires remapping returned samples to the specified range and renormalizing the PDF based on its extent.) </p>
+      {0}: math: [ monospace m monospace i monospace n , monospace m monospace a monospace x ]
+      {1}: math: [ 0 , 1 ]
+
+[sample1d-u62] <p>The constructor makes its own copy of the function values and computes the function&rsquo;s CDF. Note that the constructor allocates <tt>n+1</tt> <tt>Float</tt>s for the <tt>cdf</tt> array because if {0} has {1} step values, then there are {2} values {3} that define the CDF. Storing the final CDF value of 1 is redundant but simplifies the sampling code later. </p>
+      {0}: math: f ( x )
+      {1}: math: n
+      {2}: math: n plus 1
+      {3}: math: upper P ( x Subscript i Baseline )
+
+[sample1d-u63] <p>Because the specified function may be negative, the absolute value of it is taken here first. (There is no further need for the original function in the <tt>PiecewiseConstant1D</tt> implementation.) </p>
+
+[sample1d-u64] <p>Next, the integral of {0} at each point {1} is computed using Equation&nbsp;(<a href="#eq:piecewise-step-integral">A.17</a>), with the result stored in the <tt>cdf</tt> array for now. </p>
+      {0}: math: StartAbsoluteValue f ( x ) EndAbsoluteValue
+      {1}: math: x Subscript i
+
+[sample1d-u65] <p>With the value of the integral stored in <tt>cdf[n]</tt>, this value can be copied into <tt>funcInt</tt> and the CDF can be normalized by dividing through all entries by this value. The case of a zero-valued function is handled by defining a linear CDF, which leads to uniform sampling. That case occurs more frequently than one might expect due to the use of this class when sampling piecewise-constant 2D functions; when that is used with images, images with zero-valued scanlines lead to zero-valued functions here. </p>
+
+[sample1d-u66] <p>The integral of the absolute value of the function is made available via a method and the <tt>size()</tt> method returns the number of tabularized values. </p>
+
+[sample1d-u67] <p>The <a href="#PiecewiseConstant1D::Sample"><tt>PiecewiseConstant1D::Sample()</tt></a> method uses the given random sample <tt>u</tt> to sample from its distribution. It returns the corresponding value {0} and the value of the PDF {1}. If the optional <tt>offset</tt> parameter is not <tt>nullptr</tt>, it returns the offset into the array of function values of the largest index where the CDF was less than or equal to <tt>u</tt>. (In other words, <tt>cdf[*offset] &lt;= u &lt; cdf[*offset+1]</tt>.) </p>
+      {0}: math: x
+      {1}: math: p ( x )
+
+[sample1d-u68] <p>Mapping <tt>u</tt> to an interval matching the above criterion is carried out using the efficient binary search implemented in <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a>. </p>
+
+[sample1d-u69] <p>Given the pair of CDF values that straddle <tt>u</tt>, we can compute {0}. First, we determine how far <tt>u</tt> is between <tt>cdf[o]</tt> and <tt>cdf[o+1]</tt>. We denote this value with <tt>du</tt>, where <tt>du</tt> is&nbsp;0 if <tt>u == cdf[o]</tt> and goes up to&nbsp;1 if <tt>u == cdf[o+1]</tt>. Because the CDF is piecewise-linear, the sample value {1} is the same offset between {2} and {3} (Figure&nbsp;<a href="#fig:piecewise-constant">A.5</a>(b)). </p>
+      {0}: math: x
+      {1}: math: x
+      {2}: math: x Subscript i
+      {3}: math: x Subscript i plus 1
+
+[sample1d-u70] <p>The PDF for this sample {0} is easily computed since we have the function&rsquo;s integral in <tt>funcInt</tt>. (Note that the offset <tt>o</tt> into the CDF array has been computed in a way so that <tt>func[o]</tt> gives the value of the function in the CDF range that the sample landed in.) </p>
+      {0}: math: p ( x )
+
+[sample1d-u71] <p>Finally, the appropriate value of {0} is computed and returned. Here is where the sampled value in {1} is remapped to the user-specified range {2}. </p>
+      {0}: math: x
+      {1}: math: [ 0 , 1 )
+      {2}: math: [ monospace m monospace i monospace n , monospace m monospace a monospace x )
+
+[sample1d-u72] <p>As with the other sampling routines so far, <tt>PiecewiseConstant1D</tt> provides an inversion method that takes a point {0} in the range {1} and returns the {2} sample value that maps to it. As before, this is a matter of evaluating the CDF {3} at the given position. </p>
+      {0}: math: x
+      {1}: math: [ monospace m monospace i monospace n , monospace m monospace a monospace x ]
+      {2}: math: [ 0 , 1 )
+      {3}: math: upper P ( x )
+
+[sample1d-u73] <p>Because the CDF is tabularized at regular steps over {0}, if we remap {1} to lie within {2}, scale by the number of CDF values, and take the floor of that value, we have the offset to the entry in the <tt>cdf</tt> array that precedes {3}. </p>
+      {0}: math: [ monospace m monospace i monospace n , monospace m monospace a monospace x ]
+      {1}: math: x
+      {2}: math: [ 0 , 1 )
+      {3}: math: x
+
+[sample1d-u74] <p>Given those two points, we linearly interpolate between their values to evaluate the CDF. </p>

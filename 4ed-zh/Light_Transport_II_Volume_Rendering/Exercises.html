@@ -106,7 +106,7 @@
 
  <li class="exercise"><span class="exerciseicon">&#9314;</span> 当前的 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 接口无法直接对体积中的发射采样。因此，积分器只有在随机游走恰好遇到介质的发光部分时才会计入发射。这种方法可能很低效，尤其是在明亮的发射集中于局部时。在 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 接口中添加允许采样发射的方法，并修改 <a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#VolPathIntegrator"><tt>VolPathIntegrator</tt></a> 的直接光照计算，以使用这些方法。可参阅 Villemin 和 Hery（<a href="Further_Reading.html#cite:Villemin2013">2013</a>）以及 Simon et&nbsp;al.（<a href="Further_Reading.html#cite:Simon2017">2017</a>）关于三维发光体积蒙特卡洛采样的论文。测量你的方法提高了多少效率。它是否也会在一些情况下损害性能？
 
- <li class="exercise"><span class="exerciseicon">&#9314;</span> 在参与介质中按上界采样距离比均匀采样有效得多，但它没有考虑沿光线变化的其他因子，例如散射系数、相函数和光源照明的变化。实现 Wrenninge 和 Villemin（<a href="Further_Reading.html#cite:Wrenninge2020">2020</a>）描述的乘积采样方法：调整上界以计入被积函数中的多个因子，再从带权样本点中随机选取。可以用加权蓄水池采样（第&nbsp;<a href="/4ed/Sampling_Algorithms/Reservoir_Sampling.html#sec:reservoir-sampling">A.2</a>&nbsp;节）来免去保存候选样本的存储开销。测量你的实现的性能，以及它能让难以渲染的体积场景的图像质量改善多少。
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 在参与介质中按上界采样距离比均匀采样有效得多，但它没有考虑沿光线变化的其他因子，例如散射系数、相函数和光源照明的变化。实现 Wrenninge 和 Villemin（<a href="Further_Reading.html#cite:Wrenninge2020">2020</a>）描述的乘积采样方法：调整上界以计入被积函数中的多个因子，再从带权样本点中随机选取。可以用加权蓄水池采样（第&nbsp;<a href="../Sampling_Algorithms/Reservoir_Sampling.html#sec:reservoir-sampling">A.2</a>&nbsp;节）来免去保存候选样本的存储开销。测量你的实现的性能，以及它能让难以渲染的体积场景的图像质量改善多少。
 
  <li class="exercise"><span class="exerciseicon">&#9313;</span> 在 <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> 中加入为底层界面指定凹凸贴图或法线贴图的功能。当前实现只在顶层界面应用凹凸贴图。渲染图像比较两种情形：扰动顶层界面的法线、保留平滑的底层界面，或者反过来处理。
 

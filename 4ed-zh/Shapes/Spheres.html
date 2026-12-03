@@ -5017,13 +5017,13 @@ return (*renderFromObject)(
 
 
 </p>
-<p>在球面上均匀采样一点很容易：<tt>Sphere::Sample()</tt> 使用 <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a> 在单位球面上生成一点，再将该点乘以球体半径。该值的数值误差界由稍后定义的代码片段给出。</p>
+<p>在球面上均匀采样一点很容易：<tt>Sphere::Sample()</tt> 使用 <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a> 在单位球面上生成一点，再将该点乘以球体半径。该值的数值误差界由稍后定义的代码片段给出。</p>
 <p>
 
 </p>
 <p></p>
 <span class="anchor" id="fragment-SphereMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;Sphere Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-SphereMethodDefinitions-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeSample" class="code">ShapeSample</a>&gt; <span class="anchor" id="Sphere::Sample"></span>Sphere::Sample(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const {
-    <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pObj = <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0) + <a href="#Sphere::radius" class="code">radius</a> * <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
+    <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pObj = <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0) + <a href="#Sphere::radius" class="code">radius</a> * <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
     &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-ReprojectmonopObjtospheresurfaceandcomputemonopObjError-0">Reproject <tt>pObj</tt> to sphere surface and compute <tt>pObjError</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-412" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-412"><i></i></a><div id="fragbit-412" class="collapse"><div class="fragmentcode">       pObj *= radius / <a href="../Geometry_and_Transformations/Points.html#Distance" class="code">Distance</a>(pObj, <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0));
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pObjError = <a href="../Shapes/Managing_Rounding_Error.html#gamma" class="code">gamma</a>(5) * <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>((<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>)pObj);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputesurfacenormalforspheresampleandreturnmonoShapeSample-0">Compute surface normal for sphere sample and return <tt>ShapeSample</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-413" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-413"><i></i></a><div id="fragbit-413" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nObj(pObj.x, pObj.y, pObj.z);
@@ -5619,7 +5619,7 @@ if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-78" x="1334" y="0"></use>
 </g>
 </g>
-</svg> 的余弦，再使用第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节为 <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformCone"><tt>SampleUniformCone()</tt></a> 函数推导的方法，在该方向锥内均匀采样方向：先从中心向量 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.408ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 1036.8 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 的余弦，再使用第&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节为 <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformCone"><tt>SampleUniformCone()</tt></a> 函数推导的方法，在该方向锥内均匀采样方向：先从中心向量 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.408ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 1036.8 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega Subscript normal c</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
@@ -5763,7 +5763,7 @@ Float oneMinusCosThetaMax = 1 - cosThetaMax;</div><p>
 
 
 </p>
-<p>如第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节所示，在 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="7.88ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 3392.7 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>如第&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节所示，在 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="7.88ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 3392.7 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta Subscript normal m normal a normal x</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-63" d="M415 119c0 -10 -32 -130 -166 -130c-116 0 -215 99 -215 227c0 124 92 232 217 232c77 0 153 -39 153 -107c0 -30 -20 -47 -46 -47c-28 0 -46 20 -46 46c0 13 6 43 47 46c-35 36 -98 37 -107 37c-53 0 -135 -42 -135 -205c0 -161 88 -204 141 -204c37 0 102 12 131 105 c2 6 4 10 13 10c3 0 13 0 13 -10Z"></path>
@@ -6619,7 +6619,7 @@ if (<a href="#Sphere::reverseOrientation" class="code">reverseOrientation</a>)
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="7967" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="8356" y="0"></use>
 </g>
-</svg>。（推导见第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节。）</p>
+</svg>。（推导见第&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a> 节。）</p>
 <span class="anchor" id="fragment-ReturnmonoShapeSampleforsampledpointonsphere-0"></span><div class="fragmentname">&lt;&lt;Return <tt>ShapeSample</tt> for sampled point on sphere&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname">Compute <tt>pError</tt> for sampled point on sphere</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-436" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-436"><i></i></a><div id="fragbit-436" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pError = gamma(5) * Abs((<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>)p);</div></div>
 &lt;&lt;<span class="fragmentname">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis u comma v right-parenthesis</title>

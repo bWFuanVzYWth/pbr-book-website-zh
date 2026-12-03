@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 16 章中文译本
+# 4ed-zh：前言、第 1–16 章和附录 A 中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 16 章的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 至第 16 章和附录 A 的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -32,6 +32,7 @@
 | [Light_Transport_II_Volume_Rendering.html](Light_Transport_II_Volume_Rendering.html) | 第 14 章 光传输 II：体积渲染 |
 | [Wavefront_Rendering_on_GPUs.html](Wavefront_Rendering_on_GPUs.html) | 第 15 章 GPU 上的波前渲染 |
 | [Retrospective_and_the_Future.html](Retrospective_and_the_Future.html) | 第 16 章 回顾与展望 |
+| [Sampling_Algorithms.html](Sampling_Algorithms.html) | 附录 A 采样算法 |
 
 ## 本地浏览
 

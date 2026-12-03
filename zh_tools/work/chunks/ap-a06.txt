@@ -1,0 +1,68 @@
+== Page: Sampling_Algorithms/Further_Reading.html
+== Chunk ap-a06: 11 units, ~699 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[aparead-u1] <h2>Further Reading</h2>
+
+[aparead-u2] <p>Rejection sampling was developed by von Neumann (<a href="#cite:vonNeumann1951">1951</a>) shortly after the Monte Carlo method was invented. </p>
+
+[aparead-u3] <p>The alias method was introduced by Walker (<a href="#cite:Walker1974">1974</a>, <a href="#cite:Walker1977">1977</a>). The algorithm that we have implemented to generate alias tables in the <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable"><tt>AliasTable</tt></a> class is due to Vose (<a href="#cite:Vose1991">1991</a>). See Schwarz&rsquo;s article (<a href="#cite:Schwarz11">2011</a>) for extensive information about implementing alias tables and related techniques. </p>
+
+[aparead-u4] <p>A number of algorithms for reservoir sampling were described by Vitter (<a href="#cite:Vitter1985">1985</a>), though he credits the basic algorithm we outlined at the start of Section&nbsp;<a href="../Sampling_Algorithms/Reservoir_Sampling.html#sec:reservoir-sampling">A.2</a> to Alan Waterman. The weighted reservoir sampling algorithm in <tt>pbrt</tt>&rsquo;s <a href="../Sampling_Algorithms/Reservoir_Sampling.html#WeightedReservoirSampler"><tt>WeightedReservoirSampler</tt></a> class is due to Chao (<a href="#cite:Chao1982">1982</a>). </p>
+
+[aparead-u5] <p>The square to disk mapping in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unit-disk-sample">A.5.1</a> was described by Shirley and Chiu (<a href="#cite:Shirley97">1997</a>). The implementation here benefits by observations in Shirley&rsquo;s 2011 blog by Dave Cline and the commenter &ldquo;franz&rdquo; that the logic could be simplified considerably from the original algorithm (Shirley&nbsp;<a href="#cite:Shirley2011">2011</a>). Articles by Shirley and collaborators describe a number of useful recipes for warping uniform random numbers to useful distributions for rendering (<a href="#cite:Shirley92">Shirley 1992</a>; <a href="#cite:Shirley2019">Shirley et al. 2019</a>). </p>
+
+[aparead-u6] <p>The summed-area table data structure was introduced by Crow (<a href="#cite:Crow84">1984</a>). Its use for efficiently sampling arbitrary rectangluar regions of images was demonstrated by Bitterli et al. (<a href="#cite:Bitterli2015">2015</a>). </p>
+
+[aparead-u7] <p>A number of additional sampling techniques have been developed for tabularized multidimensional distributions. Steigleder and McCool (<a href="#cite:SteiglederMcCool03">2003</a>) linearized 2D and higher dimensional domains into 1D using a Hilbert curve and then sampled using 1D samples over the 1D domain, which still maintains desirable stratification properties of the sampling distribution thanks to the spatial coherence preserving properties of the Hilbert curve. McCool and Harwood (<a href="#cite:McCool97">1997</a>) as well as Clarberg et&nbsp;al. (<a href="#cite:Clarberg05">2005</a>) described an approach for sampling images based on quadtrees that repeatedly transforms uniform sample values until they match a target distribution. </p>
+
+[aparead-u8] <p>Lawrence et&nbsp;al. (<a href="#cite:Lawrence05">2005</a>) described an adaptive representation for tabularized CDFs, where the CDF is approximated with a piecewise-linear function with fewer, irregularly spaced vertices than the given CDF. This approach can substantially reduce storage requirements and improve lookup efficiency, taking advantage of the fact that large ranges of the CDF may be efficiently approximated with a single linear function. </p>
+
+[aparead-u9] <p>The time spent searching the CDF when sampling from a tabularized distribution can be reduced with auxiliary data structures. Chen and Asau (<a href="#cite:Chen1974">1974</a>) suggested the <em>guide table method</em>, where an additional array of offsets into the table gives a starting point for the search. Cline et&nbsp;al. (<a href="#cite:Cline09">2009</a>) introduced this approach to graphics and also presented a method based on approximating the inverse CDF as a piecewise-linear function of {0}, thus enabling constant-time lookups at a cost of some accuracy. Binder and Keller (<a href="#cite:Binder2020">2020</a>) presented algorithms for building and sampling from tabularized distributions that run efficiently on GPUs. Another innovative approach to sampling from such CDFs was described by Morrical and Zellmann (<a href="#cite:Morrical2021">2021</a>), who showed how hardware ray tracing capabilities could be used for this task. Vitsas et al. (<a href="#cite:Vitsas2021">2021</a>) fit Gaussian mixture models to the sampling distribution of clear sky environment maps and showed a significant reduction in memory use with a sampling algorithm that does not require table search. </p>
+      {0}: math: xi Subscript
+
+[aparead-u10] <p>Arithmetic coding offers another interesting way to approach sampling from distributions (MacKay&nbsp;<a href="#cite:MacKay03">2003</a>, p.&nbsp;118; Piponi&nbsp;<a href="#cite:Piponi12">2012</a>). If we have a discrete set of probabilities from which we would like to generate samples, one way to approach the problem is to encode the CDF as a binary tree where each node splits the {0} interval at some point and where, given a random sample {1}, we determine which sample value it corresponds to by traversing the tree until we reach the leaf node for its sample value. Ideally, we would like leaf nodes that represent higher probabilities to be higher up in the tree, so that it takes fewer traversal steps to find them (and thus those more frequently generated samples can be found more quickly). Looking at the problem from this perspective, it can be shown that the optimal structure of such a tree is given by Huffman coding, which is normally used for compression. </p>
+      {0}: math: [ 0 , 1 )
+      {1}: math: xi Subscript
+
+[aparead-u11] <h3>References</h3>

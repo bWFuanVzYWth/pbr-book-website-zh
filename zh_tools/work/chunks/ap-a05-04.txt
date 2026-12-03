@@ -1,0 +1,118 @@
+== Page: Sampling_Algorithms/Sampling_Multidimensional_Functions.html
+== Chunk ap-a05-04: 20 units, ~975 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[samplemd-u61] <p><a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a> can directly compute the {0} distributions from each of the {1} rows of {2} function values, since they are laid out linearly in memory. The {3} and {4} terms from Equation&nbsp;(<a href="#eq:2d-discrete-conditional-density">A.17</a>) do not need to be included in the values passed to <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a> since they have the same value for all the {5} values and are thus just a constant scale that does not affect the normalized distribution that <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a> computes. </p>
+      {0}: math: p [ u overTilde vertical-bar v overTilde ]
+      {1}: math: n Subscript v
+      {2}: math: n Subscript u
+      {3}: math: upper I Subscript f
+      {4}: math: p [ v overTilde ]
+      {5}: math: n Subscript u
+
+[samplemd-u62] <p>Given the conditional densities for each {0} value, we can find the 1D marginal density for sampling each one, {1}. Because the <tt>PiecewiseConstant1D</tt> class has a method that provides the integral of its function, it is just necessary to copy these values to the <tt>marginalFunc</tt> buffer so they are stored linearly in memory for the <tt>PiecewiseConstant1D</tt> constructor. </p>
+      {0}: math: v overTilde
+      {1}: math: p [ v overTilde ]
+
+[samplemd-u63] <p>The integral of the function over the {0} domain is made available via the <tt>Integral()</tt> method. Because the marginal distribution is the integral of one dimension, its integral gives the function&rsquo;s full integral. </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[samplemd-u64] <p>As described previously, in order to sample from the 2D distribution, first a sample is drawn from the {0} marginal distribution in order to find the {1} coordinate of the sample. The offset of the sampled function value gives the integer {2} value that determines which of the precomputed conditional distributions should be used for sampling the {3} value. Figure&nbsp;<a href="#fig:sample-2d-image">A.11</a> illustrates this idea using a low-resolution image as an example. </p>
+      {0}: math: p [ v overTilde ]
+      {1}: math: v
+      {2}: math: v overTilde
+      {3}: math: u
+
+[samplemd-u65] <figcaption class="caption">Figure A.11: The Piecewise-Constant Sampling Distribution for a High-Dynamic-Range Environment Map. <span class="legend"> (a)&nbsp;The original environment map. (b)&nbsp;A low-resolution version of the marginal density function {0} and the conditional distributions for rows of the image. First the marginal 1D distribution is used to select a {1} value, giving a row of the image to sample. Rows with bright pixels are more likely to be sampled. Then, given a row, a value {2} is sampled from that row&rsquo;s 1D distribution.</span> </figcaption>
+      {0}: math: p [ ModifyingAbove v With caret ]
+      {1}: math: v
+      {2}: math: u
+
+[samplemd-u66] <p>The value of the PDF for a given sample value is computed as the product of the conditional and marginal PDFs for sampling it. </p>
+
+[samplemd-u67] <p>The <tt>Invert()</tt><span class="anchor" id="PiecewiseConstant2D::Invert"></span> method, not included here, inverts the provided sample by inverting the {0} sample using the marginal distribution and then inverting {1} via the appropriate conditional distribution. </p>
+      {0}: math: v
+      {1}: math: u
+
+[samplemd-u68] <h3>A.5.6 Windowed Piecewise-Constant 2D Distributions</h3>
+
+[samplemd-u69] <p><a href="#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a> generalizes the <a href="#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a> class to allow the caller to specify a window that limits the sampling domain to a given rectangular subset of it. (This capability was key for the implementation of the <tt>PortalImageInfiniteLight</tt> in Section&nbsp;<a href="../Light_Sources/Infinite_Area_Lights.html#sec:portal-image-infinite-light">12.5.3</a>.) Before going into its implementation, we will start with the <a href="#SummedAreaTable"><tt>SummedAreaTable</tt></a> class, which provides some capabilities that make it easier to implement. We have encapsulated them in a stand-alone class, as they can be useful in other settings as well. </p>
+
+[samplemd-u70] <p>In 2D, a <em>summed-area table</em> is a 2D array where each element {0} stores a sum of values from another array {1}: </p>
+      {0}: math: ( x , y )
+      {1}: math: a
+
+[samplemd-u71] <p> where here we have used C++&rsquo;s zero-based array indexing convention. </p>
+
+[samplemd-u72] <p>Summed-area tables can be used to compute the sum of array values over rectangular regions of the original array in constant time. If the array {0} is interpreted as samples of a function, a summed-area table can efficiently compute integrals over arbitrary rectangular regions in a similar fashion. (Summed-area tables are therefore sometimes referred to as <em>integral images</em>.) They have a straightforward generalization to higher dimensions, though two of them suffice for <tt>pbrt</tt>&rsquo;s needs. </p>
+      {0}: math: a
+
+[samplemd-u73] <p>The constructor takes a 2D array of values that are used to initialize its <tt>sum</tt> array, which holds the corresponding sums. The first entry is easy: it is just the {0} entry from the provided <tt>values</tt> array. </p>
+      {0}: math: ( 0 , 0 )
+
+[samplemd-u74] <p>All the remaining entries in <tt>sum</tt> can be computed incrementally. It is easiest to start out by computing sums as {0} varies with {1} and vice versa. </p>
+      {0}: math: x
+      {1}: math: y equals 0
+
+[samplemd-u75] <p>The remainder of the sums are computed incrementally by adding the corresponding value from the provided array to two of the previous sums and subtracting a third. It is possible to use the definition from Equation&nbsp;(<a href="#eq:summed-area-table">A.17</a>) to verify that this expression gives the desired value, but it can also be understood geometrically; see Figure&nbsp;<a href="#fig:sat-previous-sums">A.12</a>. </p>
+
+[samplemd-u76] <figcaption class="caption">Figure A.12: Computing a Value in a Summed-Area Table Based on Previous Sums. <span class="legend"> (a)&nbsp;A starting value for the sum at a location {0} (filled circle) is given by the sum at {1} (shaded region). To this value, we need to add the provided array&rsquo;s value at {2}. (b)&nbsp;What is left is the sum of values in the column beneath {3} (lighter shaded region); that value can be found by taking the sum at {4} and subtracting the sum at {5} (darker shaded region).</span> </figcaption>
+      {0}: math: ( x , y )
+      {1}: math: ( x minus 1 , y )
+      {2}: math: ( x , y )
+      {3}: math: ( x , y )
+      {4}: math: ( x , y minus 1 )
+      {5}: math: ( x minus 1 , y minus 1 )
+
+[samplemd-u77] <figcaption class="caption">Figure A.13: Interpretation of <tt>sum</tt> Array Values. <span class="legend"> If the sample array <tt>values</tt> is interpreted as defining a piecewise-constant function over {0}, then the values stored in <tt>sum</tt> represent the sums at the upper-right corner of each piecewise-constant region. The sums along {1} and {2}, all of which are&nbsp;0, are not stored.</span> </figcaption>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: x equals 0
+      {2}: math: y equals 0
+
+[samplemd-u78] <p>We will find it useful to be able to treat the sum as a continuous function defined over {0}. In doing so, our implementation effectively treats the originally provided array of values as the specification of a piecewise-constant function. Under this interpretation, the stored <tt>sum</tt> values effectively represent the function&rsquo;s value at the upper corners of the box-shaped regions that the domain has been discretized into. (See Figure&nbsp;<a href="#fig:sat-sum-value-interpretation">A.13</a>.) </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[samplemd-u79] <p>This <tt>Lookup()</tt> method returns the interpolated sum at the given continuous coordinate values. </p>
+
+[samplemd-u80] <p>It is more convenient to work with coordinates that are with respect to the array&rsquo;s dimensions and so this method starts by scaling the provided coordinates accordingly. Note that an offset of {0} is not included in this remapping, as is done when indexing pixel values (recall the discussion of this topic in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>); this is due to the fact that <tt>sum</tt> defines function values at the upper corners of the discretized regions rather than at their center. </p>
+      {0}: math: 0.5

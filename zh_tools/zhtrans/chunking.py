@@ -230,6 +230,14 @@ SPLITS = {
     "Retrospective_and_the_Future/The_Future.html": [("r16-04", None)],
     "Retrospective_and_the_Future/Conclusion.html": [("r16-05", None)],
     "Retrospective_and_the_Future/Further_Reading.html": [("r16-06", (0, 2)), ("r16-06-bib", (2, None))],
+    "Sampling_Algorithms.html": [("ap-a00", None)],
+    "Sampling_Algorithms/The_Alias_Method.html": _fixed_spans("ap-a01", 28),
+    "Sampling_Algorithms/Reservoir_Sampling.html": [("ap-a02", None)],
+    "Sampling_Algorithms/The_Rejection_Method.html": [("ap-a03", None)],
+    "Sampling_Algorithms/Sampling_1D_Functions.html": _fixed_spans("ap-a04", 74),
+    "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": _fixed_spans("ap-a05", 107),
+    "Sampling_Algorithms/Further_Reading.html": [("ap-a06", (0, 11)), ("ap-a06-bib", (11, None))],
+    "Sampling_Algorithms/Exercises.html": [("ap-a07", None)],
 }
 
 GLOSSARY = """\
@@ -455,6 +463,16 @@ Wavefront Rendering terminology:
 """
 
 
+SAMPLING_ALGORITHMS_GLOSSARY = """\
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -522,6 +540,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + TRANSPORT_GLOSSARY
     elif page.startswith("Wavefront_Rendering_on_GPUs"):
         glossary += "\n" + GPU_GLOSSARY
+    elif page.startswith("Sampling_Algorithms"):
+        glossary += "\n" + SAMPLING_ALGORITHMS_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

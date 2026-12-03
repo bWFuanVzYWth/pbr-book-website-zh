@@ -388,29 +388,29 @@ Float PMF(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Lig
 <span class="anchor" id="fragment-PowerLightSamplerDefinition-0"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="PowerLightSampler"></span>PowerLightSampler {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-PowerLightSamplerPublicMethods-0">PowerLightSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1712" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1712"><i></i></a><div id="fragbit-1712" class="collapse"><div class="fragmentcode">       PowerLightSampler(pstd::span&lt;const <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; <a href="#PowerLightSampler::lights" class="code">lights</a>, Allocator alloc);
-       pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(Float u) const {
+       pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(Float u) const {
            if (!<a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.size()) return {};
            Float pmf;
-           int lightIndex = <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u, &amp;pmf);
+           int lightIndex = <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u, &amp;pmf);
            return <a href="#SampledLight" class="code">SampledLight</a>{<a href="#PowerLightSampler::lights" class="code">lights</a>[lightIndex], pmf};
        }
-       Float <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
+       Float <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
            if (!<a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.size()) return 0;
-           return <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="#PowerLightSampler::lightToIndex" class="code">lightToIndex</a>[light]);
+           return <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="#PowerLightSampler::lightToIndex" class="code">lightToIndex</a>[light]);
        }
        PBRT_CPU_GPU
-       pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, Float u) const {
-           return <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u);
+       pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, Float u) const {
+           return <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u);
        }
        
        PBRT_CPU_GPU
-       Float <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const { return <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(light); }
+       Float <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const { return <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(light); }
        
        std::string ToString() const;</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-PowerLightSamplerPrivateMembers-0">PowerLightSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1713" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1713"><i></i></a><div id="fragbit-1713" class="collapse"><div class="fragmentcode">       pstd::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights;
        <a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, size_t&gt; lightToIndex;
-       <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable" class="code">AliasTable</a> aliasTable;</div></div>
+       <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable" class="code">AliasTable</a> aliasTable;</div></div>
 };</div><p>
 
 
@@ -455,7 +455,7 @@ Float PMF(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Lig
 
 
 </p>
-<p><a href="#PowerLightSampler"><tt>PowerLightSampler</tt></a> 使用 <a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable"><tt>AliasTable</tt></a> 进行采样。此处根据每个光源的 <tt>Phi()</tt> 方法返回的辐射通量设置权重，以此初始化别名表。注意，如果光源的发射分布有尖峰（例如许多荧光灯），遗漏尖峰就可能导致功率估计偏低。不过我们在实际中没有发现这是个问题。</p>
+<p><a href="#PowerLightSampler"><tt>PowerLightSampler</tt></a> 使用 <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable"><tt>AliasTable</tt></a> 进行采样。此处根据每个光源的 <tt>Phi()</tt> 方法返回的辐射通量设置权重，以此初始化别名表。注意，如果光源的发射分布有尖峰（例如许多荧光灯），遗漏尖峰就可能导致功率估计偏低。不过我们在实际中没有发现这是个问题。</p>
 <p></p>
 <span class="anchor" id="fragment-Computelightspowerandinitializealiastable-0"></span><div class="fragmentname">&lt;&lt;Compute lights&rsquo; power and initialize alias table&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::vector&lt;Float&gt; lightPower;
 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda = <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a>::SampleVisible(0.5f);
@@ -468,16 +468,16 @@ for (const auto &amp;light : lights) {
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-PowerLightSamplerPrivateMembers-2"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable" class="code">AliasTable</a> <span class="anchor" id="PowerLightSampler::aliasTable"></span>aliasTable;</div><p>
+<span class="anchor" id="fragment-PowerLightSamplerPrivateMembers-2"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable" class="code">AliasTable</a> <span class="anchor" id="PowerLightSampler::aliasTable"></span>aliasTable;</div><p>
 
 
 </p>
 <p>有了别名表，采样就很简单。</p>
 <p></p>
-<span class="anchor" id="fragment-PowerLightSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-PowerLightSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <span class="anchor" id="PowerLightSampler::Sample"></span><a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(Float u) const {
+<span class="anchor" id="fragment-PowerLightSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-PowerLightSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#SampledLight" class="code">SampledLight</a>&gt; <span class="anchor" id="PowerLightSampler::Sample"></span><a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(Float u) const {
     if (!<a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.size()) return {};
     Float pmf;
-    int lightIndex = <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u, &amp;pmf);
+    int lightIndex = <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::Sample" class="code">Sample</a>(u, &amp;pmf);
     return <a href="#SampledLight" class="code">SampledLight</a>{<a href="#PowerLightSampler::lights" class="code">lights</a>[lightIndex], pmf};
 }</div><p>
 
@@ -485,9 +485,9 @@ for (const auto &amp;light : lights) {
 </p>
 <p>计算 PMF 时，哈希表会给出对应光源在数组中的索引。然后，别名表返回的该条目 PMF 就是采样到该光源的概率。</p>
 <p></p>
-<span class="anchor" id="fragment-PowerLightSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="PowerLightSampler::PMF"></span><a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
+<span class="anchor" id="fragment-PowerLightSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="PowerLightSampler::PMF"></span><a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
     if (!<a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.size()) return 0;
-    return <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="/4ed/Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="#PowerLightSampler::lightToIndex" class="code">lightToIndex</a>[light]);
+    return <a href="#PowerLightSampler::aliasTable" class="code">aliasTable</a>.<a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable::PMF" class="code">PMF</a>(<a href="#PowerLightSampler::lightToIndex" class="code">lightToIndex</a>[light]);
 }</div><p>
 
 

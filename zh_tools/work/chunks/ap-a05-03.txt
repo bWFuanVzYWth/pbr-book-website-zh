@@ -1,0 +1,131 @@
+== Page: Sampling_Algorithms/Sampling_Multidimensional_Functions.html
+== Chunk ap-a05-03: 20 units, ~539 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[samplemd-u41] <p> which is exactly what we wanted! We have used the transformation method to prove that Malley&rsquo;s method generates directions with a cosine-weighted distribution. Note that this technique works with any uniform disk sampling approach, so we can use the earlier concentric mapping just as well as the simpler {0} method. </p>
+      {0}: math: ( r , theta ) equals ( StartRoot xi 1 EndRoot , 2 pi xi 2 )
+
+[samplemd-u42] <p>Because directional PDFs in <tt>pbrt</tt> are defined with respect to solid angle, the PDF function returns the value {0}. </p>
+      {0}: math: cosine theta slash pi
+
+[samplemd-u43] <p>Finally, a directional sample can be inverted purely from its {0} coordinates on the disk. </p>
+      {0}: math: ( x , y )
+
+[samplemd-u44] <h3>A.5.4 Sampling Within a Cone</h3>
+
+[samplemd-u45] <p>It is sometimes useful to be able to uniformly sample rays in a cone of directions. This distribution is separable in {0}, with {1}, and so we therefore need to derive a method to sample a direction {2} up to the maximum angle of the cone, {3}. Incorporating the {4} term from the measure on the unit sphere from Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#eq:sintheta-dtheta-dphi">4.8</a>), we have </p>
+      {0}: math: ( theta , phi )
+      {1}: math: p ( phi ) equals 1 slash ( 2 pi )
+      {2}: math: theta
+      {3}: math: theta Subscript m a x
+      {4}: math: sine theta
+
+[samplemd-u46] <p> So {0} and {1}. </p>
+      {0}: math: p ( theta ) equals sine theta slash ( 1 minus cosine theta Subscript m a x Baseline )
+      {1}: math: p ( omega ) equals 1 slash ( 2 pi ( 1 minus cosine theta Subscript m a x Baseline ) )
+
+[samplemd-u47] <p>The PDF can be integrated to find the CDF and the sampling technique for {0} follows: </p>
+      {0}: math: theta
+
+[samplemd-u48] <p> The following code samples a canonical cone around the {0} axis; the sample can be transformed to cones with other orientations using the <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame"><tt>Frame</tt></a> class. </p>
+      {0}: math: ( 0 , 0 , 1 )
+
+[samplemd-u49] <p>The inversion function, <tt>InvertUniformConeSample()</tt><span class="anchor" id="InvertUniformConeSample"></span>, is not included here. </p>
+
+[samplemd-u50] <h3>A.5.5 Piecewise-Constant 2D Distributions</h3>
+
+[samplemd-u51] <p>Building on the approach for sampling piecewise-constant 1D distributions in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:piecewise-constant-1d">A.4.7</a>, we can apply the marginal-conditional approach to sample from piecewise-constant 2D distributions. We will consider the case of a 2D function defined over a user-specified domain by a 2D array of {0} sample values. This case is particularly useful for generating samples from distributions defined by image maps and environment maps. </p>
+      {0}: math: n Subscript u Baseline times n Subscript v
+
+[samplemd-u52] <p>Consider a 2D function {0} defined by a set of {1} values {2} where {3}, {4}, and {5} gives the constant value of {6} over the range {7}. Given continuous values {8}, we will use {9} to denote the corresponding discrete {10} indices, with {11} and {12} so that {13}. </p>
+      {0}: math: f ( u , v )
+      {1}: math: n Subscript u Baseline times n Subscript v
+      {2}: math: f [ u Subscript i Baseline , v Subscript j Baseline ]
+      {3}: math: u Subscript i Baseline in [ 0 , 1 , ellipsis , n Subscript u Baseline minus 1 ]
+      {4}: math: v Subscript j Baseline in [ 0 , 1 , ellipsis , n Subscript v Baseline minus 1 ]
+      {5}: math: f [ u Subscript i Baseline , v Subscript j Baseline ]
+      {6}: math: f
+      {7}: math: [ i slash n Subscript u Baseline , ( i plus 1 ) slash n Subscript u Baseline ) times [ j s
+      {8}: math: ( u , v )
+      {9}: math: ( u overTilde , v overTilde )
+      {10}: math: ( u Subscript i Baseline , v Subscript j Baseline )
+      {11}: math: u overTilde equals left floor n Subscript u Baseline u right floor
+      {12}: math: v overTilde equals left floor n Subscript v Baseline v right floor
+      {13}: math: f ( u , v ) equals f [ u overTilde , v overTilde ]
+
+[samplemd-u53] <p>Integrals of {0} are sums of {1}, so that, for example, the integral of {2} over the domain&nbsp;is </p>
+      {0}: math: f
+      {1}: math: f [ u Subscript i Baseline , v Subscript j Baseline ]
+      {2}: math: f
+
+[samplemd-u54] <p> Using the definition of the PDF and the integral of {0}, we can find {1}&rsquo;s PDF, </p>
+      {0}: math: f
+      {1}: math: f
+
+[samplemd-u55] <p>Recalling Equation&nbsp;(<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#eq:2d-marginal-density">2.24</a>), the marginal density {0} can be computed as a sum of {1} values </p>
+      {0}: math: p ( v )
+      {1}: math: f [ u Subscript i Baseline , v Subscript j Baseline ]
+
+[samplemd-u56] <p> Because this function only depends on {0}, it is thus itself a piecewise-constant 1D function, {1}, defined by {2} values. The 1D sampling machinery from Section&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:piecewise-constant-1d">A.4.7</a> can be applied to sampling from its distribution. </p>
+      {0}: math: v overTilde
+      {1}: math: p [ v overTilde ]
+      {2}: math: n Subscript v
+
+[samplemd-u57] <p>Given a {0} sample, the conditional density {1} is then </p>
+      {0}: math: v
+      {1}: math: p ( u vertical-bar v )
+
+[samplemd-u58] <p> Note that, given a particular value of {0}, {1} is a piecewise-constant 1D function of {2} that can be sampled with the usual 1D approach. There are {3} such distinct 1D conditional densities, one for each possible value of {4}. </p>
+      {0}: math: v overTilde
+      {1}: math: p [ u overTilde vertical-bar v overTilde ]
+      {2}: math: u overTilde
+      {3}: math: n Subscript v
+      {4}: math: v overTilde
+
+[samplemd-u59] <p>Putting this all together, the <tt>PiecewiseConstant2D</tt> class provides functionality similar to <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a>, except that it generates samples from piecewise-constant 2D distributions. </p>
+
+[samplemd-u60] <p>Its constructor has two tasks. First, it computes a 1D conditional sampling density {0} for each of the {1} individual {2} values using Equation&nbsp;(<a href="#eq:2d-discrete-conditional-density">A.17</a>). It then computes the marginal sampling density {3} with Equation&nbsp;(<a href="#eq:2d-discrete-marginal-density">A.17</a>). (<tt>PiecewiseConstant2D</tt> provides a variety of additional constructors, not included here, including ones that take an <a href="../Utilities/Containers_and_Memory_Management.html#Array2D"><tt>Array2D</tt></a> to specify the values. See the <tt>pbrt</tt> source code for details.) </p>
+      {0}: math: p [ u overTilde vertical-bar v overTilde ]
+      {1}: math: n Subscript v
+      {2}: math: v overTilde
+      {3}: math: p [ v overTilde ]

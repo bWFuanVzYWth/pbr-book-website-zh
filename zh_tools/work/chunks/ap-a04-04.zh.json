@@ -1,0 +1,16 @@
+{
+ "sample1d-u61": "<p><tt>PiecewiseConstant1D</tt> 的构造函数接受定义在范围 {0} 上的分段常数函数 <tt>f</tt> 的 <tt>n</tt> 个值。要推广到非 {1} 区间，只需把返回的样本重新映射到指定范围，并按该范围的长度重新归一化概率密度。 </p>",
+ "sample1d-u62": "<p>构造函数复制一份函数值，并计算函数的累积分布函数。注意，构造函数为数组 <tt>cdf</tt> 分配了 <tt>n+1</tt> 个 <tt>Float</tt>，因为若 {0} 有 {1} 个阶梯值，就需要 {2} 个值 {3} 来定义累积分布函数。最后一个累积分布值必为 1，存储它虽然多余，但可简化后面的采样代码。 </p>",
+ "sample1d-u63": "<p>由于传入的函数值可能为负，这里先取绝对值。<tt>PiecewiseConstant1D</tt> 此后就不再需要原函数。 </p>",
+ "sample1d-u64": "<p>接着用式&nbsp;(<a href=\"#eq:piecewise-step-integral\">A.17</a>) 计算 {0} 截至各点 {1} 的积分，暂将结果存入数组 <tt>cdf</tt>。 </p>",
+ "sample1d-u65": "<p>总积分值保存在 <tt>cdf[n]</tt> 中，可以把它复制到 <tt>funcInt</tt>，再用它除所有条目，使累积分布函数归一化。若函数恒为零，则改用线性的累积分布函数，对应均匀采样。这个情况比想象中更常见，因为这个类也用于对分段常数二维函数采样。对于图像来说，像素值全为零的某一行就会在这里产生恒为零的函数。 </p>",
+ "sample1d-u66": "<p>可以通过一个方法取得函数绝对值的积分，<tt>size()</tt> 方法返回表中的值数。 </p>",
+ "sample1d-u67": "<p><a href=\"#PiecewiseConstant1D::Sample\"><tt>PiecewiseConstant1D::Sample()</tt></a> 方法用给定随机样本 <tt>u</tt> 从其分布采样，返回对应的值 {0} 和概率密度值 {1}。若可选参数 <tt>offset</tt> 不是 <tt>nullptr</tt>，还会返回函数值数组的偏移量，即累积分布值小于或等于 <tt>u</tt> 的最大索引。换句话说，<tt>cdf[*offset] &lt;= u &lt; cdf[*offset+1]</tt>。 </p>",
+ "sample1d-u68": "<p>使用 <a href=\"../Utilities/Mathematical_Infrastructure.html#FindInterval\"><tt>FindInterval()</tt></a> 实现的高效二分查找，将 <tt>u</tt> 映射到满足上述条件的区间。 </p>",
+ "sample1d-u69": "<p>给定夹住 <tt>u</tt> 的两个累积分布值，就能求得 {0}。先确定 <tt>u</tt> 在 <tt>cdf[o]</tt> 和 <tt>cdf[o+1]</tt> 之间的相对位置，将其记为 <tt>du</tt>。若 <tt>u == cdf[o]</tt>，则 <tt>du</tt> 为&nbsp;0。若 <tt>u == cdf[o+1]</tt>，则增至&nbsp;1。因为累积分布函数是分段线性的，所以样本值 {1} 在 {2} 和 {3} 之间的相对位置也相同，见图&nbsp;<a href=\"#fig:piecewise-constant\">A.5</a>（b）。 </p>",
+ "sample1d-u70": "<p>已在 <tt>funcInt</tt> 中保存了函数的积分，因此很容易计算样本 {0} 的概率密度。注意，累积分布数组中的偏移量 <tt>o</tt> 已按适当方式计算，使 <tt>func[o]</tt> 给出样本落入的累积分布区间所对应的函数值。 </p>",
+ "sample1d-u71": "<p>最后计算并返回相应的 {0} 值。这里将 {1} 中的样本重新映射到用户指定的范围 {2}。 </p>",
+ "sample1d-u72": "<p>与前面的其他采样函数一样，<tt>PiecewiseConstant1D</tt> 提供了逆向映射方法。它接受范围 {1} 中的点 {0}，返回映射到该点的 {2} 样本值。和前面一样，只需计算累积分布函数 {3} 在给定位置的值。 </p>",
+ "sample1d-u73": "<p>由于累积分布函数是在 {0} 上以固定步长制表的，只需把 {1} 映射到 {2} 中，乘以相邻累积分布值所界定的区间个数，再向下取整，就得到数组 <tt>cdf</tt> 中位于 {3} 前面的条目的偏移量。代码还会将偏移量限制在有效范围内。 </p>",
+ "sample1d-u74": "<p>找到这两个点后，对它们的值作线性插值即可求出累积分布函数值。 </p>"
+}

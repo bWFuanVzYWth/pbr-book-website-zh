@@ -1,0 +1,63 @@
+== Page: Sampling_Algorithms/Sampling_Multidimensional_Functions.html
+== Chunk ap-a05-06: 7 units, ~215 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[samplemd-u101] <p> which has CDF </p>
+
+[samplemd-u102] <p> Although the <tt>SummedAreaTable</tt> class does not provide the capability to evaluate 1D integrals directly, because the function is piecewise-constant we can equivalently evaluate a 2D integral where the {0} range spans only the stratum of the sampled {1} value. </p>
+      {0}: math: x
+      {1}: math: x
+
+[samplemd-u103] <p><tt>bCond</tt> stores the bounding box that spans the range of potential {0} values and the stratum of the {1} sample. It is necessary to check for a zero function integral over these bounds: this should not be possible mathematically, but may be the case due to floating-point round-off error. In that rare case, conditional sampling is not possible and an invalid sample must be returned. </p>
+      {0}: math: y
+      {1}: math: x
+
+[samplemd-u104] <p>Similar to the marginal CDF {0}, we can define a lambda function to evaluate the conditional CDF {1}. Again precomputing the normalization factor is worthwhile, as <tt>Py</tt> will be evaluated multiple times in the course of the sampling operation. </p>
+      {0}: math: upper P ( x )
+      {1}: math: upper P ( y vertical-bar x )
+
+[samplemd-u105] <p>The PDF value is computed by evaluating the function at the sampled point <tt>p</tt> and normalizing with its integral over <tt>b</tt>, which is already available in <tt>bInt</tt>. </p>
+
+[samplemd-u106] <p>The <tt>Eval()</tt> method wraps up the details of looking up the function value corresponding to the provided 2D point. </p>
+
+[samplemd-u107] <p>The PDF method implements the same computation that is used to compute the PDF in the <tt>Sample()</tt> method. </p>

@@ -1,0 +1,22 @@
+{
+  "samplemd-u1": "<h2>A.5 多维函数采样</h2>",
+  "samplemd-u2": "<p>在 <tt>pbrt</tt> 中，多维采样也很常见，最常见的情况包括在形状表面上采样点，以及在点处发生散射后采样方向。因此，本节将推导并实现若干实用多维域中的采样算法。其中一些涉及可分离的概率密度函数（PDF），各维度可以独立采样；另一些则采用第&nbsp;<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-multidimensional-sampling\">2.4.2</a> 节介绍的方法，从边缘密度函数和条件密度函数进行采样。 </p>",
+  "samplemd-u3": "<h3>A.5.1 单位圆盘采样</h3>",
+  "samplemd-u4": "<p>对单位圆盘进行均匀采样可能有些棘手，因为直觉上容易想到一种错误解法。错误的方法看似显而易见：对圆盘的极坐标进行均匀采样：{0}。尽管得到的点是随机的且位于圆盘内，但它们<em>并非</em>均匀分布；实际上，样本会聚集在圆盘中心附近。图&nbsp;<a href=\"#fig:disk-sample-good-bad\">A.6</a>(a) 展示了使用这一映射将一组均匀随机样本 {1} 映射到单位圆盘后的样本分布。图&nbsp;<a href=\"#fig:disk-sample-good-bad\">A.6</a>(b) 则展示了采用下面正确方法得到的均匀分布样本。 </p>",
+  "samplemd-u5": "<figcaption class=\"caption\">图 A.6：<span class=\"legend\"> (a)&nbsp;使用看似显而易见但实际错误的映射，将均匀随机变量映射为圆盘上的点，所得分布并不均匀，样本更可能落在圆盘中心附近。(b)&nbsp;正确的映射得到均匀分布的点。</span> </figcaption>",
+  "samplemd-u6": "<p>由于我们希望相对于面积进行均匀采样，PDF {0} 必须为常数。根据归一化约束，{1}。变换到极坐标后，利用第&nbsp;<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-transform-multiple-dimensions\">2.4.1</a> 节式&nbsp;(<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#eq:polar-cartesian-pdf-relation\">2.22</a>) 推导出的笛卡尔坐标与极坐标下概率密度之间的关系，可得 {2}。 </p>",
+  "samplemd-u7": "<p>现在可以计算边缘密度和条件密度： </p>",
+  "samplemd-u8": "<p>由于圆盘具有对称性，{0} 为常数是合理的。对其积分并求逆以得到 {1}、{2}、{3} 和 {4}，即可得出在圆盘上生成均匀分布样本的正确方法： </p>",
+  "samplemd-u9": "<p>对 {0} 开平方，实际上会把样本推向圆盘边缘，从而抵消前面提到的聚集现象。 </p>",
+  "samplemd-u10": "<p>逆变换方法 <tt>InvertUniformDiskPolarSample()</tt><span class=\"anchor\" id=\"InvertUniformDiskPolarSample\"></span> 很直接，这里不再列出。 </p>",
+  "samplemd-u11": "<p>虽然这一映射解决了当前的问题，却会扭曲圆盘上的面积；单位正方形中的区域映射到圆盘时会被拉长或压缩（图&nbsp;<a href=\"#fig:disk-mapping-distortion\">A.7</a>）。这种扭曲可能降低分层采样模式的效果，因为它会使各层不够紧凑。避免此问题的一种更好方法，是从单位正方形到单位圆盘的“同心”映射。该映射通过将同心正方形均匀映射到同心圆，把正方形 {0} 中的点映射到单位圆盘（图&nbsp;<a href=\"#fig:square-to-sphere\">A.8</a>）。 </p>",
+  "samplemd-u12": "<figcaption class=\"caption\">图 A.7：<span class=\"legend\"><a href=\"#SampleUniformDiskPolar\"><tt>SampleUniformDiskPolar()</tt></a> 中实现的从二维随机样本到圆盘上点的映射会显著扭曲面积。图中圆盘的每个区域面积相同，表示单位正方形中沿每个方向的均匀随机样本所占的 {0}。一般而言，我们希望映射能更好地将彼此接近的 {1} 值对应到圆盘上彼此接近的点。</span> </figcaption>",
+  "samplemd-u13": "<figcaption class=\"caption\">图 A.8：<span class=\"legend\">同心映射将正方形映射为圆，相比第一种单位圆盘均匀采样方法，扭曲更小。其基本思路是将单位正方形中的三角形楔形区域映射到圆盘中扇形的楔形区域，如图所示。</span> </figcaption>",
+  "samplemd-u14": "<p>该映射将正方形中的楔形区域变为圆盘中的扇形区域。例如，图&nbsp;<a href=\"#fig:square-to-sphere\">A.8</a> 中阴影区域的点会通过以下方式映射为 {0}&nbsp;： </p>",
+  "samplemd-u15": "<p>参见图&nbsp;<a href=\"#fig:wedgemap\">A.9</a>。其余七个楔形区域的处理方式类似。 </p>",
+  "samplemd-u16": "<figcaption class=\"caption\">图 A.9：<span class=\"legend\">在 <tt>SampleUniformDiskConcentric()</tt> 函数中，正方形的三角形楔形区域被映射为圆盘扇形区域中的 {0} 对。</span> </figcaption>",
+  "samplemd-u17": "<p>接下来，将随机样本映射到正方形 {0}。然后对 {1} 点进行特殊处理，使后续代码不必处理除以零的情况。 </p>",
+  "samplemd-u18": "<p>其他点则通过计算它们的 {0} 极坐标，使用从正方形楔形区域到圆盘扇形区域的映射进行变换。下面的实现经过仔细设计，可确保映射在相邻扇形区域之间连续。 </p>",
+  "samplemd-u19": "<p>对应的逆变换函数 <tt>InvertUniformDiskConcentricSample()</tt><span class=\"anchor\" id=\"InvertUniformDiskConcentricSample\"></span> 未在正文中列出。 </p>",
+  "samplemd-u20": "<h3>A.5.2 半球与球面的均匀采样</h3>"
+}

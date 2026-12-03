@@ -6503,7 +6503,7 @@ for (int i = 0; i &lt;= <a href="#HairBxDF::pMax" class="code">pMax</a>; ++i)
           Float gamma_t = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(sinGamma_t);</div></div>
        Float dphi;
        if (p &lt; <a href="#HairBxDF::pMax" class="code">pMax</a>)
-           dphi = <a href="#HairBxDF::Phi" class="code">Phi</a>(p, gamma_o, gamma_t) + <a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTrimmedLogistic" class="code">SampleTrimmedLogistic</a>(uc, s, -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+           dphi = <a href="#HairBxDF::Phi" class="code">Phi</a>(p, gamma_o, gamma_t) + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTrimmedLogistic" class="code">SampleTrimmedLogistic</a>(uc, s, -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
        else
            dphi = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * uc;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computemonowifromsampledhairscatteringangles-0">Compute <tt>wi</tt> from sampled hair scattering angles</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1407" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1407"><i></i></a><div id="fragbit-1407" class="collapse"><div class="fragmentcode">       Float phi_i = phi_o + dphi;
@@ -6625,7 +6625,7 @@ for (int i = 0; i &lt;= <a href="#HairBxDF::pMax" class="code">pMax</a>; ++i)
  <use xlink:href="#E1-LATINMODERNNORMAL-1D434" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45D" x="1061" y="-213"></use>
 </g>
-</svg> 项对应的 PDF 后，调用 <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> 即可选出一项。由于只需根据 PDF 分布生成一个样本，因此显式计算 CDF 数组（例如使用 <a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a>）并不值得。注意，我们利用了 <tt>SampleDiscrete()</tt> 可选的返回新均匀随机样本功能，它会覆盖 <tt>uc</tt> 中的值。稍后会用该样本值对 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.925ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 1259.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 项对应的 PDF 后，调用 <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> 即可选出一项。由于只需根据 PDF 分布生成一个样本，因此显式计算 CDF 数组（例如使用 <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#PiecewiseConstant1D"><tt>PiecewiseConstant1D</tt></a>）并不值得。注意，我们利用了 <tt>SampleDiscrete()</tt> 可选的返回新均匀随机样本功能，它会覆盖 <tt>uc</tt> 中的值。稍后会用该样本值对 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.925ex" height="2.843ex" style="vertical-align: -1.005ex;" viewBox="0 -791.3 1259.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper N Subscript p</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D441" d="M881 672c0 -19 -12 -20 -17 -20c-80 -3 -98 -34 -108 -74l-140 -557c-5 -18 -5 -21 -16 -21c-9 0 -12 2 -19 19l-249 589c-5 10 -5 12 -9 18l-132 -528c-3 -11 -4 -16 -4 -23c0 -20 8 -42 66 -44c11 0 20 -1 20 -11c0 -20 -13 -20 -18 -20c-33 0 -69 3 -103 3 c-33 0 -68 -3 -100 -3c-8 0 -13 4 -13 11c0 19 11 20 17 20c81 3 98 35 108 75l134 537c0 9 -63 9 -68 9c-19 0 -28 0 -28 11c0 20 9 20 29 20h134c23 0 24 -1 32 -19l221 -522l112 445c1 3 3 18 3 21c0 22 -11 43 -68 44c-8 0 -18 0 -18 11c0 20 12 20 18 20 c33 0 68 -3 102 -3c33 0 68 3 101 3c13 0 13 -11 13 -11Z"></path>
@@ -6814,7 +6814,7 @@ Float cosTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Safe
    Float gamma_t = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(sinGamma_t);</div></div>
 Float dphi;
 if (p &lt; <a href="#HairBxDF::pMax" class="code">pMax</a>)
-    dphi = <a href="#HairBxDF::Phi" class="code">Phi</a>(p, gamma_o, gamma_t) + <a href="/4ed/Sampling_Algorithms/Sampling_1D_Functions.html#SampleTrimmedLogistic" class="code">SampleTrimmedLogistic</a>(uc, s, -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+    dphi = <a href="#HairBxDF::Phi" class="code">Phi</a>(p, gamma_o, gamma_t) + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTrimmedLogistic" class="code">SampleTrimmedLogistic</a>(uc, s, -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
 else
     dphi = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * uc;</div><p>
 

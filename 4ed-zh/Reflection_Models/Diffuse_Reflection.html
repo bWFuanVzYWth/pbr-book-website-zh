@@ -101,9 +101,9 @@
                <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a> sampleFlags = <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::All) const {
            if (!(sampleFlags &amp; <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::Reflection))
                return {};
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0">Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1231" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1231"><i></i></a><div id="fragbit-1231" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0">Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1231" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1231"><i></i></a><div id="fragbit-1231" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
               if (wo.z &lt; 0) wi.z *= -1;
-              Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div></div>
+              Float pdf = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div></div>
            return <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample" class="code">BSDFSample</a>(<a href="#DiffuseBxDF::R" class="code">R</a> * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#InvPi" class="code">InvPi</a>, wi, pdf, <a href="../Reflection_Models/BSDF_Representation.html#BxDFFlags" class="code">BxDFFlags</a>::DiffuseReflection);
        }
        Float PDF(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi, <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode" class="code">TransportMode</a> mode,
@@ -111,7 +111,7 @@
            if (!(sampleFlags &amp; <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::Reflection) ||
                !<a href="../Reflection_Models/BSDF_Representation.html#SameHemisphere" class="code">SameHemisphere</a>(wo, wi))
                return 0;
-           return <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));
+           return <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));
        }
        PBRT_CPU_GPU
        static constexpr const char *Name() { return "DiffuseBxDF"; }
@@ -337,15 +337,15 @@
         <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a> sampleFlags = <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::All) const {
     if (!(sampleFlags &amp; <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::Reflection))
         return {};
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0">Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1232" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1232"><i></i></a><div id="fragbit-1232" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0">Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1232" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1232"><i></i></a><div id="fragbit-1232" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
        if (wo.z &lt; 0) wi.z *= -1;
-       Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div></div>
+       Float pdf = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div></div>
     return <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample" class="code">BSDFSample</a>(<a href="#DiffuseBxDF::R" class="code">R</a> * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#InvPi" class="code">InvPi</a>, wi, pdf, <a href="../Reflection_Models/BSDF_Representation.html#BxDFFlags" class="code">BxDFFlags</a>::DiffuseReflection);
 }</div><p>
 
 
 </p>
-<p>在标准反射坐标系中计算能大幅简化核心的采样步骤。具体来说，<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere"><tt>SampleCosineHemisphere()</tt></a> 生成的方向可以直接使用，只须根据 <tt>wo.z</tt> 和 <tt>wi.z</tt> 判断 <tt>wo</tt> 与 <tt>wi</tt> 是否位于同一半球。</p>
+<p>在标准反射坐标系中计算能大幅简化核心的采样步骤。具体来说，<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere"><tt>SampleCosineHemisphere()</tt></a> 生成的方向可以直接使用，只须根据 <tt>wo.z</tt> 和 <tt>wi.z</tt> 判断 <tt>wo</tt> 与 <tt>wi</tt> 是否位于同一半球。</p>
 <p>虽然 Lambert BRDF 在半球上均匀分布，但 BSDF 是在光传输方程（式&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>）中采样的，其中 BSDF 会乘以入射辐亮度和一个余弦因子。如果可行，值得让 <tt>BxDF</tt> 在采样分布中计入余弦因子。图&nbsp;<a href="#fig:lambertian-unif-vs-cosine">9.4</a> 比较了 <tt>DiffuseBxDF</tt> 的均匀半球采样与余弦加权半球采样。</p>
 <p></p>
 <span class="anchor" id="fig:lambertian-unif-vs-cosine"></span><div class="card outerfigure"><div class="card-body figure"><p>
@@ -372,9 +372,9 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_hemisphere25'), {
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0"></span><div class="fragmentname">&lt;&lt;Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
+<span class="anchor" id="fragment-Samplecosine-weightedhemispheretocomputemonowiandmonopdf-0"></span><div class="fragmentname">&lt;&lt;Sample cosine-weighted hemisphere to compute <tt>wi</tt> and <tt>pdf</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleCosineHemisphere" class="code">SampleCosineHemisphere</a>(u);
 if (wo.z &lt; 0) wi.z *= -1;
-Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div><p>
+Float pdf = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));</div><p>
 
 
 </p>
@@ -385,7 +385,7 @@ Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Function
     if (!(sampleFlags &amp; <a href="../Reflection_Models/BSDF_Representation.html#BxDFReflTransFlags::Reflection" class="code">BxDFReflTransFlags</a>::Reflection) ||
         !<a href="../Reflection_Models/BSDF_Representation.html#SameHemisphere" class="code">SameHemisphere</a>(wo, wi))
         return 0;
-    return <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));
+    return <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#CosineHemispherePDF" class="code">CosineHemispherePDF</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#AbsCosTheta" class="code">AbsCosTheta</a>(wi));
 }</div><p>
 
 

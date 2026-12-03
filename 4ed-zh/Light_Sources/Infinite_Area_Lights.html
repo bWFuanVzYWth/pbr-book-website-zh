@@ -380,8 +380,8 @@ Float <span class="anchor" id="UniformInfiniteLight::sceneRadius"></span>sceneRa
 <span class="anchor" id="UniformInfiniteLight::SampleLi"></span>UniformInfiniteLight::SampleLi(<a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u,
         <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda, bool allowIncompletePDF) const {
     if (allowIncompletePDF) return {};
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnuniformsphericalsampleforuniforminfinitelight-0">Return uniform spherical sample for uniform infinite light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1675" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1675"><i></i></a><div id="fragbit-1675" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
-       Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#UniformSpherePDF" class="code">UniformSpherePDF</a>();
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnuniformsphericalsampleforuniforminfinitelight-0">Return uniform spherical sample for uniform infinite light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1675" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1675"><i></i></a><div id="fragbit-1675" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
+       Float pdf = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#UniformSpherePDF" class="code">UniformSpherePDF</a>();
        return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code">LightLiSample</a>(<a href="#UniformInfiniteLight::scale" class="code">scale</a> * <a href="#UniformInfiniteLight::Lemit" class="code">Lemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda), wi, pdf,
            <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>() + wi * (2 * sceneRadius), &amp;<a href="../Light_Sources/Light_Interface.html#LightBase::mediumInterface" class="code">mediumInterface</a>));</div></div>
 }</div><p>
@@ -390,8 +390,8 @@ Float <span class="anchor" id="UniformInfiniteLight::sceneRadius"></span>sceneRa
 </p>
 <p>若需要进行采样，光源会生成样本，以便仍能计算有效的蒙特卡洛估计。这很简单——所有方向都以均匀概率采样。注意，阴影光线的端点与<a href="../Light_Sources/Distant_Lights.html#DistantLight"><tt>DistantLight</tt></a>中的做法相同：计算一个确定处于场景边界之外的点。</p>
 <p></p>
-<span class="anchor" id="fragment-Returnuniformsphericalsampleforuniforminfinitelight-0"></span><div class="fragmentname">&lt;&lt;Return uniform spherical sample for uniform infinite light&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
-Float pdf = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#UniformSpherePDF" class="code">UniformSpherePDF</a>();
+<span class="anchor" id="fragment-Returnuniformsphericalsampleforuniforminfinitelight-0"></span><div class="fragmentname">&lt;&lt;Return uniform spherical sample for uniform infinite light&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);
+Float pdf = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#UniformSpherePDF" class="code">UniformSpherePDF</a>();
 return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code">LightLiSample</a>(<a href="#UniformInfiniteLight::scale" class="code">scale</a> * <a href="#UniformInfiniteLight::Lemit" class="code">Lemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda), wi, pdf,
     <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>() + wi * (2 * sceneRadius), &amp;<a href="../Light_Sources/Light_Interface.html#LightBase::mediumInterface" class="code">mediumInterface</a>));</div><p>
 
@@ -518,9 +518,9 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
 </svg> sample coordinates in infinite light texture</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1677" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1677"><i></i></a><div id="fragbit-1677" class="collapse"><div class="fragmentcode">              Float mapPDF = 0;
               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv;
               if (allowIncompletePDF)
-                  uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+                  uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
               else
-                  uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+                  uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
               if (mapPDF == 0)
                   return {};</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Convertinfinitelightsamplepointtodirection-0">Convert infinite light sample point to direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1678" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1678"><i></i></a><div id="fragbit-1678" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wLight = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere" class="code">EqualAreaSquareToSphere</a>(uv);
@@ -545,8 +545,8 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
        Float scale;
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> sceneCenter;
        Float sceneRadius;
-       <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> distribution;
-       <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> compensatedDistribution;</div></div>
+       <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> distribution;
+       <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> compensatedDistribution;</div></div>
 };</div><p>
 
 
@@ -585,7 +585,7 @@ Float <span class="anchor" id="ImageInfiniteLight::sceneRadius"></span>sceneRadi
 
 
 </p>
-<p><tt>ImageInfiniteLight</tt>使用的图像贴图常常在不同方向上有很大差异：例如，白天的天空环境贴图中，太阳所占的方向范围相对很小，但亮度却比其他方向高出数千倍。因此，为<a href="#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>实现一种与照明分布相匹配的采样方法，可以显著降低渲染图像的方差，优于对方向进行均匀采样。为此，构造函数初始化了一个<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>分布，其概率与图像像素值成正比。</p>
+<p><tt>ImageInfiniteLight</tt>使用的图像贴图常常在不同方向上有很大差异：例如，白天的天空环境贴图中，太阳所占的方向范围相对很小，但亮度却比其他方向高出数千倍。因此，为<a href="#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>实现一种与照明分布相匹配的采样方法，可以显著降低渲染图像的方差，优于对方向进行均匀采样。为此，构造函数初始化了一个<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>分布，其概率与图像像素值成正比。</p>
 <p></p>
 <span class="anchor" id="fragment-InitializesamplingPDFsforimageinfinitearealight-0"></span><div class="fragmentname">&lt;&lt;Initialize sampling PDFs for image infinite area light&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; d = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>();
 <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> domain = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(0, 0), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(1, 1));
@@ -594,7 +594,7 @@ Float <span class="anchor" id="ImageInfiniteLight::sceneRadius"></span>sceneRadi
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-2"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="ImageInfiniteLight::distribution"></span>distribution;</div><p>
+<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-2"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="ImageInfiniteLight::distribution"></span>distribution;</div><p>
 
 
 </p>
@@ -611,7 +611,7 @@ for (Float &amp;v : d)
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-3"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="ImageInfiniteLight::compensatedDistribution"></span>compensatedDistribution;</div><p>
+<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-3"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> <span class="anchor" id="ImageInfiniteLight::compensatedDistribution"></span>compensatedDistribution;</div><p>
 
 
 </p>
@@ -663,9 +663,9 @@ for (Float &amp;v : d)
 </svg> sample coordinates in infinite light texture</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1685" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1685"><i></i></a><div id="fragbit-1685" class="collapse"><div class="fragmentcode">       Float mapPDF = 0;
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv;
        if (allowIncompletePDF)
-           uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+           uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
        else
-           uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+           uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
        if (mapPDF == 0)
            return {};</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Convertinfinitelightsamplepointtodirection-0">Convert infinite light sample point to direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1686" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1686"><i></i></a><div id="fragbit-1686" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wLight = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere" class="code">EqualAreaSquareToSphere</a>(uv);
@@ -677,7 +677,7 @@ for (Float &amp;v : d)
 
 
 </p>
-<p>第一步是按照与图像像素值成正比的概率生成图像样本，这由<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>的<tt>Sample()</tt>方法完成。如果调用<tt>SampleLi()</tt>时<tt>allowIncompletePDF</tt>为<tt>true</tt>，则会使用基于阈值处理图像的第二个采样分布。这样做的动机与<a href="#UniformInfiniteLight::SampleLi"><tt>UniformInfiniteLight::SampleLi()</tt></a>在此情况下完全不生成样本相同：没有必要把样本花在贡献相对较小的图像区域上。更好的做法是让其他采样技术（例如 BSDF 采样）在这些方向确实对完整被积函数有影响时生成样本。这样就能把光源样本分配到图像的明亮区域，在那里它们更有用。</p>
+<p>第一步是按照与图像像素值成正比的概率生成图像样本，这由<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>的<tt>Sample()</tt>方法完成。如果调用<tt>SampleLi()</tt>时<tt>allowIncompletePDF</tt>为<tt>true</tt>，则会使用基于阈值处理图像的第二个采样分布。这样做的动机与<a href="#UniformInfiniteLight::SampleLi"><tt>UniformInfiniteLight::SampleLi()</tt></a>在此情况下完全不生成样本相同：没有必要把样本花在贡献相对较小的图像区域上。更好的做法是让其他采样技术（例如 BSDF 采样）在这些方向确实对完整被积函数有影响时生成样本。这样就能把光源样本分配到图像的明亮区域，在那里它们更有用。</p>
 <p></p>
 <span class="anchor" id="fragment-Finduvsamplecoordinatesininfinitelighttexture-0"></span><div class="fragmentname">&lt;&lt;Find <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis u comma v right-parenthesis</title>
@@ -698,9 +698,9 @@ for (Float &amp;v : d)
 </svg> sample coordinates in infinite light texture&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float mapPDF = 0;
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv;
 if (allowIncompletePDF)
-    uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+    uv = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
 else
-    uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
+    uv = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample" class="code">Sample</a>(u, &amp;mapPDF);
 if (mapPDF == 0)
     return {};</div><p>
 
@@ -713,7 +713,7 @@ if (mapPDF == 0)
 
 
 </p>
-<p><a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample"><tt>PiecewiseConstant2D::Sample()</tt></a>返回的 PDF 是相对于图像的<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.707ex" height="3.009ex" style="vertical-align: -0.838ex;" viewBox="0 -934.9 2457.1 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p><a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample"><tt>PiecewiseConstant2D::Sample()</tt></a>返回的 PDF 是相对于图像的<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.707ex" height="3.009ex" style="vertical-align: -0.838ex;" viewBox="0 -934.9 2457.1 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-bracket squared</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
@@ -789,7 +789,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling49'), {
 
 
 </p>
-<p>给定方向对应的 PDF，大部分由<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>分布负责计算。这里同样要将其返回的 PDF 值除以<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.487ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 1071 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>给定方向对应的 PDF，大部分由<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>分布负责计算。这里同样要将其返回的 PDF 值除以<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.487ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 1071 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">4 pi</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-34" d="M471 165h-100v-87c0 -36 2 -47 76 -47h21v-31c-41 3 -94 3 -136 3s-94 0 -135 -3v31h21c74 0 76 11 76 47v87h-266v31l307 469c8 12 11 12 20 12c16 0 16 -6 16 -26v-455h100v-31zM300 196v373l-244 -373h244Z"></path>
@@ -807,9 +807,9 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling49'), {
     <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(wLight);
     Float pdf = 0;
     if (allowIncompletePDF)
-        pdf = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
+        pdf = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
     else
-        pdf = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
+        pdf = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
     return pdf / (4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
 }</div><p>
 
@@ -1883,7 +1883,7 @@ w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code
 
 
 </p>
-<p>有了矩形化图像后，接下来初始化<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a>数据结构的实例来执行采样操作。（该结构在第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:windowed-piecewise-constant">A.5.6</a>节中定义。）顾名思义，它扩展了<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>类的功能，允许调用方指定窗口来限制采样区域。</p>
+<p>有了矩形化图像后，接下来初始化<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a>数据结构的实例来执行采样操作。（该结构在第&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:windowed-piecewise-constant">A.5.6</a>节中定义。）顾名思义，它扩展了<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>类的功能，允许调用方指定窗口来限制采样区域。</p>
 <p>值得在图像采样分布中为每个像素纳入变量变换因子<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.881ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 4684.8 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">normal d left-parenthesis u comma v right-parenthesis slash normal d omega Subscript</title>
 <defs aria-hidden="true">
@@ -1994,7 +1994,7 @@ Float <span class="anchor" id="PortalImageInfiniteLight::scale"></span>scale;</d
 
 
 </p>
-<p><tt>SampleLi()</tt>可以利用矩形化图像表示，以及<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a>的采样能力，从指定点采样一条穿过门户的方向，并按照门户可见区域上的辐亮度方向分布进行采样。</p>
+<p><tt>SampleLi()</tt>可以利用矩形化图像表示，以及<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a>的采样能力，从指定点采样一条穿过门户的方向，并按照门户可见区域上的辐亮度方向分布进行采样。</p>
 <p></p>
 <span class="anchor" id="fragment-PortalImageInfiniteLightMethodDefinitions-2"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-PortalImageInfiniteLightMethodDefinitions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PortalImageInfiniteLightMethodDefinitions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code">LightLiSample</a>&gt;
 <span class="anchor" id="PortalImageInfiniteLight::SampleLi"></span>PortalImageInfiniteLight::SampleLi(<a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u,
@@ -2018,7 +2018,7 @@ Float <span class="anchor" id="PortalImageInfiniteLight::scale"></span>scale;</d
 </svg> in potentially visible region of light image</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1704" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1704"><i></i></a><div id="fragbit-1704" class="collapse"><div class="fragmentcode">       pstd::optional&lt;<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>&gt; b = <a href="#PortalImageInfiniteLight::ImageBounds" class="code">ImageBounds</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>());
        if (!b) return {};
        Float mapPDF;
-       pstd::optional&lt;<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>&gt; uv = <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::Sample" class="code">Sample</a>(u, *b, &amp;mapPDF);
+       pstd::optional&lt;<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>&gt; uv = <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::Sample" class="code">Sample</a>(u, *b, &amp;mapPDF);
        if (!uv) return {};</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ConvertportalimagesamplepointtodirectionandcomputePDF-0">Convert portal image sample point to direction and compute PDF</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1705" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1705"><i></i></a><div id="fragbit-1705" class="collapse"><div class="fragmentcode">       Float duv_dw;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(*uv, &amp;duv_dw);
@@ -2053,7 +2053,7 @@ Float <span class="anchor" id="PortalImageInfiniteLight::scale"></span>scale;</d
 </svg> in potentially visible region of light image&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>&gt; b = <a href="#PortalImageInfiniteLight::ImageBounds" class="code">ImageBounds</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>());
 if (!b) return {};
 Float mapPDF;
-pstd::optional&lt;<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>&gt; uv = <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a>.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::Sample" class="code">Sample</a>(u, *b, &amp;mapPDF);
+pstd::optional&lt;<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>&gt; uv = <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::Sample" class="code">Sample</a>(u, *b, &amp;mapPDF);
 if (!uv) return {};</div><p>
 
 
@@ -2139,7 +2139,7 @@ return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code
 </g>
 </svg> from reference point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1708" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1708"><i></i></a><div id="fragbit-1708" class="collapse"><div class="fragmentcode">       pstd::optional&lt;<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>&gt; b = <a href="#PortalImageInfiniteLight::ImageBounds" class="code">ImageBounds</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>());
        if (!b) return 0;
-       Float pdf = distribution.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF" class="code">PDF</a>(*uv, *b);
+       Float pdf = distribution.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF" class="code">PDF</a>(*uv, *b);
        return pdf / duv_dw;</div></div>
 }</div><p>
 
@@ -2185,7 +2185,7 @@ if (!uv || duv_dw == 0) return 0;</div><p>
 
 
 </p>
-<p>与其<tt>Sample()</tt>方法类似，<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF"><tt>WindowedPiecewiseConstant2D::PDF()</tt></a>方法也接收一个二维包围盒，用作函数窗口。它返回的 PDF 值按照该边界范围归一化；若给定点位于边界之外，则返回零。应用变量变换因子后，即可得到相对于立体角的最终 PDF。</p>
+<p>与其<tt>Sample()</tt>方法类似，<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF"><tt>WindowedPiecewiseConstant2D::PDF()</tt></a>方法也接收一个二维包围盒，用作函数窗口。它返回的 PDF 值按照该边界范围归一化；若给定点位于边界之外，则返回零。应用变量变换因子后，即可得到相对于立体角的最终 PDF。</p>
 <p></p>
 <span class="anchor" id="fragment-ReturnPDFforsamplinguvfromreferencepoint-0"></span><div class="fragmentname">&lt;&lt;Return PDF for sampling <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis u comma v right-parenthesis</title>
@@ -2205,7 +2205,7 @@ if (!uv || duv_dw == 0) return 0;</div><p>
 </g>
 </svg> from reference point&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>&gt; b = <a href="#PortalImageInfiniteLight::ImageBounds" class="code">ImageBounds</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>());
 if (!b) return 0;
-Float pdf = distribution.<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF" class="code">PDF</a>(*uv, *b);
+Float pdf = distribution.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF" class="code">PDF</a>(*uv, *b);
 return pdf / duv_dw;</div><p>
 
 

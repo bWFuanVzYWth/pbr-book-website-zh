@@ -157,11 +157,18 @@ SECTION_TITLES = {
     "Retrospective_and_the_Future/The_Future.html": "16.4 未来",
     "Retrospective_and_the_Future/Conclusion.html": "16.5 结语",
     "Retrospective_and_the_Future/Further_Reading.html": "延伸阅读",
+    "Sampling_Algorithms.html": "A 采样算法",
+    "Sampling_Algorithms/The_Alias_Method.html": "A.1 别名法",
+    "Sampling_Algorithms/Reservoir_Sampling.html": "A.2 蓄水池采样",
+    "Sampling_Algorithms/The_Rejection_Method.html": "A.3 拒绝采样法",
+    "Sampling_Algorithms/Sampling_1D_Functions.html": "A.4 一维函数采样",
+    "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": "A.5 多维函数采样",
+    "Sampling_Algorithms/Further_Reading.html": "延伸阅读",
+    "Sampling_Algorithms/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Sampling_Algorithms.html", "A Sampling Algorithms"),
     ("/4ed/Utilities.html", "B Utilities"),
     ("/4ed/Processing_the_Scene_Description.html", "C Processing the Scene Description"),
     ("/4ed/References.html", "References"),

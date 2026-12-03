@@ -1,0 +1,107 @@
+== Page: Sampling_Algorithms/Sampling_Multidimensional_Functions.html
+== Chunk ap-a05-05: 20 units, ~871 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling Algorithms terminology:
+  alias method 别名法                       alias table 别名表
+  reservoir sampling 蓄水池采样              weighted reservoir sampling 加权蓄水池采样
+  rejection sampling 拒绝采样                cumulative distribution function 累积分布函数
+  piecewise-constant function 分段常数函数    summed-area table 面积求和表
+  conditional distribution 条件分布          marginal distribution 边缘分布
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[samplemd-u81] <p>Bilinear interpolation of the four values surrounding the lookup point proceeds as usual, using <tt>LookupInt()</tt> to look up values of the sum at provided integer coordinates. </p>
+
+[samplemd-u82] <p><tt>LookupInt()</tt> returns the value of the sum for provided integer coordinates. In particular, it is responsible for handling the details related to the <tt>sum</tt> array storing the sum at the upper corners of the domain strata. </p>
+
+[samplemd-u83] <p>If either coordinate is zero-valued, the lookup point is along one of the lower edges of the domain (or is at the origin). In this case, a sum value of&nbsp;0 is returned. </p>
+
+[samplemd-u84] <p>Otherwise, one is subtracted from each coordinate so that indexing into the <tt>sum</tt> array accounts for the zero sums at the lower edges not being stored in <tt>sum</tt>. </p>
+
+[samplemd-u85] <p>Summed-area tables compute sums and integrals over arbitrary rectangular regions in a similar way to how the interior sum values were originally initialized. Here it is also possible to verify this computation algebraically, but the geometric interpretation may be more intuitive; see Figure&nbsp;<a href="#fig:sat-arbitrary-rect">A.14</a>. </p>
+
+[samplemd-u86] <figcaption class="caption">Figure A.14: Computing the Sum of an Arbitrary Rectangular Region. <span class="legend"> Given two points {0} and {1} representing the corners of a rectangular region, the sum of values inside the rectangular region can be found in terms of sums of subregions. (a)&nbsp;The sum at {2} gives the desired result and then much more. (b)&nbsp;Subtracting the {3} sum eliminates some of the excess, leaving the region underneath the region to be removed. (c)&nbsp;Subtracting the {4} sum takes care of the excess and then some; the shaded region has now been removed twice. (d)&nbsp;Adding the shaded region&rsquo;s sum, which is the sum at {5}, rectifies the excess subtraction and leaves us with the desired result.</span> </figcaption>
+      {0}: math: ( x 0 , y 0 )
+      {1}: math: ( x 1 , y 1 )
+      {2}: math: ( x 1 , y 1 )
+      {3}: math: ( x 0 , y 1 )
+      {4}: math: ( x 1 , y 0 )
+      {5}: math: ( x 0 , y 0 )
+
+[samplemd-u87] <p>The <tt>SummedAreaTable</tt> class provides this capability through its <tt>Integral()</tt> method, which returns the integral of the piecewise-constant function over a 2D bounding box. Here, the sum of function values over the region is converted to an integral by dividing by the size of the function strata over the domain. We have used double precision here to compute the final sum in order to improve its accuracy: especially if there are thousands of values in each dimension, the sums may have large magnitudes and thus taking their differences can lead to catastrophic cancellation. </p>
+
+[samplemd-u88] <p>Given <a href="#SummedAreaTable"><tt>SummedAreaTable</tt></a>&rsquo;s capability of efficiently evaluating integrals over rectangular regions of a piecewise-constant function&rsquo;s domain, the <tt>WindowedPiecewiseConstant2D</tt> class is able to provide sampling and PDF evaluation functions that operate over arbitrary caller-specified regions. </p>
+
+[samplemd-u89] <p>The constructor both copies the provided function values and initializes a summed-area table with them. </p>
+
+[samplemd-u90] <p>With the <a href="#SummedAreaTable"><tt>SummedAreaTable</tt></a> in hand, it is now possible to bring the pieces together to implement the <tt>Sample()</tt> method. Because it is possible that there is no valid sample inside the specified bounds (e.g., if the function&rsquo;s value is zero), an optional return value is used in order to be able to indicate such cases. </p>
+
+[samplemd-u91] <p>The first step is to check whether the function&rsquo;s integral is zero over the specified bounds. This may happen due to a degenerate <tt>Bounds2f</tt> or due to a plain old zero-valued function over the corresponding part of its domain. In this case, it is not possible to return a valid sample. </p>
+
+[samplemd-u92] <p>As discussed in Section&nbsp;<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-multidimensional-sampling">2.4.2</a>, multidimensional distributions can be sampled by first integrating out all of the dimensions but one, sampling the resulting function, and then using that sample value in sampling the corresponding conditional distribution. <tt>WindowedPiecewiseConstant2D</tt> applies that very same idea, taking advantage of the fact that the summed-area table can efficiently evaluate the necessary integrals as needed. </p>
+
+[samplemd-u93] <p>For a 2D continuous function {0} defined over a rectangular domain from {1} to {2}, the marginal distribution in {3} is defined by </p>
+      {0}: math: f ( x , y )
+      {1}: math: ( x 0 , y 0 )
+      {2}: math: ( x 1 , y 1 )
+      {3}: math: x
+
+[samplemd-u94] <p> and the marginal&rsquo;s cumulative distribution is </p>
+
+[samplemd-u95] <p> The integrals in both the numerator and denominator of {0} can be evaluated using a summed-area table. The following lambda function evaluates {1}, using a cached normalization factor for the denominator in <tt>bInt</tt> to improve performance, as it will be necessary to repeatedly evaluate <tt>Px</tt> in order to sample from the distribution. </p>
+      {0}: math: upper P ( x )
+      {1}: math: upper P ( x )
+
+[samplemd-u96] <p>Sampling is performed using a separate utility method, <tt>SampleBisection()</tt>, that will also be useful for sampling the conditional density in {0}. </p>
+      {0}: math: y
+
+[samplemd-u97] <p><tt>SampleBisection()</tt> draws a sample from the density described by the provided CDF <tt>P</tt> by applying the bisection method to solve {0} for {1} over a specified range {2}. (It expects {3} to have the value&nbsp;0 at <tt>min</tt> and&nbsp;1 at <tt>max</tt>.) This function has the built-in assumption that the CDF is piecewise-linear over {4} equal-sized segments over {5}. This fits <a href="#SummedAreaTable"><tt>SummedAreaTable</tt></a> perfectly, though it means that <tt>SampleBisection()</tt> would need modification to be used in other contexts. </p>
+      {0}: math: u equals upper P ( x )
+      {1}: math: x
+      {2}: math: [ monospace m monospace i monospace n monospace , monospace m monospace a monospace x mono
+      {3}: math: upper P ( x )
+      {4}: math: n
+      {5}: math: [ 0 , 1 ]
+
+[samplemd-u98] <p>The initial <tt>min</tt> and <tt>max</tt> values bracket the solution. Therefore, bisection can proceed by successively evaluating {0} at their midpoint and then updating one or the other of them to maintain the bracket. This process continues until both endpoints lie inside one of the function discretization strata of width {1}. </p>
+      {0}: math: upper P
+      {1}: math: 1 slash n
+
+[samplemd-u99] <p>Once both endpoints are in the same stratum, it is possible to take advantage of the fact that {0} is known to be piecewise-linear and to find the value of {1} in closed form. </p>
+      {0}: math: upper P
+      {1}: math: x
+
+[samplemd-u100] <p>Given the sample {0}, we now need to draw a sample from the conditional distribution </p>
+      {0}: math: x
