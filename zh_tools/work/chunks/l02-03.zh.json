@@ -1,0 +1,16 @@
+{
+  "pointlight-u41": "<p>总发射功率可通过对球面各方向上的辐射强度积分求得（式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#eq:power-from-radiant-intensity\">4.2</a>)）；不过这里的投影函数以表格形式定义在一个平面二维区域上。因此，可以对图像区域积分，并乘以变量替换因子 {0} 来计算功率：</p>",
+  "pointlight-u42": "<p>回想第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#sec:radiometric-area-integrals\">4.2.3</a> 节，微分面积 {0} 乘以 {2} 并除以距离的平方，就转换为微分立体角 {1}。由于积分平面位于 {3}，从原点到平面上一点的距离等于 {4}，因此合并后的因子为 {5}；见图&nbsp;<a href=\"#fig:projection-light-power\">12.9</a>。</p>",
+  "pointlight-u43": "<figcaption class=\"caption\">图 12.9：<span class=\"legend\">计算点光源的功率时，通常对光源周围各方向上的辐射强度积分。对于 <a href=\"#ProjectionLight\"><tt>ProjectionLight</tt></a>，我们改为在 {0} 平面上积分；此时需要考虑变量替换，同时应用 {1} 和 {2} 因子。</span> </figcaption>",
+  "pointlight-u44": "<p>出于与 <tt>Project()</tt> 方法相同的原因，这里使用 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum\"><tt>RGBIlluminantSpectrum</tt></a> 将每个 RGB 值转换为光谱样本。</p>",
+  "pointlight-u45": "<p>最终积分值包含所积分区域的面积因子 <tt>A</tt>，并除以像素总数。</p>",
+  "pointlight-u46": "<h3>12.2.3 测角光度图光源</h3>",
+  "pointlight-u47": "<p><em>测角光度图</em>描述点光源亮度的角分布，是照明工程中表征光源的常用方法。图&nbsp;<a href=\"#fig:goniophotometric-diagram\">12.10</a> 展示了二维测角光度图的示例。本节将实现一种光源，使用编码在二维图像贴图中的测角光度图来描述光源的发射分布。</p>",
+  "pointlight-u48": "<figcaption class=\"caption\">图 12.10：二维测角光度图指定点光源出射光分布的示例。<span class=\"legend\">发射强度定义在单位球面上一组固定方向上；给定出射方向 {0} 的强度通过对相邻样本的强度进行插值得到。</span> </figcaption>",
+  "pointlight-u49": "<figcaption class=\"caption\">图 12.11：真实光源的测角光度图。<span class=\"legend\">这些图像使用等面积参数化编码（第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a> 节）。(a)&nbsp;主要向上照明、只有少量光向下照明的光源。(b)&nbsp;主要向下照明的光源。(c)&nbsp;同时向上和向下照明的光源。</span> </figcaption>",
+  "pointlight-u50": "<p>图&nbsp;<a href=\"#fig:gonio-images\">12.11</a> 展示了几张编码为图像贴图的测角光度图，图&nbsp;<a href=\"#fig:light-gonio-renderings\">12.12</a> 则展示了使用其中一张图像调制照明方向分布的光源渲染场景。<a href=\"#GoniometricLight\"><tt>GoniometricLight</tt></a> 使用第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a> 节介绍的球面等面积参数化，因此图像中心对应“上”方向。</p>",
+  "pointlight-u51": "<figcaption class=\"caption\">图 12.12：使用图&nbsp;<a href=\"#fig:gonio-images\">12.11</a>(b) 中测角光度图渲染的场景。<span class=\"legend\">尽管这种光源以点光源为基础，但加入真实光源的方向变化能提高渲染图像的视觉真实感。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>",
+  "pointlight-u52": "<p><a href=\"#GoniometricLight\"><tt>GoniometricLight</tt></a> 构造函数接收基础强度、根据光的角分布缩放强度的图像贴图，以及常规的变换和介质接口；这些内容存储在以下成员变量中。在接下来的方法中，只使用图像贴图的第一个通道来缩放光源强度：<tt>GoniometricLight</tt> 不支持通过图像指定颜色。调用代码有责任在将 RGB 图像传给此处的构造函数之前，将其转换为亮度或其他合适的标量值。</p>",
+  "pointlight-u53": "<p><tt>SampleLi()</tt><span class=\"anchor\" id=\"GoniometricLight::SampleLi\"></span> 方法与 <a href=\"#SpotLight\"><tt>SpotLight</tt></a> 和 <a href=\"#ProjectionLight\"><tt>ProjectionLight</tt></a> 的形式相同，因此此处不列出。它使用下面的方法计算给定方向上的辐射强度。</p>",
+  "pointlight-u54": "<p>由于图像到球面的映射是等面积的，图像中的每个像素都张成相同的立体角，因此对球面方向积分时，每个像素的变量替换因子都相同。该值为 {0}，即单位球面的面积与单位正方形面积之比。</p>"
+}

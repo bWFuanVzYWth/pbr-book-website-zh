@@ -1,0 +1,95 @@
+== Page: Light_Sources/Point_Lights.html
+== Chunk l02-01: 20 units, ~1028 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[pointlight-u1] <h2>12.2 Point Lights</h2>
+
+[pointlight-u2] <p>A number of interesting lights can be described in terms of emission from a single point in space with some possibly angularly varying distribution of outgoing light. This section describes the implementation of a number of them, starting with <a href="#PointLight"><tt>PointLight</tt></a>, which represents an isotropic point light source that emits the same amount of light in all directions. (Figure&nbsp;<a href="#fig:light-pointlight">12.3</a> shows a scene rendered with a point light source.) Building on this base, a number of more complex lights based on point sources will then be introduced, including spotlights and a light that projects an image into the scene. </p>
+
+[pointlight-u3] <figcaption class="caption">Figure 12.3: Scene Rendered with a Point Light Source. <span class="legend"> Notice the hard shadow boundaries from this type of light. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[pointlight-u4] <p><a href="#PointLight"><tt>PointLight</tt></a>s are positioned at the origin in the light coordinate system. To place them elsewhere, the rendering-from-light transformation should be set accordingly. In addition to passing the common light parameters to <a href="../Light_Sources/Light_Interface.html#LightBase"><tt>LightBase</tt></a>, the constructor supplies <a href="../Light_Sources/Light_Interface.html#LightType::DeltaPosition"><tt>LightType::DeltaPosition</tt></a> for its light type, since point lights represent singularities that only emit light from a single position. The constructor also stores the light&rsquo;s intensity (Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:basic-radiometric-quantities">4.1.1</a>). </p>
+
+[pointlight-u5] <p>As <a href="../Volume_Scattering/Media.html#HomogeneousMedium"><tt>HomogeneousMedium</tt></a> and <tt>GridMedium</tt> did with spectral scattering coefficients, <tt>PointLight</tt> uses a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> rather than a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> for the spectral intensity, trading off storage for more efficient spectral sampling operations. </p>
+
+[pointlight-u6] <p>Strictly speaking, it is incorrect to describe the light arriving at a point due to a point light source using units of radiance. Radiant intensity is instead the proper unit for describing emission from a point light source, as explained in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry">4.1</a>. In the light source interfaces here, however, we will abuse terminology and use <tt>SampleLi()</tt> methods to report the illumination arriving at a point for all types of light sources, dividing radiant intensity by the squared distance to the point&nbsp;{0} to convert units. In the end, the correctness of the computation does not suffer from this fudge, and it makes the implementation of light transport algorithms more straightforward by not requiring them to use different interfaces for different types of lights. </p>
+      {0}: math:  p Subscript
+
+[pointlight-u7] <p>Point lights are described by a delta distribution such that they only illuminate a receiving point from a single direction. Thus, the sampling problem is deterministic and makes no use of the random sample <tt>u</tt>. We find the light&rsquo;s position <tt>p</tt> in the rendering coordinate system and sample its spectral emission at the provided wavelengths. Note that a PDF value of&nbsp;1 is returned in the <a href="../Light_Sources/Light_Interface.html#LightLiSample"><tt>LightLiSample</tt></a>: there is implicitly a Dirac delta distribution in both the radiance and the PDF that cancels when the Monte Carlo estimator is evaluated. </p>
+
+[pointlight-u8] <p>Due to the delta distribution, the <tt>PointLight::PDF_Li()</tt> method returns&nbsp;0. This value reflects the fact that there is no chance for some other sampling process to randomly generate a direction that would intersect an infinitesimal light source. </p>
+
+[pointlight-u9] <p>The total power emitted by the light source can be found by integrating the intensity over the entire sphere of directions: </p>
+
+[pointlight-u10] <p> Radiant power is returned by the <tt>Phi()</tt> method and not the luminous power that may have been used to specify the light source. </p>
+
+[pointlight-u11] <h3>12.2.1 Spotlights</h3>
+
+[pointlight-u12] <p>Spotlights are a handy variation on point lights; rather than shining illumination in all directions, they emit light in a cone of directions from their position. For simplicity, we will define the spotlight in the light coordinate system to always be at position {0} and pointing down the {1} axis. To place or orient it elsewhere in the scene, the rendering-from-light transformation should be set accordingly. Figure&nbsp;<a href="#fig:light-spotlight">12.4</a> shows a rendering of the same scene as Figure&nbsp;<a href="#fig:light-pointlight">12.3</a>, illuminated with a spotlight instead of a point light. </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: plus z
+
+[pointlight-u13] <figcaption class="caption">Figure 12.4: Scene Rendered with a Spotlight. <span class="legend"> The spotlight cone smoothly cuts off illumination past a user-specified angle from the light&rsquo;s central axis. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[pointlight-u14] <figcaption class="caption">Figure 12.5: <span class="legend"> Spotlights are defined by two angles, falloffStart and totalWidth, that are measured with respect to the {0} axis in light space. Objects inside the inner cone of angles, up to <em>falloffStart</em>, are fully illuminated by the light. The directions between <em>falloffStart</em> and <em>totalWidth</em> are a transition zone that ramps down from full illumination to no illumination, such that points outside the <em>totalWidth</em> cone are not illuminated at all. The cosine of the angle {1} between the vector to a point&nbsp;{2} and the spotlight axis can easily be computed with a dot product.</span> </figcaption>
+      {0}: math: z
+      {1}: math: theta
+      {2}: math:  p
+
+[pointlight-u15] <p>There is not anything interesting in the <a href="#SpotLight"><tt>SpotLight</tt></a> constructor, so it is not included here. It is given angles that set the extent of the <a href="#SpotLight"><tt>SpotLight</tt></a>&rsquo;s cone&mdash;the overall angular width of the cone and the angle at which falloff starts (Figure&nbsp;<a href="#fig:spotlight">12.5</a>)&mdash;but it stores the cosines of these angles, which are more useful to have at hand in the <tt>SpotLight</tt>&rsquo;s methods. </p>
+
+[pointlight-u16] <p>The <a href="#SpotLight::SampleLi"><tt>SpotLight::SampleLi()</tt></a> method is of similar form to that of <a href="#PointLight::SampleLi"><tt>PointLight::SampleLi()</tt></a>, though an unset sample is returned if the receiving point is outside of the spotlight&rsquo;s outer cone and thus receives zero radiance. </p>
+
+[pointlight-u17] <p>The <tt>I()</tt> method computes the distribution of light accounting for the spotlight cone. This computation is encapsulated in a separate method since other <tt>SpotLight</tt> methods will need to perform it as well. </p>
+
+[pointlight-u18] <p>As with point lights, the <tt>SpotLight</tt>&rsquo;s <tt>PDF_Li()</tt><span class="anchor" id="SpotLight::PDF_Li"></span> method always returns zero. It is not included here. </p>
+
+[pointlight-u19] <p>To compute the spotlight&rsquo;s strength for a direction leaving the light, the first step is to compute the cosine of the angle between that direction and the vector along the center of the spotlight&rsquo;s cone. Because the spotlight is oriented to point down the {0} axis, the <a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta"><tt>CosTheta()</tt></a> function can be used to do so. </p>
+      {0}: math: plus z
+
+[pointlight-u20] <p>The <tt>SmoothStep()</tt> function is then used to modulate the emission according to the cosine of the angle: it returns&nbsp;0 if the provided value is below <tt>cosFalloffEnd</tt>, 1 if it is above <tt>cosFalloffStart</tt>, and it interpolates between&nbsp;0 and&nbsp;1 for intermediate values using a cubic curve. (To understand its usage, keep in mind that for {0}, as is the case here, if {1}, then {2}.) </p>
+      {0}: math: theta in [ 0 , pi ]
+      {1}: math: theta greater-than theta prime
+      {2}: math: cosine theta less-than cosine theta prime

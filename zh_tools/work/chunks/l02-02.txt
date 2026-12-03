@@ -1,0 +1,96 @@
+== Page: Light_Sources/Point_Lights.html
+== Chunk l02-02: 20 units, ~825 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[pointlight-u21] <p>To compute the power emitted by a spotlight, it is necessary to integrate the falloff function over the sphere. In spherical coordinates, {0} and {1} are separable, so we just need to integrate over {2} and scale the result by {3}. For the part that lies inside the inner cone of full power, we have </p>
+      {0}: math: theta
+      {1}: math: phi
+      {2}: math: theta
+      {3}: math: 2 pi
+
+[pointlight-u22] <p> The falloff region works out simply, thanks in part to <a href="../Utilities/Mathematical_Infrastructure.html#SmoothStep"><tt>SmoothStep()</tt></a> being a polynomial. </p>
+
+[pointlight-u23] <h3>12.2.2 Texture Projection Lights</h3>
+
+[pointlight-u24] <p>Another useful light source acts like a slide projector; it takes an image map and projects its image out into the scene. The <a href="#ProjectionLight"><tt>ProjectionLight</tt></a> class uses a projective transformation to project points in the scene onto the light&rsquo;s projection plane based on the field of view angle given to the constructor (Figure&nbsp;<a href="#fig:projlight">12.6</a>). </p>
+
+[pointlight-u25] <figcaption class="caption">Figure 12.6: The Basic Setting for Projection Light Sources. <span class="legend"> A point {0} in the light&rsquo;s coordinate system is projected onto the plane of the image using the light&rsquo;s projection matrix.</span> </figcaption>
+      {0}: math:  p Subscript
+
+[pointlight-u26] <p>The use of this light in the lighting example scene is shown in Figure&nbsp;<a href="#fig:light-projection">12.7</a>. </p>
+
+[pointlight-u27] <figcaption class="caption">Figure 12.7: Scene Rendered with a Projection Light Using a Grid Image. <span class="legend"> The projection light acts like a slide projector, projecting an image onto objects in the scene. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[pointlight-u28] <p>This light could use a <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> to represent the light projection distribution so that procedural projection patterns could be used. However, having a tabularized representation of the projection function makes it easier to sample with probability proportional to the projection function. Therefore, the <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> class is used to specify the projection pattern. </p>
+
+[pointlight-u29] <p>A color space for the image is stored so that it is possible to convert image RGB values to spectra. </p>
+
+[pointlight-u30] <p>The constructor has more work to do than the ones we have seen so far, including initializing a projection matrix and computing the area of the projected image on the projection plane. </p>
+
+[pointlight-u31] <p>First, similar to the <a href="../Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera"><tt>PerspectiveCamera</tt></a>, the <a href="#ProjectionLight"><tt>ProjectionLight</tt></a> constructor computes a projection matrix and the screen space extent of the projection on the {0} plane. </p>
+      {0}: math: z equals 1
+
+[pointlight-u32] <p>Since there is no particular need to keep <tt>ProjectionLight</tt>s compact, both of the screen&ndash;light transformations are stored explicitly, which makes code in the following that uses them more succinct. </p>
+
+[pointlight-u33] <p>For a number of the following methods, we will need the light-space area of the image on the {0} plane. One way to find this is to compute half of one of the two rectangle edge lengths using the projection&rsquo;s field of view and to use the fact that the plane is a distance of&nbsp;1 from the camera&rsquo;s position. Doubling that gives one edge length and the other can be found using a factor based on the aspect ratio; see Figure&nbsp;<a href="#fig:light-space-image-area-z1">12.8</a>. </p>
+      {0}: math: z equals 1
+
+[pointlight-u34] <figcaption class="caption">Figure 12.8: <span class="legend"> The first step of computing the light-space area of the image on the {0} projection plane is to compute the length <tt>opposite</tt> illustrated here. It is easily found using basic trigonometry.</span> </figcaption>
+      {0}: math: z equals 1
+
+[pointlight-u35] <p>The <tt>ProjectionLight::SampleLi()</tt><span class="anchor" id="ProjectionLight::SampleLi"></span> follows the same form as <a href="#SpotLight::SampleLi"><tt>SpotLight::SampleLi()</tt></a> except that it uses the following <tt>I()</tt> method to compute the spectral intensity of the projected image. We will therefore skip over its implementation here. We will also not include the <tt>PDF_Li()</tt><span class="anchor" id="ProjectionLight::PDF_Li"></span> method&rsquo;s implementation, as it, too, returns&nbsp;0. </p>
+
+[pointlight-u36] <p>The direction passed to the <tt>I()</tt> method should be normalized and already transformed into the light&rsquo;s coordinate system. </p>
+
+[pointlight-u37] <p>Because the projective transformation has the property that it projects points behind the center of projection to points in front of it, it is important to discard points with a negative {0} value. Therefore, the projection code immediately returns no illumination for projection points that are behind the hither plane for the projection. If this check were not done, then it would not be possible to know if a projected point was originally behind the light (and therefore not illuminated) or in front of it. </p>
+      {0}: math: z
+
+[pointlight-u38] <p>After being projected to the projection plane, points with coordinate values outside the screen window are discarded. Points that pass this test are transformed to get texture coordinates inside {0} for the lookup in the image. </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[pointlight-u39] <p>One thing to note is that a &ldquo;nearest&rdquo; lookup is used rather than, say, bilinear interpolation of the image samples. Although bilinear interpolation would lead to smoother results, especially for low-resolution image maps, in this way the projection function will exactly match the piecewise-constant distribution that is used for importance sampling in the light emission sampling methods. Further, the code here assumes that the image stores red, green, and blue in its first three channels; the code that creates <a href="#ProjectionLight"><tt>ProjectionLight</tt></a>s ensures that this is so. </p>
+
+[pointlight-u40] <p>It is important to use an <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum"><tt>RGBIlluminantSpectrum</tt></a> to convert the RGB value to spectral samples rather than, say, an <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a>. This ensures that, for example, a {0} RGB value corresponds to the color space&rsquo;s illuminant and not a constant spectral distribution. </p>
+      {0}: math: ( 1 , 1 , 1 )

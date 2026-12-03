@@ -1,0 +1,75 @@
+== Page: Light_Sources/Distant_Lights.html
+== Chunk l03: 10 units, ~619 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[distantlight-u1] <h2>12.3 Distant Lights</h2>
+
+[distantlight-u2] <p>Another useful light source type is the <em>distant light</em>, also known as a <em>directional light</em>. It describes an emitter that deposits illumination from the same direction at every point in space. Such a light is also called a point light &ldquo;at infinity,&rdquo; since, as a point light becomes progressively farther away, it acts more and more like a directional light. For example, the sun (as considered from Earth) can be thought of as a directional light source. Although it is actually an area light source, the illumination effectively arrives at Earth in nearly parallel beams because it is so far away. </p>
+
+[distantlight-u3] <p>The <tt>DistantLight</tt> constructor does not take a <tt>MediumInterface</tt> parameter; the only reasonable medium for a distant light to be in is a vacuum&mdash;if it was itself in a medium that absorbed any light at all, then all of its emission would be absorbed, since it is modeled as being infinitely far away. </p>
+
+[distantlight-u4] <p>Some of the <tt>DistantLight</tt> methods need to know the bounds of the scene. Because <tt>pbrt</tt> creates lights before the scene geometry, these bounds are not available when the <tt>DistantLight</tt> constructor executes. Therefore, <tt>DistantLight</tt> implements the optional <tt>Preprocess()</tt> method where it converts the scene&rsquo;s <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> to a bounding sphere, which will be an easier representation to work with in the following. </p>
+
+[distantlight-u5] <p>The incident radiance at a point {0} due to a distant light can be described using a Dirac delta distribution, </p>
+      {0}: math:  p Subscript
+
+[distantlight-u6] <p> where the light&rsquo;s direction is {0}. Given this definition, the implementation of the <tt>SampleLi()</tt> method is straightforward: the incident direction and radiance are always the same. The only interesting bit is the initialization of the <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> that provides the second point for the future shadow ray. It is set along the distant light&rsquo;s incident direction at a distance of twice the radius of the scene&rsquo;s bounding sphere, guaranteeing a second point that is outside of the scene&rsquo;s bounds (Figure&nbsp;<a href="#fig:distant-light-shadow-ray">12.13</a>). </p>
+      {0}: math: omega Subscript l
+
+[distantlight-u7] <figcaption class="caption">Figure 12.13: Computing the Second Point for a <tt>DistantLight</tt> Shadow Ray. <span class="legend"> Given a sphere that bounds the scene (dashed line) with radius {0} and given some point in the scene {1}, if we then move a distance of {2} along any vector from {3}, the resulting point must be outside of the scene&rsquo;s bound. If a shadow ray to such a point is unoccluded, then we can be certain that the point {4} receives illumination from a distant light along the vector&rsquo;s direction. </span> </figcaption>
+      {0}: math: r
+      {1}: math:  p Subscript
+      {2}: math: 2 r
+      {3}: math:  p Subscript
+      {4}: math:  p Subscript
+
+[distantlight-u8] <p>The distant light is different than the lights we have seen so far in that the amount of power it emits is related to the spatial extent of the scene. In fact, it is proportional to the area of the scene receiving light. To see why this is so, consider a disk of area {0} being illuminated by a distant light with emitted radiance {1} where the incident light arrives along the disk&rsquo;s normal direction. The total power reaching the disk is {2}. As the size of the receiving surface varies, power varies proportionally. </p>
+      {0}: math: upper A
+      {1}: math: upper L Subscript Superscript
+      {2}: math:  upper Phi equals upper A upper L Subscript Superscript
+
+[distantlight-u9] <p>To find the emitted power for a <a href="#DistantLight"><tt>DistantLight</tt></a>, it is impractical to compute the total surface area of the objects that are visible to the light. Instead, we will approximate this area with a disk inside the scene&rsquo;s bounding sphere oriented in the light&rsquo;s direction (Figure&nbsp;<a href="#fig:scene-bbox-facing-disk">12.14</a>). This will always overestimate the actual area but is sufficient for the needs of code elsewhere in the system. </p>
+
+[distantlight-u10] <figcaption class="caption">Figure 12.14: <span class="legend"> An approximation of the power emitted by a distant light into a given scene can be obtained by finding the sphere that bounds the scene, computing the area of an inscribed disk, and computing the power that arrives on the surface of that disk.</span> </figcaption>

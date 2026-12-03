@@ -1,0 +1,22 @@
+{
+  "lightsample-u21": "<p><a href=\"#PowerLightSampler\"><tt>PowerLightSampler</tt></a> 使用 <a href=\"../Sampling_Algorithms/The_Alias_Method.html#AliasTable\"><tt>AliasTable</tt></a> 进行采样。此处根据每个光源的 <tt>Phi()</tt> 方法返回的辐射通量设置权重，以此初始化别名表。注意，如果光源的发射分布有尖峰（例如许多荧光灯），遗漏尖峰就可能导致功率估计偏低。不过我们在实际中没有发现这是个问题。 </p>",
+  "lightsample-u22": "<p>有了别名表，采样就很简单。 </p>",
+  "lightsample-u23": "<p>计算 PMF 时，哈希表会给出对应光源在数组中的索引。然后，别名表返回的该条目 PMF 就是采样到该光源的概率。 </p>",
+  "lightsample-u24": "<p>与 <a href=\"#UniformLightSampler\"><tt>UniformLightSampler</tt></a> 一样，接收 <a href=\"../Light_Sources/Light_Interface.html#LightSampleContext\"><tt>LightSampleContext</tt></a> 的 <tt>Sample()</tt> 和 <tt>PMF()</tt> 方法会直接调用对应的不接收上下文的方法。 </p>",
+  "lightsample-u25": "<p>根据光源功率进行采样通常效果不错。图&nbsp;<a href=\"#fig:sample-lights-uniform-vs-power\">12.24</a> 使用 <em>Zero Day</em> 场景比较了两种采样方法。对于此场景，按功率采样能明显降低噪声，均方误差（MSE）改善了 12.4 倍。 </p>",
+  "lightsample-u26": "<figcaption class=\"caption\">图 12.24：在 <em>Zero Day</em> 场景中均匀采样光源与按发射功率采样的比较。<span class=\"legend\">(a)&nbsp;使用均匀光源采样渲染。(b)&nbsp;根据功率采样光源渲染。两幅图均以每像素 16 个样本渲染，耗时几乎相同。此场景中，按功率采样使 MSE 降低了 12.4 倍。<em>（场景由 Beeple 提供。）</em> </span> </figcaption>",
+  "lightsample-u27": "<p>尽管按功率采样通常效果不错，但它并非最优。与均匀采样一样，它没有考虑发射体的几何形状以及发射体与受光点之间的关系。相对较暗的光源有时会对场景产生最大的视觉贡献，特别是当亮光源离得很远、大部分被遮挡，或完全不可见时。 </p>",
+  "lightsample-u28": "<p>考虑一个极端例子来说明按功率采样的问题：有一个大型三角形光源，只发出少量辐亮度。只要扩大三角形的总面积，其发射辐射通量就可以任意增大。然而，在场景中的任何一点，这个三角形所张的立体角都不会超过半球，因此它对该点总入射辐亮度的影响有上限。按功率采样可能会给这类光源分配过多样本。 </p>",
+  "lightsample-u29": "<h3>12.6.3 BVH 光源采样{0} </h3>",
+  "lightsample-u30": "<p>根据着色点改变光源采样概率，是一种有效的光源采样策略；不过，只要光源数量不止几个，就需要某种数据结构，才能避免在每个着色点都逐一考虑所有光源。一个广泛使用的方法是对光源构建层次结构，并将多个光源的综合效果聚合到层次结构的高层节点中。这样就可以遍历该层次结构，找出给定点附近的重要光源。 </p>",
+  "lightsample-u31": "<p>借助良好的光源层次结构，即使有数十万甚至数百万个光源的场景，也可能达到与只有一个光源的场景近乎相同的渲染效率。本节将介绍 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 的实现，它将包围体层次结构应用于这一任务。 </p>",
+  "lightsample-u32": "<h4>光源包围</h4>",
+  "lightsample-u33": "<p>第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh\">7.3</a> 节使用包围体层次结构（BVH）作为求交加速结构时，必须抽象掉其中存储的各种图元和底层形状的细节，使 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 不必显式了解它们的类型。当时根据图元在渲染空间中的包围盒构建层次结构。虽然使用形状专属信息有时可以改善加速结构的质量（例如，让加速结构知道细长对角三角形的包围盒相对于三角形面积很大），但这种方法大幅简化了 <tt>BVHAggregate</tt> 的实现。 </p>",
+  "lightsample-u34": "<p>我们希望 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 也能采用类似的解耦方式，不过恰当的抽象形式不那么显而易见。例如，我们可能希望知道聚光灯只会在某个特定锥体内发光，从而使采样器不会为锥体以外的点选择它。同样，我们可能希望知道单面面积光源只向特定平面的一侧照明。对于各种光源，知道其总功率也很有用，这样就能优先采样更亮的光源。当然，功率并不能说明全部情况，因为光源的空间范围及其与受光点的关系也会影响该点可能接收到的功率。 </p>",
+  "lightsample-u35": "<p><tt>LightBounds</tt> 结构提供了 <tt>pbrt</tt> 用于这些目的的抽象。它存储了多种值，可用于表示各种光源类型的发射分布。 </p>",
+  "lightsample-u36": "<p>显然，光源的空间包围盒及其发射功率都是有用量，因此 <tt>LightBounds</tt> 会包含它们。不过，这种表示不包括 <a href=\"../Light_Sources/Distant_Lights.html#DistantLight\"><tt>DistantLight</tt></a> 和各种无限光等无穷远处的光源。但这没有关系，因为目前还不清楚该如何在 BVH 中存储此类光源。（因此，<a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 会单独处理它们。） </p>",
+  "lightsample-u37": "<p>如前所述，界定光源的方向发射分布对有效采样光源十分重要。此处的表示以单位向量 {0} 为基础，用它指定发射体表面法线的主方向，并用两个角度描述法线的变化。首先，{1} 表示发射体表面法线偏离主法线方向 {2} 的最大角度。其次，{3} 表示超出 {4} 之后仍可能发生发射的角度范围（见图&nbsp;<a href=\"#fig:light-potential-emission-directions\">12.25</a>）。因此，与 {6} 的夹角不超过 {5} 的方向可能接收到光源照明；夹角更大的方向则肯定不会。 </p>",
+  "lightsample-u38": "<figcaption class=\"caption\">图 12.25：光源可能发射方向的描述。<span class=\"legend\">光源指定其表面法线分布的主方向 {0}，以及两个角度 {1} 和 {2}。第一个角度界定表面法线相对于 {3} 的变化范围，第二个角度给出其外还可能发生发射的附加角度。</span> </figcaption>",
+  "lightsample-u39": "<p>这种表示看似只适用于发光形状，过于专用；实际上，它适用于 <tt>pbrt</tt> 的所有（非无限）光源类型。例如，点光源可以使用任意平均法线 {0}，并令 {2} 对应的角度为 {1}。聚光灯可以使用其朝向作为 {3}，中央锥角作为 {4}，衰减区域的角宽度作为 {5}。 </p>",
+  "lightsample-u40": "<p>实现中存储的是这些角度的余弦，而不是角度本身；这种表示可以避免后续计算中多次求值三角函数的开销。 </p>"
+}

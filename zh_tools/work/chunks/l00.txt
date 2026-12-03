@@ -1,0 +1,57 @@
+== Page: Light_Sources.html
+== Chunk l00: 6 units, ~416 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightch-u1] <h1>12 Light Sources</h1>
+
+[lightch-u2] <p>In order for objects in a scene to be visible, there must be a source of illumination so that some light is reflected from them to the camera sensor. To that end, this chapter first presents the <a href="Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> interface, which allows specification of a variety of types of light sources. (Before reading this chapter, you may wish to review Section&nbsp;<a href="Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:emission">4.4</a>, which describes the physical processes underlying light emission.) </p>
+
+[lightch-u3] <p>The implementations of a number of useful light sources follow. Because the implementations of different types of lights are all hidden behind a carefully designed interface, the light transport routines in Chapters&nbsp;<a href="Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> through&nbsp;<a href="Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> can generally operate without knowing which particular types of lights are in the scene, similar to how acceleration structures can hold collections of different types of primitives without needing to know the details of their actual representations. </p>
+
+[lightch-u4] <p>A wide variety of light source models are introduced in this chapter, although the variety is slightly limited by <tt>pbrt</tt>&rsquo;s physically based design. Many non-physical light source models have been developed for computer graphics, incorporating control over properties like the rate at which the light falls off with distance, which objects are illuminated by the light, which objects cast shadows from the light, and so on. These sorts of controls are incompatible with physically based light transport algorithms and thus cannot be provided in the models here. </p>
+
+[lightch-u5] <p>As an example of the problems such lighting controls pose, consider a light that does not cast shadows: the total energy arriving at surfaces in the scene increases without bound as more surfaces are added. Consider a series of concentric shells of spheres around such a light; if occlusion is ignored, each added shell increases the total received energy. This directly violates the principle that the total energy arriving at surfaces illuminated by the light cannot be greater than the total energy emitted by the light. </p>
+
+[lightch-u6] <p>In scenes with many lights, it is impractical to account for the illumination from all of them at each point being shaded. Fortunately, this issue is yet another that can be handled stochastically. Given a suitable weighting factor, an unbiased estimate of the effect of illumination from all the lights can be computed by considering just a few of them, or even just one. The last section of this chapter therefore introduces the <a href="Light_Sources/Light_Sampling.html#LightSampler"><tt>LightSampler</tt></a>, which defines an interface for choosing such light sources as well as a number of implementations of it. </p>

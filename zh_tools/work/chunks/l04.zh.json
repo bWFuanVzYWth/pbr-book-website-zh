@@ -1,0 +1,21 @@
+{
+ "arealight-u1": "<h2>12.4 面光源</h2>",
+ "arealight-u2": "<p>面光源由一个 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 和该形状表面各点的辐亮度方向分布共同定义。一般而言，求面光源相关的辐射度量值需要在光源表面积分，往往没有闭式解，但很适合用蒙特卡洛方法求积分。花费更多计算后，就能获得柔和的阴影和更真实的照明效果，避免点光源带来的生硬阴影和强烈的明暗反差。图&nbsp;<a href=\"#fig:light-arealight-scene\">12.15</a> 展示了使用不同尺寸的面光源照亮龙模型的效果。可将它柔和的外观与图&nbsp;<a href=\"../Light_Sources/Point_Lights.html#fig:light-pointlight\">12.3</a> 中的点光源照明比较。 </p>",
+ "arealight-u3": "<figcaption class=\"caption\">图 12.15 用圆盘面光源照亮的龙模型。 <span class=\"legend\">（a）圆盘的半径相对较小，阴影有柔和的半影，其他部分与点光源照明的图像类似。（b）使用大得多的圆盘的效果。半影大幅扩展，尾巴的阴影几乎消失。身体的明暗过渡也更平滑，镜面高光也因光来自更广的方向范围而变得不那么明显。<em>（龙模型由 Stanford 计算机图形学实验室提供。）</em> </span> </figcaption>",
+ "arealight-u4": "<p><tt>DiffuseAreaLight</tt> 类定义的面光源在表面每一点都有均匀的发射方向分布。 </p>",
+ "arealight-u5": "<p>构造函数根据传入的参数设置以下成员变量，这里省略其实现。如果形状关联了一个用于裁去部分表面的 <tt>alpha</tt> 纹理，这里也会使用该纹理，使这些区域不发光。{0} 关于 alpha 遮罩，回顾第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:gprim\">7.1.1</a>&nbsp;节。后面的多个方法都需要发光 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 的面积，因此把它缓存到一个成员变量中。 </p>",
+ "arealight-u6": "<p>有多个参数可用来指定 <tt>DiffuseAreaLight</tt> 的发射。默认情况下，只有表面法线朝外的一侧发光。可以通过翻转法线的缩放变换，或场景描述文件中的 <tt>ReverseOrientation</tt> 指令，让表面的另一侧发光。如果 <tt>twoSided</tt> 为真，则两侧都会发光。 </p>",
+ "arealight-u7": "<p>可以用 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 定义随表面位置变化的发射。若向构造函数传入图像，表面的发射就由其颜色值决定，并随位置变化。否则，用给定的 <tt>Lemit</tt> 光谱表示空间上均匀的发射光谱辐亮度。无论采用何种方式，都要将返回的辐亮度再乘以 <tt>scale</tt> 指定的缩放因子。 </p>",
+ "arealight-u8": "<p>回顾第&nbsp;<a href=\"../Light_Sources/Light_Interface.html#sec:light\">12.1</a>&nbsp;节，<a href=\"../Light_Sources/Light_Interface.html#Light\"><tt>Light</tt></a> 接口包含 <tt>L()</tt> 方法，面光源必须实现它，以提供表面指定点的发射辐亮度。例如，光线与发光表面相交时就会调用此方法。<tt>DiffuseAreaLight</tt> 的实现先排除不发光的几种情况，再用给定的 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 或指定的恒定辐亮度计算发射值。 </p>",
+ "arealight-u9": "<p>两种情况可以立即返回零发射辐亮度。第一种是光源只在一侧发光，而出射方向 {0} 背向表面法线。第二种是光源表面上的这个点已被 alpha 纹理裁去。 </p>",
+ "arealight-u10": "<p><tt>AlphaMasked()</tt> 方法对光源上的一点执行随机 alpha 测试。 </p>",
+ "arealight-u11": "<p>如果提供了用于指定发射的 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a>，就通过查找 RGB 值并将其转换为所需的光谱样本来得到发射辐亮度。注意，在把坐标传给 <tt>BilerpChannel()</tt> 之前会翻转 {0} 坐标，使参数化与第&nbsp;<a href=\"../Textures_and_Materials/Image_Texture.html#sec:image-texture-eval\">10.4.2</a>&nbsp;节介绍的图像纹理坐标约定一致。图&nbsp;<a href=\"../Shapes/Bilinear_Patches.html#fig:area-sampling-image-emission\">6.26</a> 展示了一个用图像定义发射的面光源场景。 </p>",
+ "arealight-u12": "<p>为了方便起见，我们为 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 类添加一个方法，用于计算光线与表面相交处的发射辐亮度。 </p>",
+ "arealight-u13": "<p>迄今为止的 <tt>SampleLi()</tt> 方法都是确定性的，因为前面的光源模型都用位置或方向的狄拉克 delta 分布定义，照明只能沿唯一的入射方向到达空间中的给定点。面光源的情况不同，现在终于要用到均匀的二维样本 <tt>u</tt> 了。 </p>",
+ "arealight-u14": "<p><a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Sample\"><tt>Shape::Sample()</tt></a> 的第二个版本接受受光点，返回形状上的一点以及相对于受光点处立体角表示的概率密度，恰好符合 <tt>Light</tt> 的 <tt>SampleLi()</tt> 接口。因此，实现首先调用该方法。 </p>",
+ "arealight-u15": "<p>细心的读者会发现，如果用图像来定义光源的发射，只依赖形状采样可能并不理想，但为 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 的采样接口添加一个可选 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 引用，或其他空间变化发射的表示，会使接口变得笨重。<tt>pbrt</tt> 的做法是仅允许 <a href=\"../Shapes/Bilinear_Patches.html#BilinearPatch\"><tt>BilinearPatch</tt></a> 形状指定一张用于采样的图像。虽然必须在场景描述中指定两遍同一信息，但已足以处理常见的带图像的四边形发光体。 </p>",
+ "arealight-u16": "<p>如果采样的点被 alpha 纹理遮住，就返回无效样本。 </p>",
+ "arealight-u17": "<p>如果形状生成了有效样本，下一步就是求样本点的发射辐亮度。若结果是值为零的光谱，就返回未设置的样本。这可避免调用方付出追踪无用阴影光线的开销。 </p>",
+ "arealight-u18": "<p>从受光点采样给定方向时的概率密度也很容易计算，因为 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 同样提供了相应的方法。 </p>",
+ "arealight-u19": "<p>如果面光源各表面点的发射辐亮度均匀，其发射功率有闭式解。根据式&nbsp;(<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#eq:irradiance-to-power\">4.1</a>)，它等于 {0} 乘以表面积再乘以发射辐亮度。如果用图像指定发射，则求取其平均值，计算片段从略。该计算忽略了 alpha 纹理的影响，实际上也假定表面的 {1} 参数化没有畸变。如果这些假设不成立，算出的 {2} 值就会有误差。 </p>"
+}

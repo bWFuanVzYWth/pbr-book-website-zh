@@ -1,0 +1,22 @@
+{
+  "inflight-u41": "<p>给定一个门户和场景中的一个点，从该点出发、穿过门户的方向构成一个集合。如果能找到环境贴图中对应的区域，接下来只需按照环境贴图的发射分布从该区域采样。图&nbsp;<a href=\"#fig:portal-directions-to-map\">12.20</a>展示了这个思路。由于等面积球面映射，从给定点看到的环境贴图可见区域形状可能很复杂。图&nbsp;<a href=\"#fig:portal-visible-env-map-regions\">12.21</a>(a)展示了这一问题，其中标出了图&nbsp;<a href=\"#fig:watercolor-sky-env-map\">12.19</a>场景中两个点看到的可见区域。 </p>",
+  "inflight-u42": "<figcaption class=\"caption\">图 12.21：通过门户看到的环境贴图可见区域形状。<span class=\"legend\">这些图展示了图&nbsp;<a href=\"#fig:watercolor-sky-env-map\">12.19</a>场景中，从地板上的一点和墙上一幅画上的一点透过窗户看到的环境贴图可见区域。(a)&nbsp;<a href=\"#ImageInfiniteLight\"><tt>ImageInfiniteLight</tt></a>使用的等面积映射便于对整个环境贴图采样，但会使门户可见区域形状变得复杂。(b)&nbsp;使用<a href=\"#PortalImageInfiniteLight\"><tt>PortalImageInfiniteLight</tt></a>采用的方向参数化后，可见区域始终为矩形，因此可以只对该区域采样。<em>（环境贴图由 Sergej Majboroda 提供，来自 Poly Haven。）</em> </span> </figcaption>",
+  "inflight-u43": "<p>因此，<a href=\"#PortalImageInfiniteLight\"><tt>PortalImageInfiniteLight</tt></a>使用了另一种方向参数化，使透过门户看到的可见区域始终呈矩形。本节稍后将说明，这一性质如何实现高效采样。 </p>",
+  "inflight-u44": "<p><a href=\"#PortalImageInfiniteLight\"><tt>PortalImageInfiniteLight</tt></a>采用的方向参数化基于一个坐标系，其中{0}轴和{1}轴与门户的边对齐。注意，定义该坐标系时不使用门户的位置，只使用其边的方向。为初步说明这一思路确实有效，考虑场景中某点指向门户四个角的向量，并将它们变换到此坐标系。显然，在此坐标系中，门户相邻顶点对应的向量只在{2}或{3}坐标值之一上不同，因此这四个方向在{4}中围成一个矩形区域。（若不明显，值得暂停一下推导细节。）我们将具有这一性质的方向表示称为<em>矩形化</em>表示。 </p>",
+  "inflight-u45": "<p>此坐标系中向量的{0}分量仍覆盖{1}，因此若要用图像表示环境贴图，就必须将其映射到有限的二维定义域。此映射不能破坏门户边的轴对齐，也不能破坏矩形化性质。这一要求排除了不少可能方案，包括等距柱状映射和等面积映射。即使先将向量归一化，再取单位向量的{2}和{3}坐标，也不符合这一要求。 </p>",
+  "inflight-u46": "<p>一种可行的映射基于角度{0}和{1}：向量的{2}和{3}坐标分别与{4}轴形成这两个角，如图&nbsp;<a href=\"#fig:portal-vector-angles\">12.22</a>所示。角度定义如下： </p>",
+  "inflight-u47": "<p>在矩形化坐标系中，{0}分量为负的向量背离门户，因此不会接收到照明，可以忽略。此时，{1}和{2}各自覆盖范围{3}，很容易将二者映射到{4}中的图像坐标{5}。按此参数化重新采样后的环境贴图如图&nbsp;<a href=\"#fig:portal-visible-env-map-regions\">12.21</a>(b)所示，其中也标出了场景中相同两个点的可见区域。 </p>",
+  "inflight-u48": "<figcaption class=\"caption\">图 12.22：<span class=\"legend\">门户坐标系中的向量可以用一对角度{0}表示，它们分别表示{1}或{2}分量与{3}轴所成的角。</span> </figcaption>",
+  "inflight-u49": "<p>我们从<a href=\"#PortalImageInfiniteLight\"><tt>PortalImageInfiniteLight</tt></a>的<tt>ImageFromRender()</tt>方法开始介绍实现；该方法将此映射应用于渲染坐标系中的向量<tt>wRender</tt>。（本节稍后会介绍如何在<tt>PortalImageInfiniteLight</tt>构造函数中初始化成员变量<tt>portalFrame</tt>。）它使用<tt>pstd::optional</tt>作为返回值，以便在向量与门户共面或背向门户时返回无效结果。 </p>",
+  "inflight-u50": "<p>我们还需要将图像{0}参数化下的采样密度转换为相对于单位球面立体角的密度。按照通常的方法，根据式&nbsp;(<a href=\"#eq:portal-alpha-beta\">12.1</a>)计算映射函数的雅可比矩阵行列式，并将坐标重新缩放到{1}中的图像坐标，就能得到适当的因子。用{2}表示时，结果是一个简单的表达式： </p>",
+  "inflight-u51": "<p>如果向该方法传入非<tt>nullptr</tt>的<tt>duv_dw</tt>参数，就会返回这个因子。 </p>",
+  "inflight-u52": "<p>逆变换可通过反向执行上述步骤得到。它在<tt>RenderFromImage()</tt>中实现，该方法也可以选择返回相同的变量变换因子。 </p>",
+  "inflight-u53": "<p>由于映射经过矩形化，我们可以利用门户两个相对角的坐标，求出从给定点看到的环境贴图可见区域在图像空间中的包围盒。出于与<tt>ImageFromRender()</tt>相同的原因，此方法也返回一个可选值。 </p>",
+  "inflight-u54": "<p><tt>PortalImageInfiniteLight</tt>构造函数的大部分内容都是用传入的参数值直接初始化成员变量、检查图像是否含有 RGB 通道等常规工作。这些部分没有列入本文。不过，我们会讨论构造函数末尾执行的以下三个代码片段。 </p>",
+  "inflight-u55": "<p>门户本身由渲染坐标系中的四个顶点指定。未展示的其他代码会检查这四个顶点是否构成平面四边形。可以使用<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromXY\"><tt>Frame::FromXY()</tt></a>方法，根据门户两条相邻边的单位向量构造门户坐标系的<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Frame\"><tt>Frame</tt></a>。 </p>",
+  "inflight-u56": "<p>构造函数还会将传入的等面积图像重采样为分辨率相同的矩形化表示。由于矩形化图像取决于门户的几何形状，因此最好在构造函数中读取等面积图像并对其重采样，而不是要求用户提供已经矩形化的图像。这样，用户只需更改场景描述文件中的门户坐标，就能轻松调整门户设置。 </p>",
+  "inflight-u57": "<p>对于矩形化图像中的每个像素，实现首先计算对应的光源空间方向，再从等面积图像中查找双线性插值后的值。此处不再进行其他滤波。更好的实现应使用随空间变化的滤波器，以确保不会因对源图像采样不足而引入混叠。 </p>",
+  "inflight-u58": "<p>等面积图像中的图像坐标可以这样求得：先确定矩形化图像当前像素所对应的方向向量，再求出该方向映射到等面积图像后的坐标。 </p>",
+  "inflight-u59": "<p>有了矩形化图像后，接下来初始化<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D\"><tt>WindowedPiecewiseConstant2D</tt></a>数据结构的实例来执行采样操作。（该结构在第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:windowed-piecewise-constant\">A.5.6</a>节中定义。）顾名思义，它扩展了<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D\"><tt>PiecewiseConstant2D</tt></a>类的功能，允许调用方指定窗口来限制采样区域。 </p>",
+  "inflight-u60": "<p>值得在图像采样分布中为每个像素纳入变量变换因子{0}。这样会使图像样本的权重更均匀，因为计算样本 PDF 时几乎会被同一个因子抵消。（抵消并不完全精确，因为这里的因子是在每个像素中心计算的，而 PDF 中的因子是在样本的精确位置计算的。） </p>"
+}

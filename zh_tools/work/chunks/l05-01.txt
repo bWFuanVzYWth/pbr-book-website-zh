@@ -1,0 +1,85 @@
+== Page: Light_Sources/Infinite_Area_Lights.html
+== Chunk l05-01: 20 units, ~857 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[inflight-u1] <h2>12.5 Infinite Area Lights</h2>
+
+[inflight-u2] <p>Another useful kind of light is an infinitely far-away area light source that surrounds the entire scene. One way to visualize this type of light is as an enormous sphere that casts light into the scene from every direction. One important use of infinite area lights is for <em>environment lighting</em>, where an image of the illumination in an environment is used to illuminate synthetic objects as if they were in that environment. Figure&nbsp;<a href="#fig:tt-area-vs-morning">12.16</a> compares illuminating a car model with standard area lights to illuminating it with two environment maps that simulate illumination from the sky at different times of day. The increase in realism is striking. </p>
+
+[inflight-u3] <figcaption class="caption">Figure 12.16: <span class="legend"> Car model (a)&nbsp;illuminated with a few area lights, (b)&nbsp;illuminated with midday skylight from an environment map, (c)&nbsp;using a sunset environment map. <em>(Model courtesy of Yasutoshi Mori.)</em></span> </figcaption>
+
+[inflight-u4] <p><tt>pbrt</tt> provides three implementations of infinite area lights of progressive complexity. The first describes an infinite light with uniform emitted radiance; the second instead takes an image that represents the directional distribution of emitted radiance, and the third adds capabilities for culling parts of such images that are occluded at the reference point, which can substantially improve sampling efficiency. </p>
+
+[inflight-u5] <h3>12.5.1 Uniform Infinite Lights</h3>
+
+[inflight-u6] <p>A uniform infinite light source is fairly easy to implement; some of the details will be helpful for understanding the infinite light variants to follow. </p>
+
+[inflight-u7] <p>Emitted radiance is specified as usual by both a spectrum and a separate scale. (The straightforward constructor that initializes these is not included in the text.) </p>
+
+[inflight-u8] <p>All the infinite light sources, including <a href="#UniformInfiniteLight"><tt>UniformInfiniteLight</tt></a>, store a bounding sphere of the scene that they use when computing their total power and for sampling rays leaving the light. </p>
+
+[inflight-u9] <p>Infinite lights must implement the following <tt>Le()</tt> method to return their emitted radiance for a given ray. Since the <a href="#UniformInfiniteLight"><tt>UniformInfiniteLight</tt></a> emits the same amount for all rays, the implementation is trivial. </p>
+
+[inflight-u10] <p>We can see the use of the <tt>allowIncompletePDF</tt> parameter for the first time in the <tt>SampleLi()</tt> method. If it is <tt>true</tt>, then <a href="#UniformInfiniteLight"><tt>UniformInfiniteLight</tt></a> immediately returns an unset sample. (And its <tt>PDF_Li()</tt> method, described a bit later, will return a PDF of zero for all directions.) To understand why it is implemented in this way, consider the direct lighting integral </p>
+
+[inflight-u11] <p> For a uniform infinite light, the incident radiance function is a constant times the visibility term; the constant can be pulled out of the integral, leaving </p>
+
+[inflight-u12] <p> There is no reason for the light to participate in sampling this integral, since BSDF sampling accounts for the remaining factors well. Furthermore, recall from Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling">2.2.3</a> that multiple importance sampling (MIS) can increase variance when one of the sampling techniques is much more effective than the others. This is such a case, so as long as calling code is sampling the BSDF and using MIS, samples should not be generated here. (This is an application of MIS compensation, which was introduced in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling">2.2.3</a>.) </p>
+
+[inflight-u13] <p>If sampling is to be performed, the light generates a sample so that valid Monte Carlo estimates can still be computed. This task is easy&mdash;all directions are sampled with uniform probability. Note that the endpoint of the shadow ray is set in the same way as it was by the <a href="../Light_Sources/Distant_Lights.html#DistantLight"><tt>DistantLight</tt></a>: by computing a point that is certainly outside of the scene&rsquo;s bounds. </p>
+
+[inflight-u14] <p>The <tt>PDF_Li()</tt> method must account for the value of <tt>allowIncompletePDF</tt> so that the PDF values it returns are consistent with its sampling method. </p>
+
+[inflight-u15] <p>The total power from an infinite light can be found by taking the product of the integral of the incident radiance over all directions times an integral over the area of the disk, along the lines of <a href="../Light_Sources/Distant_Lights.html#DistantLight::Phi"><tt>DistantLight::Phi()</tt></a>. </p>
+
+[inflight-u16] <h3>12.5.2 Image Infinite Lights</h3>
+
+[inflight-u17] <p><tt>ImageInfiniteLight</tt> is a useful infinite light variation that uses an <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> to define the directional distribution of emitted radiance. Given an image that represents the distribution of incident radiance in a real-world environment (sometimes called an <em>environment map</em>), this light can be used to render objects under the same illumination, which is particularly useful for applications like visual effects for movies, where it is often necessary to composite rendered objects with film footage. (See the &ldquo;Further Reading&rdquo; section for information about techniques for capturing this lighting data from real-world environments.) Figure&nbsp;<a href="#fig:tt-skylights">12.17</a> shows the image radiance maps used in Figure&nbsp;<a href="#fig:tt-area-vs-morning">12.16</a>. </p>
+
+[inflight-u18] <figcaption class="caption">Figure 12.17: Environment Maps Used for Illumination in Figure&nbsp;<a href="#fig:tt-area-vs-morning">12.16</a>. <span class="legend"> All use the octahedral mapping and equal-area parameterization of the sphere from Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>. (a)&nbsp;Midday and (b)&nbsp;sunset sky. <em>(Midday environment map courtesy of Sergej Majboroda, sunset environment map courtesy of Greg Zaal, both via Poly Haven.)</em> </span> </figcaption>
+
+[inflight-u19] <p>The image that specifies the emission distribution should use the equal-area octahedral parameterization of directions that was defined in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>. The <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight"><tt>LightBase::renderFromLight</tt></a> transformation can be used to orient the environment map. </p>
+
+[inflight-u20] <p>Like <a href="#UniformInfiniteLight"><tt>UniformInfiniteLight</tt></a>s, <tt>ImageInfiniteLight</tt>s also need the scene bounds; here again, the <tt>Preprocess()</tt> method (this one not included in the text) stores the scene&rsquo;s bounding sphere after all the scene geometry has been created. </p>

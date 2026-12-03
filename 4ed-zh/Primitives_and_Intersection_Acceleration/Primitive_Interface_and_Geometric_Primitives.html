@@ -122,7 +122,7 @@ bool <span class="anchor" id="Primitive::IntersectP"></span>IntersectP(const <a 
 </p>
 <p>找到交点后，<tt>Primitive</tt> 的 <tt>Intersect()</tt> 方法还负责初始化其返回的 <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> 中 <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 的若干成员变量。前两个成员分别表示形状的材质，以及形状自身作为发光体时的发射属性。为方便起见，<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 提供了设置这些成员的方法，以降低意外遗漏设置项的风险。后两个成员与介质散射属性有关；用于初始化它们的代码片段将在第&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍。</p>
 <p></p>
-<span class="anchor" id="fragment-SurfaceInteractionPublicMethods-2"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Public Methods&gt;&gt;+=&nbsp;<a href="../Geometry_and_Transformations/Interactions.html#fragment-SurfaceInteractionPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">void <span class="anchor" id="SurfaceInteraction::SetIntersectionProperties"></span>SetIntersectionProperties(<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> mtl, <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> area,
+<span class="anchor" id="fragment-SurfaceInteractionPublicMethods-2"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Public Methods&gt;&gt;+=&nbsp;<a href="../Geometry_and_Transformations/Interactions.html#fragment-SurfaceInteractionPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">void <span class="anchor" id="SurfaceInteraction::SetIntersectionProperties"></span>SetIntersectionProperties(<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> mtl, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> area,
         const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> *primMediumInterface, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> rayMedium) {
     material = mtl;
     areaLight = area;
@@ -136,7 +136,7 @@ bool <span class="anchor" id="Primitive::IntersectP"></span>IntersectP(const <a 
 </p>
 <p></p>
 <span class="anchor" id="fragment-SurfaceInteractionPublicMembers-3"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Public Members&gt;&gt;+=&nbsp;<a href="../Geometry_and_Transformations/Interactions.html#fragment-SurfaceInteractionPublicMembers-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-SurfaceInteractionPublicMembers-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> <span class="anchor" id="SurfaceInteraction::material"></span>material;
-<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> <span class="anchor" id="SurfaceInteraction::areaLight"></span>areaLight;</div><p>
+<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> <span class="anchor" id="SurfaceInteraction::areaLight"></span>areaLight;</div><p>
 
 
 </p>
@@ -165,7 +165,7 @@ bool <span class="anchor" id="Primitive::IntersectP"></span>IntersectP(const <a 
 <p></p>
 <span class="anchor" id="fragment-GeometricPrimitiveDefinition-0"></span><div class="fragmentname">&lt;&lt;GeometricPrimitive Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="GeometricPrimitive"></span>GeometricPrimitive {
   public:
-    &lt;&lt;<span class="fragmentname">GeometricPrimitive Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-967" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-967"><i></i></a><div id="fragbit-967" class="collapse"><div class="fragmentcode">       GeometricPrimitive(<a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape, <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> material, <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> areaLight,
+    &lt;&lt;<span class="fragmentname">GeometricPrimitive Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-967" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-967"><i></i></a><div id="fragbit-967" class="collapse"><div class="fragmentcode">       GeometricPrimitive(<a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape, <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> material, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> areaLight,
                           const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> &amp;mediumInterface,
                           <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> alpha = nullptr);
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> Bounds() const;
@@ -174,7 +174,7 @@ bool <span class="anchor" id="Primitive::IntersectP"></span>IntersectP(const <a 
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-GeometricPrimitivePrivateMembers-0">GeometricPrimitive Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-968" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-968"><i></i></a><div id="fragbit-968" class="collapse"><div class="fragmentcode">       <a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape;
        <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> material;
-       <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> areaLight;
+       <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> areaLight;
        <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> mediumInterface;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> alpha;</div></div>
 };</div><p>
@@ -188,7 +188,7 @@ bool <span class="anchor" id="Primitive::IntersectP"></span>IntersectP(const <a 
 <p></p>
 <span class="anchor" id="fragment-GeometricPrimitivePrivateMembers-0"></span><div class="fragmentname">&lt;&lt;GeometricPrimitive Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> <span class="anchor" id="GeometricPrimitive::shape"></span>shape;
 <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> <span class="anchor" id="GeometricPrimitive::material"></span>material;
-<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> <span class="anchor" id="GeometricPrimitive::areaLight"></span>areaLight;
+<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> <span class="anchor" id="GeometricPrimitive::areaLight"></span>areaLight;
 <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> <span class="anchor" id="GeometricPrimitive::mediumInterface"></span>mediumInterface;
 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> <span class="anchor" id="GeometricPrimitive::alpha"></span>alpha;</div><p>
 

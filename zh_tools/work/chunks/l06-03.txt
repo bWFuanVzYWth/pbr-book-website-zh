@@ -1,0 +1,113 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-03: 20 units, ~959 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u41] <p>The last part of the emission bounds for a light is a <tt>twoSided</tt> flag, which indicates whether the direction {0} should be negated to specify a second cone that uses the same pair of angles. </p>
+      {0}: math: omega Subscript
+
+[lightsample-u42] <p>The <tt>LightBounds</tt> constructor takes corresponding parameters and initializes the member variables. The implementation is straightforward, and so is not included here. </p>
+
+[lightsample-u43] <p>To cluster lights into a hierarchy, we will need to be able to find the bounds that encompass two specified <tt>LightBounds</tt> objects. This capability is provided by the <tt>Union()</tt> function. </p>
+
+[lightsample-u44] <p>It is worthwhile to start out by checking for the easy case of one or the other specified <tt>LightBounds</tt> having zero power. In this case, the other can be returned immediately. </p>
+
+[lightsample-u45] <p>Otherwise, a new average normal direction and updated angles {0} and {1} must be computed. Most of the work involved is handled by the <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone"><tt>DirectionCone</tt></a>&rsquo;s <tt>Union()</tt> method, which takes a pair of cones of directions and returns one that bounds the two of them. The cosine of the new angle {2} is then given by the cosine of the spread angle of that cone. </p>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript e
+      {2}: math: theta Subscript o
+
+[lightsample-u46] <p>The value of {0} should be the maximum of the {1} values for the two cones. However, because <a href="#LightBounds"><tt>LightBounds</tt></a> stores the cosines of the angles and because the cosine function is monotonically decreasing over the range of possible {2} values, {3}, we take the minimum cosine of the two angles. </p>
+      {0}: math: theta Subscript e
+      {1}: math: theta Subscript e
+      {2}: math: theta
+      {3}: math: [ 0 , pi ]
+
+[lightsample-u47] <p>The remainder of the parameter values for the <tt>LightBounds</tt> constructor are easily computed from the two <tt>LightBounds</tt> that were provided. </p>
+
+[lightsample-u48] <p>A utility method returns the centroid of the spatial bounds; this value will be handy when building the light BVH. </p>
+
+[lightsample-u49] <p>The <tt>Importance()</tt> method provides the key <tt>LightBounds</tt> functionality: it returns a scalar value that estimates the contribution of the light or lights represented in the <tt>LightBounds</tt> at a given point. If the provided normal is nondegenerate, it is assumed to be the surface normal at the receiving point. Scattering points in participating media pass a zero-valued <tt>Normal3f</tt>. </p>
+
+[lightsample-u50] <p>It is necessary to make a number of assumptions in order to estimate the amount of light arriving at a point given a <tt>LightBounds</tt>. While it will be possible to make use of principles such as the received power falling off with the squared distance from the emitter or the incident irradiance at a surface varying according to Lambert&rsquo;s law, some approximations are inevitable, given the loss of specifics that comes with adopting the <tt>LightBounds</tt> representation. </p>
+
+[lightsample-u51] <p>Even computing the squared distance for the falloff of received power is challenging if <tt>bounds</tt> is not degenerate: to which point in <tt>bounds</tt> should the distance be computed? It may seem that finding the minimum distance from the point <tt>p</tt> to the bounds would be a safe choice, though this would imply a very small distance for a point close to the bounds and a zero distance for a point inside it. Either of these would lead to a very large {0} factor and potentially high error due to giving too much preference to such a <tt>LightBounds</tt>. Further, choosing between the two child <tt>LightBounds</tt> of a node when a point is inside both would be impossible, given infinite weights for each. </p>
+      {0}: math: 1 slash r squared
+
+[lightsample-u52] <p>Therefore, our first fudge is to compute the distance from the center of the bounding box but further to ensure that the squared distance is not too small with respect to the length of the diagonal of the bounding box. Thus, for larger bounding boxes with corresponding uncertainty about what the actual spatial distribution of emission is, the inverse squared distance factor cannot become too large. </p>
+
+[lightsample-u53] <p> In the following computations, we will need to produce a series of values of the form {0} and {1}. Given the sine and cosine of {2} and {3}, it is possible to do so without evaluating any trigonometric functions. To see how, consider the cosine: {4} implies that {5} and that therefore {6}. We thus start by checking that case and returning {7} if it is true. We are otherwise left with {8}, which can be expressed in terms of the sines and cosines of the two angles using a trigonometric identity, {9}. The case for sine follows analogously. </p>
+      {0}: math: cosine ( max ( 0 , theta Subscript a Baseline minus theta Subscript b Baseline ) )
+      {1}: math: sine ( max ( 0 , theta Subscript a Baseline minus theta Subscript b Baseline ) )
+      {2}: math: theta Subscript a
+      {3}: math: theta Subscript b
+      {4}: math: theta Subscript a Baseline minus theta Subscript b Baseline less-than 0
+      {5}: math: theta Subscript a Baseline less-than theta Subscript b
+      {6}: math: cosine theta Subscript a Baseline greater-than cosine theta Subscript b
+      {7}: math: cosine 0 equals 1
+      {8}: math: cosine ( theta Subscript a Baseline minus theta Subscript b Baseline )
+      {9}: math: cosine theta Subscript a cosine theta Subscript b plus sine theta Subscript a sine theta S
+
+[lightsample-u54] <p>Two simple lambda functions provide these capabilities. (Only the one for cosine is included in the text, as <tt>sinSubClamped</tt> follows a similar form.) </p>
+
+[lightsample-u55] <p>There are a number of angles involved in the importance computation. In addition to the ones that specify the directional emission bounds, {0} and {1}, we will start by computing the sine and cosine of {2}, the angle between the principal normal direction and the vector from the center of the light bounds to the reference point (Figure&nbsp;<a href="#fig:light-bounds-thetaw-thetab">12.26</a>(a)). </p>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript e
+      {2}: math: theta Subscript w
+
+[lightsample-u56] <figcaption class="caption">Figure 12.26: <span class="legend"> (a)&nbsp;{0} measures the angle between the principal normal direction {1} and the vector from the center of the bounding box to the reference point. (b)&nbsp;{2} is the angle that the <tt>LightBounds</tt>&rsquo;s bounding box, <tt>bounds</tt>, subtends with respect to the reference point.</span> </figcaption>
+      {0}: math: theta Subscript w
+      {1}: math: omega Subscript
+      {2}: math: theta Subscript b
+
+[lightsample-u57] <p>To bound the variation of various angles across the extent of the bounding box, we will also make use of the angle that the bounding box subtends with respect to the reference point (see Figure&nbsp;<a href="#fig:light-bounds-thetaw-thetab">12.26</a>(b)). We will denote this angle {0}. The preexisting <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections"><tt>DirectionCone::BoundSubtendedDirections()</tt></a> function takes care of computing its cosine. Its sine follows directly. </p>
+      {0}: math: theta Subscript b
+
+[lightsample-u58] <p>The last angle we will use is the minimum angle between the emitter&rsquo;s normal and the vector to the reference point. We will denote it by {0}, and it is given by </p>
+      {0}: math: theta prime
+
+[lightsample-u59] <p> see Figure&nbsp;<a href="#fig:light-bounds-theta-prime">12.27</a>. As with the other angles, we only need its sine and cosine, which can be computed one subtraction at a time. </p>
+
+[lightsample-u60] <figcaption class="caption">Figure 12.27: <span class="legend"> {0} is the minimum angle between the emitter and the vector to the reference point.</span> </figcaption>
+      {0}: math: theta prime

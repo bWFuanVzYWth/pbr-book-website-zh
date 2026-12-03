@@ -1,0 +1,103 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-02: 20 units, ~1158 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u21] <p>The <a href="#PowerLightSampler"><tt>PowerLightSampler</tt></a> uses an <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable"><tt>AliasTable</tt></a> for sampling. It is initialized here with weights based on the emitted power returned by each light&rsquo;s <tt>Phi()</tt> method. Note that if the light&rsquo;s emission distribution is spiky (e.g., as with many fluorescent lights), there is a risk of underestimating its power if a spike is missed. We have not found this to be a problem in practice, however. </p>
+
+[lightsample-u22] <p>Given the alias table, sampling is easy. </p>
+
+[lightsample-u23] <p>To evaluate the PMF, the hash table gives the mapping to an index in the array of lights. In turn, the PMF returned by the alias table for the corresponding entry is the probability of sampling the light. </p>
+
+[lightsample-u24] <p>As with the <a href="#UniformLightSampler"><tt>UniformLightSampler</tt></a>, the <tt>Sample()</tt> and <tt>PMF()</tt> methods that do take a <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> just call the corresponding methods that do not take one. </p>
+
+[lightsample-u25] <p>Sampling lights based on their power usually works well. Figure&nbsp;<a href="#fig:sample-lights-uniform-vs-power">12.24</a> compares both sampling methods using the <em>Zero Day</em> scene. For this scene, noise is visibly reduced when sampling according to power, and mean squared error (MSE) is improved by a factor of 12.4. </p>
+
+[lightsample-u26] <figcaption class="caption">Figure 12.24: Sampling Lights Uniformly versus by Emitted Power with the <em>Zero Day</em> Scene. <span class="legend"> (a)&nbsp;Rendered with uniform light sampling. (b)&nbsp;Rendered with lights sampled according to power. Both images are rendered with 16 samples per pixel and rendering time is nearly the same. Sampling lights according to power reduces MSE by a factor of 12.4 for this scene. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+
+[lightsample-u27] <p>Although sampling according to power generally works well, it is not optimal. Like uniform sampling, it is hindered by not taking the geometry of emitters and the relationship between emitters and the receiving point into account. Relatively dim light sources may make the greatest visual contribution in a scene, especially if the bright ones are far away, mostly occluded, or not visible at all. </p>
+
+[lightsample-u28] <p>As an extreme example of this problem with sampling according to power, consider a large triangular light source that emits a small amount of radiance. The triangle&rsquo;s emitted power can be made arbitrarily large by scaling it to increase its total area. However, at any point in the scene the triangle can do no more than subtend a hemisphere, which limits its effect on the total incident radiance at a point. Sampling by power can devote far too many samples to such lights. </p>
+
+[lightsample-u29] <h3>12.6.3 BVH Light Sampling{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[lightsample-u30] <p> Varying the light sampling probabilities based on the point being shaded can be an effective light sampling strategy, though if there are more than a handful of lights, some sort of data structure is necessary to do this without having to consider every light at each point being shaded. One widely used approach is to construct a hierarchy over the light sources with the effect of multiple lights aggregated into the higher nodes of the hierarchy. This representation makes it possible to traverse the hierarchy to find the important lights near a given point. </p>
+
+[lightsample-u31] <p>Given a good light hierarchy, it is possible to render scenes with hundreds of thousands or even millions of light sources nearly as efficiently as a scene with just one light. In this section, we will describe the implementation of the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a>, which applies bounding volume hierarchies to this task. </p>
+
+[lightsample-u32] <h4>Bounding Lights</h4>
+
+[lightsample-u33] <p>When bounding volume hierarchies (BVHs) were used for intersection acceleration structures in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh">7.3</a>, it was necessary to abstract away the details of the various types of primitives and underlying shapes that they stored so that the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> did not have to be explicitly aware of each of them. There, the primitives&rsquo; rendering-space bounding boxes were used for building the hierarchy. Although there were cases where the quality of the acceleration structure might have been improved using shape-specific information (e.g., if the acceleration structure was aware of skinny diagonal triangles with large bounding boxes with respect to the triangle&rsquo;s area), the <tt>BVHAggregate</tt>&rsquo;s implementation was substantially simplified with that approach. </p>
+
+[lightsample-u34] <p>We would like to have a similar decoupling for the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a>, though it is less obvious what the right abstraction should be. For example, we might want to know that a spotlight only emits light in a particular cone, so that the sampler does not choose it for points outside the cone. Similarly, we might want to know that a one-sided area light only shines light on one side of a particular plane. For all sorts of lights, knowing their total power would be helpful so that brighter lights can be sampled preferentially to dimmer ones. Of course, power does not tell the whole story, as the light&rsquo;s spatial extent and relationship to a receiving point affect how much power is potentially received at that point. </p>
+
+[lightsample-u35] <p>The <tt>LightBounds</tt> structure provides the abstraction used by <tt>pbrt</tt> for these purposes. It stores a variety of values that make it possible to represent the emission distribution of a variety of types of light. </p>
+
+[lightsample-u36] <p>It is evident that the spatial bounds of the light and its emitted power will be useful quantities, so those are included in <tt>LightBounds</tt>. However, this representation excludes light sources at infinity such as the <a href="../Light_Sources/Distant_Lights.html#DistantLight"><tt>DistantLight</tt></a> and the various infinite lights. That limitation is fine, however, since it is unclear how such light sources would be stored in a BVH anyway. (The <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a> therefore handles these types of lights separately.) </p>
+
+[lightsample-u37] <p>As suggested earlier, bounding a light&rsquo;s directional emission distribution is important for sampling lights effectively. The representation used here is based on a unit vector {0} that specifies a principal direction for the emitter&rsquo;s surface normal and two angles that specify its variation. First, {1} specifies the maximum deviation of the emitter&rsquo;s surface normal from the principal normal direction {2}. Second, {3} specifies the angle beyond {4} up to which there may be emission (see Figure&nbsp;<a href="#fig:light-potential-emission-directions">12.25</a>). Thus, directions that make an angle up to {5} with {6} may receive illumination from a light and those that make a greater angle certainly do not. </p>
+      {0}: math: omega Subscript
+      {1}: math: theta Subscript o
+      {2}: math: omega Subscript
+      {3}: math: theta Subscript e
+      {4}: math: theta Subscript o
+      {5}: math: theta Subscript o Baseline plus theta Subscript e
+      {6}: math: omega Subscript
+
+[lightsample-u38] <figcaption class="caption">Figure 12.25: Specification of Potential Emission Directions for a Light. <span class="legend"> Lights specify a principal direction of their distribution of surface normals {0} as well as two angles, {1} and {2}. The first angle bounds the variation in surface normals from {3} and the second gives the additional angle beyond which emission is possible.</span> </figcaption>
+      {0}: math: omega Subscript
+      {1}: math: theta Subscript o
+      {2}: math: theta Subscript e
+      {3}: math: omega Subscript
+
+[lightsample-u39] <p>While this representation may seem overly specialized for emissive shapes alone, it works well for all of <tt>pbrt</tt>&rsquo;s (noninfinite) light types. For example, a point light can be represented with an arbitrary average normal {0} and an angle of {1} for {2}. A spotlight can use the direction it is facing for {3}, its central cone angle for {4}, and the angular width of its falloff region for {5}. </p>
+      {0}: math: omega Subscript
+      {1}: math: pi
+      {2}: math: theta Subscript o
+      {3}: math: omega Subscript
+      {4}: math: theta Subscript o
+      {5}: math: theta Subscript e
+
+[lightsample-u40] <p>Our implementation stores the cosine of these angles rather than the angles themselves; this representation will make it possible to avoid the expense of evaluating a number of trigonometric functions in the following. </p>

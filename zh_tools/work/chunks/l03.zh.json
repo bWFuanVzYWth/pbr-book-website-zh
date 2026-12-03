@@ -1,0 +1,12 @@
+{
+ "distantlight-u1": "<h2>12.3 远距离光源</h2>",
+ "distantlight-u2": "<p>另一种常用光源是<em>远距离光源</em>，也称<em>方向光源</em>。它表示一个在空间各点都从同一方向提供照明的发光体。这类光源也称为「无穷远处」的点光源，因为点光源越远，其照明越接近方向光源。例如，从地球上看，太阳可以视为方向光源。它实际是一个面光源，但距离很远，到达地球的光线近似平行。 </p>",
+ "distantlight-u3": "<p><tt>DistantLight</tt> 构造函数不接受 <tt>MediumInterface</tt> 参数。对于远距离光源，唯一合理的环境是真空。如果它处于哪怕只吸收少量光的介质中，由于模型里的光源在无穷远处，所发出的光也会被全部吸收。 </p>",
+ "distantlight-u4": "<p><tt>DistantLight</tt> 的某些方法需要知道场景的包围范围。由于 <tt>pbrt</tt> 先创建光源，再创建场景几何体，执行 <tt>DistantLight</tt> 构造函数时还无法取得场景的包围范围。因此，<tt>DistantLight</tt> 实现了可选的 <tt>Preprocess()</tt> 方法，将场景的 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a> 转换为包围球。后续使用包围球更方便。 </p>",
+ "distantlight-u5": "<p>可用狄拉克 delta 分布描述远距离光源在点 {0} 产生的入射辐亮度： </p>",
+ "distantlight-u6": "<p> 其中光源所在的方向是 {0}。根据这个定义，<tt>SampleLi()</tt> 方法的实现很直接，入射方向和辐亮度始终相同。这里需要留意的是为后续阴影光线提供第二个点的 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 如何初始化。沿远距离光源的入射方向移动场景包围球半径的两倍，就能保证第二个点在场景范围之外，见图&nbsp;<a href=\"#fig:distant-light-shadow-ray\">12.13</a>。 </p>",
+ "distantlight-u7": "<figcaption class=\"caption\">图 12.13 计算 <tt>DistantLight</tt> 阴影光线的第二个点。 <span class=\"legend\"> 给定一个半径为 {0} 的场景包围球（虚线）和场景内任意一点 {1}，从 {3} 沿任意向量移动距离 {2} 后，得到的点必定在场景范围之外。如果通往该点的阴影光线未被遮挡，就能确定点 {4} 收到了沿该向量方向来自远距离光源的照明。 </span> </figcaption>",
+ "distantlight-u8": "<p>远距离光源与前面介绍的光源有一处区别，其发射功率与场景的空间范围有关，具体来说与场景的受光面积成正比。假设有一个面积为 {0} 的圆盘，受到发射辐亮度为 {1} 的远距离光源照明，且入射光沿圆盘法线方向到达。此时到达圆盘的总功率为 {2}。随着受光面的大小变化，功率也按同一比例变化。 </p>",
+ "distantlight-u9": "<p>求 <a href=\"#DistantLight\"><tt>DistantLight</tt></a> 的发射功率时，计算光源能看到的物体的总表面积并不实际。于是，用一个面向光源方向的场景包围球内接圆盘来近似受光面积，见图&nbsp;<a href=\"#fig:scene-bbox-facing-disk\">12.14</a>。这总会高估实际面积，但足以满足系统其他代码的需要。 </p>",
+ "distantlight-u10": "<figcaption class=\"caption\">图 12.14 <span class=\"legend\"> 要近似计算远距离光源向给定场景发射的功率，可以先求出场景的包围球，再求一个内接圆盘的面积，最后计算到达该圆盘表面的功率。</span> </figcaption>"
+}

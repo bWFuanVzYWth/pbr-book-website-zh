@@ -1,0 +1,90 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-05: 20 units, ~1048 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u81] <p><tt>QuantizeCos()</tt> maps the provided value (which is expected to be the cosine of an angle and thus between {0} and 1) to a 15-bit unsigned integer. After being remapped to be in {1}, multiplying by the largest representable 15-bit unsigned integer, {2}, gives a value that spans the valid range. </p>
+      {0}: math: negative 1
+      {1}: math: [ 0 , 1 ]
+      {2}: math: 2 Superscript 15 Baseline minus 1 equals 32,767
+
+[lightsample-u82] <p>Note the use of <tt>pstd::floor()</tt> to round the quantized cosine value down before returning it: this is preferable to, say, rounding to the nearest integer, since it ensures that any quantization error serves to slightly increase the corresponding angle rather than decreasing it. (Decreasing it could lead to inadvertently determining that the light did not illuminate a point that it actually did.) </p>
+
+[lightsample-u83] <p>The bounding box corners are also quantized. Each coordinate of each corner gets 16 bits, all of them stored in the <tt>qb</tt> member variable. This brings the storage for the bounds down to 12&nbsp;bytes, from 24&nbsp;before. Here the quantization is also conservative, rounding down at the lower end of the extent and rounding up at the upper end. </p>
+
+[lightsample-u84] <p><tt>QuantizeBounds()</tt> remaps a coordinate value <tt>c</tt> between <tt>min</tt> and <tt>max</tt> to the range {0}, the range of values that an unsigned 16-bit integer can store. </p>
+      {0}: math: [ 0 , 2 Superscript 16 Baseline minus 1 ]
+
+[lightsample-u85] <p>A few convenience methods make the values of various member variables available. For the two quantized cosines, the inverse computation of <tt>QuantizeCos()</tt> is performed. </p>
+
+[lightsample-u86] <p>The <tt>Bounds()</tt> method returns the <tt>Bounds3f</tt> for the <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a>. It must be passed the same <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> as was originally passed to its constructor for the correct result to be returned. </p>
+
+[lightsample-u87] <p>Finally, <tt>CompactLightBounds()</tt> also provides an <tt>Importance()</tt> method. Its implementation also requires that the original <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> be provided so that the <tt>Bounds()</tt> method can be called. Given the unquantized bounds and cosines made available in appropriately named local variables, the remainder of the implementation can share the same fragments as were used in the implementation of <a href="#LightBounds::Importance"><tt>LightBounds::Importance()</tt></a>. </p>
+
+[lightsample-u88] <h4>Light Bounding Volume Hierarchies</h4>
+
+[lightsample-u89] <p>Given a way of bounding lights as well as a compact representation of these bounds, we can turn to the implementation of the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a>. This light sampler is the default for most of the integrators in <tt>pbrt</tt>. Not only is it effective at efficiently sampling among large collections of lights, it even reduces error in simple scenes with just a few lights. Figures&nbsp;<a href="#fig:power-vs-light-bvh-simple">12.30</a> and&nbsp;<a href="#fig:power-vs-light-bvh-complex">12.31</a> show two examples. </p>
+
+[lightsample-u90] <figcaption class="caption">Figure 12.30: A Simple Scene with Two Light Sources. <span class="legend"> (a)&nbsp;Rendered with 1 sample per pixel using the <a href="#PowerLightSampler"><tt>PowerLightSampler</tt></a>. (b)&nbsp;Rendered with 1 sample per pixel using the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a>. Even with a small number of lights, error is visibly lower with a sampler that uses spatially varying sampling probabilities due to being able to choose nearby bright lights with higher probability. In this case, MSE is improved by a factor of 2.72.</span> </figcaption>
+
+[lightsample-u91] <figcaption class="caption">Figure 12.31: <em>Zero Day</em> Scene, with 8,878 Area Lights. <span class="legend"> (a)&nbsp;Rendered with the <a href="#PowerLightSampler"><tt>PowerLightSampler</tt></a>. (b)&nbsp;Rendered with the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a>. Both images are rendered with 16 samples per pixel. For a scene of this complexity, an effective light sampling algorithm is crucial. The <tt>BVHLightSampler</tt> gives an MSE improvement of 2.37{0} with only a 5.8% increase in rendering time. Monte Carlo efficiency is improved by a factor of 2.25. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+      {0}: math: times
+
+[lightsample-u92] <p>Its constructor starts by making a copy of the provided array of lights before proceeding to initialize the BVH and additional data structures. </p>
+
+[lightsample-u93] <p>Because the BVH cannot store lights at infinity, the first step is to partition the lights into those that can be stored in the BVH and those that cannot. This is handled by a loop over all the provided lights after which the BVH is constructed. </p>
+
+[lightsample-u94] <p>Lights that are not able to provide a <a href="#LightBounds"><tt>LightBounds</tt></a> are added to the <tt>infiniteLights</tt> array and are sampled independently of the lights stored in the BVH. As long as they have nonzero emitted power, the rest are added to the <tt>bvhLights</tt> array, which is used during BVH construction. Along the way, a bounding box that encompasses all the BVH lights&rsquo; bounding boxes is maintained in <tt>allLightBounds</tt>; this is the bounding box that will be passed to the <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> for quantizing the spatial bounds of individual lights. </p>
+
+[lightsample-u95] <p>The light BVH is represented using an instance of the <a href="#LightBVHNode"><tt>LightBVHNode</tt></a> structure for each tree node, both interior and leaf. It uses a total of 28 bytes of storage, adding just 4 to the 24 used by <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a>, though its declaration specifies 32-byte alignment, ensuring that&nbsp;2 of them fit neatly into a typical 64-byte cache line on a CPU, and&nbsp;4 of them fit into a 128-byte GPU cache line. </p>
+
+[lightsample-u96] <p>Naturally, each <tt>LightBVHNode</tt> stores the <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> for either a single light or a collection of them. Like the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a>&rsquo;s BVH, the light BVH is laid out in memory so that the first child of each interior node is immediately after it. Therefore, it is only necessary to store information about the second child&rsquo;s location in the <tt>LightBVHNode</tt>. The <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a> stores all nodes in a contiguous array, so an index suffices; a full pointer is unnecessary. </p>
+
+[lightsample-u97] <p>Two object-creation methods return a <a href="#LightBVHNode"><tt>LightBVHNode</tt></a> of the specified type. </p>
+
+[lightsample-u98] <p>The <tt>buildBVH()</tt> method constructs the BVH by recursively partitioning the lights until it reaches a single light, at which point a leaf node is constructed. Its implementation closely follows the approach implemented in the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate::buildRecursive"><tt>BVHAggregate::buildRecursive()</tt></a> method: along each dimension, the light bounds are assigned to a fixed number of buckets according to their centroids. Next, a cost model is evaluated for splitting the lights at each bucket boundary. The minimum cost split is chosen and the lights are partitioned into two sets, each one passed to a recursive invocation of <tt>buildBVH()</tt>. </p>
+
+[lightsample-u99] <p>Because these two methods are so similar, here we will only include the fragments where the <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a> substantially diverges&mdash;in how nodes are initialized and in the cost model used to evaluate candidate splits. </p>
+
+[lightsample-u100] <p>When this method is called with a range corresponding to a single light, a leaf node is initialized and the recursion terminates. A <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> is created using the bounding box of all lights&rsquo; bounds to initialize its quantized bounding box coordinates and the BVH tree node can be added to the <tt>nodes</tt> array. </p>

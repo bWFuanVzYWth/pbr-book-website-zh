@@ -122,11 +122,19 @@ SECTION_TITLES = {
     "Volume_Scattering/Media.html": "11.4 介质",
     "Volume_Scattering/Further_Reading.html": "延伸阅读",
     "Volume_Scattering/Exercises.html": "习题",
+    "Light_Sources.html": "12 光源",
+    "Light_Sources/Light_Interface.html": "12.1 光源接口",
+    "Light_Sources/Point_Lights.html": "12.2 点光源",
+    "Light_Sources/Distant_Lights.html": "12.3 远距离光源",
+    "Light_Sources/Area_Lights.html": "12.4 面光源",
+    "Light_Sources/Infinite_Area_Lights.html": "12.5 无限面光源",
+    "Light_Sources/Light_Sampling.html": "12.6 光源采样",
+    "Light_Sources/Further_Reading.html": "延伸阅读",
+    "Light_Sources/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Light_Sources.html", "12 Light Sources"),
     ("/4ed/Light_Transport_I_Surface_Reflection.html",
      "13 Light Transport I: Surface Reflection"),
     ("/4ed/Light_Transport_II_Volume_Rendering.html",

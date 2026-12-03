@@ -1,0 +1,85 @@
+== Page: Light_Sources/Point_Lights.html
+== Chunk l02-03: 14 units, ~701 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[pointlight-u41] <p>The total emitted power is given by integrating radiant intensity over the sphere of directions (Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#eq:power-from-radiant-intensity">4.2</a>)), though here the projection function is tabularized over a planar 2D area. Power can thus be computed by integrating over the area of the image and applying a change of variables factor {0}: </p>
+      {0}: math:  d omega Subscript slash d upper A
+
+[pointlight-u42] <p>Recall from Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#sec:radiometric-area-integrals">4.2.3</a> that differential area {0} is converted to differential solid angle {1} by multiplying by a {2} factor and dividing by the squared distance. Because the plane we are integrating over is at {3}, the distance from the origin to a point on the plane is equal to {4} and thus the aggregate factor is {5}; see Figure&nbsp;<a href="#fig:projection-light-power">12.9</a>. </p>
+      {0}: math:  d upper A Subscript
+      {1}: math:  d omega Subscript
+      {2}: math: cosine theta
+      {3}: math: z equals 1
+      {4}: math: 1 slash cosine theta
+      {5}: math: cosine cubed theta
+
+[pointlight-u43] <figcaption class="caption">Figure 12.9: <span class="legend"> To find the power of a point light source, we generally integrate radiant intensity over directions around the light. For the <a href="#ProjectionLight"><tt>ProjectionLight</tt></a>, we instead integrate over the {0} plane, in which case we need to account for the change of variables, applying both a {1} and a {2} factor.</span> </figcaption>
+      {0}: math: z equals 1
+      {1}: math: cosine theta
+      {2}: math: 1 slash r squared
+
+[pointlight-u44] <p>For the same reasons as in the <tt>Project()</tt> method, an <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum"><tt>RGBIlluminantSpectrum</tt></a> is used to convert each RGB value to spectral samples. </p>
+
+[pointlight-u45] <p>The final integrated value includes a factor of the area that was integrated over, <tt>A</tt>, and is divided by the total number of pixels. </p>
+
+[pointlight-u46] <h3>12.2.3 Goniophotometric Diagram Lights</h3>
+
+[pointlight-u47] <p>A <em>goniophotometric diagram</em> describes the angular distribution of luminance from a point light source; it is widely used in illumination engineering to characterize lights. Figure&nbsp;<a href="#fig:goniophotometric-diagram">12.10</a> shows an example of a goniophotometric diagram in two dimensions. In this section, we will implement a light source that uses goniophotometric diagrams encoded in 2D image maps to describe the emission distribution lights. </p>
+
+[pointlight-u48] <figcaption class="caption">Figure 12.10: An Example of a Goniophotometric Diagram Specifying an Outgoing Light Distribution from a Point Light Source in 2D. <span class="legend"> The emitted intensity is defined in a fixed set of directions on the unit sphere, and the intensity for a given outgoing direction {0} is found by interpolating the intensities of the adjacent samples.</span> </figcaption>
+      {0}: math: omega Subscript
+
+[pointlight-u49] <figcaption class="caption">Figure 12.11: Goniophotometric Diagrams for Real-World Light Sources. <span class="legend"> These images are encoded using an equal-area parameterization (Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>). (a)&nbsp;A light that mostly illuminates in its up direction, with only a small amount of illumination in the down direction. (b)&nbsp;A light that mostly illuminates in the down direction. (c)&nbsp;A light that casts illumination both above and below.</span> </figcaption>
+
+[pointlight-u50] <p>Figure&nbsp;<a href="#fig:gonio-images">12.11</a> shows a few goniophotometric diagrams encoded as image maps and Figure&nbsp;<a href="#fig:light-gonio-renderings">12.12</a> shows a scene rendered with a light source that uses one of these images to modulate its directional distribution of illumination. The <a href="#GoniometricLight"><tt>GoniometricLight</tt></a> uses the equal-area parameterization of the sphere that was introduced in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>, so the center of the image corresponds to the &ldquo;up&rdquo; direction. </p>
+
+[pointlight-u51] <figcaption class="caption">Figure 12.12: Scene Rendered Using the Goniophotometric Diagram from Figure&nbsp;<a href="#fig:gonio-images">12.11</a>(b). <span class="legend"> Even though a point light source is the basis of this light, including the directional variation of a realistic light improves the visual realism of the rendered image. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[pointlight-u52] <p>The <a href="#GoniometricLight"><tt>GoniometricLight</tt></a> constructor takes a base intensity, an image map that scales the intensity based on the angular distribution of light, and the usual transformation and medium interface; these are stored in the following member variables. In the following methods, only the first channel of the image map will be used to scale the light&rsquo;s intensity: the <tt>GoniometricLight</tt> does not support specifying color via the image. It is the responsibility of calling code to convert RGB images to luminance or some other appropriate scalar value before passing the image to the constructor here. </p>
+
+[pointlight-u53] <p>The <tt>SampleLi()</tt><span class="anchor" id="GoniometricLight::SampleLi"></span> method follows the same form as that of <a href="#SpotLight"><tt>SpotLight</tt></a> and <a href="#ProjectionLight"><tt>ProjectionLight</tt></a>, so it is not included here. It uses the following method to compute the radiant intensity for a given direction. </p>
+
+[pointlight-u54] <p>Because it uses an equal-area mapping from the image to the sphere, each pixel in the image subtends an equal solid angle and the change of variables factor for integrating over the sphere of directions is the same for all pixels. Its value is {0}, the ratio of the area of the unit sphere to the unit square. </p>
+      {0}: math: 4 pi

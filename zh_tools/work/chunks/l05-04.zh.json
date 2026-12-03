@@ -1,0 +1,14 @@
+{
+  "inflight-u61": "<p>光源的总功率可以通过对门户可见半球方向上的辐亮度积分，再乘以门户面积求得，因为所有到达场景的光都要经过门户。对应的<tt>PortalImageInfiniteLight::Phi()</tt><span class=\"anchor\" id=\"PortalImageInfiniteLight::Phi\"></span>方法此处未列出，其实现基本上只需遍历像素，应用变量变换因子以计入对单位球面的积分，再将积分后的辐亮度乘以门户面积。 </p>",
+  "inflight-u62": "<p>为了计算离开场景的光线对应的辐亮度，首先计算该光线方向在图像中的{0}坐标。如果这些坐标位于光线起点对应的门户边界内，就返回该坐标处的辐亮度；否则返回值为零的光谱。（原则上，只有已经离开场景的光线才会调用<tt>Le()</tt>方法，因此门户检查应该总能通过。不过，场景模型中的几何错误偶尔会使光线逃逸出场景，因此保留此检查仍有意义。这样，这些光线携带的辐亮度为零，不会造成漏光。） </p>",
+  "inflight-u63": "<p><tt>ImageLookup()</tt>方法根据给定的图像{0}坐标和波长返回辐亮度。我们将此功能封装成独立方法，因为在光源实现的后续部分还会反复用到。 </p>",
+  "inflight-u64": "<p>与前文一样，必须知道图像的色彩空间，才能将其中的 RGB 值转换为光谱。 </p>",
+  "inflight-u65": "<p><tt>SampleLi()</tt>可以利用矩形化图像表示，以及<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D\"><tt>WindowedPiecewiseConstant2D</tt></a>的采样能力，从指定点采样一条穿过门户的方向，并按照门户可见区域上的辐亮度方向分布进行采样。 </p>",
+  "inflight-u66": "<p><tt>WindowedPiecewiseConstant2D</tt>的<tt>Sample()</tt>方法接收一个<a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f\"><tt>Bounds2f</tt></a>来指定采样区域。使用<tt>ImageBounds()</tt>方法即可轻松提供该区域。它有时无法生成有效样本，例如点位于门户外部或门户所在平面上。此时会返回一个未设置的样本。 </p>",
+  "inflight-u67": "<p>将图像{0}坐标转换为方向后，该方法会计算相对于<tt>ctx</tt>所表示参考点处立体角的采样 PDF。只需应用<tt>RenderFromImage()</tt>返回的变量变换因子即可。 </p>",
+  "inflight-u68": "<p>此时其余步骤都很简单：<tt>ImageLookup()</tt>提供采样方向对应的辐亮度，阴影光线的端点则按照其他无限光源中的相同方式确定。 </p>",
+  "inflight-u69": "<p>与其他无限光源一样，在调用<tt>Preprocess()</tt>方法（此处未列出）时，也会存储场景包围球的半径。 </p>",
+  "inflight-u70": "<p>指定方向的 PDF 按照采样方法中的计算方式求得。 </p>",
+  "inflight-u71": "<p>首先，<tt>ImageFromRender()</tt>会给出指定方向在门户图像中的{0}坐标。 </p>",
+  "inflight-u72": "<p>与其<tt>Sample()</tt>方法类似，<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF\"><tt>WindowedPiecewiseConstant2D::PDF()</tt></a>方法也接收一个二维包围盒，用作函数窗口。它返回的 PDF 值按照该边界范围归一化；若给定点位于边界之外，则返回零。应用变量变换因子后，即可得到相对于立体角的最终 PDF。 </p>"
+}

@@ -1,0 +1,88 @@
+== Page: Light_Sources/Light_Interface.html
+== Chunk l01-02: 21 units, ~1197 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightif-u23] <p>Just as we saw for perfect specular reflection and transmission with BSDFs, light sources that are defined in terms of delta distributions fit naturally into this sampling framework, although they require care on the part of the routines that call their sampling methods, since there are implicit delta distributions in the radiance and PDF values that they return. For the most part, these delta distributions naturally cancel out when estimators are evaluated, although multiple importance sampling code must be aware of this case, just as with BSDFs. For samples taken from delta distribution lights, the <tt>pdf</tt> value in the returned <a href="#LightLiSample"><tt>LightLiSample</tt></a> should be set to&nbsp;1. </p>
+
+[lightif-u24] <p>Related to this, the <tt>PDF_Li()</tt> method returns the value of the PDF for sampling the given direction <tt>wi</tt> from the point represented by <tt>ctx</tt>. This method is particularly useful in the context of multiple importance sampling (MIS) where, for example, the BSDF may have sampled a direction and we need to compute the PDF for the light&rsquo;s sampling that direction in order to compute the MIS weight. Implementations of this method may assume that a ray from <tt>ctx</tt> in direction <tt>wi</tt> has already been found to intersect the light source, and as with <tt>SampleLi()</tt>, the PDF should be measured with respect to solid angle. Here, the returned PDF value should be&nbsp;0 if the light is described by a Dirac delta distribution. </p>
+
+[lightif-u25] <p>If a ray happens to intersect an area light source, it is necessary to find the radiance that is emitted back along the ray. This task is handled by the <tt>L()</tt> method, which takes local information about the intersection point and the outgoing direction. This method should never be called for any light that does not have geometry associated with it. </p>
+
+[lightif-u26] <p>Another interface method that only applies to some types of lights is <tt>Le()</tt>. It enables infinite area lights to contribute radiance to rays that do not hit any geometry in the scene. This method should only be called for lights that report their type to be <a href="#LightType::Infinite"><tt>LightType::Infinite</tt></a>. </p>
+
+[lightif-u27] <p>Finally, the <tt>Light</tt> interface includes a <tt>Preprocess()</tt> method that is invoked prior to rendering. It takes the rendering space bounds of the scene as an argument. Some light sources need to know these bounds and they are not available when lights are initially created, so this method makes the bounds available to them. </p>
+
+[lightif-u28] <p>There are three additional light interface methods that will be defined later, closer to the code that uses them. <a href="../Light_Sources/Light_Sampling.html#Light::Bounds"><tt>Light::Bounds()</tt></a> provides information that bounds the light&rsquo;s spatial and directional emission distribution; one use of it is to build acceleration hierarchies for light sampling, as is done in Section&nbsp;<a href="../Light_Sources/Light_Sampling.html#sec:bvh-light-sampling">12.6.3</a>. <tt>Light::SampleLe()</tt> and <tt>Light::PDF_Le()</tt> are used to sample rays leaving light sources according to their distribution of emission. They are cornerstones of bidirectional light transport algorithms and are defined in the online edition of the book along with algorithms that use them. </p>
+
+[lightif-u29] <h3>12.1.1 Photometric Light Specification</h3>
+
+[lightif-u30] <p><tt>pbrt</tt> uses radiometry as the basis of its model of light transport. However, light sources are often described using photometric units&mdash;a light bulb package might report that it emits 1,000 lumens of light, for example. Beyond their familiarity, one advantage of photometric descriptions of light emission is that they also account for the variation of human visual response with wavelength. It is also more intuitive to describe lights in terms of the visible power that they emit rather than the power they consume in the process of doing so. (Related to this topic, recall the discussion of luminous efficacy in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:emission">4.4</a>.) </p>
+
+[lightif-u31] <p>Therefore, light sources in <tt>pbrt</tt>&rsquo;s scene description files can be specified in terms of the luminous power that they emit. These specifications are then converted to radiometric quantities in the code that initializes the scene representation. Radiometric values are then passed to the constructors of the <a href="#Light"><tt>Light</tt></a> implementations in this chapter, often in the form of a base spectral distribution and a scale factor that is applied to it. </p>
+
+[lightif-u32] <h3>12.1.2 The LightBase Class</h3>
+
+[lightif-u33] <p>As there was with classes like <a href="../Cameras_and_Film/Camera_Interface.html#CameraBase"><tt>CameraBase</tt></a> and <a href="../Cameras_and_Film/Film_and_Imaging.html#FilmBase"><tt>FilmBase</tt></a> for <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> and <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> implementations, there is a <a href="#LightBase"><tt>LightBase</tt></a> class that all of <tt>pbrt</tt>&rsquo;s light sources inherit from. <tt>LightBase</tt> stores a number of values that are common to all of <tt>pbrt</tt>&rsquo;s lights and is thus able to implement some of the <a href="#Light"><tt>Light</tt></a> interface methods. It is not required that a <a href="#Light"><tt>Light</tt></a> in <tt>pbrt</tt> inherit from <a href="#LightBase"><tt>LightBase</tt></a>, but lights must provide implementations of a few more <a href="#Light"><tt>Light</tt></a> methods if they do not. </p>
+
+[lightif-u34] <p>The following three values are passed to the <a href="#LightBase"><tt>LightBase</tt></a> constructor, which stores them in these member variables: </p>
+
+[lightif-u35] <li> <tt>type</tt> characterizes the light&rsquo;s type.
+
+[lightif-u36] <li> <tt>renderFromLight</tt> is a transformation that defines the light&rsquo;s coordinate system with respect to rendering space. As with shapes, it is often handy to be able to implement a light assuming a particular coordinate system (e.g., that a spotlight is always located at the origin of its light space, shining down the {0} axis). The rendering-from-light transformation makes it possible to place such lights at arbitrary positions and orientations in the scene.
+      {0}: math: plus z
+
+[lightif-u37] <li> A <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> describes the participating medium on the inside and the outside of the light source. For lights that do not have &ldquo;inside&rdquo; and &ldquo;outside&rdquo; (e.g., a point light), the <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> stores the same <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> on both sides. </ul>
+
+[lightif-u38] <p><tt>LightBase</tt> can thus take care of providing an implementation of the <tt>Type()</tt> interface method. </p>
+
+[lightif-u39] <p>It also provides default implementations of <tt>L()</tt> and <tt>Le()</tt> so that lights that are not respectively area or infinite lights do not need to implement these themselves. </p>
+
+[lightif-u40] <p>Most of the following <tt>Light</tt> implementations take a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> value in their constructor to specify the light&rsquo;s spectral emission but then convert it to a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> to store in a member variable. By doing so, they enjoy the benefits of efficient sampling operations from tabularizing the spectrum and a modest performance benefit from not requiring dynamic dispatch to call <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> methods. </p>
+
+[lightif-u41] <p>However, a <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> that covers the visible wavelengths uses approximately 2&nbsp;kB of storage; for scenes with millions of light sources, the memory required may be significant. Therefore, <a href="#LightBase"><tt>LightBase</tt></a> provides a <tt>LookupSpectrum()</tt> method that helps reduce memory use by eliminating redundant copies of the same <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>. It uses the <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> from Section&nbsp;<a href="../Utilities/Containers_and_Memory_Management.html#sec:interned-objects">B.4.2</a> to do so, only allocating storage for a single instance of each <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> provided. If many lights have the same spectral emission profile, the memory savings may be significant. </p>
+
+[lightif-u42] <p>The &lt;&lt;<span class="fragmentname">Initialize <tt>spectrumCache</tt> on first call</span>&gt;&gt; fragment, not included here, handles the details of initializing the <tt>spectrumCache</tt>, including ensuring mutual exclusion if multiple threads have called <tt>LookupSpectrum()</tt> concurrently and using an appropriate memory allocator&mdash;notably, one that allocates memory on the GPU if GPU rendering has been enabled. </p>
+
+[lightif-u43] <p><tt>LookupSpectrum()</tt> then calls the <a href="../Utilities/Containers_and_Memory_Management.html#InternCache::Lookup"><tt>InternCache::Lookup()</tt></a> method that takes a callback function to create the object that is stored in the cache. In this way, it is able to pass the provided allocator to the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> constructor, which in turn ensures that it is used to allocate the storage needed for its spectral samples. </p>

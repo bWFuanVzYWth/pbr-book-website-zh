@@ -1,0 +1,69 @@
+== Page: Light_Sources/Exercises.html
+== Chunk l08: 12 units, ~860 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightex-u1] <h2>Exercises</h2>
+
+[lightex-u2] <li class="exercise"><span class="exerciseicon">&#9312;</span> The functionality of the <tt>SpotLight</tt> could be replicated by using a suitable image in conjunction with the <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a> or <a href="../Light_Sources/Point_Lights.html#GoniometricLight"><tt>GoniometricLight</tt></a>. Discuss the advantages and disadvantages of providing this specific functionality separately with the <tt>SpotLight</tt> class.
+
+[lightex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> Modify the <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a> to also support orthographic projections. This variant is particularly useful even without an image map, since it gives a directional light source with a beam of user-defined extent.
+
+[lightex-u4] <li class="exercise"><span class="exerciseicon">&#9314;</span> The current light source implementations do not support animated transformations. Modify <tt>pbrt</tt> to include this functionality and render images showing off the effect of animating light positions. Note that if you would like to use the <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> with animated light sources, it will require substantial modifications.
+
+[lightex-u5] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement an area light that generalizes the <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight"><tt>DiffuseAreaLight</tt></a> to support directionally varying emitted radiance. You might, for example, allow focusing the light by computing the cosine of the outgoing direction and the surface normal and raising it to some power. Derive a model such that the total power of the light is left unchanged as the directional distribution of emitted radiance varies and update the light&rsquo;s <tt>SampleLe()</tt> methods for sampling rays leaving the light to account for the emission distribution. Discuss the implications of your approach for sampling via <tt>SampleLi()</tt>; should that method be aware of the changed directional distribution?
+
+[lightex-u6] <li class="exercise"><span class="exerciseicon">&#9313;</span> Read some of the papers in the &ldquo;Further Reading&rdquo; section that discuss the shadow cache, and add this optimization to <tt>pbrt</tt>. Measure how much it speeds up the system for a variety of scenes. What techniques can you come up with that make it work better in the presence of multiple levels of reflection?
+
+[lightex-u7] <li class="exercise"><span class="exerciseicon">&#9313;</span> One of the advantages of the linearity assumption in radiometry is that the final image of a scene is the same as the sum of individual images that account for each light source&rsquo;s contribution (assuming a floating-point image file format is used that does not clip pixel radiance values). An implication of this property is that if a renderer creates a separate image for each light source, it is possible to write interactive lighting design tools that make it possible to quickly see the effects of scaling the contributions of individual lights in the scene without needing to re-render it from scratch. Instead, a light&rsquo;s individual image can be scaled and the final image regenerated by summing all the light images again. (This technique was first applied for opera lighting design by Dorsey, Sillion, and Greenberg (<a href="Further_Reading.html#cite:Dorsey:1991:DAS">1991</a>).) Modify <tt>pbrt</tt> to output a separate image for each of the lights in the scene, and write an interactive lighting design tool that uses them in this manner.
+
+[lightex-u8] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read the paper by Vel&aacute;zquez-Armend&aacute;riz et&nbsp;al. (<a href="Further_Reading.html#cite:Velazquez-Armendariz2015">2015</a>), and implement their method for efficiently rendering scenes with complex light sources. Create or find models of a few complex lights that include many shapes that exhibit specular reflection or transmission in order to evaluate your implementation.
+
+[lightex-u9] <li class="exercise"><span class="exerciseicon">&#9313;</span> Generalize the <a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a> to allow the specification of multiple portals. Note that multiple coplanar portals can be supported without resampling the environment map, but non-coplanar portals will require multiple copies of it. As noted by Bitterli et al.&nbsp;(<a href="Further_Reading.html#cite:Bitterli2015">2015</a>), the summed area table representation makes it easy to compute the total power passing through a portal given a receiving point. Modify your implementation to use the relative power of multiple portals as a sampling distribution to choose which portal to sample. Render images that show the benefit of this improvement.
+
+[lightex-u10] <li class="exercise"><span class="exerciseicon">&#9313;</span> Sampling wavelengths according to the XYZ matching functions is a reasonable approach for many scenes, though if the light sources in the scene have highly peaked spectra (as, for example, many fluorescent lights do), error may be reduced by instead sampling wavelengths according to the lights&rsquo; spectral distributions. Implement this approach and compare the results to <tt>pbrt</tt>&rsquo;s current wavelength sampling implementation using a variety of spectral emission profiles. How much does the alternative sampling strategy help in the best case versus the worst case? Can you find a way to improve the results further by applying multiple importance sampling?
+
+[lightex-u11] <li class="exercise"><span class="exerciseicon">&#9314;</span> The <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> is missing a number of features in the BVH sampling scheme described by Conty Estevez and Kulla (<a href="Further_Reading.html#cite:Conty2018:bvh">2018</a>), including an importance factor specialized for participating media and adaptive splitting, where multiple lights may be returned from the sampling operation when it is difficult to determine which child node is a better choice at the upper levels of the tree. Read their paper and improve <tt>pbrt</tt>&rsquo;s implementation. What is the change in Monte Carlo efficiency? Does the reduction in error justify the increase in computation?
+
+[lightex-u12] <li class="exercise"><span class="exerciseicon">&#9314;</span> Another shortcoming of the current <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> implementation is that it does not account for the BSDF at the reference point but instead effectively assumes a diffuse surface. Read the paper by Liu et&nbsp;al. (<a href="Further_Reading.html#cite:Liu2019">2019b</a>) and improve the BVH light sampler&rsquo;s implementation by using their approach to account for this factor. Measure the change in MSE for a variety of scenes with this improvement. </ol>

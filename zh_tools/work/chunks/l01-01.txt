@@ -1,0 +1,92 @@
+== Page: Light_Sources/Light_Interface.html
+== Chunk l01-01: 22 units, ~957 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightif-u1] <h2>12.1 Light Interface</h2>
+
+[lightif-u2] <p>The <a href="#Light"><tt>Light</tt></a> class defines the interface that light sources must implement. It is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/light.h"><tt>base/light.h</tt></a> and all the light implementations in the following sections are in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.h"><tt>lights.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.cpp"><tt>lights.cpp</tt></a>. </p>
+
+[lightif-u3] <p>This chapter will describe all 9 of the following types of light source. </p>
+
+[lightif-u4] <p>All lights must be able to return their total emitted power, {0}. Among other things, this makes it possible to sample lights according to their relative power in the forthcoming <a href="../Light_Sources/Light_Sampling.html#PowerLightSampler"><tt>PowerLightSampler</tt></a>. Devoting more samples to the lights that make the largest contribution can significantly improve rendering efficiency. </p>
+      {0}: math:  upper Phi
+
+[lightif-u5] <p>The <tt>Light</tt><span class="anchor" id="Light"></span> interface does not completely abstract away all the differences among different types of light source. While doing so would be desirable in principle, in practice <tt>pbrt</tt>&rsquo;s integrators sometimes need to handle different types of light source differently, both for efficiency and for correctness. We have already seen an example of this issue in the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> in Section&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:random-walk-integrator">1.3.6</a>. There, &ldquo;infinite&rdquo; lights received special handling since they must be considered for rays that escape the scene without hitting any geometry. </p>
+
+[lightif-u6] <p>Another example is that the Monte Carlo algorithms that sample illumination from light sources need to be aware of which lights are described by delta distributions, since this affects some of their computations. Lights therefore categorize themselves into one of a few different types; the <tt>Type()</tt> method returns which one a light is. </p>
+
+[lightif-u7] <p>There are four different light categories: </p>
+
+[lightif-u8] <li> <tt>DeltaPosition</tt>: lights that emit solely from a single point in space. (&ldquo;Delta&rdquo; refers to the fact that such lights can be described by Dirac delta distributions.)
+
+[lightif-u9] <li> <tt>DeltaDirection</tt>: lights that emit radiance along a single direction.
+
+[lightif-u10] <li> <tt>Area</tt>: lights that emit radiance from the surface of a geometric shape.
+
+[lightif-u11] <li> <tt>Infinite</tt>: lights &ldquo;at infinity&rdquo; that do not have geometry associated with them but provide radiance to rays that escape the scene. </ul>
+
+[lightif-u12] <p>A helper function checks if a light is defined using a Dirac delta distribution. </p>
+
+[lightif-u13] <p>Being able to sample directions at a point where illumination may be incident is an important sampling operation for rendering. Consider a diffuse surface illuminated by a small spherical area light source (Figure&nbsp;<a href="#fig:mc-small-sphere-light">12.1</a>): sampling directions using the BSDF&rsquo;s sampling distribution is likely to be very inefficient because the light is only visible within a small cone of directions from the point. A much better approach is to instead use a sampling distribution that is based on the light source. In this case, the sampling routine should choose from among only those directions where the sphere is potentially visible. </p>
+
+[lightif-u14] <figcaption class="caption">Figure 12.1: <span class="legend"> An effective sampling strategy for choosing an incident direction from a point for direct lighting computations is to allow the light source to define a distribution of directions with respect to solid angle at the point. Here, a small spherical light source is illuminating the point. The cone of directions that the sphere subtends is a much better sampling distribution to use than a uniform distribution over the hemisphere, for example.</span> </figcaption>
+
+[lightif-u15] <p>This important task is the responsibility of implementations of the <tt>SampleLi()</tt> method. Its caller passes a <a href="#LightSampleContext"><tt>LightSampleContext</tt></a> that provides information about a reference point in the scene, and the light optionally returns a <a href="#LightLiSample"><tt>LightLiSample</tt></a> that encapsulates incident radiance, information about where it is being emitted from, and the value of the probability density function (PDF) for the sampled point. If it is impossible for light to reach the reference point or if there is no valid light sample associated with <tt>u</tt>, an invalid sample can be returned. Finally, <tt>allowIncompletePDF</tt> indicates whether the sampling routine may skip generating samples for directions where the light&rsquo;s contribution is small. This capability is used by integrators that apply MIS compensation (Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling">2.2.3</a>). </p>
+
+[lightif-u16] <p>The <tt>LightSampleContext</tt> takes the usual role of encapsulating just as much information about the point receiving illumination as the various sampling routines need. </p>
+
+[lightif-u17] <p>The context just stores a point in the scene, a surface normal, and a shading normal. The point is provided as a <tt>Point3fi</tt> that makes it possible to include error bounds around the computed ray intersection point. Some of the following sampling routines will need this information as part of their sampling process. If the point is in a scattering medium and not on a surface, the two normals are left at their default {0} values. </p>
+      {0}: math: ( 0 , 0 , 0 )
+
+[lightif-u18] <p>Note that the context does not include a time&mdash;<tt>pbrt</tt>&rsquo;s light sources do not support animated transformations. An exercise at the end of the chapter discusses issues related to extending them to do so. </p>
+
+[lightif-u19] <p>As with the other <tt>Context</tt> classes, a variety of constructors make it easy to create a <tt>LightSampleContext</tt>. </p>
+
+[lightif-u20] <p>A convenience method provides the point as a regular <tt>Point3f</tt> for the routines that would prefer to access it as such. </p>
+
+[lightif-u21] <figcaption class="caption">Figure 12.2: <span class="legend"> The <a href="#Light::SampleLi"><tt>Light::SampleLi()</tt></a> method returns incident radiance from the light at a point and also returns the direction vector {0} that gives the direction from which radiance is arriving.</span> </figcaption>
+      {0}: math: omega Subscript i
+
+[lightif-u22] <p>Light samples are bundled up into instances of the <tt>LightLiSample</tt> structure. The radiance <tt>L</tt> is the amount of radiance leaving the light toward the receiving point; it does not include the effect of extinction due to participating media or occlusion, if there is an object between the light and the receiver. <tt>wi</tt> gives the direction along which light arrives at the point that was specified via the <a href="#LightSampleContext"><tt>LightSampleContext</tt></a> (see Figure&nbsp;<a href="#fig:light-sample-l">12.2</a>) and the point from which light is being emitted is provided by <tt>pLight</tt>. Finally, the PDF value for the light sample is returned in <tt>pdf</tt>. This PDF should be measured with respect to solid angle at the receiving point. </p>

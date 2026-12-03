@@ -1,0 +1,196 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>习题</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Light_Sources.html">光源</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">习题</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Light_Sources/Exercises.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Light_Sources/Further_Reading.html">（上一页：延伸阅读）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<h2>习题</h2><p>
+
+
+</p>
+<p></p>
+<ol>
+
+ <li class="exercise"><span class="exerciseicon">&#9312;</span> 用合适的图像配合 <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a> 或 <a href="../Light_Sources/Point_Lights.html#GoniometricLight"><tt>GoniometricLight</tt></a>，可以复现 <tt>SpotLight</tt> 的功能。讨论用 <tt>SpotLight</tt> 类单独提供这项功能的优缺点。
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 修改 <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a>，使其也支持正交投影。即便没有图像贴图，这种变体也很有用，因为它能提供光束范围由用户指定的方向光源。
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 当前的光源实现不支持动画变换。修改 <tt>pbrt</tt> 以加入这项功能，并渲染图像展示光源位置随时间变化的效果。要让 <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> 支持动画光源，需要大幅修改它。
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 实现一种面光源，将 <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight"><tt>DiffuseAreaLight</tt></a> 推广到支持随方向变化的发射辐亮度。例如，可以计算出射方向与表面法线夹角的余弦并取某个幂，让光线集中。推导一个在改变发射辐亮度的方向分布时保持光源总功率不变的模型。更新用于从光源采样出射光线的 <tt>SampleLe()</tt> 方法，将发射分布考虑在内。讨论你的方法对通过 <tt>SampleLi()</tt> 进行采样的影响。该方法是否应当考虑改变后的方向分布？
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 阅读「延伸阅读」中讨论阴影缓存的若干论文，并在 <tt>pbrt</tt> 中添加这一优化。测量它在不同场景中能让系统提速多少。存在多次反射时，可以用什么技术让它更有效？
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 辐射度量采用线性假设，其好处之一是场景的最终图像等于各光源单独贡献的图像之和，前提是采用不截断像素辐亮度值的浮点图像文件格式。由此，如果渲染器为每个光源生成单独的图像，就可以编写交互式照明设计工具，快速查看单独缩放各光源贡献的效果，而无须从头渲染。只需缩放某个光源的图像，再将各光源的图像求和以重新生成最终图像。Dorsey、Sillion 和 Greenberg（<a href="Further_Reading.html#cite:Dorsey:1991:DAS">1991</a>）最早将这项技术用于歌剧舞台的灯光设计。修改 <tt>pbrt</tt>，使其分别为场景中的每个光源输出一张图像，并编写一个以这种方式使用它们的交互式照明设计工具。
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 阅读 Vel&aacute;zquez-Armend&aacute;riz et&nbsp;al.（<a href="Further_Reading.html#cite:Velazquez-Armendariz2015">2015</a>）的论文，并实现他们高效渲染含复杂光源的场景的方法。创建或找几个复杂光源的模型，其中应包含许多能产生镜面反射或透射的形状，用来评估你的实现。
+
+
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 推广 <a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a>，使其支持指定多个门户。多个共面门户无须对环境贴图重新采样，而不共面的门户则需要环境贴图的多个副本。正如 Bitterli 等人（<a href="Further_Reading.html#cite:Bitterli2015">2015</a>）所指出的，给定受光点后，用面积求和表很容易计算通过某一门户的总功率。修改你的实现，把多个门户的相对功率作为采样分布，用以选出要采样的门户。渲染图像展示这项改进的效果。
+
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> 按 XYZ 颜色匹配函数采样波长适用于许多场景，但如果场景中的光源具有带尖峰的光谱，例如许多荧光灯，按光源的光谱分布采样波长可能降低误差。实现这种方法，用多种发射光谱分布将结果与 <tt>pbrt</tt> 当前的波长采样实现比较。这种采样策略在最佳和最差情况下分别能改善多少？能否应用多重重要性采样进一步改善结果？
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> 缺少 Conty Estevez 和 Kulla（<a href="Further_Reading.html#cite:Conty2018:bvh">2018</a>）提出的 BVH 采样方案中的若干功能，包括针对参与介质的重要性因子，以及自适应分裂。自适应分裂指在树的上层难以判断哪个子节点更优时，采样操作可返回多个光源。阅读该论文并改进 <tt>pbrt</tt> 的实现。蒙特卡洛效率有何变化？误差的减少能否抵消计算开销的增加？
+
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> 当前的 <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> 实现还有一个缺点：它没有考虑参考点处的 BSDF，实际上相当于假定该点位于漫反射表面。阅读 Liu et&nbsp;al.（<a href="Further_Reading.html#cite:Liu2019">2019b</a>）的论文，用他们的办法改进 BVH 光源采样器，使其考虑这个因素。测量采用该改进后不同场景的均方误差变化。 </ol><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="/4ed/Light_Transport_I_Surface_Reflection.html">光传输 I：表面反射</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

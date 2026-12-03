@@ -1,0 +1,90 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-01: 20 units, ~841 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u1] <h2>12.6 Light Sampling</h2>
+
+[lightsample-u2] <p>Due to the linearity assumption in radiometry, illumination at a point in a scene with multiple light sources can be computed by summing the independent contributions of each light. As we have seen before, however, correctness alone is not always sufficient&mdash;if it were, we might have sampled <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>s uniformly with the suggestion that one take thousands of samples per pixel until error has been reduced sufficiently. Especially in scenes with thousands or more independent light sources, considering all of them carries too much of a performance cost. </p>
+
+[lightsample-u3] <p>Fortunately, here, too, is a setting where stochastic sampling can be applied. An unbiased estimator for a sum of terms {0} is given by </p>
+      {0}: math: f Subscript i
+
+[lightsample-u4] <p> where the probability mass function (PMF) {0} for any term where {1} is nonzero and where {2}. This is the discrete analog to the integral Monte Carlo estimator, Equation&nbsp;(<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:MC-estimator">2.7</a>). Therefore, we can replace any sum over all the scene&rsquo;s light sources with a sum over just one or a few of them, where the contributions are weighted by one over the probability of sampling the ones selected. </p>
+      {0}: math: p ( j ) greater-than 0
+      {1}: math: f Subscript j
+      {2}: math: j tilde p
+
+[lightsample-u5] <p>Figure&nbsp;<a href="#fig:many-lights-scene">12.23</a> is a rendered image of a scene with 8,878 light sources. A few observations motivate some of the light sampling algorithms to come. At any given point in the scene, some lights are facing away and others are occluded. Ideally, such lights would be given a zero sampling probability. Furthermore, often many lights are both far away from a given point and have relatively low power; such lights should have a low probability of being sampled. (Consider, for example, the small yellow lights inset in the machinery.) Of course, even a small and dim light is important to points close to it. Therefore, the most effective light sampling probabilities will vary across the scene depending on position, surface normal, the BSDF, and so forth. </p>
+
+[lightsample-u6] <figcaption class="caption">Figure 12.23: <em>Zero Day</em> Scene, with 8,878 Light Sources. <span class="legend"> It is infeasible to consider every light when computing reflected radiance at a point on a surface, and therefore light sampling methods from this section are necessary to render this scene efficiently. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+
+[lightsample-u7] <p>The <tt>LightSampler</tt> class defines the <tt>LightSampler</tt> interface for sampling light sources.{0} It is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/lightsampler.h"><tt>base/lightsampler.h</tt></a>. <tt>LightSampler</tt> implementations can be found in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.h"><tt>lightsamplers.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.cpp"><tt>lightsamplers.cpp</tt></a>. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[lightsample-u8] <p>The key <tt>LightSampler</tt> method is <tt>Sample()</tt>, which takes a uniform 1D sample and information about a reference point in the form of a <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a>. When sampling is successful, a <a href="#SampledLight"><tt>SampledLight</tt></a> is returned. Otherwise, the optional value is left unset, as may happen if the light sampler is able to determine that no lights illuminate the provided point. </p>
+
+[lightsample-u9] <p><tt>SampledLight</tt> just wraps up a light and the discrete probability for it having been sampled. </p>
+
+[lightsample-u10] <p>In order to compute the MIS weighting term when a ray happens to hit a light source, it is necessary to be able to find the value of the probability mass function for sampling a particular light. This task is handled by <tt>PMF()</tt> method implementations. </p>
+
+[lightsample-u11] <p><tt>LightSampler</tt>s must also provide methods to sample a light and return the corresponding probability independent of a specific point being illuminated. These methods are useful for light transport algorithms like bidirectional path tracing that start paths at the light sources. </p>
+
+[lightsample-u12] <h3>12.6.1 Uniform Light Sampling</h3>
+
+[lightsample-u13] <p><tt>UniformLightSampler</tt> is the simplest possible light sampler: it samples all lights with uniform probability. In practice, more sophisticated sampling algorithms are usually much more effective, but this one is easy to implement and provides a useful baseline for comparing light sampling techniques. </p>
+
+[lightsample-u14] <p>As with all light samplers, an array of all the lights in the scene is provided to the constructor; <a href="#UniformLightSampler"><tt>UniformLightSampler</tt></a> makes a copy of them in a member variable. </p>
+
+[lightsample-u15] <p>Since the light sampling probabilities do not depend on the lookup point, we will only include the variants of <tt>Sample()</tt> and <tt>PMF()</tt> that do not take a <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> here. The versions of these methods that do take a context just call these variants. For sampling, a light is chosen by scaling the provided uniform sample by the array size and returning the corresponding light. </p>
+
+[lightsample-u16] <p>Given uniform sampling probabilities, the value of the PMF is always one over the number of lights. </p>
+
+[lightsample-u17] <h3>12.6.2 Power Light Sampler</h3>
+
+[lightsample-u18] <p><tt>PowerLightSampler</tt> sets the probability for sampling each light according to its power. Doing so generally gives better results than sampling uniformly, but the lack of spatial variation in sampling probabilities limits its effectiveness. (We will return to this topic at the end of this section where some comparisons between the two techniques are presented.) </p>
+
+[lightsample-u19] <p>Its constructor also makes a copy of the provided lights but initializes some additional data structures as well. </p>
+
+[lightsample-u20] <p>To efficiently return the value of the PMF for a given light, it is necessary to be able to find the index in the <tt>lights</tt> array of a given light. Therefore, the constructor also initializes a hash table that maps from <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a>s to indices. </p>

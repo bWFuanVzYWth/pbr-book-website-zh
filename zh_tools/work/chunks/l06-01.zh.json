@@ -1,0 +1,22 @@
+{
+  "lightsample-u1": "<h2>12.6 光源采样</h2>",
+  "lightsample-u2": "<p>由于辐射度学中的线性假设，场景中多个光源对某一点的照明可以通过求和各光源的独立贡献来计算。不过，正如我们之前看到的，仅仅保证正确并不总是够的——否则，我们或许会对 <a href=\"../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight\"><tt>ImageInfiniteLight</tt></a> 进行均匀采样，并建议每像素采样数千次，直到误差充分降低。尤其是当场景中有数千甚至更多独立光源时，逐一考虑所有光源的性能开销过高。 </p>",
+  "lightsample-u3": "<p>幸运的是，这也是可以应用随机采样的情形。对于一组项 {0}，其无偏估计量为 </p>",
+  "lightsample-u4": "<p>其中，对于任意满足 {1} 的项，其概率质量函数（PMF）为 {0}，并且 {2}。这与积分的蒙特卡洛估计量（式&nbsp;(<a href=\"../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:MC-estimator\">2.7</a>）类似，只不过是离散情形。因此，可以用仅对一个或少数几个光源求和来替代场景中所有光源的求和，并将所选光源的贡献乘以其被采样概率的倒数。 </p>",
+  "lightsample-u5": "<p>图&nbsp;<a href=\"#fig:many-lights-scene\">12.23</a> 展示了一个含有 8,878 个光源的场景渲染图。下面几点观察启发了接下来的一些光源采样算法。在场景中的任意一点，有些光源背向该点，另一些则被遮挡；理想情况下，这些光源的采样概率应为零。此外，许多光源离某点很远且功率相对较低，因此它们被采样的概率应较低。（例如机械结构中嵌入的小黄灯。）当然，即使是微弱而微小的光源，对靠近它的点也很重要。因此，最有效的光源采样概率会随场景中的位置、表面法线、BSDF 等因素变化。 </p>",
+  "lightsample-u6": "<figcaption class=\"caption\">图 12.23：包含 8,878 个光源的 <em>Zero Day</em> 场景。<span class=\"legend\">计算表面某点处的反射辐亮度时，逐一考虑所有光源并不可行，因此需要使用本节介绍的光源采样方法高效渲染此场景。<em>（场景由 Beeple 提供。）</em> </span> </figcaption>",
+  "lightsample-u7": "<p><tt>LightSampler</tt> 类定义了用于采样光源的 <tt>LightSampler</tt> 接口。{0} 其定义位于文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/lightsampler.h\"><tt>base/lightsampler.h</tt></a> 中。<tt>LightSampler</tt> 的实现位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.h\"><tt>lightsamplers.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.cpp\"><tt>lightsamplers.cpp</tt></a> 中。 </p>",
+  "lightsample-u8": "<p><tt>LightSampler</tt> 的关键方法是 <tt>Sample()</tt>，它接收一个一维均匀样本，以及以 <a href=\"../Light_Sources/Light_Interface.html#LightSampleContext\"><tt>LightSampleContext</tt></a> 表示的参考点信息。若采样成功，则返回一个 <a href=\"#SampledLight\"><tt>SampledLight</tt></a>；否则将 optional 值留空。例如，光源采样器可以判断没有任何光源照亮给定点，此时就会发生这种情况。 </p>",
+  "lightsample-u9": "<p><tt>SampledLight</tt> 只封装一个光源及其被采样的离散概率。 </p>",
+  "lightsample-u10": "<p>光线恰好命中光源时，为了计算 MIS 权重项，必须能够查找采样特定光源的概率质量函数值。这由 <tt>PMF()</tt> 方法的实现负责。 </p>",
+  "lightsample-u11": "<p><tt>LightSampler</tt> 还必须提供采样光源并返回对应概率的方法，且该概率不依赖具体受光点。这些方法适用于双向路径追踪等从光源处开始生成路径的光传输算法。 </p>",
+  "lightsample-u12": "<h3>12.6.1 均匀光源采样</h3>",
+  "lightsample-u13": "<p><tt>UniformLightSampler</tt> 是最简单的光源采样器：它以均匀概率采样所有光源。实际中，更复杂的采样算法通常效果好得多；不过该采样器易于实现，可作为比较光源采样技术的实用基线。 </p>",
+  "lightsample-u14": "<p>与所有光源采样器一样，构造函数会接收场景中的全部光源数组；<a href=\"#UniformLightSampler\"><tt>UniformLightSampler</tt></a> 会将其复制到成员变量中。 </p>",
+  "lightsample-u15": "<p>由于光源采样概率不依赖查找点，此处只介绍不接收 <a href=\"../Light_Sources/Light_Interface.html#LightSampleContext\"><tt>LightSampleContext</tt></a> 的 <tt>Sample()</tt> 和 <tt>PMF()</tt> 变体。接收上下文的版本只会调用这些变体。采样时，将给定的均匀样本乘以数组大小，选择并返回对应光源。 </p>",
+  "lightsample-u16": "<p>在均匀采样概率下，PMF 的值始终为光源数量的倒数。 </p>",
+  "lightsample-u17": "<h3>12.6.2 功率光源采样器</h3>",
+  "lightsample-u18": "<p><tt>PowerLightSampler</tt> 根据各光源的功率设置其采样概率。通常这比均匀采样效果好，但采样概率缺乏空间变化会限制其有效性。（本节末尾会通过比较这两种技术进一步讨论这一点。） </p>",
+  "lightsample-u19": "<p>它的构造函数也会复制提供的光源，并初始化一些额外的数据结构。 </p>",
+  "lightsample-u20": "<p>要高效返回给定光源的 PMF 值，必须能查找该光源在 <tt>lights</tt> 数组中的索引。因此，构造函数还会初始化一个哈希表，将 <a href=\"../Light_Sources/Light_Interface.html#Light\"><tt>Light</tt></a> 映射到索引。 </p>"
+}

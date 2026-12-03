@@ -1,0 +1,8 @@
+{
+ "lightch-u1": "<h1>12 光源</h1>",
+ "lightch-u2": "<p>要使场景中的物体可见，必须有光源照亮它们，使其将一部分光反射到相机传感器。本章先介绍用于指定各种光源的 <a href=\"Light_Sources/Light_Interface.html#Light\"><tt>Light</tt></a> 接口。阅读本章前，可回顾第&nbsp;<a href=\"Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:emission\">4.4</a>&nbsp;节对发光这一物理过程的介绍。 </p>",
+ "lightch-u3": "<p>随后介绍若干常用光源的实现。各种光源的实现都通过同一接口访问，因此第&nbsp;<a href=\"Light_Transport_I_Surface_Reflection.html#chap:light-transport\">13</a> 至&nbsp;<a href=\"Wavefront_Rendering_on_GPUs.html#chap:gpu\">15</a>&nbsp;章的光传输函数通常无须知道场景中有哪些具体类型的光源就能运行。这与加速结构可以保存不同类型的图元，而无须了解其具体表示的细节类似。 </p>",
+ "lightch-u4": "<p>本章介绍多种光源模型，尽管 <tt>pbrt</tt> 基于物理的设计在一定程度上限制了模型的种类。计算机图形学中有许多非物理光源模型，可以控制光随距离衰减的速率、哪些物体被光源照亮、哪些物体投下该光源的阴影等性质。此类控制与基于物理的光传输算法不相容，因此这里的模型无法提供。 </p>",
+ "lightch-u5": "<p>例如，考虑不产生阴影的光源。随着场景中表面增加，到达表面的总能量会无界增长。用一系列同心球壳包住这样的光源，如果忽略遮挡，每加一个球壳都会使收到的总能量增加。这直接违反了一个原则：所有受照表面接收到的总能量不能超过光源发射的总能量。 </p>",
+ "lightch-u6": "<p>场景中有很多光源时，在每个着色点都考虑所有光源的照明并不实际。这个问题同样可以用随机方法处理。给定合适的权重，只考虑几个光源，甚至只考虑一个，就可以得到所有光源照明效果的无偏估计。因此，本章最后一节将介绍 <a href=\"Light_Sources/Light_Sampling.html#LightSampler\"><tt>LightSampler</tt></a>，它定义了选择光源的接口，并提供若干实现。 </p>"
+}

@@ -189,6 +189,15 @@ SPLITS = {
     "Volume_Scattering/Media.html": _fixed_spans("v04", 110),
     "Volume_Scattering/Further_Reading.html": [("v05", (0, 19)), ("v05-bib", (19, None))],
     "Volume_Scattering/Exercises.html": [("v06", None)],
+    "Light_Sources.html": [("l00", None)],
+    "Light_Sources/Light_Interface.html": _fixed_spans("l01", 43, size=22),
+    "Light_Sources/Point_Lights.html": _fixed_spans("l02", 54),
+    "Light_Sources/Distant_Lights.html": [("l03", None)],
+    "Light_Sources/Area_Lights.html": [("l04", None)],
+    "Light_Sources/Infinite_Area_Lights.html": _fixed_spans("l05", 72),
+    "Light_Sources/Light_Sampling.html": _fixed_spans("l06", 129),
+    "Light_Sources/Further_Reading.html": [("l07-01", (0, 15)), ("l07-02", (15, 29)), ("l07-bib", (29, None))],
+    "Light_Sources/Exercises.html": [("l08", None)],
 }
 
 GLOSSARY = """\
@@ -379,6 +388,18 @@ Volume Scattering terminology:
 """
 
 
+LIGHT_GLOSSARY = """\
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -440,6 +461,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + TEXTURE_GLOSSARY
     elif page.startswith("Volume_Scattering"):
         glossary += "\n" + VOLUME_GLOSSARY
+    elif page.startswith("Light_Sources"):
+        glossary += "\n" + LIGHT_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

@@ -118,7 +118,7 @@
 
 </p>
 <p>介绍接口方法的规范之前，我们先说明 <tt>pbrt</tt> 中介质表示方式的几个细节。</p>
-<p>场景中介质的空间分布和范围，通过将 <tt>Medium</tt> 实例关联到场景中的相机、光源和图元来定义。例如，<a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 会存储一个 <tt>Medium</tt>，表示相机所在的介质。从相机发出的光线会关联到该 <tt>Medium</tt>。类似地，每个 <a href="/4ed/Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 也会存储一个表示其所在介质的 <tt>Medium</tt>。可以用 <tt>nullptr</tt> 表示真空（其中没有体积散射）。</p>
+<p>场景中介质的空间分布和范围，通过将 <tt>Medium</tt> 实例关联到场景中的相机、光源和图元来定义。例如，<a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 会存储一个 <tt>Medium</tt>，表示相机所在的介质。从相机发出的光线会关联到该 <tt>Medium</tt>。类似地，每个 <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 也会存储一个表示其所在介质的 <tt>Medium</tt>。可以用 <tt>nullptr</tt> 表示真空（其中没有体积散射）。</p>
 <p>在 <tt>pbrt</tt> 中，两种不同散射介质之间的边界总是由图元的表面表示。光源和相机各自只存储一个 <tt>Medium</tt>；与之不同，图元可以存储一个 <tt>MediumInterface</tt>，记录图元表面两侧的介质。</p>
 <p></p>
 <span class="anchor" id="fragment-MediumInterfaceDefinition-0"></span><div class="fragmentname">&lt;&lt;MediumInterface Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="MediumInterface"></span>MediumInterface {

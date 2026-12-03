@@ -1,0 +1,22 @@
+{
+  "lightsample-u81": "<p><tt>QuantizeCos()</tt> 将给定值（预期为角度余弦，因此介于 {0} 与 1 之间）映射为 15 位无符号整数。将其重新映射到 {1} 后，再乘以 15 位无符号整数可表示的最大值 {2}，即可覆盖有效取值范围。 </p>",
+  "lightsample-u82": "<p>注意，此处使用 <tt>pstd::floor()</tt> 向下舍入量化后的余弦值再返回。与舍入到最近整数等方法相比，这样更合适，因为它能确保量化误差略微增大对应角度，而不是减小角度。（减小角度可能会错误地判断光源无法照亮某点，而实际上它可以。） </p>",
+  "lightsample-u83": "<p>包围盒顶点也会被量化。每个顶点的每个坐标占 16 位，全部存储在 <tt>qb</tt> 成员变量中。这样，包围盒存储空间从之前的 24&nbsp;字节减少到 12&nbsp;字节。此处的量化同样采用保守方式：范围下端向下舍入，上端向上舍入。 </p>",
+  "lightsample-u84": "<p><tt>QuantizeBounds()</tt> 将介于 <tt>min</tt> 和 <tt>max</tt> 之间的坐标值 <tt>c</tt> 重新映射到范围 {0}，也就是无符号 16 位整数可表示的取值范围。 </p>",
+  "lightsample-u85": "<p>几个便捷方法可以访问各种成员变量的值。对于两个量化后的余弦，会执行 <tt>QuantizeCos()</tt> 的逆运算。 </p>",
+  "lightsample-u86": "<p><tt>Bounds()</tt> 方法返回 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a> 的 <tt>Bounds3f</tt>。为正确返回结果，必须传入最初提供给其构造函数的同一个 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a>。 </p>",
+  "lightsample-u87": "<p>最后，<tt>CompactLightBounds()</tt> 也提供 <tt>Importance()</tt> 方法。其实现同样要求提供原始 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a>，以便调用 <tt>Bounds()</tt> 方法。获得未量化的包围盒和余弦并存入相应命名的局部变量后，实现的其余部分可以与 <a href=\"#LightBounds::Importance\"><tt>LightBounds::Importance()</tt></a> 中使用的代码片段共用。 </p>",
+  "lightsample-u88": "<h4>光源包围体层次结构</h4>",
+  "lightsample-u89": "<p>有了光源包围方法及其紧凑表示后，我们可以开始实现 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a>。在 <tt>pbrt</tt> 的大多数积分器中，这是默认的光源采样器。它不仅能在大量光源中高效采样，即使在只有少数光源的简单场景中也能降低误差。图&nbsp;<a href=\"#fig:power-vs-light-bvh-simple\">12.30</a> 和图&nbsp;<a href=\"#fig:power-vs-light-bvh-complex\">12.31</a> 展示了两个例子。 </p>",
+  "lightsample-u90": "<figcaption class=\"caption\">图 12.30：含两个光源的简单场景。<span class=\"legend\">(a)&nbsp;使用 <a href=\"#PowerLightSampler\"><tt>PowerLightSampler</tt></a>，每像素采样 1 次进行渲染。(b)&nbsp;使用 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a>，每像素采样 1 次进行渲染。即使光源数量很少，空间变化的采样概率也能以更高概率选择附近的亮光源，因此误差仍明显较低。此例中，MSE 改善了 2.72 倍。</span> </figcaption>",
+  "lightsample-u91": "<figcaption class=\"caption\">图 12.31：包含 8,878 个面积光源的 <em>Zero Day</em> 场景。<span class=\"legend\">(a)&nbsp;使用 <a href=\"#PowerLightSampler\"><tt>PowerLightSampler</tt></a> 渲染。(b)&nbsp;使用 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 渲染。两幅图均以每像素 16 个样本渲染。对于如此复杂的场景，高效的光源采样算法至关重要。<tt>BVHLightSampler</tt> 使 MSE 改善了 2.37{0}，渲染时间仅增加 5.8%。蒙特卡洛效率提升了 2.25 倍。<em>（场景由 Beeple 提供。）</em> </span> </figcaption>",
+  "lightsample-u92": "<p>其构造函数首先复制传入的光源数组，然后初始化 BVH 和其他数据结构。 </p>",
+  "lightsample-u93": "<p>由于 BVH 无法存储无穷远处的光源，第一步是将光源划分为可存入 BVH 和不可存入 BVH 的两类。完成划分后，循环结束并构建 BVH。 </p>",
+  "lightsample-u94": "<p>无法提供 <a href=\"#LightBounds\"><tt>LightBounds</tt></a> 的光源会加入 <tt>infiniteLights</tt> 数组，并独立于 BVH 中存储的光源进行采样。其余光源只要发射功率非零，就会加入用于构建 BVH 的 <tt>bvhLights</tt> 数组。与此同时，程序会维护一个包围盒，将所有 BVH 光源的包围盒合并其中并存储在 <tt>allLightBounds</tt> 中；该包围盒将传给 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a>，用于量化各光源的空间包围。 </p>",
+  "lightsample-u95": "<p>光源 BVH 使用 <a href=\"#LightBVHNode\"><tt>LightBVHNode</tt></a> 结构的实例表示每个树节点，包括内部节点和叶节点。它总共占用 28 字节，比 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a> 的 24 字节只多 4 字节；不过其声明指定了 32 字节对齐，确保 CPU 上两个节点能整齐地放入通常为 64 字节的缓存行中，GPU 上四个节点能放入 128 字节的缓存行中。 </p>",
+  "lightsample-u96": "<p>每个 <tt>LightBVHNode</tt> 自然都会存储一个 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a>，表示单个或一组光源。与 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 的 BVH 一样，光源 BVH 在内存中的布局使每个内部节点的第一个子节点紧随其后。因此，<tt>LightBVHNode</tt> 只需存储第二个子节点的位置。<a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 将所有节点存储在连续数组中，因此使用索引即可，无需完整指针。 </p>",
+  "lightsample-u97": "<p>两个对象创建方法会返回指定类型的 <a href=\"#LightBVHNode\"><tt>LightBVHNode</tt></a>。 </p>",
+  "lightsample-u98": "<p><tt>buildBVH()</tt> 方法通过递归划分光源来构建 BVH，直到只剩单个光源，此时构造叶节点。其实现与 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate::buildRecursive\"><tt>BVHAggregate::buildRecursive()</tt></a> 中的方法很相似：沿每个维度，根据光源包围盒质心将其分配到固定数量的桶中。随后，对每个桶边界处的划分计算代价模型。选取代价最低的划分，将光源分为两组，并分别递归调用 <tt>buildBVH()</tt>。 </p>",
+  "lightsample-u99": "<p>由于这两个方法非常相似，我们这里只列出 <a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 与之显著不同的代码片段——节点初始化方式，以及用于评估候选划分的代价模型。 </p>",
+  "lightsample-u100": "<p>如果该方法接收的范围只对应一个光源，就会初始化叶节点并结束递归。它会使用所有光源包围盒的包围盒创建一个 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a>，以初始化量化后的包围盒坐标，然后将 BVH 树节点加入 <tt>nodes</tt> 数组。 </p>"
+}

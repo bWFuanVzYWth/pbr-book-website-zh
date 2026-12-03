@@ -1,0 +1,73 @@
+== Page: Light_Sources/Further_Reading.html
+== Chunk l07-02: 14 units, ~1048 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightread-u16] <h4>Optimizing Visibility Testing</h4>
+
+[lightread-u17] <p>As discussed in Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a>, one way to reduce the time spent tracing shadow rays is to have methods like <a href="../Shapes/Basic_Shape_Interface.html#Shape::IntersectP"><tt>Shape::IntersectP()</tt></a> and <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive::IntersectP"><tt>Primitive::IntersectP()</tt></a> that just check for any occlusion along a ray without bothering to compute the geometric information at the intersection point. </p>
+
+[lightread-u18] <p>Another approach for optimizing ray tracing for shadow rays is the <em>shadow cache</em>, where each light stores a pointer to the last primitive that occluded a shadow ray to the light. That primitive is checked first to see if it occludes subsequent shadow rays before the ray is passed to the acceleration structure (<a href="#cite:Haines86">Haines and Greenberg 1986</a>). Pearce (<a href="#cite:Pearce91">1991</a>) pointed out that the shadow cache does not work well if the scene has finely tessellated geometry; it may be better to cache the BVH node that held the last occluder, for instance. (The shadow cache can similarly be defeated when multiple levels of reflection and refraction are present or when Monte Carlo ray-tracing techniques are used.) Hart et al. (<a href="#cite:Hart99">1999</a>) developed a generalization of the shadow cache that tracks which objects block light from particular light sources and clips their geometry against the light-source geometry so that shadow rays do not need to be traced toward the parts of the light that are certain to be occluded. </p>
+
+[lightread-u19] <p>A related technique, described by Haines and Greenberg (<a href="#cite:Haines86">1986</a>), is the <em>light buffer</em> for point light sources, where the light discretizes the directions around it and determines which objects are visible along each set of directions (and are thus potential occluding objects for shadow rays). A related optimization is <em>shaft culling</em>, which takes advantage of coherence among groups of rays traced in a similar set of directions (e.g., shadow rays from a single point to points on an area light source). With shaft culling, a shaft that bounds a collection of rays is computed and then the objects in the scene that penetrate the shaft are found. For all the rays in the shaft, it is only necessary to check for intersections with those objects that intersect the shaft, and the expense of ray intersection acceleration structure traversal for each of the rays is avoided (<a href="#cite:Haines94">Haines and Wallace 1994</a>). </p>
+
+[lightread-u20] <p>Woo and Amanatides (<a href="#cite:Woo:1990:VOT">1990</a>) classified which lights are visible, not visible, and partially visible in different parts of the scene and stored this information in a voxel-based 3D data structure, using the information to save shadow ray tests. Fernandez, Bala, and Greenberg (<a href="#cite:Fernandez:2002:LIE">2002</a>) developed a similar approach based on spatial decomposition that stores references to important blockers in each voxel and also builds up this information on demand during rendering. A related approach to reducing the cost of shadow rays is visibility caching, where the point-to-point visibility function&rsquo;s value is cached for clusters of points on surfaces in the scene (Clarberg and Akenine-M&ouml;ller <a href="#cite:Clarberg2008b">2008b</a>; Popov et&nbsp;al. <a href="#cite:Popov2013">2013</a>). </p>
+
+[lightread-u21] <p>For complex models, simplified versions of their geometry can be used for shadow ray intersections. For example, the simplification envelopes described by Cohen et al. (<a href="#cite:Cohen96">1996</a>) can create a simplified mesh that bounds a given mesh from both the inside and the outside. If a ray misses the mesh that bounds a complex model from the outside or intersects the mesh that bounds it from the inside, then no further shadow processing is necessary. Only the uncertain remaining cases need to be intersected against the full geometry. A related technique is described by Lukaszewski (<a href="#cite:Lukaszewski01">2001</a>), who uses the Minkowski sum to effectively expand primitives (or bounds of primitives) in the scene so that intersecting one ray against one of these primitives can determine if any of a collection of rays might have intersected the actual primitives. </p>
+
+[lightread-u22] <p>The expense of tracing shadow rays to light sources can be significant; a number of techniques have been developed to improve the efficiency of this part of the rendering computation. Billen et&nbsp;al. (<a href="#cite:Billen2013">2013</a>) tested only a random subset of potential occluders for intersections; a compensation term ensured that the result was unbiased. Following work showed how to use simplified geometry for some shadow tests while still computing the correct result overall (Billen et&nbsp;al.&nbsp;<a href="#cite:Billen2014">2014</a>). </p>
+
+[lightread-u23] <h4>Many-Light Sampling</h4>
+
+[lightread-u24] <p>A number of approaches have been developed to efficiently render scenes with hundreds or thousands of light sources. Early work on this problem was done by Ward (<a href="#cite:Ward91">1991</a>) and Shirley et&nbsp;al. (<a href="#cite:Shirley96">1996</a>). </p>
+
+[lightread-u25] <p>Wald et&nbsp;al. (<a href="#cite:Wald03">2003</a>) suggested rendering an image with path tracing and a very low sampling rate (e.g., one path per pixel), recording information about which of the light sources made some contribution to the image. This information is then used to set probabilities for sampling each light. Donikian et&nbsp;al. (<a href="#cite:Donikian2006">2006</a>) adaptively found PDFs for sampling lights through an iterative process of taking a number of light samples, noting which ones were effective, and reusing this information at nearby pixels. The &ldquo;lightcuts&rdquo; algorithm, described in the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a>, also addresses this problem. </p>
+
+[lightread-u26] <p>Tokuyoshi and Harada (<a href="#cite:Tokuyoshi2016">2016</a>) organized lights in trees of bounding spheres and stochastically culled them when shading. Conty Estevez and Kulla (<a href="#cite:Conty2018:bvh">2018</a>) organized lights in BVHs and introduced effective approaches for building light BVHs and sampling lights stored in them. <tt>pbrt</tt>&rsquo;s <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> is directly based on their approach. (The <em>Iray</em> renderer uses a BVH in a similar fashion for light sampling (<a href="#cite:Keller2017">Keller et al. 2017</a>).) Conty Estevez and Kulla&rsquo;s approach was subsequently improved by Liu et&nbsp;al. (<a href="#cite:Liu2019">2019b</a>), who incorporated the BSDF in the sampling weight computations. </p>
+
+[lightread-u27] <p>Incorporating light visibility into the sampling process can substantially improve the results. V&eacute;voda et&nbsp;al. (<a href="#cite:Vevoda2018">2018</a>) clustered lights and tracked visibility to them, applying Bayesian regression to learn how to effectively sample lights. Guo et&nbsp;al. (<a href="#cite:Guo2020">2020</a>) cached information about voxel-to-voxel visibility in a discretization of the scene, which can either be used for Russian roulette or for light importance sampling. Bitterli et&nbsp;al. (<a href="#cite:Bitterli2020">2020</a>) showed how to apply spatial and temporal resampling of light samples that include visibility in order to achieve high-quality results with few shadow rays per pixel. </p>
+
+[lightread-u28] <p>The &ldquo;bit trail&rdquo; technique used to encode the path from the root to each light at the leaves of <tt>pbrt</tt>&rsquo;s <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> is due to Laine (<a href="#cite:Laine2010">2010</a>). </p>
+
+[lightread-u29] <h3>References</h3>

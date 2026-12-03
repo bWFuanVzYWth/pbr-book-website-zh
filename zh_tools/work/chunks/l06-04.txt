@@ -1,0 +1,101 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-04: 20 units, ~1129 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u61] <p>If this angle is greater than {0} (or, here, if its cosine is less than {1}), then it is certain that the lights represented by the bounds do not illuminate the reference point and an importance value of&nbsp;0 can be returned immediately. </p>
+      {0}: math: theta Subscript e
+      {1}: math: cosine theta Subscript e
+
+[lightsample-u62] <p>The importance value can now be computed. It starts with the product of the power of the lights, the {0} factor that accounts for the cosine at the emitter, and the inverse squared distance. </p>
+      {0}: math: cosine theta prime
+
+[lightsample-u63] <p>At a surface, the importance also accounts for a conservative estimate of the incident cosine factor there. We have <tt>wi</tt>, the unit vector from the reference point to the center of the <a href="#LightBounds"><tt>LightBounds</tt></a>, but would like to conservatively set the importance based on the maximum value of the incident cosine over the entire bounding box. The corresponding minimum angle with the surface normal is given by {0} (see Figure&nbsp;<a href="#fig:light-sample-thetai-prime">12.28</a>). </p>
+      {0}: math: max ( 0 , theta Subscript i Baseline minus theta Subscript b Baseline )
+
+[lightsample-u64] <figcaption class="caption">Figure 12.28: <span class="legend"> An angle {0} that gives a lower bound on the angle between the incident lighting direction and the surface normal can be found by subtracting {1}, the angle that the bounding box subtends with respect to the reference point {2}, from {3}, the angle between the surface normal and the vector to the center of the box.</span> </figcaption>
+      {0}: math: theta prime Subscript i
+      {1}: math: theta Subscript b
+      {2}: math:  p
+      {3}: math: theta Subscript i
+
+[lightsample-u65] <p>Our implementation of this computation uses the <tt>cosSubClamped()</tt> lambda function introduced earlier to compute the cosine of the angle {0} directly using the sines and cosines of the two contributing angles. </p>
+      {0}: math: theta prime Subscript i
+
+[lightsample-u66] <h4>Bounds for Light Implementations</h4>
+
+[lightsample-u67] <p>Given the definition of <a href="#LightBounds"><tt>LightBounds</tt></a>, we will add another method to the <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> interface to allow lights to return bounds on their emission. </p>
+
+[lightsample-u68] <p>Lights at infinity return an unset <tt>optional</tt> value. Here, for example, is the implementation of this method for <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>. The other infinite lights and the <a href="../Light_Sources/Distant_Lights.html#DistantLight"><tt>DistantLight</tt></a> do likewise. </p>
+
+[lightsample-u69] <p>The <a href="../Light_Sources/Point_Lights.html#PointLight"><tt>PointLight</tt></a>&rsquo;s implementation is just a few lines of code, as befitting the simplicity of that type of light source. The spatial bounds are given by the light&rsquo;s rendering space position and the total emitted power is easily computed following the approach in <a href="../Light_Sources/Point_Lights.html#PointLight::Phi"><tt>PointLight::Phi()</tt></a>. Because this light shines in all directions, the average normal direction is arbitrary and {0} is {1}, corresponding to the full sphere of directions. </p>
+      {0}: math: theta Subscript o
+      {1}: math: pi
+
+[lightsample-u70] <p>The <a href="../Light_Sources/Point_Lights.html#SpotLight"><tt>SpotLight</tt></a>&rsquo;s bounding method is a bit more interesting: now the average normal vector is relevant; it is set here to be the light&rsquo;s direction. The {0} range is set to be the angular width of the inner cone of the light and {1} corresponds to the width of its falloff at the edges. While this falloff does not exactly match the cosine-weighted falloff used in the <a href="#LightBounds::Importance"><tt>LightBounds::Importance()</tt></a> method, it is close enough for these purposes. </p>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript e
+
+[lightsample-u71] <p>There is a subtlety in the computation of <tt>phi</tt> for this light: it is computed as if the light source was an isotropic point source and is not affected by the spotlight&rsquo;s cone angle, like the computation in <a href="../Light_Sources/Point_Lights.html#SpotLight::Phi"><tt>SpotLight::Phi()</tt></a> is. To understand the reason for this, consider two spotlights with the same radiant intensity, one with a very narrow cone and one with a wide cone, both illuminating some point in the scene. The total power emitted by the former is much less than the latter, though for a point inside both of their cones, both should be sampled with equal probability&mdash;effectively, the cone is accounted for in the light importance function and so should not be included in the <tt>phi</tt> value supplied here. </p>
+
+[lightsample-u72] <p>We will skip past the implementations of the <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a> and <a href="../Light_Sources/Point_Lights.html#GoniometricLight"><tt>GoniometricLight</tt></a> <tt>Bounds()</tt> methods, which are along similar lines. </p>
+
+[lightsample-u73] <p>The <tt>DiffuseAreaLight</tt>&rsquo;s <tt>Bounds()</tt> implementation is different than the previous ones. The utility of the <a href="../Shapes/Basic_Shape_Interface.html#Shape::NormalBounds"><tt>Shape::NormalBounds()</tt></a> method may now be better appreciated; the cone of directions that it returns gives the average normal direction {0} and its spread angle {1}. For area lights, {2}, since illumination is emitted in the entire hemisphere around each surface normal. </p>
+      {0}: math: omega Subscript
+      {1}: math: theta Subscript o
+      {2}: math: theta Subscript e Baseline equals pi slash 2
+
+[lightsample-u74] <p>The <tt>phi</tt> value is found by integrating over the light&rsquo;s area. For lights that use an <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> for spatially varying emission, the &lt;&lt;<span class="fragmentname">Compute average <tt>DiffuseAreaLight</tt> image channel value</span>&gt;&gt; fragment, not included here, computes its average value. Because <a href="#LightBounds"><tt>LightBounds</tt></a> accounts for whether the emitter is one- or two-sided, it is important not to double the shape&rsquo;s area if it is two-sided; that factor is already included in the importance computation. (This subtlety is similar to the one for the <tt>SpotLight</tt>&rsquo;s <tt>phi</tt> value.) See Figure&nbsp;<a href="#fig:one-two-sided-lights">12.29</a> for an illustration of how this detail makes a difference. </p>
+
+[lightsample-u75] <figcaption class="caption">Figure 12.29: Simple Scene with Two Area Lights. <span class="legend"> The quadrilateral on the right emits light from both sides, while the one on the left only emits from the front side. (a)&nbsp;If the <a href="#DiffuseAreaLight::Bounds"><tt>DiffuseAreaLight::Bounds()</tt></a> method includes an additional factor of&nbsp;2 for the two-sided light&rsquo;s importance, then it receives more samples than it should. (b)&nbsp;Without this factor, the light importance values are more accurate, which in turn gives a visible reduction in error. The MSE improvement is a factor of 1.42.</span> </figcaption>
+
+[lightsample-u76] <h4>Compactly Bounding Lights</h4>
+
+[lightsample-u77] <p>The <a href="#LightBounds"><tt>LightBounds</tt></a> class uses 52 bytes of storage. This is not a problem as far as the total amount of memory consumed for the lights in the scene, but it does affect performance from the amount of space it uses in the cache. For scenes with thousands of lights, multiple instances of the <a href="#LightBounds"><tt>LightBounds</tt></a> will be accessed when traversing the light BVH, and so minimizing its storage requirements improves cache performance and thus overall performance. (This is especially the case on the GPU, since many threads run concurrently on each processor and each will generally follow a different path through the light BVH and thus access different <a href="#LightBounds"><tt>LightBounds</tt></a> instances.) </p>
+
+[lightsample-u78] <p>Therefore, we have also implemented a <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> class, which applies a number of techniques to reduce storage requirements for the <a href="#LightBounds"><tt>LightBounds</tt></a> information. It uses just 24 bytes of storage. We use both classes in <tt>pbrt</tt>: the uncompressed <a href="#LightBounds"><tt>LightBounds</tt></a> is convenient for lights to return from their <tt>Bounds()</tt> methods and is also a good representation to use when building the light BVH. <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> is used solely in the in-memory representation of light BVH nodes, where minimizing size is beneficial to performance. </p>
+
+[lightsample-u79] <p>Its constructor takes both a <a href="#LightBounds"><tt>LightBounds</tt></a> instance and a bounding box <tt>allb</tt> that must completely bound <a href="#LightBounds::bounds"><tt>LightBounds::bounds</tt></a>. This bounding box is used to compute quantized bounding box vertex positions to reduce their storage requirements. </p>
+
+[lightsample-u80] <p>The <a href="../Geometry_and_Transformations/Spherical_Geometry.html#OctahedralVector"><tt>OctahedralVector</tt></a> class from Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:octahedral-vector">3.8.3</a> stores a unit vector in 4&nbsp;bytes, saving&nbsp;8 from the <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> used in <a href="#LightBounds"><tt>LightBounds</tt></a>. Then, the two cosines and the <tt>twoSided</tt> flag are packed into another 4&nbsp;bytes using a bitfield, saving another&nbsp;8. We have left <tt>phi</tt> alone, since the various compactions already implemented are sufficient for <tt>pbrt</tt>&rsquo;s current requirements. </p>

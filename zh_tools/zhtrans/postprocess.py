@@ -49,6 +49,8 @@ TARGET_ANCHOR_FIXES = {
         "x1-DielectricMaterial",
     ("Geometry_and_Transformations/Spherical_Geometry.html", "sec:spherical-parameterizations"):
         "sec:equi-area-sphere",
+    ("Geometry_and_Transformations/Spherical_Geometry.html", "sec:octahedral-vector"):
+        "x3-OctahedralEncoding",
     ("Radiometry,_Spectra,_and_Color/Color.html", "sec:rgb-color-spaces"):
         "sec:standard-color-spaces",
     ("Cameras_and_Film/Film_and_Imaging.html", "sec:film-sensors"):

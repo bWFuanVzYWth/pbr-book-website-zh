@@ -1,0 +1,22 @@
+{
+  "pointlight-u1": "<h2>12.2 点光源</h2>",
+  "pointlight-u2": "<p>许多有趣的光源都可以描述为从空间中的单一点发射光，并具有可能随角度变化的出射光分布。本节介绍其中几种的实现，首先是 <a href=\"#PointLight\"><tt>PointLight</tt></a>，它表示向所有方向发射相同光量的各向同性点光源。（图&nbsp;<a href=\"#fig:light-pointlight\">12.3</a> 展示了使用点光源渲染的场景。）在此基础上，还将介绍几种基于点光源的复杂光源，包括聚光灯和将图像投射到场景中的光源。</p>",
+  "pointlight-u3": "<figcaption class=\"caption\">图 12.3：使用点光源渲染的场景。<span class=\"legend\">注意这种光源产生的硬阴影边界。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>",
+  "pointlight-u4": "<p><a href=\"#PointLight\"><tt>PointLight</tt></a> 在光源坐标系中的位置为原点。要将其放置在其他位置，应相应设置从光源到渲染空间的变换。除了向 <a href=\"../Light_Sources/Light_Interface.html#LightBase\"><tt>LightBase</tt></a> 传递通用光源参数，构造函数还将光源类型设为 <a href=\"../Light_Sources/Light_Interface.html#LightType::DeltaPosition\"><tt>LightType::DeltaPosition</tt></a>，因为点光源是只从单一位置发光的奇点。构造函数还会存储光源的强度（第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:basic-radiometric-quantities\">4.1.1</a> 节）。</p>",
+  "pointlight-u5": "<p>与 <a href=\"../Volume_Scattering/Media.html#HomogeneousMedium\"><tt>HomogeneousMedium</tt></a> 和 <tt>GridMedium</tt> 处理光谱散射系数时一样，<tt>PointLight</tt> 的光谱强度使用 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum\"><tt>DenselySampledSpectrum</tt></a> 而非 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum\"><tt>Spectrum</tt></a> 表示，以增加存储量为代价换取更高效的光谱采样操作。</p>",
+  "pointlight-u6": "<p>严格来说，用辐亮度的单位描述点光源在某点产生的入射光并不正确。正如第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry\">4.1</a> 节所述，描述点光源发射时应使用辐射强度。不过，在这里的光源接口中，我们会宽松使用术语：所有类型光源的 <tt>SampleLi()</tt> 方法都会报告某点接收到的照明，并将辐射强度除以该点的距离平方 {0} 以换算单位。这样的处理不会损害计算正确性，还能简化光传输算法的实现，因为算法无需为不同类型的光源使用不同接口。</p>",
+  "pointlight-u7": "<p>点光源由狄拉克 delta 分布描述，因此接收点只会从单一方向受到照明。这样，采样是确定性的，不需要使用随机样本 <tt>u</tt>。我们会找到光源在渲染坐标系中的位置 <tt>p</tt>，并在给定波长处采样其光谱发射。请注意，<a href=\"../Light_Sources/Light_Interface.html#LightLiSample\"><tt>LightLiSample</tt></a> 返回的 PDF 值为 1：辐亮度和 PDF 中隐含的狄拉克 delta 分布会在求蒙特卡洛估计量时抵消。</p>",
+  "pointlight-u8": "<p>由于 delta 分布，<tt>PointLight::PDF_Li()</tt> 方法返回 0。该值反映了其他采样过程随机生成一个与无穷小光源相交方向的概率为零。</p>",
+  "pointlight-u9": "<p>对所有方向组成的整个球面积分光源强度，即可求出光源发出的总功率：</p>",
+  "pointlight-u10": "<p><tt>Phi()</tt> 方法返回的是辐射功率，而非可能用于指定光源的光通量。</p>",
+  "pointlight-u11": "<h3>12.2.1 聚光灯</h3>",
+  "pointlight-u12": "<p>聚光灯是点光源的一种实用变体：它不向所有方向照明，而是从所在位置向一个圆锥方向范围发光。为简单起见，我们规定聚光灯在光源坐标系中的位置始终为 {0}，并沿 {1} 轴的正方向照射。要在场景中将其放置或定向到其他位置，应相应设置从光源到渲染空间的变换。图&nbsp;<a href=\"#fig:light-spotlight\">12.4</a> 展示了与图&nbsp;<a href=\"#fig:light-pointlight\">12.3</a> 相同场景使用聚光灯而非点光源照明的渲染结果。</p>",
+  "pointlight-u13": "<figcaption class=\"caption\">图 12.4：使用聚光灯渲染的场景。<span class=\"legend\">聚光灯光锥会从其中心轴起，按照用户指定的角度平滑地截断照明。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>",
+  "pointlight-u14": "<figcaption class=\"caption\">图 12.5：<span class=\"legend\">聚光灯由两个角度定义：falloffStart 和 totalWidth，它们相对于光源空间中的 {0} 轴测量。位于内锥范围内、角度不超过 <em>falloffStart</em> 的物体会得到完整照明。从 <em>falloffStart</em> 到 <em>totalWidth</em> 之间是过渡区域，照明会从全亮逐渐减弱至全无；因此，位于 <em>totalWidth</em> 光锥之外的点完全不会受到照明。向量 {2} 与聚光灯轴之间的夹角 {1} 的余弦可以通过点积轻松计算。</span> </figcaption>",
+  "pointlight-u15": "<p><a href=\"#SpotLight\"><tt>SpotLight</tt></a> 构造函数没有值得讨论的内容，因此此处不列出。传入的角度决定 <a href=\"#SpotLight\"><tt>SpotLight</tt></a> 光锥的范围——光锥的总角宽和开始衰减的角度（图&nbsp;<a href=\"#fig:spotlight\">12.5</a>）——但构造函数存储的是这些角度的余弦，因为 <tt>SpotLight</tt> 的方法使用它们更方便。</p>",
+  "pointlight-u16": "<p><a href=\"#SpotLight::SampleLi\"><tt>SpotLight::SampleLi()</tt></a> 方法与 <a href=\"#PointLight::SampleLi\"><tt>PointLight::SampleLi()</tt></a> 方法形式类似；不过，如果接收点位于聚光灯外锥之外、因而辐亮度为零，就会返回未设置的样本。</p>",
+  "pointlight-u17": "<p><tt>I()</tt> 方法计算考虑聚光灯光锥后的光分布。由于 <tt>SpotLight</tt> 的其他方法也需要执行这项计算，因此将其封装为单独的方法。</p>",
+  "pointlight-u18": "<p>与点光源一样，<tt>SpotLight</tt> 的 <tt>PDF_Li()</tt><span class=\"anchor\" id=\"SpotLight::PDF_Li\"></span> 方法始终返回零，此处不列出。</p>",
+  "pointlight-u19": "<p>要计算聚光灯沿某个出射方向的强度，首先要计算该方向与聚光灯光锥中心轴向量之间夹角的余弦。由于聚光灯朝向 {0} 轴正方向，可以使用 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta\"><tt>CosTheta()</tt></a> 函数完成计算。</p>",
+  "pointlight-u20": "<p>然后使用 <tt>SmoothStep()</tt> 函数根据角度余弦调制发射：若给定值小于 <tt>cosFalloffEnd</tt>，它返回 0；若大于 <tt>cosFalloffStart</tt>，则返回 1；中间值则通过三次曲线在 0 和 1 之间插值。（要理解其用法，请记住，对于 {0}（本例即如此），若 {1}，则 {2}。）</p>"
+}

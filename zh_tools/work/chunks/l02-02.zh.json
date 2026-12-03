@@ -1,0 +1,22 @@
+{
+  "pointlight-u21": "<p>要计算聚光灯发出的功率，需要对球面上的衰减函数积分。在球坐标中，{0} 和 {1} 可分离，因此只需对 {2} 积分，再将结果乘以 {3}。对于完全照明的内锥区域，有：</p>",
+  "pointlight-u22": "<p>衰减区域的积分很容易求得，部分原因是 <a href=\"../Utilities/Mathematical_Infrastructure.html#SmoothStep\"><tt>SmoothStep()</tt></a> 是多项式。</p>",
+  "pointlight-u23": "<h3>12.2.2 纹理投影光源</h3>",
+  "pointlight-u24": "<p>另一种实用光源的工作方式类似幻灯片投影仪：它接收一张图像贴图，并将图像投射到场景中。<a href=\"#ProjectionLight\"><tt>ProjectionLight</tt></a> 类根据构造函数给定的视场角，通过投影变换将场景中的点投射到光源的投影平面上（图&nbsp;<a href=\"#fig:projlight\">12.6</a>）。</p>",
+  "pointlight-u25": "<figcaption class=\"caption\">图 12.6：投影光源的基本配置。<span class=\"legend\">光源坐标系中的点 {0} 通过光源的投影矩阵投射到图像平面上。</span> </figcaption>",
+  "pointlight-u26": "<p>图&nbsp;<a href=\"#fig:light-projection\">12.7</a> 展示了在照明示例场景中使用这种光源的效果。</p>",
+  "pointlight-u27": "<figcaption class=\"caption\">图 12.7：使用网格图像的投影光源渲染的场景。<span class=\"legend\">投影光源的效果类似幻灯片投影仪，将图像投射到场景中的物体上。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>",
+  "pointlight-u28": "<p>这种光源可以使用 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture\"><tt>Texture</tt></a> 表示光投影分布，从而支持程序化投影图案。不过，将投影函数表示为表格更便于按与投影函数成正比的概率进行采样。因此，投影图案由 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 类指定。</p>",
+  "pointlight-u29": "<p>图像会存储其颜色空间，以便将图像 RGB 值转换为光谱。</p>",
+  "pointlight-u30": "<p>与前面看到的构造函数相比，此构造函数还需完成更多工作，包括初始化投影矩阵以及计算投影图像在投影平面上的面积。</p>",
+  "pointlight-u31": "<p>首先，与 <a href=\"../Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera\"><tt>PerspectiveCamera</tt></a> 类似，<a href=\"#ProjectionLight\"><tt>ProjectionLight</tt></a> 构造函数会计算投影矩阵以及投影在 {0} 平面上的屏幕空间范围。</p>",
+  "pointlight-u32": "<p>由于无需特别精简 <tt>ProjectionLight</tt>，因此会显式存储两个屏幕空间与光源空间之间的变换，使下面使用这些变换的代码更简洁。</p>",
+  "pointlight-u33": "<p>接下来的若干方法需要知道图像在 {0} 平面上的光源空间面积。一种计算方法是利用投影视场角和该平面距离相机位置 1 这一事实，计算矩形一条边的一半长度；将其加倍得到一条完整边长，再根据长宽比求出另一条边长。见图&nbsp;<a href=\"#fig:light-space-image-area-z1\">12.8</a>。</p>",
+  "pointlight-u34": "<figcaption class=\"caption\">图 12.8：<span class=\"legend\">计算图像在 {0} 投影平面上的光源空间面积，第一步是求出图中所示的 <tt>opposite</tt> 长度。用基本三角学即可轻松计算。</span> </figcaption>",
+  "pointlight-u35": "<p><tt>ProjectionLight::SampleLi()</tt><span class=\"anchor\" id=\"ProjectionLight::SampleLi\"></span> 与 <a href=\"#SpotLight::SampleLi\"><tt>SpotLight::SampleLi()</tt></a> 的形式相同，只是它使用下面的 <tt>I()</tt> 方法来计算投影图像的光谱强度。因此这里略去其实现。<tt>PDF_Li()</tt><span class=\"anchor\" id=\"ProjectionLight::PDF_Li\"></span> 方法的实现也不列出，因为它同样返回 0。</p>",
+  "pointlight-u36": "<p>传给 <tt>I()</tt> 方法的方向应当已归一化，并已变换到光源坐标系中。</p>",
+  "pointlight-u37": "<p>由于投影变换会把投影中心后方的点投射到前方，因此必须丢弃 {0} 值为负的点。投影代码会立即对位于投影近裁剪平面后方的投影点返回无照明结果。若不进行此检查，就无法判断投影点原本位于光源后方（因而不受照明）还是位于光源前方。</p>",
+  "pointlight-u38": "<p>点投射到投影平面后，如果坐标值落在屏幕窗口之外，就会被丢弃。通过测试的点会经过变换，得到位于 {0} 内的纹理坐标，以便查询图像。</p>",
+  "pointlight-u39": "<p>需要注意的是，这里使用“最近”查询，而不是对图像样本进行双线性插值。虽然双线性插值会产生更平滑的结果，特别是对低分辨率图像贴图而言，但采用最近查询，投影函数就能与光源发射采样方法中用于重要性采样的分段常数分布完全匹配。此外，这里的代码假设图像前三个通道依次存储红、绿、蓝；创建 <a href=\"#ProjectionLight\"><tt>ProjectionLight</tt></a> 的代码会确保这一点。</p>",
+  "pointlight-u40": "<p>必须使用 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum\"><tt>RGBIlluminantSpectrum</tt></a> 将 RGB 值转换为光谱样本，而不是使用 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum\"><tt>RGBUnboundedSpectrum</tt></a>。这样可以确保例如 {0} RGB 值对应于颜色空间的照明体，而非恒定光谱分布。</p>"
+}

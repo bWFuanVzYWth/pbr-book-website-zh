@@ -1,0 +1,73 @@
+== Page: Light_Sources/Infinite_Area_Lights.html
+== Chunk l05-04: 12 units, ~556 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[inflight-u61] <p>The light&rsquo;s total power can be found by integrating radiance over the hemisphere of directions that can be seen through the portal and then multiplying by the portal&rsquo;s area, since all light that reaches the scene passes through it. The corresponding <tt>PortalImageInfiniteLight::Phi()</tt><span class="anchor" id="PortalImageInfiniteLight::Phi"></span> method is not included here, as it boils down to being a matter of looping over the pixels, applying the change of variables factor to account for integration over the unit sphere, and then multiplying the integrated radiance by the portal&rsquo;s area. </p>
+
+[inflight-u62] <p>In order to compute the radiance for a ray that has left the scene, the {0} coordinates in the image corresponding to the ray&rsquo;s direction are computed first. The radiance corresponding to those coordinates is returned if they are inside the portal bounds for the ray origin, and a zero-valued spectrum is returned otherwise. (In principle, the <tt>Le()</tt> method should only be called for rays that have left the scene, so that the portal check should always pass, but it is worth including for the occasional ray that escapes the scene due to a geometric error in the scene model. This way, those end up carrying no radiance rather than causing a light leak.) </p>
+      {0}: math: ( u , v )
+
+[inflight-u63] <p>The <tt>ImageLookup()</tt> method returns the radiance at the given image {0} and wavelengths. We encapsulate this functionality in its own method, as it will be useful repeatedly in the remainder of the light&rsquo;s implementation. </p>
+      {0}: math: ( u , v )
+
+[inflight-u64] <p>As before, the image&rsquo;s color space must be known in order to convert its RGB values to spectra. </p>
+
+[inflight-u65] <p><tt>SampleLi()</tt> is able to take advantage of the combination of the rectified image representation and the ability of <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a> to sample a direction from the specified point that passes through the portal, according to the directional distribution of radiance over the portal. </p>
+
+[inflight-u66] <p><tt>WindowedPiecewiseConstant2D</tt>&rsquo;s <tt>Sample()</tt> method takes a <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f"><tt>Bounds2f</tt></a> to specify the sampling region. This is easily provided using the <tt>ImageBounds()</tt> method. It may not be able to generate a valid sample&mdash;for example, if the point is on the outside of the portal or lies on its plane. In this case, an unset sample is returned. </p>
+
+[inflight-u67] <p>After image {0} coordinates are converted to a direction, the method computes the sampling PDF with respect to solid angle at the reference point represented by <tt>ctx</tt>. Doing so just requires the application of the change of variables factor returned by <tt>RenderFromImage()</tt>. </p>
+      {0}: math: ( u , v )
+
+[inflight-u68] <p>The remaining pieces are easy at this point: <tt>ImageLookup()</tt> provides the radiance for the sampled direction and the endpoint of the shadow ray is found in the same way that is done for the other infinite lights. </p>
+
+[inflight-u69] <p>Also as with the other infinite lights, the radius of the scene&rsquo;s bounding sphere is stored when the <tt>Preprocess()</tt> method, not included here, is called. </p>
+
+[inflight-u70] <p>Finding the PDF for a specified direction follows the way in which the PDF was calculated in the sampling method. </p>
+
+[inflight-u71] <p>First, <tt>ImageFromRender()</tt> gives the {0} coordinates in the portal image for the specified direction. </p>
+      {0}: math: ( u , v )
+
+[inflight-u72] <p>Following its <tt>Sample()</tt> method, the <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D::PDF"><tt>WindowedPiecewiseConstant2D::PDF()</tt></a> method also takes a 2D bounding box to window the function. The PDF value it returns is normalized with respect to those bounds and a value of zero is returned if the given point is outside of them. Application of the change of variables factor gives the final PDF with respect to solid angle. </p>

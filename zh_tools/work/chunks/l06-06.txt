@@ -1,0 +1,95 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-06: 20 units, ~1216 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u101] <p>In order to implement the <tt>PMF()</tt> method, it is necessary to follow a path through the BVH from the root down to the leaf node for the given light. We encode these paths using <em>bit trails</em>, integers where each bit encodes which of the two child nodes should be visited at each level of the tree in order to reach the light&rsquo;s leaf node. The lowest bit indicates which child should be visited after the root node, and so forth. These values are computed while the BVH is built and stored in a hash table that uses <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a>s as keys. </p>
+
+[lightsample-u102] <p>When there are multiple lights to consider, the <tt>EvaluateCost()</tt> method is called to evaluate the cost model for the two <a href="#LightBounds"><tt>LightBounds</tt></a> for each split candidate. In addition to the <tt>LightBounds</tt> for which to compute the cost, it takes the bounding box of all the lights passed to the current invocation of <tt>buildBVH()</tt> as well as the dimension in which the split is being performed. </p>
+
+[lightsample-u103] <figcaption class="caption">Figure 12.32: <span class="legend"> The direction bounds measure is found by integrating to find the solid angle of the center cone up to {0} and then applying a cosine weighting over the additional angle of {1}. </span> </figcaption>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript e
+
+[lightsample-u104] <p>The principal surface normal direction and the angles {0} and {1} that are stored in <a href="#LightBounds"><tt>LightBounds</tt></a> are worthwhile to include in the light BVH cost function. Doing so can encourage partitions of primitives into groups that emit light in different directions, which can be helpful for culling groups of lights that do not illuminate a given receiving point. To compute these costs, <tt>pbrt</tt> uses a weighted measure of the solid angle of directions that the direction bounds subtend. A weight of&nbsp;1 is used for all directions inside the center cone up to {2} and then the remainder of directions up to {3} are cosine-weighted, following the importance computation earlier. (See Figure&nbsp;<a href="#fig:light-bvh-direction-bounds-integrate">12.32</a>.) Integrating over the relevant directions gives us the direction bounds measure, </p>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript e
+      {2}: math: theta Subscript o
+      {3}: math: theta Subscript e
+
+[lightsample-u105] <p> The first term integrates to {0} and the second has a simple analytic form that is evaluated in the second term of <tt>M_omega</tt>&rsquo;s initializer below. </p>
+      {0}: math: 1 minus cosine theta Subscript o
+
+[lightsample-u106] <p>Three other factors go into the full cost estimate: </p>
+
+[lightsample-u107] <li> The power estimate <tt>phi</tt>: in general, the higher the power of the lights in a <a href="#LightBounds"><tt>LightBounds</tt></a>, the more important it is to minimize factors like the spatial and direction bounds.
+
+[lightsample-u108] <li> A regularization factor <tt>Kr</tt> that discourages long and thin bounding boxes.
+
+[lightsample-u109] <li> The surface area of the <a href="#LightBounds"><tt>LightBounds</tt></a>&rsquo;s bounding box. </ul>
+
+[lightsample-u110] <p>The use of surface area in the cost metric deserves note: with the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a>, the surface area heuristic was grounded in geometric probability, as the surface area of a convex object is proportional to the probability of a random ray intersecting it. In this case, no rays are being traced. Arguably, minimizing the volume of the bounds would be a more appropriate approach in this case. In practice, the surface area seems to be more effective&mdash;one reason is that it penalizes bounding boxes that span a large extent in two dimensions but little or none in the third. Such bounding boxes are undesirable as they may subtend large solid angles, adding more uncertainty to importance estimates. </p>
+
+[lightsample-u111] <p>Once the lights have been partitioned, two fragments take care of recursively initializing the child nodes and then initializing the interior node. The first step is to take a spot in the <tt>nodes</tt> array for the interior node; this spot must be claimed before the children are initialized in order to ensure that the first child is the successor of the interior node in the array. Two recursive calls to <tt>buildBVH()</tt> then initialize the children. The main thing to note in them is the maintenance of the <tt>bitTrail</tt> value passed down into each one. For the first child, the corresponding bit should be set to zero. <tt>bitTrail</tt> is zero-initialized in the initial call to <tt>buildBVH()</tt>, so it has this value already and there is nothing to do. For the second call, the bit for the current tree depth is set to&nbsp;1. </p>
+
+[lightsample-u112] <p>The interior node can be initialized after the children have been. Its light bounds are given by the union of its children&rsquo;s, which allows initializing a <a href="#CompactLightBounds"><tt>CompactLightBounds</tt></a> and then the <a href="#LightBVHNode"><tt>LightBVHNode</tt></a> itself. </p>
+
+[lightsample-u113] <p>Given the BVH, we can now implement the <tt>Sample()</tt> method, which samples a light given a reference point in a <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a>. </p>
+
+[lightsample-u114] <p>The first choice to make is whether an infinite light should be sampled or whether the light BVH should be used to choose a noninfinite light. The <a href="#BVHLightSampler"><tt>BVHLightSampler</tt></a> gives equal probability to sampling each infinite light and to sampling the BVH, from which the probability of sampling an infinite light follows directly. </p>
+
+[lightsample-u115] <p>If an infinite light is to be sampled, then the random sample <tt>u</tt> is rescaled to provide a new uniform random sample that is used to index into the <tt>infiniteLights</tt> array. </p>
+
+[lightsample-u116] <p>Otherwise a light is sampled by traversing the BVH. At each interior node, probabilities are found for sampling each of the two children using importance values returned by the <tt>LightBounds</tt> for the reference point. A child node is then randomly chosen according to these probabilities. In the end, the probability of choosing a leaf node is equal to the product of probabilities along the path from the root to the leaf (see Figure&nbsp;<a href="#fig:sampling-light-bvh">12.33</a>). With this traversal scheme, there is no need to maintain a stack of nodes to be processed as the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> does&mdash;a single path is taken down the tree from the root to a leaf. </p>
+
+[lightsample-u117] <figcaption class="caption">Figure 12.33: Sampling a Light BVH. <span class="legend"> At each non-leaf node of the tree, we compute discrete probabilities {0} and {1} for sampling each child node and then randomly choose a child accordingly. The probability of sampling each leaf node is the product of probabilities along the path from the root of the tree down to it. Here, the nodes that are visited and the associated probabilities for sampling the triangular light source are highlighted.</span> </figcaption>
+      {0}: math: p Subscript i
+      {1}: math: 1 minus p Subscript i
+
+[lightsample-u118] <p>A few values will be handy in the following traversal of the BVH. Among them are the uniform sample <tt>u</tt>, which is remapped to a new uniform random sample in {0}. <tt>pmf</tt> starts out with the probability of sampling the BVH in the first place; each time a child node of the tree is randomly sampled, it will be multiplied by the discrete probability of that sampling choice so that in the end it stores the complete probability for sampling the light. </p>
+      {0}: math: [ 0 , 1 )
+
+[lightsample-u119] <p>At each interior node, a child node is randomly sampled. Given a leaf node, we have reached the sampled light. </p>
+
+[lightsample-u120] <p>The first step at an interior node is to compute the importance values for the two child nodes. It may be the case that both of them are&nbsp;0, indicating that neither child illuminates the reference point. That we may end up in this situation may be surprising: in that case, why would we have chosen to visit this node in the first place? This state of affairs is a natural consequence of the accuracy of light bounds improving on the way down the tree, which makes it possible for them to better differentiate regions that their respective subtrees do and do not illuminate. </p>

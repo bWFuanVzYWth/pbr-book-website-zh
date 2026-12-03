@@ -1,0 +1,64 @@
+== Page: Light_Sources/Light_Sampling.html
+== Chunk l06-07: 9 units, ~518 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightsample-u121] <p>Given at least one nonzero importance value, <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#SampleDiscrete"><tt>SampleDiscrete()</tt></a> takes care of choosing a child node. The sampling PMF it returns is incorporated into the running <tt>pmf</tt> product. We further use its capability for remapping the sample <tt>u</tt> to a new uniform sample in {0}, which allows the reuse of the <tt>u</tt> variable in subsequent loop iterations. </p>
+      {0}: math: [ 0 , 1 )
+
+[lightsample-u122] <p>When a leaf node is reached, we have found a light. The light should only be returned if it has a nonzero importance value, however: if the importance is zero, then it is better to return no light than to return one and cause the caller to go through some additional work to sample it before finding that it has no contribution. Most of the time, we have already determined that the node&rsquo;s light bounds have a nonzero importance value by dint of sampling the node while traversing the BVH in the first place. It is thus only in the case of a single-node BVH with a single light stored in it that this test must be performed here. </p>
+
+[lightsample-u123] <p>Computing the PMF for sampling a specified light follows a set of computations similar to those of the sampling method: if the light is an infinite light, the infinite light sampling probability is returned and otherwise the BVH is traversed to compute the light&rsquo;s sampling probability. In this case, BVH traversal is not stochastic, but is specified by the bit trail for the given light, which encodes the path to the leaf node that stores it. </p>
+
+[lightsample-u124] <p>If the given light is not in the bit trail hash table, then it is not stored in the BVH and therefore must be an infinite light. The probability of sampling it is one over the total number of infinite lights plus one if there is a light BVH. </p>
+
+[lightsample-u125] <p>A number of values will be useful as the tree is traversed, including the bit trail that points the way to the correct leaf, the PMF of the path taken so far, and the index of the current node being visited, starting here at the root. </p>
+
+[lightsample-u126] <p>For a light that is stored in the BVH, the probability of sampling it is again computed as the product of each discrete probability of sampling the child node that leads to its leaf node. </p>
+
+[lightsample-u127] <p>The lowest bit of <tt>bitTrail</tt> encodes which of the two children of the node is visited on a path down to the light&rsquo;s leaf node. In turn, it is possible to compute the probability of sampling that node given the two child nodes&rsquo; importance values. </p>
+
+[lightsample-u128] <p>The low-order bit of <tt>bitTrail</tt> also points us to which node to visit next on the way down the tree. After <tt>nodeIndex</tt> is updated, <tt>bitTrail</tt> is shifted right by one bit so that the low-order bit encodes the choice to make at the next level of the tree. </p>
+
+[lightsample-u129] <p>The basic <tt>Sample()</tt> and <tt>PMF()</tt> methods for when a reference point is not specified sample all the lights uniformly and so are not included here, as they parallel the implementations in the <a href="#UniformLightSampler"><tt>UniformLightSampler</tt></a>. </p>

@@ -1,0 +1,22 @@
+{
+  "lightsample-u41": "<p>光源发射范围的最后一部分是 <tt>twoSided</tt> 标志，它表示是否应将方向 {0} 取反，以指定一个使用同一对角度的第二个锥体。 </p>",
+  "lightsample-u42": "<p><tt>LightBounds</tt> 构造函数接收相应参数并初始化成员变量。实现很直接，因此此处不再列出。 </p>",
+  "lightsample-u43": "<p>要将光源聚类成层次结构，我们需要能找到包围两个给定 <tt>LightBounds</tt> 对象的边界。<tt>Union()</tt> 函数提供了这一功能。 </p>",
+  "lightsample-u44": "<p>值得先检查一个简单情形：给定的两个 <tt>LightBounds</tt> 之一的功率为零。此时可以立即返回另一个对象。 </p>",
+  "lightsample-u45": "<p>否则，必须计算新的平均法线方向以及更新后的角度 {0} 和 {1}。大部分工作由 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone\"><tt>DirectionCone</tt></a> 的 <tt>Union()</tt> 方法完成；该方法接收一对方向锥，并返回一个能包围二者的方向锥。新角度 {2} 的余弦就是该方向锥扩展角的余弦。 </p>",
+  "lightsample-u46": "<p>{0} 应取两个方向锥的 {1} 值中的最大值。不过，由于 <a href=\"#LightBounds\"><tt>LightBounds</tt></a> 存储的是角度的余弦，且余弦函数在可能的 {2} 取值范围内单调递减，因此 {3}；我们取两个角度余弦中的较小值。 </p>",
+  "lightsample-u47": "<p><tt>LightBounds</tt> 构造函数其余参数的值，可以根据给定的两个 <tt>LightBounds</tt> 轻松计算得到。 </p>",
+  "lightsample-u48": "<p>一个实用方法会返回空间包围盒的质心；构建光源 BVH 时会用到该值。 </p>",
+  "lightsample-u49": "<p><tt>Importance()</tt> 方法提供了 <tt>LightBounds</tt> 的关键功能：它返回一个标量值，用来估计给定位置处由该 <tt>LightBounds</tt> 表示的一个或多个光源的贡献。如果提供的法线非退化，就假设它是受光点处的表面法线。参与介质中的散射点会传入一个值为零的 <tt>Normal3f</tt>。 </p>",
+  "lightsample-u50": "<p>根据 <tt>LightBounds</tt> 估计某点接收的光量，需要作出若干假设。虽然可以利用一些原理，例如接收功率随距发射体距离的平方而衰减，或表面处的入射辐照度遵循 Lambert 定律，但采用 <tt>LightBounds</tt> 表示时具体信息有所损失，因此不可避免地需要近似。 </p>",
+  "lightsample-u51": "<p>即使只是计算接收功率随距离衰减时所需的距离，只要 <tt>bounds</tt> 非退化，也很有挑战：应该计算点到 <tt>bounds</tt> 内哪个位置的距离？似乎可以取点 <tt>p</tt> 到该包围盒的最小距离作为安全选择，但这样会导致靠近边界的点距离很小，而包围盒内部的点距离为零。这两种情形都会产生很大的 {0} 因子，并可能因过度偏好这样的 <tt>LightBounds</tt> 而导致较大误差。另外，如果某点同时位于节点的两个子 <tt>LightBounds</tt> 内，由于两者权重都为无穷大，就无法在它们之间作出选择。 </p>",
+  "lightsample-u52": "<p>因此，我们首先采用一种折中方案：计算参考点到包围盒中心的距离，并确保平方距离相对于包围盒对角线长度不会太小。这样，对于较大的包围盒（对应发射空间分布存在较大不确定性），反距离平方因子就不会过大。 </p>",
+  "lightsample-u53": "<p>在接下来的计算中，需要生成一系列形如 {0} 和 {1} 的值。给定 {2} 和 {3} 的正弦与余弦，就可以不求值任何三角函数而得到这些值。以余弦为例：由 {4} 可知 {5}，因此 {6}。于是先检查这一情形，若成立便返回 {7}。否则就得到 {8}，可利用三角恒等式 {9}，用两个角的正弦和余弦表示。正弦的情况可类似推导。 </p>",
+  "lightsample-u54": "<p>两个简单的 lambda 函数提供了这些功能。（这里只列出余弦对应的函数，因为 <tt>sinSubClamped</tt> 的形式类似。） </p>",
+  "lightsample-u55": "<p>重要性计算中涉及多个角度。除了指定方向发射包围的角度 {0} 和 {1} 外，我们先计算夹角 {2} 的正弦和余弦；它位于主法线方向与从光源包围盒中心指向参考点的向量之间（图&nbsp;<a href=\"#fig:light-bounds-thetaw-thetab\">12.26</a>(a)）。 </p>",
+  "lightsample-u56": "<figcaption class=\"caption\">图 12.26：<span class=\"legend\">(a)&nbsp;{0} 表示主法线方向 {1} 与从包围盒中心指向参考点的向量之间的夹角。(b)&nbsp;{2} 是从参考点看去，<tt>LightBounds</tt> 的包围盒 <tt>bounds</tt> 所张的角度。</span> </figcaption>",
+  "lightsample-u57": "<p>为了界定包围盒范围内各种角度的变化，我们还会用到包围盒相对于参考点所张的角度（见图&nbsp;<a href=\"#fig:light-bounds-thetaw-thetab\">12.26</a>(b)）。将该角度记为 {0}。已有的 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections\"><tt>DirectionCone::BoundSubtendedDirections()</tt></a> 函数会计算它的余弦，其正弦可直接求得。 </p>",
+  "lightsample-u58": "<p>最后一个要用到的角度，是发射体法线与指向参考点的向量之间的最小夹角。将其记为 {0}，其表达式为 </p>",
+  "lightsample-u59": "<p>见图&nbsp;<a href=\"#fig:light-bounds-theta-prime\">12.27</a>。与其他角度一样，我们只需要它的正弦和余弦，两者都可以通过逐次相减计算。 </p>",
+  "lightsample-u60": "<figcaption class=\"caption\">图 12.27：<span class=\"legend\">{0} 是发射体与指向参考点的向量之间的最小夹角。</span> </figcaption>"
+}

@@ -304,6 +304,37 @@ CHROME = {
     "Phase Functions": "相函数",
     "Media": "介质",
     "Light Sources": "光源",
+    "Light Interface": "光源接口",
+    "Point Lights": "点光源",
+    "Distant Lights": "远距离光源",
+    "Area Lights": "面光源",
+    "Infinite Area Lights": "无限面光源",
+    "Light Sampling": "光源采样",
+    "Light Transport I: Surface Reflection": "光传输 I：表面反射",
+    "(a)_Small_disk46": "圆盘光源大小对阴影的影响",
+    "(a) Small disk": "（a）小圆盘",
+    "(b) Large disk": "（b）大圆盘",
+    "(a)_Area_lights47": "面光源与两种天光照明对比",
+    "(a) Area lights": "（a）面光源",
+    "(b) Midday skylight": "（b）正午天光",
+    "(c) Sunset": "（c）日落",
+    "(a)_Midday48": "正午与日落天光对比",
+    "(a) Midday": "（a）正午",
+    "(b) Sunset": "（b）日落",
+    "(a)_Uniform_sampling49": "无限面光源采样方法对比",
+    "(c) Compensated importance sampling": "（c）补偿式重要性采样",
+    "(a)_No_portal_sampling50": "门户采样效果对比",
+    "(a) No portal sampling": "（a）未使用门户采样",
+    "(b) Portal sampling": "（b）使用门户采样",
+    "(a)_Uniform_sampling51": "均匀采样与按功率采样对比",
+    "(b) Sampling by power": "（b）按功率采样",
+    "(a)_Incorrect_Bounds52": "光源包围信息的准确性对比",
+    "(a) Incorrect Bounds": "（a）不正确的包围信息",
+    "(b) Accurate bounds": "（b）准确的包围信息",
+    "(a)_PowerLightSampler53": "功率光源采样与 BVH 光源采样对比",
+    "(a)_PowerLightSampler54": "功率光源采样与 BVH 光源采样对比",
+    "(a) PowerLightSampler": "（a）PowerLightSampler",
+    "(b) BVHLightSampler": "（b）BVHLightSampler",
     "(a)_With_ray_differentials35": "光线微分对纹理抗锯齿的影响",
     "(a) With ray differentials": "（a）使用光线微分",
     "(b) Without ray differentials": "（b）未使用光线微分",
@@ -370,6 +401,21 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "As a special case, <tt>pbrt</tt> also (reluctantly) supports the trick of creating an invisible "
+    "light source by specifying a light with a zero-valued alpha texture. Though non-physical, such "
+    "lights can be useful for artistic purposes. In code not included in the text here, the "
+    "<tt>DiffuseAreaLight</tt> constructor characterizes them as being of <tt>LightType::DeltaPosition</tt>, "
+    "which leads to their being handled correctly in the lighting integration routines even though rays "
+    "can never intersect them.":
+        "有一种特殊用法，<tt>pbrt</tt> 也勉强提供支持：将光源的 alpha 纹理设为零，便可创建不可见的光源。"
+        "这类光源不符合物理规律，但可用于某些艺术效果。本文省略了相关代码，"
+        "<tt>DiffuseAreaLight</tt> 构造函数会把这类光源标记为 <tt>LightType::DeltaPosition</tt>。"
+        "这样即使光线始终不会与其相交，光照积分函数也能正确处理。",
+    "Our use of the term &ldquo;sampling light sources&rdquo; is admittedly overloaded: it can refer to "
+    "both sampling a point on the surface of a light or a direction toward it, as well as choosing an "
+    "individual light source. The intended meaning should always be clear in context.":
+        "「光源采样」在本书中有多种含义。它既可指在光源表面采样一个点或采样指向光源的一个方向，"
+        "也可指从多个光源中选出一个。具体含义可由上下文判断。",
     "The position for the <i>L</i><sub>i</sub> functions should actually be p + d<i>t</i> &omega;, "
     "though in a slight abuse of notation we will here and elsewhere use p.":
         "<i>L</i><sub>i</sub> 函数的位置参数实际应为 p + d<i>t</i> &omega;。"

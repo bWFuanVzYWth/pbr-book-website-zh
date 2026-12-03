@@ -1,0 +1,113 @@
+== Page: Light_Sources/Infinite_Area_Lights.html
+== Chunk l05-03: 20 units, ~1282 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[inflight-u41] <p>Given a portal and a point in the scene, there is a set of directions from that point that pass through the portal. If we can find the corresponding region of the environment map, then our task is to sample from it according to the environment map&rsquo;s emission. This idea is illustrated in Figure&nbsp;<a href="#fig:portal-directions-to-map">12.20</a>. With the equal-area mapping, the shape of the visible region of the environment map seen from a given point can be complex. The problem is illustrated in Figure&nbsp;<a href="#fig:portal-visible-env-map-regions">12.21</a>(a), which visualizes the visible regions from two points in the scene from Figure&nbsp;<a href="#fig:watercolor-sky-env-map">12.19</a>. </p>
+
+[inflight-u42] <figcaption class="caption">Figure 12.21: Shapes of Visible Regions of an Environment Map as Seen through a Portal. <span class="legend"> These images illustrate the visible regions of the environment map as seen through the window for a point on the floor and a point on one of the paintings on the wall for the scene in Figure&nbsp;<a href="#fig:watercolor-sky-env-map">12.19</a>. (a)&nbsp;The equal-area mapping used by the <a href="#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a> is convenient for sampling the entire environment map, but it leads to the portal-visible regions having complex shapes. (b)&nbsp;With the directional parameterization used by the <a href="#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a>, the visible region is always rectangular, which makes it feasible to sample from just that part of it. <em>(Environment map courtesy of Sergej Majboroda, via Poly Haven.)</em> </span> </figcaption>
+
+[inflight-u43] <p>The <a href="#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a> therefore uses a different parameterization of directions that causes the visible region seen through a portal to always be rectangular. Later in this section, we will see how this property makes efficient sampling possible. </p>
+
+[inflight-u44] <p>The directional parameterization used by the <a href="#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a> is based on a coordinate system where the {0} and {1} axes are aligned with the edges of the portal. Note that the position of the portal is not used in defining this coordinate system&mdash;only the directions of its edges. As a first indication that this idea is getting us somewhere, consider the vectors from a point in the scene to the four corners of the portal, transformed into this coordinate system. It should be evident that in this coordinate system, vectors to adjacent vertices of the portal only differ in one of their {2} or {3} coordinate values and that the four directions thus span a rectangular region in {4}. (If this is not clear, it is a detail worth pausing to work through.) We will term directional representations that have this property as <em>rectified</em>. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: x
+      {3}: math: y
+      {4}: math: x y
+
+[inflight-u45] <p>The {0} components of vectors in this coordinate system still span {1}, so it is necessary to map them to a finite 2D domain if the environment map is to be represented using an image. It is important that this mapping does not interfere with the axis-alignment of the portal edges and that rectification is preserved. This requirement rules out a number of possibilities, including both the equirectangular and equal-area mappings. Even normalizing a vector and taking the {2} and {3} coordinates of the resulting unit vector is unsuitable given this requirement. </p>
+      {0}: math: x y
+      {1}: math: ( negative infinity , infinity )
+      {2}: math: x
+      {3}: math: y
+
+[inflight-u46] <p>A mapping that does work is based on the angles {0} and {1} that the {2} and {3} coordinates of the vector respectively make with the {4} axis, as illustrated in Figure&nbsp;<a href="#fig:portal-vector-angles">12.22</a>. These angles are given&nbsp;by </p>
+      {0}: math: alpha
+      {1}: math: beta
+      {2}: math: x
+      {3}: math: y
+      {4}: math: z
+
+[inflight-u47] <p> We can ignore vectors with negative {0} components in the rectified coordinate system: they face away from the portal and thus do not receive any illumination. Each of {1} and {2} then spans the range {3} and the pair of them can be easily mapped to {4} {5} image coordinates. The environment map resampled into this parameterization is shown in Figure&nbsp;<a href="#fig:portal-visible-env-map-regions">12.21</a>(b), with the visible regions for the same two points in the scene indicated. </p>
+      {0}: math: z
+      {1}: math: alpha
+      {2}: math: beta
+      {3}: math: [ negative pi slash 2 , pi slash 2 ]
+      {4}: math: [ 0 , 1 ] squared
+      {5}: math: ( u , v )
+
+[inflight-u48] <figcaption class="caption">Figure 12.22: <span class="legend"> Vectors in the portal&rsquo;s coordinate system can be represented by a pair of angles {0} that measure the angle made by the {1} or {2} component, respectively, with the {3} axis. </span> </figcaption>
+      {0}: math: ( alpha , beta )
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+
+[inflight-u49] <p>We will start the implementation of the <a href="#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a> with its <tt>ImageFromRender()</tt> method, which applies this mapping to a vector in the rendering coordinate system <tt>wRender</tt>. (We will come to the initialization of the <tt>portalFrame</tt> member variable in the <tt>PortalImageInfiniteLight</tt> constructor later in this section.) It uses <tt>pstd::optional</tt> for the return value in order to be able to return an invalid result in the case that the vector is coplanar with the portal or facing away from it. </p>
+
+[inflight-u50] <p>We will find it useful to be able to convert sampling densities from the {0} parameterization of the image to be with respect to solid angle on the unit sphere. The appropriate factor can be found following the usual approach of computing the determinant of the Jacobian of the mapping function, which is based on Equation&nbsp;(<a href="#eq:portal-alpha-beta">12.1</a>), and then rescaling the coordinates to image coordinates in {1}. The result is a simple expression when expressed in terms of&nbsp;{2}: </p>
+      {0}: math: ( u , v )
+      {1}: math: [ 0 , 1 ] squared
+      {2}: math: omega Subscript
+
+[inflight-u51] <p>If a non-<tt>nullptr</tt> <tt>duv_dw</tt> parameter is passed to this method, this factor is returned. </p>
+
+[inflight-u52] <p>The inverse transformation can be found by working in reverse. It is implemented in <tt>RenderFromImage()</tt>, which also optionally returns the same change of variables factor. </p>
+
+[inflight-u53] <p>Because the mapping is rectified, we can find the image-space bounding box of the visible region of the environment map from a given point using the coordinates of two opposite portal corners. This method also returns an optional value, for the same reasons as for <tt>ImageFromRender()</tt>. </p>
+
+[inflight-u54] <p>Most of the <tt>PortalImageInfiniteLight</tt> constructor consists of straightforward initialization of member variables from provided parameter values, checking that the provided image has RGB channels, and so forth. All of that has not been included in this text. We will, however, discuss the following three fragments, which run at the end of the constructor. </p>
+
+[inflight-u55] <p>The portal itself is specified by four vertices, given in the rendering coordinate system. Additional code, not shown here, checks to ensure that they describe a planar quadrilateral. A <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame"><tt>Frame</tt></a> for the portal&rsquo;s coordinate system can be found from two normalized adjacent edge vectors of the portal using the <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromXY"><tt>Frame::FromXY()</tt></a> method. </p>
+
+[inflight-u56] <p> The constructor also resamples a provided equal-area image into the rectified representation at the same resolution. Because the rectified image depends on the geometry of the portal, it is better to take an equal-area image and resample it in the constructor than to require the user to provide an already-rectified image. In this way, it is easy for the user to change the portal specification just by changing the portal&rsquo;s coordinates in the scene description file. </p>
+
+[inflight-u57] <p>At each rectified image pixel, the implementation first computes the corresponding light-space direction and looks up a bilinearly interpolated value from the equal-area image. No further filtering is performed. A better implementation would use a spatially varying filter here in order to ensure that there was no risk of introducing aliasing due to undersampling the source image. </p>
+
+[inflight-u58] <p>The image coordinates in the equal-area image can be found by determining the direction vector corresponding to the current pixel in the rectified image and then finding the equal-area image coordinates that this direction maps to. </p>
+
+[inflight-u59] <p>Given the rectified image, the next step is to initialize an instance of the <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#WindowedPiecewiseConstant2D"><tt>WindowedPiecewiseConstant2D</tt></a> data structure, which performs the sampling operation. (It is defined in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:windowed-piecewise-constant">A.5.6</a>.) As its name suggests, it generalizes the functionality of the <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a> class to allow a caller-specified window that limits the sampling region. </p>
+
+[inflight-u60] <p>It is worthwhile to include the change of variables factor {0} at each pixel in the image sampling distribution. Doing so causes the weights associated with image samples to be more uniform, as this factor will nearly cancel the same factor when a sample&rsquo;s PDF is computed. (The cancellation is not exact, as the factor here is computed at the center of each pixel while in the PDF it is computed at the exact sample location.) </p>
+      {0}: math:  d ( u , v ) slash d omega Subscript

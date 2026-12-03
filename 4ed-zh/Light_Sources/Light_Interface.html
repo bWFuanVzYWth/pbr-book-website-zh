@@ -1,0 +1,580 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>光源接口</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Light_Sources.html">光源</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">光源接口</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Light_Sources/Light_Interface.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Light_Sources.html">（上一页：光源）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:light"></span><h2>12.1 光源接口</h2><p>
+
+
+
+</p>
+<p><a href="#Light"><tt>Light</tt></a> 类定义了光源必须实现的接口。该类定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/light.h"><tt>base/light.h</tt></a> 中。后续各节的光源实现都在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.h"><tt>lights.h</tt></a> 和 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.cpp"><tt>lights.cpp</tt></a> 中。</p>
+<p></p>
+<span class="anchor" id="fragment-LightDefinition-0"></span><div class="fragmentname">&lt;&lt;Light Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Light"></span>Light : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;&lt;&lt;<span class="fragmentname"><a href="#fragment-LightSourceTypes-0">Light Source Types</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1627" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1627"><i></i></a><div id="fragbit-1627" class="collapse"><div class="fragmentcode">        <a href="../Light_Sources/Point_Lights.html#PointLight" class="code">PointLight</a>, <a href="../Light_Sources/Distant_Lights.html#DistantLight" class="code">DistantLight</a>, <a href="../Light_Sources/Point_Lights.html#ProjectionLight" class="code">ProjectionLight</a>, <a href="../Light_Sources/Point_Lights.html#GoniometricLight" class="code">GoniometricLight</a>, <a href="../Light_Sources/Point_Lights.html#SpotLight" class="code">SpotLight</a>,
+        <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight" class="code">DiffuseAreaLight</a>, <a href="../Light_Sources/Infinite_Area_Lights.html#UniformInfiniteLight" class="code">UniformInfiniteLight</a>, <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight" class="code">ImageInfiniteLight</a>,
+        <a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight" class="code">PortalImageInfiniteLight</a></div></div>&gt; {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightInterface-0">Light Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1628" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1628"><i></i></a><div id="fragbit-1628" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+       
+       static <a href="#Light" class="code">Light</a> Create(const std::string &amp;name,
+                                 const ParameterDictionary &amp;parameters,
+                                 const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
+                                 const <a href="../Cameras_and_Film/Camera_Interface.html#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform,
+                                 <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> outsideMedium, const FileLoc *loc,
+                                 Allocator alloc);
+       static <a href="#Light" class="code">Light</a> CreateArea(const std::string &amp;name,
+                                     const ParameterDictionary &amp;parameters,
+                                     const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
+                                     const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> &amp;mediumInterface,
+                                     const <a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape, <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> alpha, const FileLoc *loc,
+                                     Allocator alloc);
+       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const;
+       LightType Type() const;
+       pstd::optional&lt;<a href="#LightLiSample" class="code">LightLiSample</a>&gt;
+       SampleLi(<a href="#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda,
+                bool allowIncompletePDF = false) const;
+       Float PDF_Li(<a href="#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi,
+                    bool allowIncompletePDF = false) const;
+       std::string ToString() const;
+       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> L(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w,
+                         const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
+       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> Le(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;ray, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
+       void Preprocess(const <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> &amp;sceneBounds);
+       pstd::optional&lt;<a href="../Light_Sources/Light_Sampling.html#LightBounds" class="code">LightBounds</a>&gt; Bounds() const;</div></div> 
+};</div><p>
+
+
+</p>
+<p>本章将介绍以下全部 9 种光源。</p>
+<p></p>
+<span class="anchor" id="fragment-LightSourceTypes-0"></span><div class="fragmentname">&lt;&lt;Light Source Types&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Light_Sources/Point_Lights.html#PointLight" class="code">PointLight</a>, <a href="../Light_Sources/Distant_Lights.html#DistantLight" class="code">DistantLight</a>, <a href="../Light_Sources/Point_Lights.html#ProjectionLight" class="code">ProjectionLight</a>, <a href="../Light_Sources/Point_Lights.html#GoniometricLight" class="code">GoniometricLight</a>, <a href="../Light_Sources/Point_Lights.html#SpotLight" class="code">SpotLight</a>,
+<a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight" class="code">DiffuseAreaLight</a>, <a href="../Light_Sources/Infinite_Area_Lights.html#UniformInfiniteLight" class="code">UniformInfiniteLight</a>, <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight" class="code">ImageInfiniteLight</a>,
+<a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight" class="code">PortalImageInfiniteLight</a></div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>所有光源都必须能返回自身的总发射功率 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.678ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 722.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">normal upper Phi</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3A6" d="M665 341c0 -101 -111 -194 -266 -206v-56c0 -35 0 -48 95 -48h33v-31c-36 3 -129 3 -170 3s-133 0 -169 -3v31h33c95 0 95 14 95 48v56c-149 15 -260 104 -260 207c0 99 107 191 260 206v56c0 35 0 48 -95 48h-33v31c36 -3 129 -3 170 -3s133 0 169 3v-31h-33 c-95 0 -95 -14 -95 -48v-56c152 -12 266 -103 266 -207zM316 158v367c-150 -20 -160 -132 -160 -184c0 -62 18 -164 160 -183zM565 342c0 76 -28 168 -166 184v-369c151 18 166 125 166 185Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-3A6" x="0" y="0"></use>
+</g>
+</svg>。这可用于多种目的，例如让后面的 <a href="../Light_Sources/Light_Sampling.html#PowerLightSampler"><tt>PowerLightSampler</tt></a> 按光源的相对功率做采样。把更多样本分配给贡献最大的光源，可以显著提高渲染效率。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-0"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;=&nbsp;<a href="#fragment-LightInterface-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="Light::Phi"></span>Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const;</div><p>
+
+
+</p>
+<p><tt>Light</tt><span class="anchor" id="Light"></span> 接口并没有把各种光源的区别全部隐藏起来。原则上可以追求完全抽象，但在实践中，为了效率和正确性，<tt>pbrt</tt> 的积分器有时必须按光源类型分别处理。第&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:random-walk-integrator">1.3.6</a>&nbsp;节的 <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 就是一个例子。它特别处理了「无限」光源，因为光线未与任何几何体相交便离开场景时，需要考虑这些光源。</p>
+<p>
+
+</p>
+<p>另一个例子是对光源照明采样的蒙特卡洛算法。这些算法需要知道哪些光源由 delta 分布描述，因为这会影响其中一些计算。因此，光源将自身归入几种类型之一，<tt>Type()</tt> 方法返回具体类型。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-1"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightInterface-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">LightType <span class="anchor" id="Light::Type"></span>Type() const;</div><p>
+
+
+</p>
+<p>光源分为四类：</p>
+<ul>
+<li> <tt>DeltaPosition</tt>：只从空间中的一个点发光的光源。「Delta」指的是这类光源可以用狄拉克 delta 分布描述。
+<li> <tt>DeltaDirection</tt>：只沿一个方向发射辐亮度的光源。
+<li> <tt>Area</tt>：从几何形状的表面发射辐亮度的光源。
+<li> <tt>Infinite</tt>：位于「无穷远处」的光源，没有关联的几何体，但为逃逸出场景的光线提供辐亮度。 </ul><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-LightTypeDefinition-0"></span><div class="fragmentname">&lt;&lt;LightType Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">enum class <span class="anchor" id="LightType"></span>LightType { <span class="anchor" id="LightType::DeltaPosition"></span>DeltaPosition, <span class="anchor" id="LightType::DeltaDirection"></span>DeltaDirection, <span class="anchor" id="LightType::Area"></span>Area, <span class="anchor" id="LightType::Infinite"></span>Infinite };</div><p>
+
+
+</p>
+<p>还提供了一个辅助函数，用于检查光源是否用狄拉克 delta 分布定义。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Light Inline Functions&gt;&gt;=&nbsp;</div><div class="fragmentcode">bool <span class="anchor" id="IsDeltaLight"></span>IsDeltaLight(<a href="#LightType::DeltaDirection" class="code">LightType</a> type) {
+    return (type == <a href="#LightType::DeltaDirection" class="code">LightType</a>::DeltaPosition ||
+            type == <a href="#LightType::DeltaDirection" class="code">LightType</a>::DeltaDirection);
+}</div><p>
+
+
+</p>
+<p>在某个受光点采样可能的入射方向，是渲染中的一项重要操作。假设一个小型球形面光源照亮漫反射表面，见图&nbsp;<a href="#fig:mc-small-sphere-light">12.1</a>。由于从该点看，光源只在一个很小的方向锥内可见，按 BSDF 的分布采样方向可能很低效。根据光源来确定采样分布要好得多。在这个例子中，采样函数只应从可能看见球体的方向中选择。</p>
+<p></p>
+<span class="anchor" id="fig:mc-small-sphere-light"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+<img src="/4ed/Light_Sources/pha12f01.png" style="max-width: 100%; height: auto;" width=1253 height=461>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 12.1 <span class="legend"> 在计算直接光照时，一种为受光点选取入射方向的有效策略，是由光源定义该点处相对于立体角的方向分布。这里由一个小型球形光源照亮该点。与半球上的均匀分布相比，按球体所张的方向锥采样，分布会合适得多。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p><tt>SampleLi()</tt> 方法的实现负责这项操作。调用方传入一个 <a href="#LightSampleContext"><tt>LightSampleContext</tt></a> 来提供场景中参考点的信息，光源可返回一个 <a href="#LightLiSample"><tt>LightLiSample</tt></a>，其中封装了入射辐亮度、发光位置以及采样点的概率密度函数（PDF）值。如果光无法到达参考点，或 <tt>u</tt> 对应的光源样本无效，就可以返回无效样本。最后，<tt>allowIncompletePDF</tt> 表明采样函数是否可以跳过光源贡献很小的方向。采用MIS 补偿的积分器会使用这一功能，见第&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling">2.2.3</a>&nbsp;节。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-2"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightInterface-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#LightLiSample" class="code">LightLiSample</a>&gt;
+<span class="anchor" id="Light::SampleLi"></span>SampleLi(<a href="#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda,
+         bool allowIncompletePDF = false) const;</div><p>
+
+
+</p>
+<p>和其他上下文一样，<tt>LightSampleContext</tt> 封装了各种采样函数所需要的受光点信息。</p>
+<p></p>
+<span class="anchor" id="fragment-LightSampleContextDefinition-0"></span><div class="fragmentname">&lt;&lt;LightSampleContext Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="LightSampleContext"></span>LightSampleContext {
+public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightSampleContextPublicMethods-0">LightSampleContext Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1629" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1629"><i></i></a><div id="fragbit-1629" class="collapse"><div class="fragmentcode">       <a href="#LightSampleContext" class="code">LightSampleContext</a>(const <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;si)
+           : <a href="#LightSampleContext::pi" class="code">pi</a>(si.<a href="#LightSampleContext::pi" class="code">pi</a>), n(si.n), ns(si.shading.n) {}
+       <a href="#LightSampleContext" class="code">LightSampleContext</a>(const <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> &amp;intr) : <a href="#LightSampleContext::pi" class="code">pi</a>(intr.<a href="#LightSampleContext::pi" class="code">pi</a>) {}
+       <a href="#LightSampleContext" class="code">LightSampleContext</a>(Point3fi <a href="#LightSampleContext::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> ns)
+           : <a href="#LightSampleContext::pi" class="code">pi</a>(<a href="#LightSampleContext::pi" class="code">pi</a>), n(n), ns(ns) {}
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p() const { return <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(<a href="#LightSampleContext::pi" class="code">pi</a>); }</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightSampleContextPublicMembers-0">LightSampleContext Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1630" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1630"><i></i></a><div id="fragbit-1630" class="collapse"><div class="fragmentcode">       Point3fi pi;
+       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, ns;</div></div>
+};</div><p>
+
+
+</p>
+<p>上下文只保存场景中的一点、表面法线和着色法线。点用 <tt>Point3fi</tt> 提供，可以包含求得的光线交点的误差界。接下来的某些采样函数需要这项信息。如果该点位于散射介质中，不在表面上，则两条法线保持默认值 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="7.365ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3170.8 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">left-parenthesis 0 comma 0 comma 0 right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="389" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="890" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1335" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="1835" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="2280" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="2781" y="0"></use>
+</g>
+</svg>。</p>
+<p>注意，上下文不包含时间信息，因为 <tt>pbrt</tt> 的光源不支持动画变换。本章末尾有一道习题讨论如何扩展光源以支持这一功能。</p>
+<p></p>
+<span class="anchor" id="fragment-LightSampleContextPublicMembers-0"></span><div class="fragmentname">&lt;&lt;LightSampleContext Public Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">Point3fi <span class="anchor" id="LightSampleContext::pi"></span>pi;
+<a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <span class="anchor" id="LightSampleContext::n"></span>n, <span class="anchor" id="LightSampleContext::ns"></span>ns;</div><p>
+
+
+</p>
+<p>与其他 <tt>Context</tt> 类相同，多个构造函数让 <tt>LightSampleContext</tt> 的创建更加方便。</p>
+<p></p>
+<span class="anchor" id="fragment-LightSampleContextPublicMethods-0"></span><div class="fragmentname">&lt;&lt;LightSampleContext Public Methods&gt;&gt;=&nbsp;<a href="#fragment-LightSampleContextPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#LightSampleContext" class="code">LightSampleContext</a>(const <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;si)
+    : pi(si.pi), n(si.n), ns(si.shading.n) {}
+<a href="#LightSampleContext" class="code">LightSampleContext</a>(const <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> &amp;intr) : pi(intr.pi) {}
+<a href="#LightSampleContext" class="code">LightSampleContext</a>(Point3fi pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> ns)
+    : pi(pi), n(n), ns(ns) {}</div><p>
+
+
+</p>
+<p>对于想用普通 <tt>Point3f</tt> 访问该点的函数，这里提供了一个便捷方法。</p>
+<p></p>
+<span class="anchor" id="fragment-LightSampleContextPublicMethods-1"></span><div class="fragmentname">&lt;&lt;LightSampleContext Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-LightSampleContextPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <span class="anchor" id="LightSampleContext::p"></span>p() const { return <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(<a href="#LightSampleContext::pi" class="code">pi</a>); }</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fig:light-sample-l"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+
+</p>
+<div class="figure-row">
+<img src="/4ed/Light_Sources/pha12f02.png" style="max-width: 100%; height: auto;" width=1154 height=437>
+</div>
+<p>
+
+
+</p>
+<figcaption class="caption">图 12.2 <span class="legend"> <a href="#Light::SampleLi"><tt>Light::SampleLi()</tt></a> 方法返回光源在一点处产生的入射辐亮度，并返回表示辐亮度从哪个方向到达的方向向量 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.135ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 919.4 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">omega Subscript normal i</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-69" d="M247 0c-34 1 -69 3 -104 3l-110 -3v31c67 0 78 0 78 45v269c0 49 -9 55 -74 55v31l140 11v-367c0 -39 4 -44 70 -44v-31zM192 604c0 -25 -20 -53 -54 -53c-30 0 -53 26 -53 53c0 25 20 53 54 53c30 0 53 -26 53 -53Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
+ <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="880" y="-213"></use>
+</g>
+</svg>。</span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>光源样本封装在 <tt>LightLiSample</tt> 结构体实例中。辐亮度 <tt>L</tt> 是从光源射向受光点的辐亮度，未计入参与介质的消光，也未计入光源与受光点之间物体的遮挡。<tt>wi</tt> 给出光到达 <a href="#LightSampleContext"><tt>LightSampleContext</tt></a> 指定点的方向，见图&nbsp;<a href="#fig:light-sample-l">12.2</a>。发光位置由 <tt>pLight</tt> 给出。最后，样本的概率密度值通过 <tt>pdf</tt> 返回，应以受光点处的立体角为度量。</p>
+<p></p>
+<span class="anchor" id="fragment-LightLiSampleDefinition-0"></span><div class="fragmentname">&lt;&lt;LightLiSample Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="LightLiSample"></span>LightLiSample {
+    &lt;&lt;<span class="fragmentname">LightLiSample Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1631" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1631"><i></i></a><div id="fragbit-1631" class="collapse"><div class="fragmentcode">       <a href="#LightLiSample" class="code">LightLiSample</a>() = default;
+       PBRT_CPU_GPU
+       <a href="#LightLiSample" class="code">LightLiSample</a>(const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> &amp;L, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi, Float pdf, const <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> &amp;pLight)
+           : L(L), wi(wi), pdf(pdf), pLight(pLight) {}
+       std::string ToString() const;</div></div>
+    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="LightLiSample::L"></span>L;
+    <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <span class="anchor" id="LightLiSample::wi"></span>wi;
+    Float <span class="anchor" id="LightLiSample::pdf"></span>pdf;
+    <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> <span class="anchor" id="LightLiSample::pLight"></span>pLight;
+};</div><p>
+
+
+</p>
+<p>就像用 BSDF 表示理想镜面反射和透射一样，用 delta 分布定义的光源天然适用于这个采样框架。不过，调用这类光源采样方法的函数需要格外留意，因为返回的辐亮度和概率密度中隐含 delta 分布。多数情况下，在计算估计量时这些 delta 分布会自然约去，但与 BSDF 一样，多重重要性采样的代码必须识别这种情况。如果样本取自 delta 分布光源，返回的 <a href="#LightLiSample"><tt>LightLiSample</tt></a> 中的 <tt>pdf</tt> 应设为&nbsp;1。</p>
+<p>
+
+</p>
+<p>与此相关，<tt>PDF_Li()</tt> 方法返回从 <tt>ctx</tt> 表示的点采样给定方向 <tt>wi</tt> 的概率密度。这个方法在多重重要性采样（MIS）中特别有用。例如，若某个方向由 BSDF 抽取，就需要求出光源采样该方向的概率密度，才能计算 MIS 权重。该方法的实现可以假定，已确认从 <tt>ctx</tt> 沿 <tt>wi</tt> 方向发出的光线会与光源相交。与 <tt>SampleLi()</tt> 相同，概率密度应以立体角为度量。如果光源用狄拉克 delta 分布描述，这里应返回&nbsp;0。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-3"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightInterface-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="Light::PDF_Li"></span>PDF_Li(<a href="#LightSampleContext" class="code">LightSampleContext</a> ctx, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi,
+             bool allowIncompletePDF = false) const;</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>若光线与面光源相交，就需要计算沿光线来向发射的辐亮度。<tt>L()</tt> 方法负责这项计算，它接受交点处的局部信息以及出射方向。没有关联几何体的光源不应调用此方法。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-4"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightInterface-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="Light::L"></span>L(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w,
+                  const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;</div><p>
+
+
+</p>
+<p><tt>Le()</tt> 是另一个只适用于部分光源类型的接口方法。它让无限面光源为没有击中场景中任何几何体的光线贡献辐亮度。只应对类型为 <a href="#LightType::Infinite"><tt>LightType::Infinite</tt></a> 的光源调用此方法。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-5"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-4"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightInterface-6"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="Light::Le"></span>Le(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;ray, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;</div><p>
+
+
+</p>
+<p>最后，<tt>Light</tt> 接口还包含在渲染前调用的 <tt>Preprocess()</tt> 方法。它以场景在渲染空间中的包围范围为参数。部分光源需要知道这个范围，但创建光源时尚不能得到它，因此通过该方法提供。</p>
+<p></p>
+<span class="anchor" id="fragment-LightInterface-6"></span><div class="fragmentname">&lt;&lt;Light Interface&gt;&gt;+=&nbsp;<a href="#fragment-LightInterface-5"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="Light_Sampling.html#fragment-LightInterface-7"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="Light::Preprocess"></span>Preprocess(const <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> &amp;sceneBounds);</div><p>
+
+
+</p>
+<p>还有三个光源接口方法会在后文靠近调用代码的位置定义。<a href="../Light_Sources/Light_Sampling.html#Light::Bounds"><tt>Light::Bounds()</tt></a> 提供光源在空间和方向上的发射分布的包围信息，可用来构建光源采样的加速层次结构，见第&nbsp;<a href="../Light_Sources/Light_Sampling.html#sec:bvh-light-sampling">12.6.3</a>&nbsp;节。<tt>Light::SampleLe()</tt> 和 <tt>Light::PDF_Le()</tt> 用于按发射分布采样从光源出射的光线。它们是双向光传输算法的基础，本书在线版会将它们与用到它们的算法一并定义。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#PhotometricLightSpecification"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="PhotometricLightSpecification"></span><h3>12.1.1 用光度量指定光源</h3><p>
+
+
+</p>
+<p><tt>pbrt</tt> 的光传输模型以辐射度量学为基础。然而，现实中的光源通常用光度单位描述，例如灯泡包装上可能标明光通量为 1,000 流明。光度量不仅为人熟悉，还考虑了人眼视觉响应随波长的变化。用光源发出的可见光功率来描述光源，也比用它消耗的电功率更直观。关于相关的光视效能，可回顾第&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Light_Emission.html#sec:emission">4.4</a>&nbsp;节。</p>
+<p>因此，<tt>pbrt</tt> 的场景描述文件可以用光源发出的光通量来指定光源。这些值在初始化场景表示时由代码转换成辐射度量值，然后传给本章各 <a href="#Light"><tt>Light</tt></a> 实现的构造函数，常用的形式是基础光谱分布和施加在其上的缩放因子。</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#TheLightBaseClass"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="TheLightBaseClass"></span><h3>12.1.2 LightBase 类</h3><p>
+
+
+</p>
+<p>与为 <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 和 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 的实现提供 <a href="../Cameras_and_Film/Camera_Interface.html#CameraBase"><tt>CameraBase</tt></a> 与 <a href="../Cameras_and_Film/Film_and_Imaging.html#FilmBase"><tt>FilmBase</tt></a> 类类似，<tt>pbrt</tt> 的所有光源都继承自 <a href="#LightBase"><tt>LightBase</tt></a> 类。<tt>LightBase</tt> 保存了 <tt>pbrt</tt> 所有光源共有的若干值，因而可以实现 <a href="#Light"><tt>Light</tt></a> 接口的一些方法。在 <tt>pbrt</tt> 中，<a href="#Light"><tt>Light</tt></a> 并不一定要继承 <a href="#LightBase"><tt>LightBase</tt></a>，但如果不继承，就必须自行实现额外的几个 <a href="#Light"><tt>Light</tt></a> 方法。</p>
+<p></p>
+<span class="anchor" id="fragment-LightBaseDefinition-0"></span><div class="fragmentname">&lt;&lt;LightBase Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="LightBase"></span>LightBase {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightBasePublicMethods-0">LightBase Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1632" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1632"><i></i></a><div id="fragbit-1632" class="collapse"><div class="fragmentcode">       LightBase(<a href="#LightType" class="code">LightType</a> <a href="#LightBase::type" class="code">type</a>, const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
+                 const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> &amp;mediumInterface);
+       <a href="#LightType" class="code">LightType</a> Type() const { return <a href="#LightBase::type" class="code">type</a>; }
+       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> L(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w,
+                         const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
+           return <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(0.f);
+       }
+       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> Le(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;) const {
+           return <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(0.f);
+       }</div></div>
+  protected:
+    &lt;&lt;<span class="fragmentname">LightBase Protected Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1633" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1633"><i></i></a><div id="fragbit-1633" class="collapse"><div class="fragmentcode">       static const DenselySampledSpectrum *LookupSpectrum(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum" class="code">Spectrum</a> s);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightBaseProtectedMembers-0">LightBase Protected Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1634" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1634"><i></i></a><div id="fragbit-1634" class="collapse"><div class="fragmentcode">       <a href="#LightType" class="code">LightType</a> type;
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromLight;
+       <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> mediumInterface;
+       static <a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache" class="code">InternCache</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>&gt; *spectrumCache;</div></div>
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>下列三个值传给 <a href="#LightBase"><tt>LightBase</tt></a> 的构造函数，由它保存到相应的成员变量中：</p>
+<ul>
+<li> <tt>type</tt> 表示光源类型。
+
+<li> <tt>renderFromLight</tt> 变换定义了光源坐标系与渲染空间的关系。和形状一样，在特定坐标系下实现光源往往更方便。例如，可以假定聚光灯总处于自身坐标系的原点，沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.894ex" height="2.176ex" style="vertical-align: -0.505ex;" viewBox="0 -719.6 1246 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">plus z</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2B" d="M722 250c0 -11 -9 -20 -20 -20h-293v-293c0 -11 -9 -20 -20 -20s-20 9 -20 20v293h-293c-11 0 -20 9 -20 20s9 20 20 20h293v293c0 11 9 20 20 20s20 -9 20 -20v-293h293c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D467" d="M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-2B" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="778" y="0"></use>
+</g>
+</svg> 轴照射。从光源空间到渲染空间的变换可让这类光源在场景中取任意位置和朝向。
+
+<li> <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> 描述光源内外的参与介质。没有内外之分的光源（例如点光源），其 <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> 两侧保存的是同一个 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>。 </ul><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-LightBaseProtectedMembers-0"></span><div class="fragmentname">&lt;&lt;LightBase Protected Members&gt;&gt;=&nbsp;<a href="#fragment-LightBaseProtectedMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#LightType" class="code">LightType</a> <span class="anchor" id="LightBase::type"></span>type;
+<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> <span class="anchor" id="LightBase::renderFromLight"></span>renderFromLight;
+<a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> <span class="anchor" id="LightBase::mediumInterface"></span>mediumInterface;</div><p>
+
+
+</p>
+<p><tt>LightBase</tt> 因此可以提供 <tt>Type()</tt> 接口方法的实现。</p>
+<p></p>
+<span class="anchor" id="fragment-LightBasePublicMethods-0"></span><div class="fragmentname">&lt;&lt;LightBase Public Methods&gt;&gt;=&nbsp;<a href="#fragment-LightBasePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#LightType" class="code">LightType</a> <span class="anchor" id="LightBase::Type"></span>Type() const { return <a href="#LightBase::type" class="code">type</a>; }</div><p>
+
+
+</p>
+<p>它也提供了 <tt>L()</tt> 和 <tt>Le()</tt> 的默认实现。面光源之外的光源无须自行实现前者，无限光源之外的光源无须自行实现后者。</p>
+<p></p>
+<span class="anchor" id="fragment-LightBasePublicMethods-1"></span><div class="fragmentname">&lt;&lt;LightBase Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-LightBasePublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LightBasePublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="LightBase::L"></span>L(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w,
+                  const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
+    return <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(0.f);
+}</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-LightBasePublicMethods-2"></span><div class="fragmentname">&lt;&lt;LightBase Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-LightBasePublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="LightBase::Le"></span>Le(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;) const {
+    return <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(0.f);
+}</div><p>
+
+
+</p>
+<p>下面大多数 <tt>Light</tt> 实现的构造函数接受 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> 值来指定光源的光谱发射，再将其转换成 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a>，存到成员变量中。这样既能借助光谱表格提高采样效率，也能免去对 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> 方法的动态派发，获得小幅性能提升。</p>
+<p>不过，一个覆盖可见波长的 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> 约需 2&nbsp;kB 存储空间，场景里有数百万光源时，内存需求可能很大。因此，<a href="#LightBase"><tt>LightBase</tt></a> 提供 <tt>LookupSpectrum()</tt> 方法，通过消除相同 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> 的重复副本来节省内存。它利用第&nbsp;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#sec:interned-objects">B.4.2</a>&nbsp;节的 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a>，只为出现过的每种 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> 分配一个实例的空间。如果许多光源具有同一发射光谱，就能节省大量内存。</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-LightBaseMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;LightBase Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">const DenselySampledSpectrum *<span class="anchor" id="LightBase::LookupSpectrum"></span>LightBase::LookupSpectrum(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum" class="code">Spectrum</a> s) {
+    &lt;&lt;<span class="fragmentname">Initialize <tt>spectrumCache</tt> on first call</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1635" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1635"><i></i></a><div id="fragbit-1635" class="collapse"><div class="fragmentcode">       static std::mutex mutex;
+       mutex.lock();
+       if (!spectrumCache)
+           spectrumCache = new InternCache&lt;DenselySampledSpectrum&gt;(
+       #ifdef PBRT_BUILD_GPU_RENDERER
+                            Options-&gt;useGPU ? Allocator(&amp;CUDATrackedMemoryResource::singleton) :
+       #endif
+                            Allocator{});
+       mutex.unlock();</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnuniquemonoDenselySampledSpectrumfrominterncacheformonos-0">Return unique <tt>DenselySampledSpectrum</tt> from intern cache for <tt>s</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1636" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1636"><i></i></a><div id="fragbit-1636" class="collapse"><div class="fragmentcode">       auto create = [](Allocator alloc, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> &amp;s) {
+           return alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::new_object" class="code">new_object</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>&gt;(s, alloc);
+       };
+       return <a href="#LightBase::spectrumCache" class="code">spectrumCache</a>-&gt;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache::Lookup" class="code">Lookup</a>(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>(s), create);</div></div>
+}</div><p>
+
+
+</p>
+<p>片段 &lt;&lt;<span class="fragmentname">Initialize <tt>spectrumCache</tt> on first call</span>&gt;&gt; 负责 <tt>spectrumCache</tt> 的初始化，本书略去该片段。其中处理了多个线程同时调用 <tt>LookupSpectrum()</tt> 时的互斥，也会选择合适的内存分配器，例如启用 GPU 渲染时，会选择在 GPU 上分配内存的分配器。</p>
+<p><tt>LookupSpectrum()</tt> 随后调用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache::Lookup"><tt>InternCache::Lookup()</tt></a> 方法，该方法接受一个创建缓存对象的回调函数。这样就能把提供的分配器传给 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum"><tt>DenselySampledSpectrum</tt></a> 构造函数，确保用它为光谱样本分配空间。</p>
+<p></p>
+<span class="anchor" id="fragment-ReturnuniquemonoDenselySampledSpectrumfrominterncacheformonos-0"></span><div class="fragmentname">&lt;&lt;Return unique <tt>DenselySampledSpectrum</tt> from intern cache for <tt>s</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">auto create = [](Allocator alloc, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> &amp;s) {
+    return alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::new_object" class="code">new_object</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>&gt;(s, alloc);
+};
+return <a href="#LightBase::spectrumCache" class="code">spectrumCache</a>-&gt;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache::Lookup" class="code">Lookup</a>(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>(s), create);</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-LightBaseProtectedMembers-1"></span><div class="fragmentname">&lt;&lt;LightBase Protected Members&gt;&gt;+=&nbsp;<a href="#fragment-LightBaseProtectedMembers-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">static <a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache" class="code">InternCache</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>&gt; *<span class="anchor" id="LightBase::spectrumCache"></span>spectrumCache;</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Light_Sources/Point_Lights.html">光源 / 点光源</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

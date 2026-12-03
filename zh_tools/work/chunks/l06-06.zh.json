@@ -1,0 +1,22 @@
+{
+  "lightsample-u101": "<p>为了实现 <tt>PMF()</tt> 方法，必须沿 BVH 中的一条路径从根节点向下遍历，直到给定光源对应的叶节点。我们用<em>位轨迹</em>编码这些路径；位轨迹是整数，其中每一位都编码了在树的每一层应访问两个子节点中的哪一个，才能到达该光源的叶节点。最低位表示根节点之后应访问哪个子节点，依此类推。这些值在构建 BVH 时计算，并存储在以 <a href=\"../Light_Sources/Light_Interface.html#Light\"><tt>Light</tt></a> 为键的哈希表中。 </p>",
+  "lightsample-u102": "<p>需要考虑多个光源时，会调用 <tt>EvaluateCost()</tt> 方法，针对每个候选划分分别计算两个 <a href=\"#LightBounds\"><tt>LightBounds</tt></a> 的代价模型。除了需要计算代价的 <tt>LightBounds</tt>，该方法还接收当前 <tt>buildBVH()</tt> 调用所处理的所有光源的包围盒，以及执行划分的维度。 </p>",
+  "lightsample-u103": "<figcaption class=\"caption\">图 12.32：<span class=\"legend\">方向包围度量通过积分求得：先对中心锥积分至 {0}，再对额外角度范围 {1} 进行余弦加权。</span> </figcaption>",
+  "lightsample-u104": "<p><a href=\"#LightBounds\"><tt>LightBounds</tt></a> 中存储的主表面法线方向以及角度 {0} 和 {1}，适合纳入光源 BVH 的代价函数。这样可以促使空间划分将不同发光方向的图元分到不同组中，从而有助于剔除不会照亮给定受光点的光源组。为计算这些代价，<tt>pbrt</tt> 对方向包围所张方向的立体角采用加权度量。对于中心锥内、直到 {2} 的所有方向，权重设为&nbsp;1；对于后续直到 {3} 的方向，则按照前面重要性计算中的方式进行余弦加权。（见图&nbsp;<a href=\"#fig:light-bvh-direction-bounds-integrate\">12.32</a>。）对相关方向积分，即可得到方向包围度量： </p>",
+  "lightsample-u105": "<p>第一项积分为 {0}；第二项有简单的解析形式，由下面 <tt>M_omega</tt> 初始化表达式中的第二项计算。 </p>",
+  "lightsample-u106": "<p>完整的代价估计还包括另外三个因子： </p>",
+  "lightsample-u107": "<li>功率估计值 <tt>phi</tt>：一般而言，<a href=\"#LightBounds\"><tt>LightBounds</tt></a> 中光源功率越大，越需要尽量减小空间包围和方向包围等因子。",
+  "lightsample-u108": "<li>正则化因子 <tt>Kr</tt>，用于避免包围盒过长、过窄。",
+  "lightsample-u109": "<li><a href=\"#LightBounds\"><tt>LightBounds</tt></a> 的包围盒表面积。 </ul>",
+  "lightsample-u110": "<p>值得说明一下代价度量中使用表面积这一点：在 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 中，表面积启发式建立在几何概率之上，因为凸体表面积与随机光线和其相交的概率成正比。而此处不会追踪任何光线。从某种意义上说，最小化包围盒体积或许更合适。实际中，表面积似乎更有效；其中一个原因是它会惩罚在两个维度上范围很大、但在第三个维度上范围很小甚至为零的包围盒。这类包围盒不理想，因为它们可能张开很大的立体角，使重要性估计更加不确定。 </p>",
+  "lightsample-u111": "<p>完成光源划分后，两个代码片段会递归初始化子节点，再初始化内部节点。第一步是在 <tt>nodes</tt> 数组中为内部节点占据一个位置；必须在初始化子节点之前占用该位置，才能确保第一个子节点在数组中紧跟于内部节点之后。随后通过两次递归调用 <tt>buildBVH()</tt> 初始化子节点。需要注意的是，传入每次调用的 <tt>bitTrail</tt> 值会持续维护。对于第一个子节点，相应位应设为零；<tt>buildBVH()</tt> 的初始调用将 <tt>bitTrail</tt> 初始化为零，因此无需再做处理。对于第二个子节点，则将当前树深度对应的位设为&nbsp;1。 </p>",
+  "lightsample-u112": "<p>子节点初始化后，就可以初始化内部节点。其光源包围等于子节点包围的并集，因此可以先初始化 <a href=\"#CompactLightBounds\"><tt>CompactLightBounds</tt></a>，再初始化 <a href=\"#LightBVHNode\"><tt>LightBVHNode</tt></a> 本身。 </p>",
+  "lightsample-u113": "<p>有了 BVH 后，现在可以实现 <tt>Sample()</tt> 方法，根据 <a href=\"../Light_Sources/Light_Interface.html#LightSampleContext\"><tt>LightSampleContext</tt></a> 中的参考点对光源采样。 </p>",
+  "lightsample-u114": "<p>首先要决定是采样无限光源，还是使用光源 BVH 选择非无限光源。<a href=\"#BVHLightSampler\"><tt>BVHLightSampler</tt></a> 为每个无限光源以及 BVH 本身赋予相同的采样概率，因此可以直接得到采样无限光源的概率。 </p>",
+  "lightsample-u115": "<p>如果要采样无限光源，就重新缩放随机样本 <tt>u</tt>，得到一个新的均匀随机样本，用于索引 <tt>infiniteLights</tt> 数组。 </p>",
+  "lightsample-u116": "<p>否则，通过遍历 BVH 来采样光源。对于每个内部节点，使用 <tt>LightBounds</tt> 返回的参考点重要性值，计算选择两个子节点的概率，然后按这些概率随机选取一个子节点。最终，选择某个叶节点的概率等于从根节点到该叶节点路径上各概率的乘积（见图&nbsp;<a href=\"#fig:sampling-light-bvh\">12.33</a>）。采用这种遍历方案时，无需像 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 那样维护待处理节点栈——只需从根节点沿单一路径向下遍历到某个叶节点。 </p>",
+  "lightsample-u117": "<figcaption class=\"caption\">图 12.33：光源 BVH 采样。<span class=\"legend\">对于树中的每个非叶节点，我们计算采样两个子节点的离散概率 {0} 和 {1}，然后按相应概率随机选择一个子节点。每个叶节点的采样概率等于从树根到该节点路径上的概率乘积。图中突出显示了遍历中访问的节点，以及采样三角形光源时对应的概率。</span> </figcaption>",
+  "lightsample-u118": "<p>接下来遍历 BVH 时有几个值会很有用。其中包括均匀样本 <tt>u</tt>，它会重新映射为 {0} 上的一个新均匀随机样本。<tt>pmf</tt> 的初始值是采样 BVH 本身的概率；每次随机采样树的一个子节点时，都会乘以此次选择的离散概率，最终得到采样该光源的完整概率。 </p>",
+  "lightsample-u119": "<p>在每个内部节点，都会随机采样一个子节点。到达叶节点时，就找到了采样到的光源。 </p>",
+  "lightsample-u120": "<p>在内部节点处，第一步是计算两个子节点的重要性值。两者都为&nbsp;0 的情况也可能发生，这表示两个子节点都无法照亮参考点。这种情形或许令人意外：既然如此，为什么一开始会选择访问该节点？这是因为沿树向下遍历时，光源包围的精度会提高，从而能更好地区分各子树会照亮和不会照亮的区域。 </p>"
+}

@@ -1,0 +1,76 @@
+== Page: Light_Sources/Further_Reading.html
+== Chunk l07-01: 15 units, ~1198 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Sources terminology:
+  point light 点光源                       spotlight 聚光灯
+  distant light 远距离光源                  directional light 方向光源
+  area light 面光源                        infinite area light 无限面光源
+  image-based lighting 基于图像的照明        environment map 环境贴图
+  portal 门户                             portal sampling 门户采样
+  light bounds 光源包围信息                 bounding box 包围盒
+  radiant power 辐射功率                    probability mass function 概率质量函数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lightread-u1] <h2>Further Reading</h2>
+
+[lightread-u2] <h4>Light Emission Descriptions</h4>
+
+[lightread-u3] <p>Warn (<a href="#cite:Warn83">1983</a>) developed early models of light sources with nonisotropic emission distributions, including the spotlight model used in this chapter. Verbeck and Greenberg (<a href="#cite:Verbeck:1984:ACL">1984</a>) also described a number of techniques for modeling light sources that are now classic parts of the light modeling toolbox. Barzel (<a href="#cite:Barzel97">1997</a>) described a highly parameterized model for light sources, including multiple parameters for controlling rate of falloff, the area of space that is illuminated, and so on. Bjorke (<a href="#cite:Bjorke01">2001</a>) described a number of additional techniques for shaping illumination for artistic effect. (Many parts of the Barzel and Bjorke approaches are not physically based, however.) </p>
+
+[lightread-u4] <p>The goniophotometric light source approximation is widely used to model area light sources in the field of illumination engineering. The rule of thumb there is that once a reference point is five times an area light source&rsquo;s radius away from it, a point light approximation has sufficient accuracy for most applications. File format standards have been developed for encoding goniophotometric diagrams for these applications (Illuminating Engineering Society of North America&nbsp;<a href="#cite:IESNA2002">2002</a>). Many lighting fixture manufacturers provide data in these formats on their websites. </p>
+
+[lightread-u5] <p>Ashdown (<a href="#cite:Ashdown:1993:NPA">1993</a>) proposed a more sophisticated light source model than goniophotometric; he measured the directional distribution of emitted radiance at a large number of points around a light source and described how to use the resulting 4D table to compute the received radiance distribution at other points. Another generalization of goniometric lights was suggested by Heidrich et&nbsp;al. (<a href="#cite:Heidrich98a">1998</a>), who represented light sources as a 4D exitant <em>lightfield</em>&mdash;essentially a function of both position and direction&mdash;and showed how to use this representation for rendering. Additional work in this area was done by Goesele et&nbsp;al. (<a href="#cite:Goesele2003">2003</a>) and Mas et&nbsp;al. (<a href="#cite:Mas2008">2008</a>), who introduced a more space-efficient representation and improved rendering efficiency. </p>
+
+[lightread-u6] <p>Peters (<a href="#cite:Peters2021linear">2021a</a>) has developed efficient techniques for sampling lights defined by lines (i.e., infinitesimally thin cylinders) and shown how to sample the product of lighting and the BRDF using linearly transformed cosines (<a href="#cite:Heitz2016">Heitz et al. 2016a</a>). </p>
+
+[lightread-u7] <p>Real-world light sources are often fairly complex, including carefully designed systems of mirrors and lenses to shape the distribution of light emitted by the light source. (Consider, for example, the headlights on a car, where it is important to evenly illuminate the surface of the road without shining too much light in the eyes of approaching drivers.) All the corresponding specular reflection and transmission is challenging for light transport algorithms. It can therefore be worthwhile to do some precomputation to create a representation of light sources&rsquo; final emission distributions after all of this scattering that is then used as the light source model for rendering. To this end, Kniep et&nbsp;al. (<a href="#cite:Kniep2009">2009</a>) proposed tracing the paths of photons leaving the light&rsquo;s filament until they hit a bounding surface around the light. They then recorded the position and direction of outgoing photons and used this information when computing illumination at points in the scene. Vel&aacute;zquez-Armend&aacute;riz et&nbsp;al. (<a href="#cite:Velazquez-Armendariz2015">2015</a>) showed how to compute a set of point lights with directionally varying emission distributions to model emitted radiance from complex light sources. They then approximated the radiance distribution in the light interior using spherical harmonics. More recently, Zhu et al. (<a href="#cite:Zhu2021:luminaires">2021</a>) applied a neural representation to complex lights, encoding lights&rsquo; radiance distributions and view-dependent sampling distributions and opacities in neural networks. </p>
+
+[lightread-u8] <h4>Illumination from Environment Maps</h4>
+
+[lightread-u9] <p>Blinn and Newell (<a href="#cite:Blinn76">1976</a>) first introduced the idea of environment maps and their use for simulating illumination, although they only considered illumination of specular objects. Greene (<a href="#cite:Greene86b">1986</a>) further refined these ideas, considering antialiasing and different representations for environment maps. Nishita and Nakamae (<a href="#cite:Nishita:1986:CTR">1986</a>) developed algorithms for efficiently rendering objects illuminated by hemispherical skylights and generated some of the first images that showed off that distinctive lighting effect. Miller and Hoffman (<a href="#cite:Miller84">1984</a>) were the first to consider using arbitrary environment maps to illuminate objects with diffuse and glossy BRDFs. Debevec (<a href="#cite:Debevec98">1998</a>) later extended this work and investigated issues related to capturing images of real environments. </p>
+
+[lightread-u10] <p>Representing illumination from the sun and sky is a particularly important application of infinite light sources; the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> includes a number of references related to simulating skylight scattering. Directly measuring illumination from the sky is also an effective way to find accurate skylight illumination; see Kider et&nbsp;al. (<a href="#cite:Kider2014">2014</a>) for details of a system built to do this. </p>
+
+[lightread-u11] <p><tt>pbrt</tt>&rsquo;s infinite area light source models incident radiance from the light as purely a function of direction. Especially for indoor scenes, this assumption can be fairly inaccurate; position matters as well. Unger et&nbsp;al. (<a href="#cite:Unger2003">2003</a>) captured the incident radiance as a function of direction at many different locations in a real-world scene and used this representation for rendering. Unger et&nbsp;al. (<a href="#cite:Unger2008">2008</a>) improved on this work and showed how to decimate the samples to reduce storage requirements without introducing too much error. Lu et&nbsp;al. (<a href="#cite:Lu2015">2015</a>) developed techniques for efficiently importance sampling these light sources. </p>
+
+[lightread-u12] <p>The use of the <tt>allowIncompletePDF</tt> parameter to avoid generating low-probability samples from infinite light sources in the presence of multiple importance sampling is an application of MIS compensation, which was developed by Karl&iacute;k et&nbsp;al. (<a href="#cite:Karlik2019">2019</a>). </p>
+
+[lightread-u13] <p>Subr and Arvo (<a href="#cite:Subr07b">2007b</a>) developed an efficient technique for sampling environment map light sources that not only accounts for the {0} term from the scattering equation but also only generates samples in the hemisphere around the surface normal. More recently, Conty Estevez and Lecocq (<a href="#cite:Conty2018:product">2018</a>) introduced a technique for sampling according to the product of the BSDF and the environment map based on discretizing the environment map into coarse grids of pixels, conservatively evaluating the maximum of the BSDF over the corresponding sets of directions, and then choosing a region of the environment map according to the product of BSDF and pixel values. Given a selected grid cell, conventional environment map sampling is applied. (See also the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> for further references to light and BSDF product sampling algorithms.) </p>
+      {0}: math: cosine theta
+
+[lightread-u14] <p>When environment maps are used for illuminating indoor scenes, many incident directions may be blocked by the building structure. Bitterli et&nbsp;al. (<a href="#cite:Bitterli2015">2015</a>) developed the environment map rectification approach to this problem that we have implemented in the <a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a>. One shortcoming of Bitterli et&nbsp;al.&rsquo;s approach is that the image must be rectified for each plane in which there is a portal. Ogaki (<a href="#cite:Ogaki2020">2020</a>) addresses this issue by building a BVH over the portals using Conty Estevez and Kulla&rsquo;s light BVH (<a href="#cite:Conty2018:bvh">2018</a>) and then decomposing portals into triangles to sample a specific direction according to the environment map. </p>
+
+[lightread-u15] <p>Sampling-based approaches can also be used to account for environment map visibility. Bashford-Rogers et&nbsp;al. (<a href="#cite:Bashford-Rogers2013">2013</a>) developed a two-pass algorithm where a first pass from the camera finds directions that reach the environment map; this information is used to create sampling distributions for use in a second rendering pass. Atanasov et&nbsp;al. (<a href="#cite:Atanasov2018">2018</a>) also applied a two-pass algorithm to the task, furthermore discretizing regions of the scene in order to account for different parts of the environment map being visible in different regions of the scene. </p>

@@ -1,0 +1,22 @@
+{
+  "inflight-u1": "<h2>12.5 无限面光源</h2>",
+  "inflight-u2": "<p>另一种有用的光源是位于无限远处、包围整个场景的面光源。可以把它想象成一个巨大的球体，从各个方向向场景照射。无限面光源的一个重要用途是<em>环境光照</em>：使用环境中的照明图像来照亮合成物体，使其看起来仿佛处于该环境中。图&nbsp;<a href=\"#fig:tt-area-vs-morning\">12.16</a>比较了用常规面光源照亮汽车模型，以及用两张环境贴图照亮它的效果；两张贴图分别模拟一天中不同时段的天空照明。真实感的提升十分显著。 </p>",
+  "inflight-u3": "<figcaption class=\"caption\">图 12.16：<span class=\"legend\">汽车模型：(a)&nbsp;由几个面光源照亮；(b)&nbsp;由环境贴图中的正午天光照亮；(c)&nbsp;使用日落环境贴图。<em>（模型由 Yasutoshi Mori 提供。）</em></span> </figcaption>",
+  "inflight-u4": "<p><tt>pbrt</tt>提供了三种复杂程度逐步增加的无限面光源实现。第一种将无限光源的出射辐亮度设为均匀值；第二种使用图像表示出射辐亮度的方向分布；第三种则进一步支持剔除这类图像中在参考点处被遮挡的部分，从而显著提高采样效率。 </p>",
+  "inflight-u5": "<h3>12.5.1 均匀无限光源</h3>",
+  "inflight-u6": "<p>均匀无限光源的实现相当简单，其中一些细节有助于理解后续的无限光源变体。 </p>",
+  "inflight-u7": "<p>与通常一样，出射辐亮度由一个光谱和一个独立的缩放因子指定。（用于初始化二者的简单构造函数未在正文中列出。） </p>",
+  "inflight-u8": "<p>所有无限光源，包括<a href=\"#UniformInfiniteLight\"><tt>UniformInfiniteLight</tt></a>，都会存储场景的包围球，用于计算光源总功率以及采样从光源出发的光线。 </p>",
+  "inflight-u9": "<p>无限光源必须实现以下<tt>Le()</tt>方法，以返回给定光线对应的出射辐亮度。由于<a href=\"#UniformInfiniteLight\"><tt>UniformInfiniteLight</tt></a>对所有光线发出的辐亮度都相同，其实现很简单。 </p>",
+  "inflight-u10": "<p><tt>SampleLi()</tt>方法首次体现了<tt>allowIncompletePDF</tt>参数的用途。如果它为<tt>true</tt>，<a href=\"#UniformInfiniteLight\"><tt>UniformInfiniteLight</tt></a>会立即返回一个未设置的样本。（稍后介绍的<tt>PDF_Li()</tt>方法也会对所有方向返回零概率密度。）要理解这样实现的原因，可以考虑直接光照积分 </p>",
+  "inflight-u11": "<p>对于均匀无限光源，入射辐亮度函数是一个常数乘以可见性项；可以将常数提出积分号，得到 </p>",
+  "inflight-u12": "<p>光源没有必要参与这个积分的采样，因为 BSDF 采样已经能很好地处理其余因子。此外，回顾第&nbsp;<a href=\"../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling\">2.2.3</a>节，多重重要性采样（MIS）在某种采样技术比其他技术有效得多时，反而可能增加方差。此处正是这种情况；因此，只要调用代码会对 BSDF 采样并使用 MIS，就不应在此生成样本。（这是 MIS 补偿的一种应用，该方法在第&nbsp;<a href=\"../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling\">2.2.3</a>节中介绍。） </p>",
+  "inflight-u13": "<p>若需要进行采样，光源会生成样本，以便仍能计算有效的蒙特卡洛估计。这很简单——所有方向都以均匀概率采样。注意，阴影光线的端点与<a href=\"../Light_Sources/Distant_Lights.html#DistantLight\"><tt>DistantLight</tt></a>中的做法相同：计算一个确定处于场景边界之外的点。 </p>",
+  "inflight-u14": "<p><tt>PDF_Li()</tt>方法必须考虑<tt>allowIncompletePDF</tt>的取值，以确保它返回的概率密度与采样方法一致。 </p>",
+  "inflight-u15": "<p>无限光源的总功率可以这样求得：将所有方向上的入射辐亮度积分，与沿<a href=\"../Light_Sources/Distant_Lights.html#DistantLight::Phi\"><tt>DistantLight::Phi()</tt></a>的思路对圆盘面积所作的积分相乘。 </p>",
+  "inflight-u16": "<h3>12.5.2 图像无限光源</h3>",
+  "inflight-u17": "<p><tt>ImageInfiniteLight</tt>是一种实用的无限光源变体，它使用<a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a>定义出射辐亮度的方向分布。给定一张表示真实环境中入射辐亮度分布的图像（有时称为<em>环境贴图</em>），就可以用这种光源在相同照明条件下渲染物体。这对电影视觉特效等应用尤其有用，因为通常需要将渲染出的物体与影片画面合成。（关于从真实环境采集这类照明数据的技术，参见“延伸阅读”一节。）图&nbsp;<a href=\"#fig:tt-skylights\">12.17</a>展示了图&nbsp;<a href=\"#fig:tt-area-vs-morning\">12.16</a>中使用的图像辐亮度贴图。 </p>",
+  "inflight-u18": "<figcaption class=\"caption\">图 12.17：图&nbsp;<a href=\"#fig:tt-area-vs-morning\">12.16</a>中用于照明的环境贴图。<span class=\"legend\">所有贴图都使用第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a>节介绍的球面等面积八面体映射。(a)&nbsp;正午天空；(b)&nbsp;日落天空。<em>（正午环境贴图由 Sergej Majboroda 提供，日落环境贴图由 Greg Zaal 提供，二者均来自 Poly Haven。）</em> </span> </figcaption>",
+  "inflight-u19": "<p>指定发射分布的图像应使用第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a>节定义的方向等面积八面体参数化。可以使用<a href=\"../Light_Sources/Light_Interface.html#LightBase::renderFromLight\"><tt>LightBase::renderFromLight</tt></a>变换来调整环境贴图的朝向。 </p>",
+  "inflight-u20": "<p>与<a href=\"#UniformInfiniteLight\"><tt>UniformInfiniteLight</tt></a>类似，<tt>ImageInfiniteLight</tt>也需要场景边界；这里同样由<tt>Preprocess()</tt>方法（此处未列出）在创建完所有场景几何体后存储场景的包围球。 </p>"
+}

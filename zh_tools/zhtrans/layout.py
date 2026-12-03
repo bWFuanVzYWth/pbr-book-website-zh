@@ -126,6 +126,16 @@ PAGE_KEYS = {
     "Volume_Scattering/Media.html": "media",
     "Volume_Scattering/Further_Reading.html": "volread",
     "Volume_Scattering/Exercises.html": "volex",
+    # Light Sources
+    "Light_Sources.html": "lightch",
+    "Light_Sources/Light_Interface.html": "lightif",
+    "Light_Sources/Point_Lights.html": "pointlight",
+    "Light_Sources/Distant_Lights.html": "distantlight",
+    "Light_Sources/Area_Lights.html": "arealight",
+    "Light_Sources/Infinite_Area_Lights.html": "inflight",
+    "Light_Sources/Light_Sampling.html": "lightsample",
+    "Light_Sources/Further_Reading.html": "lightread",
+    "Light_Sources/Exercises.html": "lightex",
 }
 
 # The mapping preserves the source book order.
