@@ -1,0 +1,74 @@
+== Page: Light_Transport_I_Surface_Reflection/Further_Reading.html
+== Chunk x05-03: 15 units, ~1092 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[surflightread-u33] <p>Veach and Guibas (<a href="#cite:Veach97">1997</a>) first applied the Metropolis sampling algorithm to solving the light transport equation. They demonstrated how this method could be applied to image synthesis and showed that the result was a light transport algorithm that was robust to traditionally difficult lighting configurations (e.g., light shining through a slightly ajar door). Pauly, Kollig, and Keller (<a href="#cite:Pauly00">2000</a>) generalized the Metropolis light transport (MLT) algorithm to include volume scattering. Pauly&rsquo;s thesis (Pauly&nbsp;<a href="#cite:Pauly99">1999</a>) described the theory and implementation of bidirectional and Metropolis-based algorithms for volume light transport. </p>
+
+[surflightread-u34] <p>MLT algorithms generally are unable to take advantage of the superior convergence rates offered by well-distributed sample values. Bitterli and Jarosz present a hybrid light transport algorithm that uses path tracing by default but with the integrand partitioned so that only high-variance samples are handled instead by Metropolis sampling (<a href="#cite:Bitterli2019">Bitterli and Jarosz 2019</a>). In this way, the benefits of both algorithms are available, with Metropolis available to sample tricky paths and path tracing with well-distributed sample points efficiently taking care of the rest. </p>
+
+[surflightread-u35] <p>Kelemen et&nbsp;al. (<a href="#cite:Kelemen:2002:ASA">2002</a>) developed the &ldquo;primary sample space MLT&rdquo; formulation of Metropolis light transport, which is much easier to implement than Veach and Guibas&rsquo;s original formulation. That approach is implemented in the online edition of this book, including the &ldquo;multiplexed MLT&rdquo; improvement developed by Hachisuka et&nbsp;al. (<a href="#cite:Hachisuka2014">2014</a>). </p>
+
+[surflightread-u36] <p>Inverting the sampling functions that convert primary sample space samples to light paths makes it possible to develop MLT algorithms that operate both in primary sample space and in path space, the basis of Veach and Guibas&rsquo;s original formulation of MLT. Pantaleoni (<a href="#cite:Pantaleoni2017">2017</a>) used such inverses to improve the distribution of samples and to develop new light transport algorithms, and Otsu et&nbsp;al. (<a href="#cite:Otsu2017">2017</a>) developed a novel approach that applies mutations in both spaces. Bitterli et&nbsp;al. (<a href="#cite:Bitterli2018:rjmlt">2018a</a>) used this approach to apply reversible jump Markov chain Monte Carlo to light transport and to develop new sampling techniques. </p>
+
+[surflightread-u37] <p>See <span>&#352;</span>ik and K<span>&#345;</span>iv&aacute;nek&rsquo;s article for a comprehensive survey of the application of Markov chain sampling algorithms to light transport (<a href="#cite:Sik2018"><span>&#352;</span>ik and K<span>&#345;</span>iv&aacute;nek 2018</a>). </p>
+
+[surflightread-u38] <h4>Other Rendering Approaches</h4>
+
+[surflightread-u39] <p>A number of algorithms have been developed based on a first phase of computation that traces paths from the light sources to create so-called virtual lights, where these lights are then used to approximate indirect illumination during a second phase. The principles behind this approach were first introduced by Keller&rsquo;s work on <em>instant radiosity</em> (<a href="#cite:Keller97">Keller 1997</a>). The more general <em>instant global illumination</em> algorithm was developed by Wald, Benthin, and collaborators (Wald et&nbsp;al. <a href="#cite:Wald02">2002</a>, <a href="#cite:Wald03">2003</a>; Benthin et&nbsp;al.&nbsp;<a href="#cite:Benthin03">2003</a>). See Dachsbacher et&nbsp;al.&rsquo;s survey (<a href="#cite:Dachsbacher14">2014</a>) for a summary of work in this area. </p>
+
+[surflightread-u40] <p>Building on the virtual point lights concept, Walter and collaborators (<a href="#cite:Walter2005">2005</a>, <a href="#cite:Walter2006">2006</a>) developed <em>lightcuts</em>, which are based on creating thousands of virtual point lights and then building a hierarchy by progressively clustering nearby ones together. When a point is being shaded, traversal of the light hierarchy is performed by computing bounds on the error that would result from using clustered values to illuminate the point versus continuing down the hierarchy, leading to an approach with both guaranteed error bounds and good efficiency. A similar hierarchy is used by Yuksel and Yuksel (<a href="#cite:Yuksel2017">2017</a>) for determining the illumination from volumetric emitters. Bidirectional lightcuts (Walter et al.&nbsp;<a href="#cite:Walter2012">2012</a>) trace longer subpaths from the camera to obtain a family of light connection strategies; combining the strategies using multiple importance sampling eliminates bias artifacts that are commonly produced by virtual point light methods. </p>
+
+[surflightread-u41] <p>Jakob and Marschner (<a href="#cite:Jakob2012:manifold">2012</a>) expressed light transport involving specular materials as an integral over a high-dimensional manifold embedded in path space. A single light path corresponds to a point on the manifold, and nearby paths are found using a local parameterization that resembles Newton&rsquo;s method; they applied a Metropolis-type method through this parameterization to explore the neighborhood of challenging specular and near-specular configurations. </p>
+
+[surflightread-u42] <p>Hanika et&nbsp;al. (<a href="#cite:Hanika2015a">2015a</a>) applied an improved version of the local path parameterization in a pure Monte Carlo context to estimate the direct illumination through one or more dielectric boundaries; this leads to significantly better convergence when rendering glass-enclosed objects or surfaces covered with water droplets. </p>
+
+[surflightread-u43] <p>Kaplanyan et&nbsp;al. (<a href="#cite:Kaplanyan2014">2014</a>) observed that the path contribution function is close to being separable when paths are parameterized using the endpoints and the half-direction vectors at intermediate vertices, which are equal to the microfacet normals in the context of microfacet reflectance models. Performing Metropolis sampling in this half-vector domain leads to a method that is particularly good at rendering glossy interreflection. An extension by Hanika et&nbsp;al. (<a href="#cite:Hanika2015b">2015b</a>) improves the robustness of this approach and proposes an optimized scheme to select mutation sizes to reduce sample clumping in image space. </p>
+
+[surflightread-u44] <p>Another interesting approach was developed by Lehtinen and collaborators, who considered rendering from the perspective of computing gradients of the image (Lehtinen et&nbsp;al.&nbsp;<a href="#cite:Lehtinen13">2013</a>, Manzi et&nbsp;al.&nbsp;<a href="#cite:Manzi14">2014</a>). Their insight was that, ideally, most samples from the path space should be taken around discontinuities and not in smooth regions of the image. They then developed a measurement contribution function for Metropolis sampling that focused samples on gradients and then reconstructed high-quality final images from horizontal and vertical gradient images and a coarse, noisy image. More recently, Kettunen et&nbsp;al. (<a href="#cite:Kettunen2015">2015</a>) showed how this approach could be applied to regular path tracing without Metropolis sampling. Manzi et&nbsp;al. (<a href="#cite:Manzi2015">2015</a>) showed its application to bidirectional path tracing and Sun et&nbsp;al. (<a href="#cite:Sun2017">2017</a>) applied it to vertex connection and merging. Petitjean et&nbsp;al. (<a href="#cite:Petitjean2018">2018</a>) used gradient domain techniques to improve spectral rendering. Hua et&nbsp;al. (<a href="#cite:Hua2019">2019</a>) have written a comprehensive survey of work in this area. </p>
+
+[surflightread-u45] <p>Hair is particularly challenging to render; not only is it extremely geometrically complex but multiple scattering among hair also makes a significant contribution to its final appearance. Traditional light transport algorithms often have difficulty handling this case well. See the papers by Moon and Marschner (<a href="#cite:Moon2006">2006</a>), Moon et&nbsp;al. (<a href="#cite:Moon2008">2008</a>), and Zinke et&nbsp;al. (<a href="#cite:Zinke2008">2008</a>) for recent work in specialized rendering algorithms for hair. Yan et&nbsp;al. (<a href="#cite:Yan2017:bssrdf-fur">2017b</a>) have recently demonstrated the effectiveness of models based on diffusion in addressing this problem. </p>
+
+[surflightread-u46] <p>While the rendering problem as discussed so far has been challenging enough, Jarabo et&nbsp;al. (<a href="#cite:Jarabo2014a">2014a</a>) showed the extension of the path integral to not include the steady-state assumption&mdash;that is, accounting for the noninfinite speed of light. Time ends up being extremely high frequency, which makes rendering challenging; they showed successful application of density estimation to this problem. </p>
+
+[surflightread-u47] <h3>References</h3>

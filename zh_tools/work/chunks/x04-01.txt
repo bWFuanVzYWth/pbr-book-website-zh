@@ -1,0 +1,96 @@
+== Page: Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html
+== Chunk x04-01: 20 units, ~990 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[betterpath-u1] <h2>13.4 A Better Path Tracer</h2>
+
+[betterpath-u2] <p>The <a href="#PathIntegrator"><tt>PathIntegrator</tt></a> is based on the same path tracing approach as the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> but incorporates a number of improvements. They include these: </p>
+
+[betterpath-u3] <li> The direct lighting calculation is performed by sampling both the BSDF and the sampled light source and weighting both samples using multiple importance sampling. This approach can substantially reduce variance compared to sampling the light alone.
+
+[betterpath-u4] <li> Any <a href="../Light_Sources/Light_Sampling.html#LightSampler"><tt>LightSampler</tt></a> can be used, which makes it possible to use effective light sampling algorithms like the one implemented in <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> to choose lights.
+
+[betterpath-u5] <li> It initializes the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> when it is provided, giving geometric information about the first intersection point to <tt>Film</tt> implementations like <a href="../Cameras_and_Film/Film_and_Imaging.html#GBufferFilm"><tt>GBufferFilm</tt></a>.
+
+[betterpath-u6] <li> Russian roulette is used to terminate paths, which can significantly boost the integrator&rsquo;s efficiency.
+
+[betterpath-u7] <li> A technique known as <em>path regularization</em> can be applied in order to reduce variance from difficult-to-sample paths. </ul>
+
+[betterpath-u8] <p> While these additions make its implementation more complex, they also substantially improve efficiency; see Figure&nbsp;<a href="#fig:simplepath-vs-path-integrators">13.7</a> for a comparison of the two. </p>
+
+[betterpath-u9] <figcaption class="caption">Figure 13.7: Comparison of the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> and the <a href="#PathIntegrator"><tt>PathIntegrator</tt></a>. <span class="legend"> (a)&nbsp;Rendered using the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> with 64 samples per pixel. (b)&nbsp;The <a href="#PathIntegrator"><tt>PathIntegrator</tt></a>, also with 64 samples per pixel. Once again, improving the underlying sampling algorithms leads to a substantial reduction in error. Not only is MSE improved by a factor of {0}, but execution time is {1} faster, giving an overall efficiency improvement of {2}. <em>(Scene courtesy of Guillermo M. Leal Llaguno.)</em> </span> </figcaption>
+      {0}: math: 1.97
+      {1}: math: 4.44 times
+      {2}: math: 8.75 times
+
+[betterpath-u10] <p>The most important of these differences is how the direct lighting calculation is performed. In the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>, a light was chosen with uniform probability and then that light sampled a direction; the corresponding estimator was given by Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#eq:simple-pt-pathcontrib">13.9</a>). More generally, the path contribution estimator can be expressed in terms of an arbitrary directional probability distribution {0}, which gives </p>
+      {0}: math: p
+
+[betterpath-u11] <p>It may seem that using only a sampling PDF that matches the {0} factor to sample these directions, as done by the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>, would be a good strategy; after all, the radiance {1} can then be expected to be nonzero for the sampled direction. If we instead drew samples using the BSDF&rsquo;s sampling distribution, we might choose directions that did not intersect a light source at all, finding no emitted radiance after incurring the expense of tracing a ray in the hope of intersecting a light. </p>
+      {0}: math: upper L Subscript e
+      {1}: math: upper L Subscript e
+
+[betterpath-u12] <p>However, there are cases where sampling the BSDF can be the more effective strategy. For a very smooth surface, the BSDF is nonzero for a small set of directions. Sampling the light source will be unlikely to find directions that have a significant effect on scattering from the surface, especially if the light source is large and close by. Even worse, when such a light sample happens to lie in the BSDF lobe, an estimate with large magnitude will be the result due to the combination of a high contribution from the numerator and a small value for the PDF in the denominator. The estimator has high variance. </p>
+
+[betterpath-u13] <p>Figure&nbsp;<a href="#fig:sample-bsdf-light">13.8</a> shows a variety of cases where each of these sampling methods is much better than the other. In this scene, four rectangular surfaces ranging from very smooth (top) to very rough (bottom) are illuminated by spherical light sources of decreasing size. Figures&nbsp;<a href="#fig:sample-bsdf-light">13.8</a>(a) and&nbsp;(b) show the BSDF and light sampling strategies on their own. As the example illustrates, sampling the BSDF is much more effective when it takes on large values on a narrow set of directions that is much smaller than the set of directions that would be obtained by sampling the light sources. This case is most visible in the top left reflection of a large light source in a low-roughness surface. On the other hand, sampling the light sources can be considerably more effective in the opposite case&mdash;when the light source is small and the BSDF lobe is less concentrated (this case is most visible in the bottom right reflection). </p>
+
+[betterpath-u14] <figcaption class="caption">Figure 13.8: <span class="legend"> Four surfaces ranging from very smooth (top) to very rough (bottom) illuminated by spherical light sources of decreasing size and rendered with different sampling techniques (modeled after a scene by Eric Veach). (a)&nbsp;BSDF sampling, (b)&nbsp;light sampling, and (c)&nbsp;both techniques combined using MIS. Sampling the BSDF is generally more effective for highly specular materials and large light sources, as illumination is coming from many directions, but the BSDF&rsquo;s value is large for only a few of them (top left reflection). The converse is true for small sources and rough materials (bottom right reflection), where sampling the light source is more effective.</span> </figcaption>
+
+[betterpath-u15] <p>Taking a single sample with each sampling technique and averaging the estimators would be of limited benefit. The resulting estimator would still have high variance in cases where one of the sampling strategies was ineffective and that strategy happened to sample a direction with nonzero contribution. </p>
+
+[betterpath-u16] <p>This situation is therefore a natural for the application of multiple importance sampling&mdash;we have multiple sampling techniques, each of which is sometimes effective and sometimes not. That approach is used in the <a href="#PathIntegrator"><tt>PathIntegrator</tt></a> with one light sample {0} and one BSDF sample {1}, giving the estimator </p>
+      {0}: math: omega Subscript l Baseline tilde p Subscript l
+      {1}: math: omega Subscript b Baseline tilde p Subscript b
+
+[betterpath-u17] <p> where the surface intersection points corresponding to the two sampled directions are respectively denoted {0} and {1} and each term includes a corresponding multiple importance sampling (MIS) weight {2} or {3} that can be computed, for example, using the balance heuristic from Equation&nbsp;(<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#eq:balance-heuristic">2.14</a>) or the power heuristic from Equation&nbsp;(<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#eq:mis-power-heuristic">2.15</a>). Figure&nbsp;<a href="#fig:sample-bsdf-light">13.8</a>(c) shows the effectiveness of combining these two sampling techniques with multiple importance sampling. </p>
+      {0}: math:  p Subscript l
+      {1}: math:  p Subscript b
+      {2}: math: w Subscript l
+      {3}: math: w Subscript b
+
+[betterpath-u18] <p>With that context established, we can start the implementation of the <tt>PathIntegrator</tt>. It is another <a href="../Introduction/pbrt_System_Overview.html#RayIntegrator"><tt>RayIntegrator</tt></a>. </p>
+
+[betterpath-u19] <p>Three member variables affect the <a href="#PathIntegrator"><tt>PathIntegrator</tt></a>&rsquo;s operation: a maximum path depth; the <tt>lightSampler</tt> used to sample a light source; and <tt>regularize</tt>, which controls whether path regularization is used. </p>
+
+[betterpath-u20] <p>The form of the <tt>Li()</tt> method is similar to <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator::Li"><tt>SimplePathIntegrator::Li()</tt></a>. </p>

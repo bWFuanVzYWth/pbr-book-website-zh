@@ -1,0 +1,22 @@
+{
+  "betterpath-u41": "<li>与 <a href=\"../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator\"><tt>SimplePathIntegrator</tt></a> 一样，<tt>specularBounce</tt> 记录上一次散射事件是否发生在完美镜面表面。",
+  "betterpath-u42": "<li><tt>anyNonSpecularBounces</tt> 记录光线路径上的散射事件是否有过非完美镜面散射。启用路径正则化时会用到该值。",
+  "betterpath-u43": "<li><tt>etaScale</tt> 是一系列缩放因子的累积乘积；光线在折射率不同的介质之间透射时，这些因子会乘到 <tt>beta</tt> 上。第&nbsp;<a href=\"../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric\">9.5.2</a> 节会讨论这一细节。俄罗斯轮盘赌计算会用到该值。",
+  "betterpath-u44": "<li>最后，<tt>prevIntrCtx</tt> 存储采样光线离开的交点的几何信息。直接光照的 MIS 计算也会用到该值。 </ul>",
+  "betterpath-u45": "<p>下一条光线会在 <tt>while</tt> 循环的下一次执行中处理交点处的间接照明。 </p>",
+  "betterpath-u46": "<p>回到循环开头的代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Addemittedlightatintersectionpointorfromtheenvironment-0\">在交点处或从环境中加入发射光</a></span>&gt;&gt;，可以看到，<tt>while</tt> 循环前一次迭代所追踪的光线能够处理式&nbsp;(<a href=\"#eq:mis-direct-lighting-estimator\">13.10</a>) 中的 BSDF 样本。光线方向由 BSDF 采样选出，因此如果它恰好命中光源，除了 MIS 权重 {0} 外，计算估计量第二项所需的信息就都齐全了。如果光线没有命中光源，那么该项对 BSDF 样本的贡献为零，无需再作处理。 </p>",
+  "betterpath-u47": "<p>这里需要处理两种情况：未与任何几何体相交的光线对应无限光源，发生相交的光线对应表面发射。对于第一种情况，考虑完光源后就可以终止光线路径。 </p>",
+  "betterpath-u48": "<p>对于来自相机的初始光线，或完美镜面散射事件之后的光线，由于路径前一个顶点没有执行光源采样，因此应将发射辐亮度直接计入路径，不使用任何 MIS 权重。执行到此处时，<tt>beta</tt> 已包含上一次散射事件中的 BSDF、余弦因子和 PDF 值，因此将 <tt>beta</tt> 乘以发射辐亮度即可得到正确贡献。 </p>",
+  "betterpath-u49": "<p>否则，需要计算 MIS 权重 {0}。<tt>p_b</tt> 给出了上一次散射事件中 BSDF 的 PDF，因此只需要光源采样得到的光线方向 PDF。该值等于采样当前光源的概率乘以该光源为所采样方向返回的概率。 </p>",
+  "betterpath-u50": "<p>注意，此处调用 <tt>PDF_Li()</tt> 方法时，将 <tt>allowIncompletePDF</tt> 设为 <tt>true</tt>；这同样是因为 BSDF 采样能够覆盖所有有效方向，因此光源采样无需做到这一点。 </p>",
+  "betterpath-u51": "<p>光线命中发光表面的代码位于片段 &lt;&lt;<span class=\"fragmentname\">计入光线命中表面的发射</span>&gt;&gt; 中。它与无限光源的情形几乎相同，因此此处不再列出。 </p>",
+  "betterpath-u52": "<p>最后一个问题是基于俄罗斯轮盘赌的路径终止。如第&nbsp;<a href=\"../Light_Transport_I_Surface_Reflection/Path_Tracing.html#sec:path-tracing-overview\">13.2.1</a> 节所述，处理很简单：以任意方式计算终止概率 {0}，随机决定是否终止路径；如果不终止，就更新 <tt>beta</tt>，使后续所有 {1} 项都得到适当缩放。 </p>",
+  "betterpath-u53": "<p>不过，如何设置 {0} 的细节会造成很大差异。{1}通常最好根据路径吞吐量权重设置终止概率；这样，如果 BSDF 值较小，路径就更有可能被终止。此外，如果路径没有被终止，缩放因子通常会使 <tt>beta</tt> 的值接近&nbsp;1。这样，所有被追踪的光线对图像的贡献往往相近，从而提高效率。 </p>",
+  "betterpath-u54": "<p>另一个问题是，用于计算 {0} 的 <tt>beta</tt> 值最好不包含折射造成的辐亮度缩放。考虑一条穿过相对折射率为&nbsp;1.5 的玻璃物体的光线：进入物体时，<tt>beta</tt> 会乘上因子 {1}；离开时该因子会抵消，使 <tt>beta</tt> 恢复为&nbsp;1。对于本来会离开物体的光线路径，若在第一次折射后将其终止，就是错误的决定。因此，<tt>etaScale</tt> 会追踪 <tt>beta</tt> 中这些因子，以便将其移除。图&nbsp;<a href=\"#fig:rr-with-eta-scale\">13.11</a> 展示了不校正这一效应时噪声的增加情况。 </p>",
+  "betterpath-u55": "<figcaption class=\"caption\">图 13.11：将透射导致的辐亮度缩放计入俄罗斯轮盘赌概率 {0} 的影响。<span class=\"legend\">(a)&nbsp;如果概率中不包含 <tt>etaScale</tt>，一些本来会穿过玻璃物体的光线就会被不必要地终止，从而在图像对应区域产生噪声。(b)&nbsp;在计算 {1} 时计入 <tt>etaScale</tt>，即可解决这一问题。<em>（场景 Transparent Machines 由 Beeple 提供。）</em> </span> </figcaption>",
+  "betterpath-u56": "<p>最后注意，终止概率根据 <tt>rrBeta</tt> 最大分量的值设置，而不是例如使用其平均值。当表面反射率高度饱和、部分波长样本的 <tt>beta</tt> 值远低于其他样本时，这样做效果更好，因为它可以避免俄罗斯轮盘赌使任何 <tt>beta</tt> 分量超过&nbsp;1。 </p>",
+  "betterpath-u57": "<p>回想一下，俄罗斯轮盘赌只会增加方差。由于它会终止一些路径，最终图像包含的信息因此减少，所以方差必然增大。不过，它可以通过让渲染器专注于追踪对最终图像贡献最大的光线来提高效率。表&nbsp;<a href=\"#tab:rr-mc-efficiency\">13.1</a> 列出了若干场景中俄罗斯轮盘赌带来的效率提升测量结果。 </p>",
+  "betterpath-u58": "<figcaption class=\"caption\">表 13.1：俄罗斯轮盘赌对蒙特卡洛效率的益处。<span class=\"legend\">使用俄罗斯轮盘赌时的 MSE 和渲染时间测量值。所有报告值均相对于同一场景中不使用俄罗斯轮盘赌时的渲染结果。正如预期，光线终止会使 MSE 不同程度地增加，但性能收益超过了这一代价，从而提高蒙特卡洛效率。 </span> </figcaption>",
+  "betterpath-u59": "<th>场景</th>",
+  "betterpath-u60": "<th> MSE</th>"
+}

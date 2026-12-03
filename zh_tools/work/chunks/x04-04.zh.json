@@ -1,0 +1,19 @@
+{
+ "betterpath-u61": "<th>耗时</th>",
+ "betterpath-u62": "<th>效率</th>",
+ "betterpath-u63": "<td><em>Kroken</em>（图&nbsp;<a href=\"../Light_Transport_I_Surface_Reflection/Path_Tracing.html#fig:path-tracing-example\">13.4</a>）</td>",
+ "betterpath-u64": "<td><em>Watercolor</em>（图&nbsp;<a href=\"../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#fig:randomwalk-vs-simplepath-integrators\">13.6</a>）</td>",
+ "betterpath-u65": "<td><em>San Miguel</em>（图&nbsp;<a href=\"#fig:simplepath-vs-path-integrators\">13.7</a>）</td>",
+ "betterpath-u66": "<td>BMW M6（图&nbsp;<a href=\"#fig:tricky-indirect-lighting\">13.12</a>）</td>",
+ "betterpath-u67": "<h3>13.4.1 路径正则化</h3>",
+ "betterpath-u68": "<p>间接光照的方向分布高度集中时，路径追踪可能会遇到困难。如果某点的间接入射辐亮度变化很大，而间接光线的方向是按 BSDF 采样的，采样分布可能与被积函数差异很大。当蒙特卡洛估计量中的比值 {0} 很大时，就会出现方差尖峰。 </p>",
+ "betterpath-u69": "<figcaption class=\"caption\">图 13.12 难以采样的间接光照导致图像有很大方差。 <span class=\"legend\"> 照亮场景的环境贴图中，太阳很亮，所占立体角却很小。如果间接光照样本击中镜面表面并反射到太阳的方向，图像中就会出现方差尖峰，因为这样的贡献很难采到。<em>（汽车模型由 tyrant monkey 提供，来自 Blend Swap。）</em> </span> </figcaption>",
+ "betterpath-u70": "<p>图&nbsp;<a href=\"#fig:tricky-indirect-lighting\">13.12</a> 展示了这个问题。汽车由一张天空环境贴图照亮，其中明亮的太阳只占几个像素。考虑在一个车轮附近的地面上采样间接光照。地面材质接近漫反射，因此对各方向按余弦加权的分布采样。只有极少数样本方向既能击中具有强镜面特性的车轮，又恰好反射到能看到太阳的方向。这就是地面出现亮点的原因。玻璃阻挡了对光源的采样，因此车内的光照同样难以采样，也会产生方差尖峰。 </p>",
+ "betterpath-u71": "<figcaption class=\"caption\">图 13.13 增大图&nbsp;<a href=\"#fig:tricky-indirect-lighting\">13.12</a> 场景中的 BSDF 粗糙度。 <span class=\"legend\">（a）增大所有 BSDF 的粗糙度，使每个间接光线的交点处都能使用 MIS，消除了方差尖峰，但也明显改变了场景外观。注意，汽车漆更黯淡，车窗和车灯罩看起来像毛玻璃。（b）只在一条路径首次发生非镜面散射后增大 BSDF 的粗糙度，可以保留外观细节，并降低难以采样的光路造成的误差。<em>（汽车模型由 tyrant monkey 提供，来自 Blend Swap。）</em> </span> </figcaption>",
+ "betterpath-u72": "<p>直观地说，路径正则化的思想是，在被积函数难以有效采样或根本无法采样时，将它模糊化。图&nbsp;<a href=\"#fig:roughened-bsdfs\">13.13</a> 展示了同一场景，但增大了所有 BSDF 的粗糙度。理想镜面表面变成有光泽的镜面表面，后者则变得更接近漫反射。虽然图像的整体外观变化很大，但地面上的高方差已经消失。间接光照光线击中车轮时，现在可以用基于 MIS 的低方差直接光照计算，不必只沿镜面反射定律给出的方向追踪。 </p>",
+ "betterpath-u73": "<p>模糊化所有 BSDF 并非理想做法。对于相机光线和只经历过理想镜面散射的光线，我们希望保留原先指定的场景，因此无须模糊。非镜面散射本身可以视为对入射光的一种模糊，所以在它发生后对光线遇到的场景再做模糊，通常不那么显眼。这就是用变量 <tt>anyNonSpecularBounces</tt> 记录这一情况的原因。 </p>",
+ "betterpath-u74": "<p><tt>BSDF</tt> 类的 <tt>Regularize()</tt> 方法将请求转发给其 <tt>BxDF</tt>。 </p>",
+ "betterpath-u75": "<p><tt>BxDF</tt> 接口也要求实现 <tt>Regularize()</tt> 方法。散射分布已相当宽的 <tt>BxDF</tt>（例如 <a href=\"../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF\"><tt>DiffuseBxDF</tt></a>），对应的方法实现为空。 </p>",
+ "betterpath-u76": "<p>不过，<a href=\"../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF\"><tt>DielectricBxDF</tt></a> 和 <a href=\"../Reflection_Models/Conductor_BRDF.html#ConductorBxDF\"><tt>ConductorBxDF</tt></a> 可能接近理想镜面，也可能就是理想镜面，取决于其微面元分布有多光滑。因此，它们的 <tt>Regularize()</tt> 方法会通过调用 <a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution\"><tt>TrowbridgeReitzDistribution</tt></a> 实现的同名 <tt>Regularize()</tt> 方法调整散射性质。 </p>",
+ "betterpath-u77": "<p>如果表面还不够粗糙，<a href=\"../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution\"><tt>TrowbridgeReitzDistribution</tt></a> 的 <tt>Regularize()</tt> 方法会将参数 {0} 加倍，然后钳制结果。这样既能使粗糙度为零的理想镜面变得略微粗糙，又能避免把表面变得过于粗糙。 </p>"
+}

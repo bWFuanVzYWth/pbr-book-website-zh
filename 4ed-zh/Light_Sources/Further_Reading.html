@@ -148,7 +148,7 @@
  <use xlink:href="#E1-LATINMODERNMAIN-73" x="945" y="0"></use>
  <use xlink:href="#E1-LATINMODERNNORMAL-1D703" x="1506" y="0"></use>
 </g>
-</svg> 项，还只会在表面法线周围的半球内生成样本。近来，Conty Estevez 和 Lecocq（<a href="#cite:Conty2018:product">2018</a>）提出了一种根据 BSDF 与环境贴图乘积采样的技术：将环境贴图离散为粗略的像素网格，对对应方向集合上的 BSDF 最大值作保守估计，再依据 BSDF 与像素值的乘积选择环境贴图区域。选定网格单元后，再应用常规环境贴图采样。（有关光源与 BSDF 乘积采样算法的更多参考资料，另见第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章的“延伸阅读”。）</p>
+</svg> 项，还只会在表面法线周围的半球内生成样本。近来，Conty Estevez 和 Lecocq（<a href="#cite:Conty2018:product">2018</a>）提出了一种根据 BSDF 与环境贴图乘积采样的技术：将环境贴图离散为粗略的像素网格，对对应方向集合上的 BSDF 最大值作保守估计，再依据 BSDF 与像素值的乘积选择环境贴图区域。选定网格单元后，再应用常规环境贴图采样。（有关光源与 BSDF 乘积采样算法的更多参考资料，另见第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章的“延伸阅读”。）</p>
 <p>在使用环境贴图照亮室内场景时，建筑结构可能会遮挡许多入射方向。Bitterli 等人（<a href="#cite:Bitterli2015">2015</a>）为此开发了环境贴图校正方法，并将其实现于 <a href="../Light_Sources/Infinite_Area_Lights.html#PortalImageInfiniteLight"><tt>PortalImageInfiniteLight</tt></a> 中。Bitterli 等人方法的一个缺点是，每个包含门户的平面都必须单独校正。Ogaki（<a href="#cite:Ogaki2020">2020</a>）使用 Conty Estevez 和 Kulla 的光源 BVH（<a href="#cite:Conty2018:bvh">2018</a>）为门户构建 BVH，以解决这一问题；随后将门户分解为三角形，从而依据环境贴图采样特定方向。</p>
 <p>也可以使用基于采样的方法来考虑环境贴图的可见性。Bashford-Rogers 等人（<a href="#cite:Bashford-Rogers2013">2013</a>）开发了一个两遍算法：第一遍从相机出发，找出能够到达环境贴图的方向；再利用这些信息创建采样分布，供第二遍渲染使用。Atanasov 等人（<a href="#cite:Atanasov2018">2018</a>）也将两遍算法用于这一任务，并进一步离散化场景区域，以考虑环境贴图的不同部分在场景不同区域中的可见性。</p>
 <p>
@@ -198,7 +198,7 @@
 
 </p>
 <p>人们开发了多种方法，以高效渲染包含数百或数千个光源的场景。Ward（<a href="#cite:Ward91">1991</a>）以及 Shirley 等人（<a href="#cite:Shirley96">1996</a>）较早研究了这一问题。</p>
-<p>Wald 等人（<a href="#cite:Wald03">2003</a>）提出使用路径追踪以极低采样率渲染图像（例如每像素一条路径），并记录哪些光源对图像作出过贡献。随后利用这些信息为每个光源设置采样概率。Donikian 等人（<a href="#cite:Donikian2006">2006</a>）通过迭代过程自适应地求出光源采样 PDF：进行多次光源采样，记录哪些样本有效，再将信息复用于附近像素。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章“延伸阅读”中介绍的“lightcuts”算法也处理了这一问题。</p>
+<p>Wald 等人（<a href="#cite:Wald03">2003</a>）提出使用路径追踪以极低采样率渲染图像（例如每像素一条路径），并记录哪些光源对图像作出过贡献。随后利用这些信息为每个光源设置采样概率。Donikian 等人（<a href="#cite:Donikian2006">2006</a>）通过迭代过程自适应地求出光源采样 PDF：进行多次光源采样，记录哪些样本有效，再将信息复用于附近像素。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章“延伸阅读”中介绍的“lightcuts”算法也处理了这一问题。</p>
 <p>Tokuyoshi 和 Harada（<a href="#cite:Tokuyoshi2016">2016</a>）将光源组织成包围球树，并在着色时以随机方式剔除光源。Conty Estevez 和 Kulla（<a href="#cite:Conty2018:bvh">2018</a>）将光源组织在 BVH 中，并提出了有效构建光源 BVH 和对其中光源采样的方法。<tt>pbrt</tt> 的 <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> 直接基于他们的方法。（<em>Iray</em> 渲染器也以类似方式使用 BVH 进行光源采样，参见 Keller 等人，<a href="#cite:Keller2017">2017</a>。）Liu 等人（<a href="#cite:Liu2019">2019b</a>）随后改进了 Conty Estevez 和 Kulla 的方法，在采样权重计算中加入了 BSDF。</p>
 <p>将光源可见性纳入采样过程，可以显著改善结果。V&eacute;voda 等人（<a href="#cite:Vevoda2018">2018</a>）对光源进行聚类并追踪其可见性，再应用贝叶斯回归学习如何有效地采样光源。Guo 等人（<a href="#cite:Guo2020">2020</a>）在场景离散化表示中缓存体素到体素的可见性信息，可将其用于俄罗斯轮盘赌或光源重要性采样。Bitterli 等人（<a href="#cite:Bitterli2020">2020</a>）展示了如何对包含可见性信息的光源样本进行时空重采样，以便在每像素只追踪少量阴影光线时仍获得高质量结果。</p>
 <p><tt>pbrt</tt> 的 <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> 在叶节点中使用“位轨迹”编码从根节点到各光源的路径，这项技术由 Laine 提出（<a href="#cite:Laine2010">2010</a>）。</p>

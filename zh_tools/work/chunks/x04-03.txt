@@ -1,0 +1,94 @@
+== Page: Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html
+== Chunk x04-03: 20 units, ~1034 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[betterpath-u41] <li> As in the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>, <tt>specularBounce</tt> tracks whether the last scattering event was from a perfect specular surface.
+
+[betterpath-u42] <li> <tt>anyNonSpecularBounces</tt> tracks whether any scattering event along the ray&rsquo;s path has been non-perfect specular. This value is used for path regularization if it is enabled.
+
+[betterpath-u43] <li> <tt>etaScale</tt> is the accumulated product of scaling factors that have been applied to <tt>beta</tt> due to rays being transmitted between media of different indices of refraction&mdash;a detail that is discussed in Section&nbsp;<a href="../Reflection_Models/Dielectric_BSDF.html#sec:non-symmetric">9.5.2</a>. This value will be used in the Russian roulette computation.
+
+[betterpath-u44] <li> Finally, <tt>prevIntrCtx</tt> stores geometric information about the intersection point from which the sampled ray is leaving. This value is also used in the MIS computation for direct lighting. </ul>
+
+[betterpath-u45] <p>The new ray will account for indirect illumination at the intersection point in the following execution of the <tt>while</tt> loop. </p>
+
+[betterpath-u46] <p>Returning now to the &lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatintersectionpointorfromtheenvironment-0">Add emitted light at intersection point or from the environment</a></span>&gt;&gt; fragment at the start of the loop, we can see how the ray from the previous iteration of the <tt>while</tt> loop can take care of the BSDF sample in Equation&nbsp;(<a href="#eq:mis-direct-lighting-estimator">13.10</a>). The ray&rsquo;s direction was chosen by sampling the BSDF, and so if it happens to hit a light source, then we have everything we need to evaluate the second term of the estimate other than the MIS weight {0}. If the ray does not hit a light source, then that term is zero for the BSDF sample and there is no further work to do. </p>
+      {0}: math: w Subscript b Baseline ( omega Subscript Baseline )
+
+[betterpath-u47] <p>There are two cases to handle: infinite lights for rays that do not intersect any geometry, and surface emission for rays that do. In the first case, the ray path can terminate once lights have been considered. </p>
+
+[betterpath-u48] <p>For the initial ray from the camera or after a perfect specular scattering event, emitted radiance should be included in the path without any MIS weighting, since light sampling was not performed at the previous vertex of the path. At this point in execution, <tt>beta</tt> already includes the BSDF, cosine factor, and PDF value from the previous scattering event, so multiplying <tt>beta</tt> by the emitted radiance gives the correct contribution. </p>
+
+[betterpath-u49] <p>Otherwise, it is necessary to compute the MIS weight {0}. <tt>p_b</tt> gives us the BSDF&rsquo;s PDF from the previous scattering event, so all we need is the PDF for the ray&rsquo;s direction from sampling the light. This value is given by the product of the probability of sampling the light under consideration times the probability the light returns for sampling the direction. </p>
+      {0}: math: w Subscript b
+
+[betterpath-u50] <p>Note that the <tt>PDF_Li()</tt> method is passed a <tt>true</tt> value for <tt>allowIncompletePDF</tt> here, again reflecting the fact that because BSDF sampling is capable of sampling all valid directions, it is not required that light sampling do so as well. </p>
+
+[betterpath-u51] <p>The code for the case of a ray hitting an emissive surface is in the fragment &lt;&lt;<span class="fragmentname">Incorporate emission from surface hit by ray</span>&gt;&gt;. It is almost the same as the infinite light case, so we will not include it here. </p>
+
+[betterpath-u52] <p>The final issue is Russian roulette&ndash;based path termination. As outlined in Section&nbsp;<a href="../Light_Transport_I_Surface_Reflection/Path_Tracing.html#sec:path-tracing-overview">13.2.1</a>, the task is easy: we compute a termination probability {0} however we like, make a random choice as to whether to terminate the path, and update <tt>beta</tt> if the path is not terminated so that all subsequent {1} terms will be scaled appropriately. </p>
+      {0}: math: q
+      {1}: math: upper P ( p Subscript Baseline overbar Subscript i Baseline )
+
+[betterpath-u53] <p>However, the details of how {0} is set can make a big difference.{1} In general, it is a good idea for the termination probability to be based on the path throughput weight; in this way, if the BSDF&rsquo;s value is small, it is more likely that the path will be terminated. Further, if the path is not terminated, then the scaling factor will generally cause <tt>beta</tt> to have a value around&nbsp;1. Thus, all rays that are traced tend to make the same contribution to the image, which improves efficiency. </p>
+      {0}: math: q
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[betterpath-u54] <p>Another issue is that it is best if the <tt>beta</tt> value used to compute {0} does not include radiance scaling due to refraction. Consider a ray that passes through a glass object with a relative index of refraction of&nbsp;1.5: when it enters the object, <tt>beta</tt> will pick up a factor of {1}, but when it exits, that factor will cancel and <tt>beta</tt> will be back to&nbsp;1. For ray paths that would exit, to have terminated them after the first refraction would be the wrong decision. Therefore, <tt>etaScale</tt> tracks those factors in <tt>beta</tt> so that they can be removed. The image in Figure&nbsp;<a href="#fig:rr-with-eta-scale">13.11</a> shows the increase in noise if this effect is not corrected for. </p>
+      {0}: math: q
+      {1}: math: 1 slash 1.5 squared ~= 0.44
+
+[betterpath-u55] <figcaption class="caption">Figure 13.11: The Effect of Including Radiance Scaling Due to Transmission in the Russian Roulette Probability {0}. <span class="legend"> (a)&nbsp;If <tt>etaScale</tt> is not included in the probability, then some rays that would have passed through the glass object are terminated unnecessarily, leading to noise in the corresponding parts of the image. (b)&nbsp;Including <tt>etaScale</tt> in the computation of {1} fixes this issue. <em>(Transparent Machines scene courtesy of Beeple.)</em> </span> </figcaption>
+      {0}: math: q
+      {1}: math: q
+
+[betterpath-u56] <p>Finally, note that the termination probability is set according to the maximum component value of <tt>rrBeta</tt> rather than, for example, its average. Doing so gives better results when surface reflectances are highly saturated and some of the wavelength samples have much lower <tt>beta</tt> values than others, since it prevents any of the <tt>beta</tt> components from going above&nbsp;1 due to Russian roulette. </p>
+
+[betterpath-u57] <p>Recall that Russian roulette only increases variance. Because it terminates some paths, this must be so, as the final image includes less information when it is applied. However, it can improve efficiency by allowing the renderer to focus its efforts on tracing rays that make the greatest contribution to the final image. Table&nbsp;<a href="#tab:rr-mc-efficiency">13.1</a> presents measurements of efficiency improvements from Russian roulette for a number of scenes. </p>
+
+[betterpath-u58] <figcaption class="caption">Table 13.1: Monte Carlo Efficiency Benefits from Russian Roulette. <span class="legend"> Measurements of MSE and rendering time when using Russian roulette. All values reported are relative to rendering the same scene without Russian roulette. As expected, MSE increases to varying degrees due to ray termination, but the performance benefit more than makes up for it, leading to an increase in Monte Carlo efficiency. </span> </figcaption>
+
+[betterpath-u59] <th>Scene</th>
+
+[betterpath-u60] <th> MSE</th>

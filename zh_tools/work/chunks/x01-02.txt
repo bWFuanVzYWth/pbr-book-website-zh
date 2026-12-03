@@ -1,0 +1,116 @@
+== Page: Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html
+== Chunk x01-02: 21 units, ~817 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[lte-u22] <p> (This series is called a <em>Neumann series</em>.) </p>
+
+[lte-u23] <p>This process of repeatedly substituting the LTE&rsquo;s right hand side into the incident radiance term in the integral can be instructive in more general cases.{0} For example, only accounting for direct illumination effectively computes the result of making a single substitution: </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[lte-u24] <p> where </p>
+
+[lte-u25] <p> and further scattering is ignored. </p>
+
+[lte-u26] <p>Over the next few pages, we will see how performing successive substitutions in this manner and then regrouping the results expresses the LTE in a more natural way for developing rendering algorithms. </p>
+
+[lte-u27] <h3>13.1.3 The Surface Form of the LTE</h3>
+
+[lte-u28] <p>One reason the LTE as written in Equation&nbsp;(<a href="#eq:light-transport">13.1</a>) is complex is that the relationship between geometric objects in the scene is implicit in the ray-tracing function {0}. Making the behavior of this function explicit in the integrand will shed some light on the structure of this equation. To do this, we will rewrite Equation&nbsp;(<a href="#eq:light-transport">13.1</a>) as an integral over <em>area</em> instead of an integral over directions on the sphere. </p>
+      {0}: math: t ( p Subscript Baseline , omega Subscript Baseline )
+
+[lte-u29] <p>First, we define exitant radiance from a point {0} to a point {1} by </p>
+      {0}: math:  p prime
+      {1}: math:  p Subscript
+
+[lte-u30] <p> if {0} and {1} are mutually visible and {2}. We can also write the BSDF at {3}&nbsp;as </p>
+      {0}: math:  p prime
+      {1}: math:  p Subscript
+      {2}: math: omega Subscript Baseline equals ModifyingAbove p Subscript Baseline minus p Superscript pr
+      {3}: math:  p prime
+
+[lte-u31] <p> where {0} and {1} (Figure&nbsp;<a href="#fig:three-point">13.2</a>). This is sometimes called the <em>three-point form</em> of the BSDF. </p>
+      {0}: math: omega Subscript i Baseline equals ModifyingAbove p double-prime minus p Superscript prime
+      {1}: math: omega Subscript o Baseline equals ModifyingAbove p Subscript Baseline minus p Superscript
+
+[lte-u32] <figcaption class="caption">Figure 13.2: <span class="legend"> The three-point form of the light transport equation converts the integral to be over the domain of points on surfaces in the scene, rather than over directions on the sphere. It is a key transformation for deriving the path integral form of the light transport equation.</span> </figcaption>
+
+[lte-u33] <p>Rewriting the terms in the LTE in this manner is not quite enough, however. We also need to multiply by the Jacobian that relates solid angle to area in order to transform the LTE from an integral over direction to one over surface area. Recall that this is {0}. </p>
+      {0}: math: StartAbsoluteValue cosine theta prime EndAbsoluteValue slash r squared
+
+[lte-u34] <p>We will combine this change-of-variables term, the original {0} term from the LTE, and a binary visibility function {1} ({2} if the two points are mutually visible, and {3} otherwise) into a single geometric coupling term, {4}: </p>
+      {0}: math: StartAbsoluteValue cosine theta EndAbsoluteValue
+      {1}: math: upper V
+      {2}: math: upper V equals 1
+      {3}: math: upper V equals 0
+      {4}: math: upper G ( p Subscript Baseline left-right-arrow p prime )
+
+[lte-u35] <p>Substituting these into the light transport equation and converting to an area integral, we have the three-point form of the LTE, </p>
+
+[lte-u36] <p> where {0} is all the surfaces of the scene. </p>
+      {0}: math: upper A
+
+[lte-u37] <p>Although Equations&nbsp;(<a href="#eq:light-transport">13.1</a>) and&nbsp;(<a href="#eq:LTE-surface-form">13.3</a>) are equivalent, they represent two different ways of approaching light transport. To evaluate Equation&nbsp;(<a href="#eq:light-transport">13.1</a>) with Monte Carlo, we would sample directions from a distribution of directions on the sphere and cast rays to evaluate the integrand. For Equation&nbsp;(<a href="#eq:LTE-surface-form">13.3</a>), however, we would sample points on surfaces according to a distribution over surface area and compute the coupling between those points to evaluate the integrand, tracing rays to evaluate the visibility term {0}. </p>
+      {0}: math: upper V ( p Subscript Baseline left-right-arrow p prime )
+
+[lte-u38] <h3>13.1.4 Integral over Paths</h3>
+
+[lte-u39] <p>With the area integral form of Equation&nbsp;(<a href="#eq:LTE-surface-form">13.3</a>), we can derive a more flexible form of the LTE known as the <em>path integral</em> formulation of light transport, which expresses radiance as an integral over paths that are themselves points in a high-dimensional <em>path space</em>. One of the main motivations for using path space is that it provides an expression for the value of a measurement as an explicit integral over paths, as opposed to the unwieldy recursive definition resulting from the energy balance equation, (<a href="#eq:light-transport">13.1</a>). </p>
+
+[lte-u40] <p>The explicit form allows for considerable freedom in how these paths are found&mdash;essentially any technique for randomly choosing paths can be turned into a workable rendering algorithm that computes the right answer given a sufficient number of samples. This form of the LTE provides the foundation for bidirectional light transport algorithms. </p>
+
+[lte-u41] <p>To go from the area integral to a sum over path integrals involving light-carrying paths of different lengths, we can start to expand the three-point light transport equation, repeatedly substituting the right hand side of the equation into the {0} term inside the integral. Here are the first few terms that give incident radiance at a point {1} from another point {2}, where {3} is the first point on a surface along the ray from {4} in direction {5}: </p>
+      {0}: math: upper L ( p double-prime right-arrow p prime )
+      {1}: math:  p 0
+      {2}: math:  p 1
+      {3}: math:  p 1
+      {4}: math:  p 0
+      {5}: math:  p 1 minus p 0
+
+[lte-u42] <p> Each term on the right side of this equation represents a path of increasing length. For example, the third term is illustrated in Figure&nbsp;<a href="#fig:path-two-bounces">13.3</a>. This path has four vertices, connected by three segments. The total contribution of all such paths of length four (i.e., a vertex at the camera, two vertices at points on surfaces in the scene, and a vertex on a light source) is given by this term. Here, the first two vertices of the path, {0} and {1}, are predetermined based on the camera ray origin and the point that the camera ray intersects, but {2} and {3} can vary over all points on surfaces in the scene. The integral over all such {4} and {5} gives the total contribution of paths of length four to radiance arriving at the camera. </p>
+      {0}: math:  p 0
+      {1}: math:  p 1
+      {2}: math:  p 2
+      {3}: math:  p 3
+      {4}: math:  p 2
+      {5}: math:  p 3

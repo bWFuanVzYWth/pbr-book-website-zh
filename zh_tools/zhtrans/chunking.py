@@ -198,6 +198,16 @@ SPLITS = {
     "Light_Sources/Light_Sampling.html": _fixed_spans("l06", 129),
     "Light_Sources/Further_Reading.html": [("l07-01", (0, 15)), ("l07-02", (15, 29)), ("l07-bib", (29, None))],
     "Light_Sources/Exercises.html": [("l08", None)],
+    "Light_Transport_I_Surface_Reflection.html": [("x00", None)],
+    "Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html": _fixed_spans("x01", 62, size=21),
+    "Light_Transport_I_Surface_Reflection/Path_Tracing.html": _fixed_spans("x02", 34),
+    "Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html": _fixed_spans("x03", 26),
+    "Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html": _fixed_spans("x04", 77),
+    "Light_Transport_I_Surface_Reflection/Further_Reading.html": [
+        ("x05-01", (0, 16)), ("x05-02", (16, 32)), ("x05-03", (32, 47)),
+        ("x05-bib", (47, None)),
+    ],
+    "Light_Transport_I_Surface_Reflection/Exercises.html": [("x06", None)],
 }
 
 GLOSSARY = """\
@@ -400,6 +410,17 @@ Light Sources terminology:
 """
 
 
+TRANSPORT_GLOSSARY = """\
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -463,6 +484,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + VOLUME_GLOSSARY
     elif page.startswith("Light_Sources"):
         glossary += "\n" + LIGHT_GLOSSARY
+    elif page.startswith("Light_Transport"):
+        glossary += "\n" + TRANSPORT_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

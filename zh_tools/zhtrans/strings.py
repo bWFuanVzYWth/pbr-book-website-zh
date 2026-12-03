@@ -311,6 +311,21 @@ CHROME = {
     "Infinite Area Lights": "无限面光源",
     "Light Sampling": "光源采样",
     "Light Transport I: Surface Reflection": "光传输 I：表面反射",
+    "The Light Transport Equation": "光传输方程",
+    "Path Tracing": "路径追踪",
+    "A Simple Path Tracer": "简单路径追踪器",
+    "A Better Path Tracer": "改进的路径追踪器",
+    "Light Transport II: Volume Rendering": "光传输 II：体积渲染",
+    "(a)_8192_samples_per_pixel55": "两种采样率下的路径追踪结果",
+    "(a) 8192 samples per pixel": "（a）每像素 8192 个样本",
+    "(b) 8 samples per pixel": "（b）每像素 8 个样本",
+    "(a)_RandomWalkIntegrator56": "随机游走积分器与简单路径追踪器对比",
+    "(b) SimplePathIntegrator": "（b）SimplePathIntegrator",
+    "(a)_SimplePathIntegrator57": "简单路径追踪器与改进版本对比",
+    "(a) SimplePathIntegrator": "（a）SimplePathIntegrator",
+    "(a)_Increasing_roughness_everywhere58": "不同路径正则化策略的效果",
+    "(a) Increasing roughness everywhere": "（a）始终增加粗糙度",
+    "(b) Increasing roughness after scattering": "（b）在散射后增加粗糙度",
     "(a)_Small_disk46": "圆盘光源大小对阴影的影响",
     "(a) Small disk": "（a）小圆盘",
     "(b) Large disk": "（b）大圆盘",
@@ -401,6 +416,22 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "Indeed, this sort of series expansion and inversion can be used in the general case, where "
+    "quantities like the BSDF are expressed in terms of general operators that map incident "
+    "radiance functions to exitant radiance functions. This approach forms the foundation for "
+    "applying sophisticated tools from analysis to the light transport problem. "
+    "See Arvo&rsquo;s thesis (Arvo 1995a) and Veach&rsquo;s thesis (Veach 1997) for further information.":
+        "实际上，这类级数展开和求逆方法也适用于更一般的情况，其中 BSDF 等量用把入射辐亮度函数"
+        "映射到出射辐亮度函数的一般算子表示。这种方法为将高级数学分析工具用于光传输问题奠定了基础。"
+        "详情见 Arvo 的学位论文（Arvo 1995a）和 Veach 的学位论文（Veach 1997）。",
+    "&ldquo;Depth&rdquo; is something of a misnomer in that this integrator constructs the path "
+    "iteratively rather than recursively as the <tt>RandomWalkIntegrator</tt> did. Nevertheless, here "
+    "and in the following integrators, we will continue to describe the path length in this way.":
+        "这里用「深度」来称呼路径长度并不完全贴切，因为这个积分器以迭代的方式构造路径，"
+        "有别于递归构造的 <tt>RandomWalkIntegrator</tt>。这里及后面的积分器将沿用这一说法。",
+    "By this we mean that this is a place where the current version of <tt>pbrt</tt> does markedly "
+    "better than previous ones.":
+        "也就是说，这是当前版本的 <tt>pbrt</tt> 相比旧版本有明显改进的一处。",
     "As a special case, <tt>pbrt</tt> also (reluctantly) supports the trick of creating an invisible "
     "light source by specifying a light with a zero-valued alpha texture. Though non-physical, such "
     "lights can be useful for artistic purposes. In code not included in the text here, the "

@@ -131,12 +131,17 @@ SECTION_TITLES = {
     "Light_Sources/Light_Sampling.html": "12.6 光源采样",
     "Light_Sources/Further_Reading.html": "延伸阅读",
     "Light_Sources/Exercises.html": "习题",
+    "Light_Transport_I_Surface_Reflection.html": "13 光传输 I：表面反射",
+    "Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html": "13.1 光传输方程",
+    "Light_Transport_I_Surface_Reflection/Path_Tracing.html": "13.2 路径追踪",
+    "Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html": "13.3 简单路径追踪器",
+    "Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html": "13.4 改进的路径追踪器",
+    "Light_Transport_I_Surface_Reflection/Further_Reading.html": "延伸阅读",
+    "Light_Transport_I_Surface_Reflection/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Light_Transport_I_Surface_Reflection.html",
-     "13 Light Transport I: Surface Reflection"),
     ("/4ed/Light_Transport_II_Volume_Rendering.html",
      "14 Light Transport II: Volume Rendering"),
     ("/4ed/Wavefront_Rendering_on_GPUs.html", "15 Wavefront Rendering on GPUs"),

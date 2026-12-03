@@ -1,0 +1,63 @@
+== Page: Light_Transport_I_Surface_Reflection/Exercises.html
+== Chunk x06: 9 units, ~736 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[surflightex-u1] <h2>Exercises</h2>
+
+[surflightex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> To further improve efficiency, Russian roulette can be applied to skip tracing many of the shadow rays that make a low contribution to the final image: to implement this approach, tentatively compute the potential contribution of each shadow ray to the final overall radiance value before tracing the ray. If the contribution is below some threshold, apply Russian roulette to possibly skip tracing the ray. Measure the effect your scheme has on Monte Carlo efficiency for a number of test scenes.
+
+[surflightex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> Read Veach&rsquo;s description of efficiency-optimized Russian roulette, which adaptively chooses a threshold for applying Russian roulette (<a href="Further_Reading.html#cite:VeachThesis">Veach 1997</a>; Section&nbsp;10.4.1). Implement this algorithm in <tt>pbrt</tt>, and evaluate its effectiveness in comparison to manually setting these thresholds.
+
+[surflightex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> If a scene has an object with a material that causes all but one of the wavelengths in <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> to be terminated (e.g., due to dispersion), then rays may often undergo a number of scattering events before they hit such an object. In <tt>pbrt</tt>&rsquo;s current implementation, the path&rsquo;s radiance estimate is divided by the wavelength PDF values once, in the <a href="../Cameras_and_Film/Film_and_Imaging.html#PixelSensor::ToSensorRGB"><tt>PixelSensor::ToSensorRGB()</tt></a> method. An implication of this design is that all the lighting calculations along the path are affected by the termination of wavelengths, and not just the ones after it happens. The result is an increase in color noise in such images. Modify one or more integrators to instead perform this division by the current set of wavelength PDFs each time the radiance estimate being calculated is updated and not in <a href="../Cameras_and_Film/Film_and_Imaging.html#PixelSensor::ToSensorRGB"><tt>PixelSensor::ToSensorRGB()</tt></a>. Verify that the same image is computed for scenes without wavelength termination (other than minor differences due to round-off error). Is there any change in performance? Find a scene where this change improves the result and measure the reduction in MSE.
+
+[surflightex-u5] <li class="exercise"><span class="exerciseicon">&#9313;</span> Measure how much time is spent in Monte Carlo evaluation in the <a href="../Reflection_Models/BSDF_Representation.html#BSDF::rho"><tt>BSDF::rho()</tt></a> method when <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a>s are being initialized in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>. Do so for both simple and complex scenes that include a variety of BSDF models. Then, improve the <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> interface so that each <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> can provide its own <tt>rho()</tt> implementation, possibly returning either an approximation or the closed-form reflectance. How much does performance improve as a result of your changes?
+
+[surflightex-u6] <li class="exercise"><span class="exerciseicon">&#9314;</span> Implement a technique for generating samples from the product of the light and BSDF distributions; see for example the papers by Burke et&nbsp;al. (<a href="Further_Reading.html#cite:Burke2005">2005</a>), Cline et&nbsp;al. (<a href="Further_Reading.html#cite:Cline2006">2006</a>), Clarberg et&nbsp;al. (<a href="Further_Reading.html#cite:Clarberg05">2005</a>), Rousselle et&nbsp;al. (<a href="Further_Reading.html#cite:Rousselle08">2008</a>), and Hart et&nbsp;al. (<a href="Further_Reading.html#cite:Hart2020">2020</a>). Compare the effectiveness of the approach you implement to the direct lighting calculation currently implemented in <tt>pbrt</tt>. Investigate how scene complexity (and, thus, how expensive shadow rays are to trace) affects the Monte Carlo efficiency of the two techniques.
+
+[surflightex-u7] <li class="exercise"><span class="exerciseicon">&#9313;</span> Clarberg and Akenine-M&ouml;ller (<a href="Further_Reading.html#cite:Clarberg2008b">2008b</a>) and Popov et&nbsp;al. (<a href="Further_Reading.html#cite:Popov2013">2013</a>) both described algorithms that perform visibility caching&mdash;computing and interpolating information about light source visibility at points in the scene. Implement one of these methods and use it to improve the direct lighting calculation in <tt>pbrt</tt>. What sorts of scenes is it particularly effective for? Are there scenes for which it does not help?
+
+[surflightex-u8] <li class="exercise"><span class="exerciseicon">&#9314;</span> Modify <tt>pbrt</tt> so that the user can flag certain objects in the scene as being important sources of indirect lighting, and modify the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> to sample points on those surfaces according to {0} to generate some of the vertices in the paths it generates. Use multiple importance sampling to compute weights for the path samples, incorporating the probability that they would have been sampled both with BSDF sampling and with this area sampling. How much can this approach reduce variance and improve efficiency for scenes with substantial indirect lighting? How much can it hurt if the user flags surfaces that make little or no contribution or if multiple importance sampling is not used? Investigate generalizations of this approach that learn which objects are important sources of indirect lighting as rendering progresses so that the user does not need to supply this information ahead of time.
+      {0}: math:  d upper A Subscript
+
+[surflightex-u9] <li class="exercise"><span class="exerciseicon">&#9314;</span> Implement a path guiding algorithm such as the one developed by M&uuml;ller and collaborators (<a href="Further_Reading.html#cite:Muller2017">M&uuml;ller et al. 2017</a>; <a href="Further_Reading.html#cite:Muller2019:ppg-notes">M&uuml;ller 2019</a>) or Reibold et al. (<a href="Further_Reading.html#cite:Reibold2018">2018</a>). How much does your approach reduce error for scenes with highly varying indirect lighting? What is its effect on scenes with smoother lighting? </ol>

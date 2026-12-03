@@ -136,6 +136,14 @@ PAGE_KEYS = {
     "Light_Sources/Light_Sampling.html": "lightsample",
     "Light_Sources/Further_Reading.html": "lightread",
     "Light_Sources/Exercises.html": "lightex",
+    # Light Transport I: Surface Reflection
+    "Light_Transport_I_Surface_Reflection.html": "surflightch",
+    "Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html": "lte",
+    "Light_Transport_I_Surface_Reflection/Path_Tracing.html": "pathtrace",
+    "Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html": "simplepath",
+    "Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html": "betterpath",
+    "Light_Transport_I_Surface_Reflection/Further_Reading.html": "surflightread",
+    "Light_Transport_I_Surface_Reflection/Exercises.html": "surflightex",
 }
 
 # The mapping preserves the source book order.

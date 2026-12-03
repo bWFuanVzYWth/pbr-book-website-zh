@@ -143,7 +143,7 @@
 <p>本版 <tt>pbrt</tt> 能够运行在支持 C++17 并提供光线求交测试 API 的 GPU 上。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> 移植到提供这些能力的其他体系结构上并不困难。">
  <sup>&dagger;</sup>
     </button>我们精心设计了系统，使得 <tt>pbrt</tt> 几乎全部实现都能同时运行在 CPU 和 GPU 上，正如第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章至第&nbsp;<a href="../Light_Sources.html#chap:lights">12</a> 章所呈现的那样。因此在下文的大部分内容中，我们对 CPU 与 GPU 的区别一般不多作区分。</p>
-<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
+<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
 <p>虽然 <tt>pbrt</tt> 以当前的实现就能渲染好许多场景，但学生、研究者与开发者一直在频繁地扩展它。本节各处出现了若干来自这些工作的出色图像。图&nbsp;<a href="#fig:competition-snow">1.13</a>、图&nbsp;<a href="#fig:ice-cave">1.14</a> 与图&nbsp;<a href="#fig:cotton-candy">1.15</a> 都出自同一门渲染课程的期末作业，该作业要求用新功能扩展 <tt>pbrt</tt>，以渲染出它此前无法渲染的图像。这些图像是那门课程中的佳作。</p>
 <p>
 
@@ -532,7 +532,7 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 </p>
 <p><a href="#Integrator"><tt>Integrator</tt></a> 必须提供 <tt>Render()</tt> 方法的实现，该方法不接受更多参数。场景表示初始化完成后，该方法由 <a href="#RenderCPU"><tt>RenderCPU()</tt></a> 函数调用。积分器的任务是按照聚合物与光源所描述的内容渲染场景。除此之外，具体如何定义&ldquo;渲染场景&rdquo;由各个积分器自行决定，并可使用它所需要的其他任何类（例如某个相机模型）。这个接口有意设计得非常通用，以容许各种各样的实现——例如，可以实现一个只在散布于场景中的稀疏点集上测量光的 <a href="#Integrator"><tt>Integrator</tt></a>，而不生成规则的二维图像。</p>
 <p></p>
-<span class="anchor" id="fragment-IntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Integrator Public Methods&gt;&gt;=&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#fragment-IntegratorPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">virtual void <span class="anchor" id="Integrator::Render"></span>Render() = 0;</div><p>
+<span class="anchor" id="fragment-IntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Integrator Public Methods&gt;&gt;=&nbsp;<a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#fragment-IntegratorPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">virtual void <span class="anchor" id="Integrator::Render"></span>Render() = 0;</div><p>
 
 
 </p>
@@ -843,7 +843,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p>正如 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 集中了与&ldquo;把图像划分为瓦片&rdquo;这类积分器相关的功能，<a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为&ldquo;从相机出发追踪光线路径&rdquo;这类积分器提供常用功能。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中实现的所有积分器都继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>。</p>
+<p>正如 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 集中了与&ldquo;把图像划分为瓦片&rdquo;这类积分器相关的功能，<a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为&ldquo;从相机出发追踪光线路径&rdquo;这类积分器提供常用功能。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中实现的所有积分器都继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-RayIntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;RayIntegrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RayIntegrator"></span>RayIntegrator : public <a href="#ImageTileIntegrator" class="code">ImageTileIntegrator</a> {
   public:
@@ -1592,7 +1592,7 @@ return Le  + fcos * <a href="#RandomWalkIntegrator::LiRandomWalk" class="code">L
 
 </p>
 <p>这种简单做法有许多缺陷。例如，若发光表面很小，多数光线路径都找不到光源，需要追踪大量光线才能形成准确的图像。在点光源这一极限情形下，图像将是全黑的，因为与该光源相交的概率为零。对于把光散射到一组集中的方向上的 BSDF 模型，也存在类似问题。在完美镜面沿单一方向散射入射光这一极限情形下，<a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 永远无法随机采样到那个方向。</p>
-<p>上述问题以及其他问题，都可以通过更精细地运用蒙特卡洛积分技术来解决。在后续各章中，我们将陆续引入一系列改进，从而得到准确得多的结果。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章至第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章定义的积分器正是这些发展的结晶。它们仍然建立在 <tt>RandomWalkIntegrator</tt> 所用的基本思想之上，但比它高效、稳健得多。图&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> 把 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 与改进后的积分器之一作了对比，可借此体会改进空间有多大。</p>
+<p>上述问题以及其他问题，都可以通过更精细地运用蒙特卡洛积分技术来解决。在后续各章中，我们将陆续引入一系列改进，从而得到准确得多的结果。第&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章至第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章定义的积分器正是这些发展的结晶。它们仍然建立在 <tt>RandomWalkIntegrator</tt> 所用的基本思想之上，但比它高效、稳健得多。图&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> 把 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 与改进后的积分器之一作了对比，可借此体会改进空间有多大。</p>
 <p></p>
 <span class="anchor" id="fig:randomwalk-vs-path-integrator"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -1609,7 +1609,7 @@ Jeri.renderViewer(document.getElementById('xa_RandomWalkIntegrator2'), {
 <button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
 
 </p>
-<figcaption class="caption">图 1.20：以每像素 32 个样本渲染的<em>水彩</em>场景。<span class="legend"> (a)&nbsp;用 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 渲染。(b)&nbsp;用 <a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 渲染，它遵循同样的总体思路，但使用了更精细的蒙特卡洛技术。在大致相同的计算量下，<a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 给出的图像明显更好，均方误差降低了 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.942ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2558.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<figcaption class="caption">图 1.20：以每像素 32 个样本渲染的<em>水彩</em>场景。<span class="legend"> (a)&nbsp;用 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 渲染。(b)&nbsp;用 <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 渲染，它遵循同样的总体思路，但使用了更精细的蒙特卡洛技术。在大致相同的计算量下，<a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 给出的图像明显更好，均方误差降低了 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.942ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2558.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">54.5 times</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-35" d="M449 201c0 -127 -102 -223 -218 -223c-112 0 -181 97 -181 183c0 46 35 53 49 53c33 0 50 -25 50 -49s-17 -49 -50 -49c-11 0 -14 1 -17 2c17 -59 74 -112 147 -112c46 0 83 26 107 65c24 42 24 102 24 137c0 50 -2 89 -18 126c-8 18 -33 64 -85 64 c-81 0 -118 -54 -129 -70c-4 -6 -6 -9 -13 -9c-14 0 -14 8 -14 26v296c0 16 0 24 10 24c0 0 4 0 12 -3c47 -21 93 -28 133 -28c67 0 116 20 136 29c5 3 8 3 8 3c7 0 10 -5 10 -11c0 -13 -70 -104 -193 -104c-32 0 -65 7 -85 13v-195c36 35 79 51 127 51 c108 0 190 -100 190 -219Z"></path>

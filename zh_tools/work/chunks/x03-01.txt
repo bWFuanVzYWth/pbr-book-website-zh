@@ -1,0 +1,91 @@
+== Page: Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html
+== Chunk x03-01: 20 units, ~1166 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[simplepath-u1] <h2>13.3 A Simple Path Tracer</h2>
+
+[simplepath-u2] <p>The path tracing estimator in Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/Path_Tracing.html#eq:path-incremental-sample-result-weights">13.7</a>) makes it possible to apply the BSDF and light sampling techniques that were respectively defined in Chapters&nbsp;<a href="../Reflection_Models.html#chap:reflection-models">9</a> and&nbsp;<a href="../Light_Sources.html#chap:lights">12</a> to rendering. As shown in Figure&nbsp;<a href="#fig:randomwalk-vs-simplepath-integrators">13.6</a>, more effective importance sampling approaches than the uniform sampling in the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> significantly reduce error. Although the <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> takes longer to render an image at equal sample counts, most of that increase is because paths often terminate early with the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>; because it samples outgoing directions at intersections uniformly over the sphere, half of the sampled directions lead to path termination at non-transmissive surfaces. The overall improvement in Monte Carlo efficiency from the <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> is {0}. </p>
+      {0}: math: 12.8 times
+
+[simplepath-u3] <figcaption class="caption">Figure 13.6: Comparison of the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> and the <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>. <span class="legend"> (a)&nbsp;Scene rendered with 64 pixel samples using the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. (b)&nbsp;Rendered with 64 pixel samples and the <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>. The <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> gives an image that is visibly much improved, thanks to using more effective BSDF and light sampling techniques. Here, mean squared error (MSE) is reduced by a factor of 101. Even though rendering time was {0} longer, the overall improvement in Monte Carlo efficiency was still {1}. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+      {0}: math: 7.8 times
+      {1}: math: 12.8 times
+
+[simplepath-u4] <p>The &ldquo;simple&rdquo; in the name of this integrator is meaningful: <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, which will be introduced shortly, adds a number of additional sampling improvements and should be used in preference to <a href="#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> if rendering efficiency is important. This integrator is still useful beyond pedagogy, however; it is also useful for debugging and for validating the implementation of sampling algorithms. For example, it can be configured to use BSDFs&rsquo; sampling methods or to use uniform directional sampling; given a sufficient number of samples, both approaches should converge to the same result (assuming that the BSDF is not perfect specular). If they do not, the error is presumably in the BSDF sampling code. Light sampling techniques can be tested in a similar fashion. </p>
+
+[simplepath-u5] <p>The constructor sets the following member variables from provided parameters, so it is not included here. Similar to the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>, <tt>maxDepth</tt> caps the maximum path length.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[simplepath-u6] <p>The <tt>sampleLights</tt> member variable determines whether lights&rsquo; <tt>SampleLi()</tt> methods should be used to sample direct illumination or whether illumination should only be found by rays randomly intersecting emissive surfaces, as was done in the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. In a similar fashion, <tt>sampleBSDF</tt> determines whether BSDFs&rsquo; <tt>Sample_f()</tt> methods should be used to sample directions or whether uniform directional sampling should be used. Both are <tt>true</tt> by default. A <a href="../Light_Sources/Light_Sampling.html#UniformLightSampler"><tt>UniformLightSampler</tt></a> is always used for sampling a light; this, too, is an instance where this integrator opts for simplicity and a lower likelihood of bugs in exchange for lower efficiency. </p>
+
+[simplepath-u7] <p>As a <a href="../Introduction/pbrt_System_Overview.html#RayIntegrator"><tt>RayIntegrator</tt></a>, this integrator provides a <tt>Li()</tt> method that returns an estimate of the radiance along the provided ray. It does not provide the capability of initializing a <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> at the first intersection point, so the corresponding parameter is ignored. </p>
+
+[simplepath-u8] <p>A number of variables record the current state of the path. <tt>L</tt> is the current estimated scattered radiance from the running total of {0} and <tt>ray</tt> is updated after each surface intersection to be the next ray to be traced. <tt>specularBounce</tt> records if the last outgoing path direction sampled was due to specular reflection; the need to track this will be explained shortly. </p>
+      {0}: math: sum upper P ( p Subscript Baseline overbar Subscript i Baseline )
+
+[simplepath-u9] <p>The <tt>beta</tt> variable holds the <em>path throughput weight</em>, which is defined as the factors of the throughput function {0}&mdash;that is, the product of the BSDF values and cosine terms for the vertices generated so far, divided by their respective sampling PDFs: </p>
+      {0}: math: upper T ( p Subscript Baseline overbar Subscript i minus 1 Baseline )
+
+[simplepath-u10] <p>Thus, the product of <tt>beta</tt> with scattered light from direct lighting from the final vertex of the path gives the contribution for a path. (This quantity will reoccur many times in the following few chapters, and we will consistently refer to it as <tt>beta</tt>.) Because the effect of earlier path vertices is aggregated in this way, there is no need to store the positions and BSDFs of all the vertices of the path&mdash;only the last one. </p>
+
+[simplepath-u11] <p>Each iteration of the <tt>while</tt> loop accounts for an additional segment of a path, corresponding to a term of {0}&rsquo;s sum. </p>
+      {0}: math: upper P ( p Subscript Baseline overbar Subscript i Baseline )
+
+[simplepath-u12] <p>The first step is to find the intersection of the ray for the current segment with the scene geometry. </p>
+
+[simplepath-u13] <p>If there is no intersection, then the ray path comes to an end. Before the accumulated path radiance estimate can be returned, however, in some cases radiance from infinite light sources is added to the path&rsquo;s radiance estimate, with contribution scaled by the accumulated <tt>beta</tt> factor. </p>
+
+[simplepath-u14] <p>If <tt>sampleLights</tt> is false, then emission is only found when rays happen to intersect emitters, in which case the contribution of infinite area lights must be added to rays that do not intersect any geometry. If it is true, then the integrator calls the <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> <tt>SampleLi()</tt> method to estimate direct illumination at each path vertex. In that case, infinite lights have already been accounted for, except in the case of a specular BSDF at the previous vertex. Then, <tt>SampleLi()</tt> is not useful since only the specular direction scatters light. Therefore, <tt>specularBounce</tt> records whether the last BSDF was perfect specular, in which case infinite area lights must be included here after all. </p>
+
+[simplepath-u15] <p>If the ray hits an emissive surface, similar logic governs whether its emission is added to the path&rsquo;s radiance estimate. </p>
+
+[simplepath-u16] <p>The next step is to find the BSDF at the intersection point. A special case arises when an unset <tt>BSDF</tt> is returned by the <tt>SurfaceInteraction</tt>&rsquo;s <tt>GetBSDF()</tt> method. In that case, the current surface should have no effect on light. <tt>pbrt</tt> uses such surfaces to represent transitions between participating media, whose boundaries are themselves optically inactive (i.e., they have the same index of refraction on both sides). Since the <tt>SimplePathIntegrator</tt> ignores media, it simply skips over such surfaces without counting them as scattering events in the <tt>depth</tt> counter. </p>
+
+[simplepath-u17] <p>Otherwise we have a valid surface intersection and can go ahead and increment <tt>depth</tt>. The path is then terminated if it has reached the maximum depth. </p>
+
+[simplepath-u18] <p>If explicit light sampling is being performed, then the first step is to use the <a href="../Light_Sources/Light_Sampling.html#UniformLightSampler"><tt>UniformLightSampler</tt></a> to choose a single light source. (Recall from Section&nbsp;<a href="../Light_Sources/Light_Sampling.html#sec:light-sampling">12.6</a> that sampling only one of the scene&rsquo;s light sources can still give a valid estimate of the effect of all of them, given suitable weighting.) </p>
+
+[simplepath-u19] <p>Given a light source, a call to <tt>SampleLi()</tt> yields a sample on the light. If the light sample is valid, a direct lighting calculation is performed. </p>
+
+[simplepath-u20] <p>Returning to the path tracing estimator in Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/Path_Tracing.html#eq:path-incremental-sample-result-weights">13.7</a>), we have the path throughput weight in <tt>beta</tt>, which corresponds to the term in parentheses there. A call to <tt>SampleLi()</tt> yields a sample on the light. Because the light sampling methods return samples that are with respect to solid angle and not area, yet another Jacobian correction term is necessary, and the estimator becomes </p>

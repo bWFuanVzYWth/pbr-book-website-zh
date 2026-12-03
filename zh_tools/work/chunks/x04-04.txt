@@ -1,0 +1,80 @@
+== Page: Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html
+== Chunk x04-04: 17 units, ~722 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[betterpath-u61] <th>Time</th>
+
+[betterpath-u62] <th>Efficiency</th>
+
+[betterpath-u63] <td><em>Kroken</em> (Figure&nbsp;<a href="../Light_Transport_I_Surface_Reflection/Path_Tracing.html#fig:path-tracing-example">13.4</a>)</td>
+
+[betterpath-u64] <td><em>Watercolor</em> (Figure&nbsp;<a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#fig:randomwalk-vs-simplepath-integrators">13.6</a>)</td>
+
+[betterpath-u65] <td><em>San Miguel</em> (Figure&nbsp;<a href="#fig:simplepath-vs-path-integrators">13.7</a>)</td>
+
+[betterpath-u66] <td>BMW M6 (Figure&nbsp;<a href="#fig:tricky-indirect-lighting">13.12</a>)</td>
+
+[betterpath-u67] <h3>13.4.1 Path Regularization</h3>
+
+[betterpath-u68] <p>Scenes with concentrated indirect lighting can pose a challenge to the path-tracing algorithm: the problem is that if the incident indirect radiance at a point has substantial variation but BSDF sampling is being used to generate the direction of indirect rays, then the sampling distribution may be a poor match for the integrand. Variance spikes then occur when the ratio {0} in the Monte Carlo estimator is large. </p>
+      {0}: math: f ( x ) slash p ( x )
+
+[betterpath-u69] <figcaption class="caption">Figure 13.12: Image with High Variance Due to Difficult-to-Sample Indirect Lighting. <span class="legend"> The environment map illuminating the scene includes the sun, which is not only bright but also subtends a small solid angle. When an indirect lighting sample hits a specular surface and reflects to the sun&rsquo;s direction, variance spikes in the image result because its contribution is not sampled well. <em>(Car model courtesy of tyrant monkey, via Blend Swap.)</em> </span> </figcaption>
+
+[betterpath-u70] <p>Figure&nbsp;<a href="#fig:tricky-indirect-lighting">13.12</a> shows an example of this issue. The car is illuminated by a sky environment map where a bright sun occupies a small number of pixels. Consider sampling indirect lighting at a point on the ground near one of the wheels: the ground material is fairly diffuse, so any direction will be sampled with equal (cosine-weighted) probability. Rarely, a direction will be sampled that both hits the highly specular wheel and then also reflects to a direction where the sun is visible. This is the cause of the bright pixels on the ground. (The lighting in the car interior is similarly difficult to sample, since the glass prevents light source sampling; the variance spikes there follow.) </p>
+
+[betterpath-u71] <figcaption class="caption">Figure 13.13: Scene from Figure&nbsp;<a href="#fig:tricky-indirect-lighting">13.12</a> with Roughened BSDFs. <span class="legend"> (a)&nbsp;Increasing the roughness of all the BSDFs eliminates the variance spikes by allowing the use of MIS at all indirect ray intersection points, though this substantially changes the appearance of the scene. (Note that the car paint is duller and the window glass and headlight covers have the appearance of frosted glass.) (b)&nbsp;Roughening BSDFs only after the first non-specular scattering event along the path preserves visual detail while reducing the error from difficult light paths. <em>(Car model courtesy of tyrant monkey, via Blend Swap.)</em> </span> </figcaption>
+
+[betterpath-u72] <p>Informally, the idea behind path regularization is to blur the function being integrated in the case that it cannot be sampled effectively (or cannot be sampled in the first place). See Figure&nbsp;<a href="#fig:roughened-bsdfs">13.13</a>, which shows the same scene, but with all the BSDFs made more rough: perfect specular surfaces are glossy specular, and glossy specular surfaces are more diffuse. Although the overall characteristics of the image are quite different, the high variance on the ground has been eliminated: when an indirect lighting ray hits one of the wheels, it is now possible to use a lower variance MIS-based direct lighting calculation in place of following whichever direction is dictated by the law of specular reflection. </p>
+
+[betterpath-u73] <p>Blurring all the BSDFs in this way is an undesirable solution, but there is no need to do so for the camera rays or for rays that have only undergone perfect specular scattering: in those cases, we would like to leave the scene as it was specified. We can consider non-specular scattering itself to be a sort of blurring of the incident light, such that blurring the scene that is encountered after it occurs is less likely to be objectionable&mdash;thus the motivation to track this case via the <tt>anyNonSpecularBounces</tt> variable. </p>
+
+[betterpath-u74] <p>The <tt>BSDF</tt> class provides a <tt>Regularize()</tt> method that forwards the request on to its <tt>BxDF</tt>. </p>
+
+[betterpath-u75] <p>The <tt>BxDF</tt> interface in turn requires the implementation of a <tt>Regularize()</tt> method. For <tt>BxDF</tt>s that are already fairly broad (e.g., the <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF"><tt>DiffuseBxDF</tt></a>), the corresponding method implementation is empty. </p>
+
+[betterpath-u76] <p>However, both the <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF"><tt>DielectricBxDF</tt></a> and <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF"><tt>ConductorBxDF</tt></a> can be nearly specular or perfect specular, depending on how smooth their microfacet distribution is. Therefore, their <tt>Regularize()</tt> method implementations do adjust their scattering properties, through a call to yet one more method named <tt>Regularize()</tt>, this one implemented by the <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution"><tt>TrowbridgeReitzDistribution</tt></a>. </p>
+
+[betterpath-u77] <p>Unless the surface is already fairly rough, the <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution"><tt>TrowbridgeReitzDistribution</tt></a>&rsquo;s <tt>Regularize()</tt> method doubles the {0} parameters and then clamps them&mdash;to ensure both that perfect specular surfaces with a roughness of zero become non-perfect specular and that surfaces are not excessively roughened. </p>
+      {0}: math: alpha

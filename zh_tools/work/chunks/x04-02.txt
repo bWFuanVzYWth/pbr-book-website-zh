@@ -1,0 +1,88 @@
+== Page: Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html
+== Chunk x04-02: 20 units, ~1306 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[betterpath-u21] <p>The <tt>L</tt>, <tt>beta</tt>, and <tt>depth</tt> variables play the same role as the corresponding variables did in the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a>. </p>
+
+[betterpath-u22] <p> Also similarly, each iteration of the <tt>while</tt> loop traces a ray to find its closest intersection and its BSDF. Note that a number of code fragments from the <a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#SimplePathIntegrator"><tt>SimplePathIntegrator</tt></a> are reused here and in what follows to define the body of the <tt>while</tt> loop. The loop continues until either the maximum path length is reached or the path is terminated via Russian roulette. </p>
+
+[betterpath-u23] <p>We will defer discussing the implementation of the first fragment used below, &lt;&lt;<span class="fragmentname"><a href="#fragment-Addemittedlightatintersectionpointorfromtheenvironment-0">Add emitted light at intersection point or from the environment</a></span>&gt;&gt;, until later in this section after more details of the implementation of the MIS direct lighting calculation have been introduced. </p>
+
+[betterpath-u24] <p>If the <tt>Film</tt> being used takes a <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a>, then a non-<tt>nullptr</tt> <tt>VisibleSurface *</tt> is passed to the <tt>Li()</tt> method. It is initialized at the first intersection. </p>
+
+[betterpath-u25] <p>The only quantity that is not immediately available from the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> is the albedo of the surface, which is computed here as the hemispherical-directional reflectance, Equation&nbsp;(<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#eq:rho-hd">4.12</a>). Recall that the <a href="../Reflection_Models/BSDF_Representation.html#BSDF::rho"><tt>BSDF::rho()</tt></a> method estimates this value using Monte Carlo integration. Here, a set of 16 precomputed Owen-scrambled Halton points in arrays <tt>ucRho</tt> and <tt>uRho</tt>, not included in the text, are used for the estimate. </p>
+
+[betterpath-u26] <p>The use of Monte Carlo with this many samples is somewhat unsatisfying. The computed albedo is most commonly used for image-space denoising algorithms after rendering; most of these start by dividing the final color at each pixel by the first visible surface&rsquo;s albedo in order to approximate the incident illumination alone. It is therefore important that the albedo value itself not have very much error. However, the albedo can be computed analytically for some BSDFs (e.g., the ideal Lambertian BRDF). In those cases, executing both the BSDF sampling and evaluation algorithms repeatedly is wasteful. An exercise at the end of the chapter discusses this matter further. </p>
+
+[betterpath-u27] <p>The next task is to sample a light source to find a direction {0} to use to estimate the first term of Equation&nbsp;(<a href="#eq:mis-direct-lighting-estimator">13.10</a>). However, if the BSDF is purely specular, there is no reason to do this work, since the value of the BSDF for a sampled point on a light will certainly be zero. </p>
+      {0}: math: omega Subscript i
+
+[betterpath-u28] <p>Although <tt>SampleLd()</tt> is only called once and thus could be expanded inline in the <tt>Li()</tt> method, there are multiple points along the way where it may return early. We therefore prefer a function here, as it avoids deeply nested <tt>if</tt> statements that would be needed otherwise. </p>
+
+[betterpath-u29] <p>A <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> is necessary both for choosing a specific light source and for sampling a point on it. One is initialized using the constructor that takes a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>. </p>
+
+[betterpath-u30] <p>If the surface is purely reflective or purely transmissive, then the reference point used for sampling <tt>pi</tt> is shifted slightly so that it lies on the side of the surface from which the outgoing ray will leave the intersection point toward the light. Doing so helps avoid a subtle error that is the result of the combination of floating-point round-off error in the computed intersection point and a ray that intersects an emitter that does not have a completely absorbing BSDF. The problem is illustrated in Figure&nbsp;<a href="#fig:shift-origin-for-light-intersections">13.9</a>. </p>
+
+[betterpath-u31] <figcaption class="caption">Figure 13.9: <span class="legend"> The <a href="../Light_Sources/Light_Interface.html#LightSampleContext"><tt>LightSampleContext</tt></a> stores the error bounds around the computed intersection point <tt>pi</tt>. Typically, the center of these bounds (filled circle) is used as the reference point for sampling a point on the light source. If a ray intersects the non-emissive side of a one-sided light, the light&rsquo;s BSDF is nonzero, and if the center of the <tt>pi</tt> bounds is on the emissive side of the light, then it may seem that the intersection point is illuminated by the light. The result is an occasional bright pixel on the back side of light sources. Offsetting the reference point to the side of the surface from which the outgoing ray will leave (open circle) works around this problem.</span> </figcaption>
+
+[betterpath-u32] <p>Next, the <a href="../Light_Sources/Light_Sampling.html#LightSampler"><tt>LightSampler</tt></a> selects a light. One thing to note in the implementation here is that two more dimensions are consumed from the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> even if the <tt>LightSampler</tt> does not return a valid light. This is done in order to keep the allocation of <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> dimensions consistent across all the pixel samples. (Recall the discussion of this issue in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#sec:sampling-interface">8.3</a>.) </p>
+
+[betterpath-u33] <p>Sampling a direction with the light proceeds using <a href="../Light_Sources/Light_Interface.html#Light::SampleLi"><tt>Light::SampleLi()</tt></a>, though here a <tt>true</tt> value is passed for its <tt>allowIncompletePDF</tt> parameter. Because we will use a second sampling technique, BSDF sampling, for the estimator in Equation&nbsp;(<a href="#eq:mis-direct-lighting-estimator">13.10</a>), and that technique has nonzero probability of sampling all directions {0} where the integrand is nonzero, the light sampling distribution may not include directions where the light&rsquo;s emission is relatively low. (The motivation for this was discussed in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:multiple-importance-sampling">2.2.3</a> in the context of MIS compensation.) </p>
+      {0}: math: omega Subscript i
+
+[betterpath-u34] <p>Given a light sample, it is worth checking for various cases that require no further processing here. As an example, consider a spotlight where the intersection point is outside of its emission cone; the <a href="../Light_Sources/Light_Interface.html#LightLiSample"><tt>LightLiSample</tt></a> will have a zero radiance value in that case. It is worthwhile to find that there is no incident radiance before incurring the cost of evaluating the BSDF. </p>
+
+[betterpath-u35] <p>A shadow ray is only traced if the BSDF for the sampled direction is nonzero. It is not unusual for the BSDF to be zero here: for example, given a surface that is reflective but not transmissive, any sampled direction that is on the other side of the surface than the incident ray will have zero contribution. </p>
+
+[betterpath-u36] <figcaption class="caption">Figure 13.10: Comparison of the Balance and Power Heuristics for Direct Lighting. <span class="legend"> A zoomed-in region of Figure&nbsp;<a href="#fig:sample-bsdf-light">13.8</a> is shown here. (a)&nbsp;Rendered using the balance heuristic to weight BSDF and light samples in the direct lighting calculation. (b)&nbsp;Rendered using the power heuristic. The pixels behind the light source have a visible reduction in noise.</span> </figcaption>
+
+[betterpath-u37] <p>The light sample&rsquo;s contribution can now be computed; recall that the returned value corresponds to the first term of Equation&nbsp;(<a href="#eq:mis-direct-lighting-estimator">13.10</a>), save for the {0} factor. The case of a light that is described by a delta distribution receives special treatment here; recall from Section&nbsp;<a href="../Light_Sources/Light_Interface.html#sec:light">12.1</a> that in that case there is an implied delta distribution in the emitted radiance value returned from <tt>SampleLi()</tt> as well as the PDF and that they cancel out when the estimator is evaluated. Further, BSDF sampling is unable to generate a light sample and therefore we must not try to apply multiple importance sampling but should evaluate the standard estimator, Equation&nbsp;(<a href="../Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#eq:simple-pt-pathcontrib">13.9</a>), instead. If we do not have a delta distribution light source, then the value of the BSDF&rsquo;s PDF for sampling the direction {1} is found by calling <a href="../Reflection_Models/BSDF_Representation.html#BSDF::PDF"><tt>BSDF::PDF()</tt></a> and the MIS weight is computed using the power heuristic. (See Figure&nbsp;<a href="#fig:path-balance-vs-power">13.10</a> for a comparison between the balance heuristic and power heuristic for this computation.) </p>
+      {0}: math: beta
+      {1}: math: omega Subscript i
+
+[betterpath-u38] <p>Returning now to the <tt>Li()</tt> method implementation, the next step is to sample the BSDF at the intersection to get an outgoing direction for the next ray to trace. That ray will be used to sample indirect illumination as well as for the BSDF sample for the direct lighting estimator. </p>
+
+[betterpath-u39] <p>In addition to the path throughput weight <tt>beta</tt>, a number of additional values related to the path are maintained, as follows: </p>
+
+[betterpath-u40] <li> <tt>p_b</tt> is the PDF for sampling the direction <tt>bs-&gt;wi</tt>; this value is needed for the MIS-based direct lighting estimate. One nit comes from BSDFs like the <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#LayeredBxDF"><tt>LayeredBxDF</tt></a> that return a <a href="../Reflection_Models/BSDF_Representation.html#BSDFSample"><tt>BSDFSample</tt></a> where the <tt>f</tt> and <tt>pdf</tt> are only proportional to their true values. In that case, an explicit call to <tt>BSDF::PDF()</tt> is required to get an estimate of the true PDF.

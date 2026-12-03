@@ -1,0 +1,76 @@
+== Page: Light_Transport_I_Surface_Reflection/Further_Reading.html
+== Chunk x05-01: 16 units, ~1380 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Light Transport terminology:
+  light transport equation 光传输方程        path tracing 路径追踪
+  path tracer 路径追踪器                     direct lighting 直接光照
+  indirect lighting 间接光照                 path throughput 路径吞吐量
+  path regularization 路径正则化               participating medium 参与介质
+  next-event estimation 下一事件估计           light subpath 光源子路径
+  camera subpath 相机子路径                   Neumann series Neumann 级数
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[surflightread-u1] <h2>Further Reading</h2>
+
+[surflightread-u2] <p>The first application of Monte Carlo to global illumination for creating synthetic images that we are aware of was described in Tregenza&rsquo;s paper on lighting design (<a href="#cite:Tregenza83">Tregenza 1983</a>). Cook&rsquo;s distribution ray-tracing algorithm computed glossy reflections, soft shadows from area lights, motion blur, and depth of field with Monte Carlo sampling (<a href="#cite:Cook84">Cook et&nbsp;al. 1984</a>; <a href="#cite:Cook86">Cook 1986</a>), although the general form of the light transport equation was not stated until papers by Kajiya (<a href="#cite:Kajiya86">1986</a>) and Immel, Cohen, and Greenberg (<a href="#cite:Immel86">1986</a>). </p>
+
+[surflightread-u3] <p>Kajiya (<a href="#cite:Kajiya86">1986</a>) introduced the general-purpose path-tracing algorithm. Other important early work on Monte Carlo in rendering includes Shirley&rsquo;s Ph.D. thesis (<a href="#cite:Shirley90phd">1990</a>) and a paper by Kirk and Arvo (<a href="#cite:Kirk91">1991</a>) on sources of bias in rendering algorithms. </p>
+
+[surflightread-u4] <p>Fundamental theoretical work on light transport has been done by Arvo (<a href="#cite:Arvo93a">1993</a>, <a href="#cite:ArvoThesis">1995a</a>), who investigated the connection between rendering algorithms in graphics and previous work in <em>transport theory</em>, which applies classical physics to particles and their interactions to predict their overall behavior. Our description of the path integral form of the LTE follows the framework in Veach&rsquo;s Ph.D. thesis, which has thorough coverage of different forms of the LTE and its mathematical structure (<a href="#cite:VeachThesis">Veach 1997</a>). </p>
+
+[surflightread-u5] <p>The next event estimation technique that corresponds to the direct lighting computation in path tracing was first introduced by Coveyou et al. (<a href="#cite:Coveyou1967">1967</a>), in the context of neutron transport. </p>
+
+[surflightread-u6] <p>Russian roulette was introduced to graphics by Arvo and Kirk (<a href="#cite:Arvo90pt">1990</a>). Hall and Greenberg (<a href="#cite:Hall83">1983</a>) had previously suggested adaptively terminating ray trees by not tracing rays with less than some minimum contribution. Arvo and Kirk&rsquo;s technique is unbiased, although in some situations bias and less noise may be the more desirable artifact. </p>
+
+[surflightread-u7] <p>The Russian roulette termination probability computed in the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> is largely determined by the albedo of the surface at the last scattering event; that approach was first introduced by Szesci et al. (<a href="#cite:Szesci2003">2003</a>). This is a reasonable way to set the probability, but better is to set the termination probability that also accounts for the incident lighting at a point: it would be better to terminate paths more aggressively in darker parts of the scene and less aggressively in brighter parts. Vorba and K<span>&#345;</span>iv&aacute;nek described an approach for doing so based on an approximation of the lighting in the scene (<a href="#cite:Vorba2016">Vorba and K<span>&#345;</span>iv&aacute;nek 2016</a>). They further applied splitting to the problem, increasing the number of paths in important regions. </p>
+
+[surflightread-u8] <p><em>Control variates</em> is a Monte Carlo technique based on finding an approximation to the integrand that is efficient to evaluate and then applying Monte Carlo to integrate the difference between the approximation and the true integrand. The variance of the resulting estimator then is dependent on the difference. This approach was first applied to rendering by Lafortune and Willems (<a href="#cite:Lafortune94:ambient">1994</a>, <a href="#cite:Lafortune95">1995</a>). Recent work in this area includes Rousselle et&nbsp;al. (<a href="#cite:Rousselle2016">2016</a>), who made use of correlations between nearby pixels to define control variates. (Their paper also has comprehensive coverage of other applications of control variates to rendering after Lafortune and Willems&rsquo;s work.) M&uuml;ller et&nbsp;al. (<a href="#cite:Muller2020">2020</a>) have demonstrated the effectiveness of neural networks for computing control variates for rendering. Crespo et al. (<a href="#cite:Crespo2021">2021</a>) fit polynomials to the samples taken in each pixel and used them as control variates, showing reduction in error in pixels where the integrand was smooth. </p>
+
+[surflightread-u9] <p>One approach to improving the performance of path tracing is to reuse computation across nearby points in the scene. Irradiance caching (<a href="#cite:Ward88">Ward et&nbsp;al. 1988</a>; <a href="#cite:Ward94">Ward 1994</a>) is one such technique. It is based on storing the irradiance due to indirect illumination at a sparse set of points on surfaces in the scene; because indirect lighting is generally slowly changing, irradiance can often be safely interpolated. Tabellion and Lamorlette (<a href="#cite:Tabellion2004">2004</a>) described a number of additional improvements to irradiance caching that made it viable for rendering for movie productions. </p>
+
+[surflightread-u10] <p>K<span>&#345;</span>iv&aacute;nek and collaborators generalized irradiance caching to <em>radiance caching</em>, where a more complex directional distribution of incident radiance is stored, so that more accurate shading from glossy surfaces is possible (K<span>&#345;</span>iv&aacute;nek et&nbsp;al.&nbsp;<a href="#cite:Krivanek2005">2005</a>). Schwarzhaupt et&nbsp;al. have proposed a better way of assessing the validity of a cache point using a second-order expansion of the incident lighting (Schwarzhaupt et&nbsp;al.&nbsp;<a href="#cite:Schwarzhaupt12">2012</a>) and Zhao et al. (<a href="#cite:Zhao2019">2019</a>) have developed a number of improvements that are especially useful for glossy scenes. Ren et al. (<a href="#cite:Ren2013">2013</a>) first applied neural networks to represent the radiance distribution in a scene for rendering; more recently, M&uuml;ller et al. (<a href="#cite:Muller2021">2021</a>) trained a fully connected 7-layer network to represent radiance during rendering and demonstrated both high performance and accurate indirect illumination. </p>
+
+[surflightread-u11] <h4>Improved Estimators and Sampling Algorithms</h4>
+
+[surflightread-u12] <p>A number of approaches have been developed to sample from the product distribution of the BSDF and light source for direct lighting (Burke et&nbsp;al. <a href="#cite:Burke2005">2005</a>; Cline et&nbsp;al. <a href="#cite:Cline2006">2006</a>). Product sampling can give better results than MIS-weighted light and BSDF samples when neither of those distributions matches the true product well. Clarberg, Rousselle, and collaborators developed techniques based on representing BSDFs and illumination in the wavelet basis and efficiently sampling from their product (Clarberg et&nbsp;al. <a href="#cite:Clarberg05">2005</a>; Rousselle et&nbsp;al. <a href="#cite:Rousselle08">2008</a>; Clarberg and Akenine-M&ouml;ller&nbsp;<a href="#cite:Clarberg08practical">2008a</a>). Efficiency of the direct lighting calculation can be further improved by sampling from the <em>triple product</em> distribution of BSDF, illumination, and visibility; this issue was investigated by Ghosh and Heidrich (<a href="#cite:Ghosh2006:correlated">2006</a>) and Clarberg and Akenine-M&ouml;ller (<a href="#cite:Clarberg2008b">2008b</a>). Wang and &#8491;kerlund (<a href="#cite:WangAck09">2009</a>) introduced an approximation to the indirect illumination that is used in the light sampling distribution with these approaches. More recently, Belcour et&nbsp;al. (<a href="#cite:Belcour2018:clipped-sh">2018</a>) derived approaches for integrating the spherical harmonics over polygonal domains and demonstrated their application to product sampling. Hart et&nbsp;al. (<a href="#cite:Hart2020">2020</a>) showed how simple warps of uniform random samples can be used for product sampling. Peters (<a href="#cite:Peters2021polygonal">2021b</a>) has shown use of linearly transformed cosines (<a href="#cite:Heitz2016">Heitz et al. 2016a</a>) with a new algorithm for sampling polygonal light sources to perform product sampling. </p>
+
+[surflightread-u13] <p>Subr et&nbsp;al. (<a href="#cite:Subr2014">2014</a>) analyzed the combination of multiple importance sampling and jittered sampling for direct lighting calculations and proposed techniques that improve convergence rates. </p>
+
+[surflightread-u14] <p>Heitz et&nbsp;al. (<a href="#cite:Heitz2018">2018</a>) applied ratio estimators to direct illumination computations, which allows the use of analytic techniques for computing unshadowed direct illumination and then computing the correct result in expectation after tracing a shadow ray. They showed the effectiveness of this approach with sophisticated models for analytic illumination from area lights (<a href="#cite:Heitz2016">Heitz et al. 2016a</a>; <a href="#cite:Dupuy2017">Dupuy et al. 2017</a>) and noted a number of benefits of this formulation in comparison to control variates. Another approach for applying analytic techniques to direct lighting was described by Billen and Dutr&eacute; (<a href="#cite:Billen2016">2016</a>) and Salesin and Jarosz (<a href="#cite:Salesin2019">2019</a>), who integrated one dimension of the integral analytically. </p>
+
+[surflightread-u15] <p>Path regularization was introduced by Kaplanyan and Dachsbacher (<a href="#cite:Kaplanyan2013">2013</a>). Our implementation applies an admittedly <em>ad hoc</em> roughening to all non-diffuse BSDFs, while they only applied regularization to Dirac delta distributions and replaced them with a function designed to not lose energy, as ours may. See also Bouchard et&nbsp;al. (<a href="#cite:Bouchard2013">2013</a>), who incorporated regularization as one of the sampling strategies to use with MIS. A principled approach to regularization for microfacet-based BSDFs was developed by Jendersie and Grosch (<a href="#cite:Jendersie2019">2019</a>). Weier et al. (<a href="#cite:Weier2021">2021</a>) have recently developed a path regularization approach based on learning regularization parameters with a variety of scenes and differentiable rendering. </p>
+
+[surflightread-u16] <p>A number of specialized sampling techniques have been developed for especially tricky scattering problems. Wang et&nbsp;al. (<a href="#cite:Wang2020">2020b</a>) developed methods to render scattering paths that exclusively exhibit specular light transport, including those that start at pinhole cameras and end at point light sources. Such light-carrying paths cannot be sampled directly using the incremental path sampling approach used in <tt>pbrt</tt>. Loubet et&nbsp;al. (<a href="#cite:Loubet2020">2020</a>) showed how to efficiently render caustics in a path tracer by constructing a data structure that records which triangles may cast caustics in a region of space and then directly sampling a specular light path from the light to the triangle to a receiving point. Zeltner et&nbsp;al. (<a href="#cite:Zeltner2020">2020</a>) found caustic paths using a equation-solving iteration with random initialization, which requires precautions when reasoning about the probability of a generated sample. </p>
