@@ -1,0 +1,516 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>BasicScene 与最终对象的创建</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Processing_the_Scene_Description.html">处理场景描述</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">BasicScene 与最终对象的创建</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html">（上一页：管理场景描述）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:basic-scene"></span><h2>C.3 BasicScene 与最终对象的创建</h2><p>
+
+
+
+</p>
+<p><a href="#BasicScene"><tt>BasicScene</tt></a> 的职责很简单：它接收场景实体对象，并提供将它们转换为渲染对象的方法。不过，有两个因素使它的实现并非完全简单。首先，正如第 <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder">C.2</a> 节所述，如果场景描述中使用了 <tt>Import</tt> 指令，就可能有多个 <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> 同时调用 <a href="#BasicScene"><tt>BasicScene</tt></a> 的方法。因此，实现必须使用互斥机制来确保正确运行。</p>
+<p>第二个考虑因素是性能：我们希望尽量减少执行 <a href="#BasicScene"><tt>BasicScene</tt></a> 方法所花的时间，因为这些方法耗时越长，解析场景描述其余部分就越慢。系统启动时间也是值得关注的性能因素，因此 <a href="#BasicScene"><tt>BasicScene</tt></a> 使用第 <a href="../Utilities/Parallelism.html#sec:async-jobs-and-futures">B.6.6</a> 节介绍的异步作业功能，在解析继续进行时尽可能创建场景对象。</p>
+<p></p>
+<span class="anchor" id="fragment-BasicSceneDefinition-0"></span><div class="fragmentname">&lt;&lt;BasicScene Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="BasicScene"></span>BasicScene {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-BasicScenePublicMethods-0">BasicScene Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2886" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2886"><i></i></a><div id="fragbit-2886" class="collapse"><div class="fragmentcode">       BasicScene();
+       void SetOptions(SceneEntity filter, SceneEntity film,
+                       CameraSceneEntity camera, SceneEntity <a href="#BasicScene::sampler" class="code">sampler</a>,
+                       SceneEntity integrator, SceneEntity accelerator);
+       void AddNamedMaterial(std::string name, SceneEntity material);
+       int AddMaterial(SceneEntity material);
+       void AddMedium(MediumSceneEntity medium);
+       void AddFloatTexture(std::string name, TextureSceneEntity texture);
+       void AddSpectrumTexture(std::string name, TextureSceneEntity texture);
+       void AddLight(LightSceneEntity light);
+       int AddAreaLight(SceneEntity light);
+       void AddShapes(pstd::span&lt;ShapeSceneEntity&gt; shape);
+       void AddAnimatedShape(AnimatedShapeSceneEntity shape);
+       void AddInstanceDefinition(InstanceDefinitionSceneEntity instance);
+       void AddInstanceUses(pstd::span&lt;InstanceSceneEntity&gt; in);
+       
+       void Done();
+       <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> GetCamera() {
+           cameraJobMutex.lock();
+           while (!camera) {
+               pstd::optional&lt;<a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a>&gt; c = cameraJob-&gt;<a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult" class="code">TryGetResult</a>(&amp;cameraJobMutex);
+               if (c)
+                   camera = *c;
+           }
+           cameraJobMutex.unlock();
+           return camera;
+       }
+       <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> GetSampler() {
+           <a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>.lock();
+           while (!<a href="#BasicScene::sampler" class="code">sampler</a>) {
+               pstd::optional&lt;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>&gt; s = <a href="#BasicScene::samplerJob" class="code">samplerJob</a>-&gt;<a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult" class="code">TryGetResult</a>(&amp;<a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>);
+               if (s)
+                   <a href="#BasicScene::sampler" class="code">sampler</a> = *s;
+           }
+           <a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>.unlock();
+           return <a href="#BasicScene::sampler" class="code">sampler</a>;
+       }
+       void CreateMaterials(const NamedTextures &amp;sceneTextures,
+                            std::map&lt;std::string, <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a>&gt; *namedMaterials,
+                            std::vector&lt;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a>&gt; *materials);
+       
+       std::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; CreateLights(const NamedTextures &amp;textures,
+           std::map&lt;int, pstd::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; *&gt; *shapeIndexToAreaLights);
+       std::map&lt;std::string, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; CreateMedia();
+       <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> CreateAggregate(
+           const NamedTextures &amp;textures,
+           const std::map&lt;int, pstd::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; *&gt; &amp;shapeIndexToAreaLights,
+           const std::map&lt;std::string, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; &amp;media,
+           const std::map&lt;std::string, <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a>&gt; &amp;namedMaterials,
+           const std::vector&lt;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a>&gt; &amp;materials);
+       std::unique_ptr&lt;<a href="../Introduction/pbrt_System_Overview.html#Integrator" class="code">Integrator</a>&gt; CreateIntegrator(<a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> <a href="#BasicScene::sampler" class="code">sampler</a>, <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> accel,
+                                    std::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights) const;
+       NamedTextures CreateTextures();</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-BasicScenePublicMembers-0">BasicScene Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2887" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2887"><i></i></a><div id="fragbit-2887" class="collapse"><div class="fragmentcode">       <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> integrator, accelerator;
+       std::vector&lt;ShapeSceneEntity&gt; shapes;
+       std::vector&lt;AnimatedShapeSceneEntity&gt; animatedShapes;
+       std::vector&lt;InstanceSceneEntity&gt; instances;
+       std::map&lt;InternedString, InstanceDefinitionSceneEntity *&gt; instanceDefinitions;</div></div>
+  private:
+    &lt;&lt;<span class="fragmentname">BasicScene Private Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2888" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2888"><i></i></a><div id="fragbit-2888" class="collapse"><div class="fragmentcode">       <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> GetMedium(const std::string &amp;name, const FileLoc *loc);
+       void startLoadingNormalMaps(const ParameterDictionary &amp;parameters);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-BasicScenePrivateMembers-0">BasicScene Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2889" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2889"><i></i></a><div id="fragbit-2889" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>&gt; *samplerJob = nullptr;
+       mutable <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;Allocator&gt; threadAllocators;
+       <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera;
+       <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> film;
+       std::mutex cameraJobMutex;
+       <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a>&gt; *cameraJob = nullptr;
+       std::mutex samplerJobMutex;
+       <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler;
+       std::mutex mediaMutex;
+       std::map&lt;std::string, <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; *&gt; mediumJobs;
+       std::map&lt;std::string, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; mediaMap;
+       std::mutex materialMutex;
+       std::map&lt;std::string, <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Utilities/Images.html#Image" class="code">Image</a> *&gt; *&gt; normalMapJobs;
+       std::map&lt;std::string, <a href="../Utilities/Images.html#Image" class="code">Image</a> *&gt; normalMaps;
+       
+       std::vector&lt;std::pair&lt;std::string, SceneEntity&gt;&gt; namedMaterials;
+       std::vector&lt;SceneEntity&gt; materials;
+       
+       std::mutex lightMutex;
+       std::vector&lt;<a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; *&gt; lightJobs;
+       
+       std::mutex areaLightMutex;
+       std::vector&lt;SceneEntity&gt; areaLights;
+       
+       std::mutex textureMutex;
+       std::vector&lt;std::pair&lt;std::string, TextureSceneEntity&gt;&gt; serialFloatTextures;
+       std::vector&lt;std::pair&lt;std::string, TextureSceneEntity&gt;&gt; serialSpectrumTextures;
+       std::vector&lt;std::pair&lt;std::string, TextureSceneEntity&gt;&gt; asyncSpectrumTextures;
+       std::set&lt;std::string&gt; loadingTextureFilenames;
+       std::map&lt;std::string, <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a>&gt; *&gt; floatTextureJobs;
+       std::map&lt;std::string, <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture" class="code">SpectrumTexture</a>&gt; *&gt; spectrumTextureJobs;
+       int nMissingTextures = 0;
+       
+       std::mutex shapeMutex, animatedShapeMutex;
+       std::mutex instanceDefinitionMutex, instanceUseMutex;</div></div>
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-BasicSceneMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;BasicScene Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-BasicSceneMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="BasicScene::SetOptions"></span>BasicScene::SetOptions(<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> filter, <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> film,
+                            <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#CameraSceneEntity" class="code">CameraSceneEntity</a> camera, <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> sampler,
+                            <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> integ, <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> accel) {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Storeinformationforspecifiedintegratorandaccelerator-0">Store information for specified integrator and accelerator</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2890" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2890"><i></i></a><div id="fragbit-2890" class="collapse"><div class="fragmentcode">       <a href="#BasicScene::integrator" class="code">integrator</a> = integ;
+       <a href="#BasicScene::accelerator" class="code">accelerator</a> = accel;</div></div>
+    &lt;&lt;<span class="fragmentname">Immediately create filter and film</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2891" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2891"><i></i></a><div id="fragbit-2891" class="collapse"><div class="fragmentcode">       LOG_VERBOSE("Starting to create filter and film");
+       Allocator alloc = threadAllocators.Get();
+       <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filt = <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a>::Create(filter.name, filter.parameters, &amp;filter.loc, alloc);
+       
+       // It's a little ugly to poke into the camera's parameters here, but we
+       // have this circular dependency that <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a>::Create() expects a
+       // <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a>, yet now the film needs to know the exposure time from
+       // the camera....
+       Float exposureTime = camera.parameters.GetOneFloat("shutterclose", 1.f) -
+           camera.parameters.GetOneFloat("shutteropen", 0.f);
+       if (exposureTime &lt;= 0)
+           ErrorExit(&amp;camera.loc,
+                     "The specified camera shutter times imply that the shutter "
+                     "does not open.  A black image will result.");
+       
+       this-&gt;film = <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a>::Create(film.name, film.parameters, exposureTime, camera.cameraTransform,
+                                 filt, &amp;film.loc, alloc);
+       LOG_VERBOSE("Finished creating filter and film");</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Enqueueasynchronousjobtocreatesampler-0">Enqueue asynchronous job to create sampler</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2892" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2892"><i></i></a><div id="fragbit-2892" class="collapse"><div class="fragmentcode">       <a href="#BasicScene::samplerJob" class="code">samplerJob</a> = <a href="../Utilities/Parallelism.html#RunAsync" class="code">RunAsync</a>([sampler, this]() {
+           Allocator alloc = <a href="#BasicScene::threadAllocators" class="code">threadAllocators</a>.<a href="../Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
+           <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> res = this-&gt;film.<a href="../Cameras_and_Film/Film_and_Imaging.html#Film::FullResolution" class="code">FullResolution</a>();
+           return <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>::Create(sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::name" class="code">name</a>, sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>, res,
+                                  &amp;sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::loc" class="code">loc</a>, alloc);
+       });</div></div>
+    &lt;&lt;<span class="fragmentname">Enqueue asynchronous job to create camera</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2893" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2893"><i></i></a><div id="fragbit-2893" class="collapse"><div class="fragmentcode">       cameraJob = RunAsync([camera,this]() {
+           LOG_VERBOSE("Starting to create camera");
+           Allocator alloc = threadAllocators.Get();
+           <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> cameraMedium = GetMedium(camera.medium, &amp;camera.loc);
+       
+           <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> c = <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a>::Create(camera.name, camera.parameters, cameraMedium,
+                                     camera.cameraTransform, this-&gt;film, &amp;camera.loc, alloc);
+           LOG_VERBOSE("Finished creating camera");
+           return c;
+       });</div></div>
+}</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>调用 <tt>SetOptions()</tt> 时，场景中的几何体和光源规格尚未解析。因此，此时还无法创建积分器（它需要光源）或加速结构（它需要几何体）。所以，这些对象的规格会先保存在成员变量中，待解析完成后再使用。</p>
+<p></p>
+<span class="anchor" id="fragment-Storeinformationforspecifiedintegratorandaccelerator-0"></span><div class="fragmentname">&lt;&lt;Store information for specified integrator and accelerator&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#BasicScene::integrator" class="code">integrator</a> = integ;
+<a href="#BasicScene::accelerator" class="code">accelerator</a> = accel;</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePublicMembers-0"></span><div class="fragmentname">&lt;&lt;BasicScene Public Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity" class="code">SceneEntity</a> <span class="anchor" id="BasicScene::integrator"></span>integrator, <span class="anchor" id="BasicScene::accelerator"></span>accelerator;
+</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>不过，此时可以开始创建 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>、<a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a>、<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter"><tt>Filter</tt></a> 和 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>。虽然也可以在 <tt>SetOptions()</tt> 方法中依次创建它们，但我们选择使用 <a href="../Utilities/Parallelism.html#RunAsync"><tt>RunAsync()</tt></a> 启动多个作业来完成这些工作。这样，<tt>SetOptions()</tt> 方法就能迅速返回，让解析继续进行；如果有可用的 CPU 核心，这些对象的创建也能与解析并行进行。尽管这些对象通常初始化耗时很短，但有时并非如此：在当前的 CPU 上，<tt>RealisticCamera</tt> 需要约一秒来计算出瞳边界，而 <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler"><tt>HaltonSampler</tt></a> 初始化随机排列约需 0.1 秒。如果这些工作能与场景解析并行完成，渲染就能相应地更早开始。</p>
+<p></p>
+<span class="anchor" id="fragment-Enqueueasynchronousjobtocreatesampler-0"></span><div class="fragmentname">&lt;&lt;Enqueue asynchronous job to create sampler&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#BasicScene::samplerJob" class="code">samplerJob</a> = <a href="../Utilities/Parallelism.html#RunAsync" class="code">RunAsync</a>([sampler, this]() {
+    Allocator alloc = <a href="#BasicScene::threadAllocators" class="code">threadAllocators</a>.<a href="../Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
+    <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> res = this-&gt;film.<a href="../Cameras_and_Film/Film_and_Imaging.html#Film::FullResolution" class="code">FullResolution</a>();
+    return <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>::Create(sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::name" class="code">name</a>, sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>, res,
+                           &amp;sampler.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::loc" class="code">loc</a>, alloc);
+});</div><p>
+
+
+</p>
+<p><a href="../Utilities/Parallelism.html#RunAsync"><tt>RunAsync()</tt></a> 返回的 <tt>AsyncJob *</tt> 会保存在成员变量中。<a href="#BasicScene"><tt>BasicScene</tt></a> 构造函数还会初始化 <tt>threadAllocators</tt>，以便根据场景对象应存储在 CPU 内存还是 GPU 内存中，提供相应的内存分配器。</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePrivateMembers-0"></span><div class="fragmentname">&lt;&lt;BasicScene Private Members&gt;&gt;=&nbsp;<a href="#fragment-BasicScenePrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>&gt; *<span class="anchor" id="BasicScene::samplerJob"></span>samplerJob = nullptr;
+mutable <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;Allocator&gt; <span class="anchor" id="BasicScene::threadAllocators"></span>threadAllocators;</div><p>
+
+
+</p>
+<p>暂且从 <a href="#BasicScene"><tt>BasicScene</tt></a> 的实现转开，来看看创建 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 的作业中调用的 <a href="#Sampler::Create"><tt>Sampler::Create()</tt></a> 方法。（该方法与其他 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 代码一同定义在 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/samplers.cpp"><tt>samplers.cpp</tt></a> 文件中。）它会将提供的采样器名称与自己知晓的所有采样器名称进行比较；找到匹配项时，调用对应对象的创建方法，找不到时则发出错误。因此，若要扩展系统并添加新的采样器，还必须在代码的第二处登记新采样器。</p>
+<p>传给对象构造函数的大多数值，都是在各对象对应的 <tt>Create()</tt> 方法中从 <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#ParameterDictionary"><tt>ParameterDictionary</tt></a> 中提取的；不过，有些值并不在可用参数列表中（例如此处的未裁剪图像分辨率），因此会直接作为参数传给 <tt>Create()</tt> 方法。</p>
+<p></p>
+<span class="anchor" id="fragment-SamplerMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;Sampler Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> <span class="anchor" id="Sampler::Create"></span><a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>::Create(const std::string &amp;name,
+        const <a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#ParameterDictionary" class="code">ParameterDictionary</a> &amp;parameters, <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullRes,
+        const FileLoc *loc, Allocator alloc) {
+    <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler = nullptr;
+    if (name == "zsobol")
+        sampler = <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#ZSobolSampler" class="code">ZSobolSampler</a>::Create(parameters, fullRes, loc, alloc);
+    &lt;&lt;<span class="fragmentname">Create remainder of <tt>Sampler</tt> types</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2894" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2894"><i></i></a><div id="fragbit-2894" class="collapse"><div class="fragmentcode">       else if (name == "paddedsobol")
+           sampler = PaddedSobolSampler::Create(parameters, loc, alloc);
+       else if (name == "halton")
+           sampler = HaltonSampler::Create(parameters, fullRes, loc, alloc);
+       else if (name == "sobol")
+           sampler = SobolSampler::Create(parameters, fullRes, loc, alloc);
+       else if (name == "pmj02bn")
+            sampler = PMJ02BNSampler::Create(parameters, loc, alloc);
+       else if (name == "independent")
+           sampler = IndependentSampler::Create(parameters, loc, alloc);
+       else if (name == "stratified")
+           sampler = StratifiedSampler::Create(parameters, loc, alloc);
+       else
+           <a href="../Utilities/User_Interaction.html#ErrorExit" class="code">ErrorExit</a>(loc, "%s: sampler type unknown.", name);
+       if (!sampler) <a href="../Utilities/User_Interaction.html#ErrorExit" class="code">ErrorExit</a>(loc, "%s: unable to create sampler.", name);
+       parameters.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#ParameterDictionary::ReportUnused" class="code">ReportUnused</a>();</div></div>
+    return sampler;
+}</div><p>
+
+
+</p>
+<p>负责处理其余采样器类型的代码片段 &lt;&lt;<span class="fragmentname">Create remainder of <tt>Sampler</tt> types</span>&gt;&gt; 未在此处列出。</p>
+<p>其他所有基础接口类，例如 <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a>、<a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a>、<a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 等，也都提供相应的 <tt>Create()</tt> 方法，其总体形式都相同。</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p><tt>BasicScene</tt> 还提供返回这些异步创建对象的方法。这些方法形式相似：需要时先获取互斥锁，再从异步作业中取回结果。调用代码应尽可能延迟调用这些方法，并先完成尽可能多的独立工作，以提高异步作业已经完成的可能性，从而避免调用 <a href="../Utilities/Parallelism.html#AsyncJob::GetResult"><tt>AsyncJob::GetResult()</tt></a> 时发生阻塞。</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePublicMethods-0"></span><div class="fragmentname">&lt;&lt;BasicScene Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> <span class="anchor" id="BasicScene::GetSampler"></span>GetSampler() {
+    <a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>.lock();
+    while (!<a href="#BasicScene::sampler" class="code">sampler</a>) {
+        pstd::optional&lt;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>&gt; s = <a href="#BasicScene::samplerJob" class="code">samplerJob</a>-&gt;<a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult" class="code">TryGetResult</a>(&amp;<a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>);
+        if (s)
+            <a href="#BasicScene::sampler" class="code">sampler</a> = *s;
+    }
+    <a href="#BasicScene::samplerJobMutex" class="code">samplerJobMutex</a>.unlock();
+    return <a href="#BasicScene::sampler" class="code">sampler</a>;
+}</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePrivateMembers-1"></span><div class="fragmentname">&lt;&lt;BasicScene Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BasicScenePrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-BasicScenePrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">std::mutex <span class="anchor" id="BasicScene::samplerJobMutex"></span>samplerJobMutex;
+<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> <span class="anchor" id="BasicScene::sampler"></span>sampler;</div><p>
+
+
+</p>
+<p><a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的创建也利用了 <a href="../Utilities/Parallelism.html#RunAsync"><tt>RunAsync()</tt></a> 的异步作业功能，不过这里会维护一个 <tt>std::map</tt>，为每个介质分别保存一个作业。请注意，将 <a href="../Utilities/Parallelism.html#RunAsync"><tt>RunAsync()</tt></a> 返回的 <tt>AsyncJob *</tt> 存入 <tt>mediumJobs</tt> 时，必须持有互斥锁；如果使用 <tt>Import</tt> 语句进行多线程解析，多个线程可能会同时调用此方法。</p>
+<p></p>
+<span class="anchor" id="fragment-BasicSceneMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;BasicScene Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-BasicSceneMethodDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-BasicSceneMethodDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="BasicScene::AddMedium"></span>BasicScene::AddMedium(<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#MediumSceneEntity" class="code">MediumSceneEntity</a> medium) {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-DefinemonocreatelambdafunctionforuseMediumcreation-0">Define <tt>create</tt> lambda function for <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> creation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2895" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2895"><i></i></a><div id="fragbit-2895" class="collapse"><div class="fragmentcode">       auto create = [medium, this]() {
+           std::string type = medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#ParameterDictionary::GetOneString" class="code">GetOneString</a>("type", "");
+           &lt;&lt;<span class="fragmentname">Check for missing medium &ldquo;type&rdquo; or animated medium transform</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2896" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2896"><i></i></a><div id="fragbit-2896" class="collapse"><div class="fragmentcode">              if (type.empty())
+                  ErrorExit(&amp;medium.loc, "No parameter \"string type\" found for medium.");
+              if (medium.renderFromObject.IsAnimated())
+                  Warning(&amp;medium.loc,
+                          "Animated transformation provided for medium. Only the "
+                          "start transform will be used.");</div></div>
+           return <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>::Create(type, medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>,
+                                 medium.renderFromObject.startTransform,
+                                 &amp;medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::loc" class="code">loc</a>, <a href="#BasicScene::threadAllocators" class="code">threadAllocators</a>.<a href="../Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>());
+       };</div></div>
+    std::lock_guard&lt;std::mutex&gt; lock(<a href="#BasicScene::mediaMutex" class="code">mediaMutex</a>);
+    <a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>[medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::name" class="code">name</a>] = <a href="../Utilities/Parallelism.html#RunAsync" class="code">RunAsync</a>(create);
+}</div><p>
+
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePrivateMembers-2"></span><div class="fragmentname">&lt;&lt;BasicScene Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BasicScenePrivateMembers-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-BasicScenePrivateMembers-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">std::mutex <span class="anchor" id="BasicScene::mediaMutex"></span>mediaMutex;
+std::map&lt;std::string, <a href="../Utilities/Parallelism.html#AsyncJob" class="code">AsyncJob</a>&lt;<a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; *&gt; <span class="anchor" id="BasicScene::mediumJobs"></span>mediumJobs;</div><p>
+
+
+</p>
+<p>每个 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的创建方式与 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 类似，不过这里要创建哪种介质，是从参数列表中确定的；<tt>MediumSceneEntity::name</tt> 成员变量保存用户提供的、用于关联该介质的名称。</p>
+<p></p>
+<span class="anchor" id="fragment-DefinemonocreatelambdafunctionforuseMediumcreation-0"></span><div class="fragmentname">&lt;&lt;Define <tt>create</tt> lambda function for <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> creation&gt;&gt;=&nbsp;</div><div class="fragmentcode">auto create = [medium, this]() {
+    std::string type = medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#ParameterDictionary::GetOneString" class="code">GetOneString</a>("type", "");
+    &lt;&lt;<span class="fragmentname">Check for missing medium &ldquo;type&rdquo; or animated medium transform</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2897" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2897"><i></i></a><div id="fragbit-2897" class="collapse"><div class="fragmentcode">       if (type.empty())
+           ErrorExit(&amp;medium.loc, "No parameter \"string type\" found for medium.");
+       if (medium.renderFromObject.IsAnimated())
+           Warning(&amp;medium.loc,
+                   "Animated transformation provided for medium. Only the "
+                   "start transform will be used.");</div></div>
+    return <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>::Create(type, medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::parameters" class="code">parameters</a>,
+                          medium.renderFromObject.startTransform,
+                          &amp;medium.<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#SceneEntity::loc" class="code">loc</a>, <a href="#BasicScene::threadAllocators" class="code">threadAllocators</a>.<a href="../Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>());
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>场景中指定的所有介质都会通过一个映射提供给调用方，该映射将名称对应到 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 对象。</p>
+<p></p>
+<span class="anchor" id="fragment-BasicSceneMethodDefinitions-2"></span><div class="fragmentname">&lt;&lt;BasicScene Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-BasicSceneMethodDefinitions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">std::map&lt;std::string, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; <span class="anchor" id="BasicScene::CreateMedia"></span>BasicScene::CreateMedia() {
+    <a href="#BasicScene::mediaMutex" class="code">mediaMutex</a>.lock();
+    if (!<a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>.empty()) {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ConsumeresultsforasynchronouslycreateduseMediumobjects-0">Consume results for asynchronously created <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> objects</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2898" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2898"><i></i></a><div id="fragbit-2898" class="collapse"><div class="fragmentcode">           for (auto &amp;m : <a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>) {
+               while (<a href="#BasicScene::mediaMap" class="code">mediaMap</a>.find(m.first) == <a href="#BasicScene::mediaMap" class="code">mediaMap</a>.end()) {
+                   pstd::optional&lt;<a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; med = m.second-&gt;<a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult" class="code">TryGetResult</a>(&amp;mediaMutex);
+                   if (med)
+                       <a href="#BasicScene::mediaMap" class="code">mediaMap</a>[m.first] = *med;
+               }
+           }
+           <a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>.clear();</div></div>
+    }
+    <a href="#BasicScene::mediaMutex" class="code">mediaMutex</a>.unlock();
+    return <a href="#BasicScene::mediaMap" class="code">mediaMap</a>;
+}</div><p>
+
+
+</p>
+<p>通过调用 <a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult"><tt>AsyncJob::TryGetResult()</tt></a> 来使用异步创建的 <tt>Medium</tt> 对象：如果结果已就绪，该方法就返回结果；否则，它会解锁互斥锁，执行一些已排队的并行工作，然后在返回前重新加锁。因此，即使某个线程持有 <tt>mediaMutex</tt>，发现结果尚未就绪并转而执行已排队的并行工作，而这些工作本身又尝试获取 <tt>mediaMutex</tt>，也不会发生死锁。</p>
+<p></p>
+<span class="anchor" id="fragment-ConsumeresultsforasynchronouslycreateduseMediumobjects-0"></span><div class="fragmentname">&lt;&lt;Consume results for asynchronously created <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> objects&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (auto &amp;m : <a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>) {
+    while (<a href="#BasicScene::mediaMap" class="code">mediaMap</a>.find(m.first) == <a href="#BasicScene::mediaMap" class="code">mediaMap</a>.end()) {
+        pstd::optional&lt;<a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; med = m.second-&gt;<a href="../Utilities/Parallelism.html#AsyncJob::TryGetResult" class="code">TryGetResult</a>(&amp;mediaMutex);
+        if (med)
+            <a href="#BasicScene::mediaMap" class="code">mediaMap</a>[m.first] = *med;
+    }
+}
+<a href="#BasicScene::mediumJobs" class="code">mediumJobs</a>.clear();</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-BasicScenePrivateMembers-3"></span><div class="fragmentname">&lt;&lt;BasicScene Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BasicScenePrivateMembers-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">std::map&lt;std::string, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a>&gt; <span class="anchor" id="BasicScene::mediaMap"></span>mediaMap;</div><p>
+
+
+</p>
+<p>在可能的情况下，其他场景对象也会以类似方式通过 <a href="../Utilities/Parallelism.html#RunAsync"><tt>RunAsync()</tt></a> 创建。光源很容易处理；在解析过程中开始创建图像纹理尤其有帮助，因为对于包含许多此类纹理的场景，从磁盘读取图像文件格式可能成为瓶颈。不过，由于已经读取的纹理图像会被缓存（第 <a href="../Textures_and_Materials/Image_Texture.html#sec:texture-caching">10.4.1</a> 节），还需要特别留意。如果多个纹理使用磁盘上的同一个图像文件，<a href="#BasicScene"><tt>BasicScene</tt></a> 会确保不会有多个作业重复读取该图像，而是只由一个作业读取，其余作业等待。随后创建这些纹理时，就可以高效地从缓存中返回它们所需的图像。</p>
+<p>尽管异步创建对象增加了复杂性，但我们发现，对于复杂场景，这一版 <tt>pbrt</tt> 通常能够比上一版快 4 倍开始渲染。</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Processing_the_Scene_Description/Adding_New_Object_Implementations.html">处理场景描述 / 添加新的对象实现</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

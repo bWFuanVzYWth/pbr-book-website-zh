@@ -175,11 +175,17 @@ SECTION_TITLES = {
     "Utilities/Statistics.html": "B.7 统计",
     "Utilities/Further_Reading.html": "延伸阅读",
     "Utilities/Exercises.html": "习题",
+    "Processing_the_Scene_Description.html": "C 处理场景描述",
+    "Processing_the_Scene_Description/Tokenizing_and_Parsing.html": "C.1 词法分析与语法解析",
+    "Processing_the_Scene_Description/Managing_the_Scene_Description.html": "C.2 管理场景描述",
+    "Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html": "C.3 BasicScene 与最终对象的创建",
+    "Processing_the_Scene_Description/Adding_New_Object_Implementations.html": "C.4 添加新的对象实现",
+    "Processing_the_Scene_Description/Further_Reading.html": "延伸阅读",
+    "Processing_the_Scene_Description/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Processing_the_Scene_Description.html", "C Processing the Scene Description"),
     ("/4ed/References.html", "References"),
 ]
 

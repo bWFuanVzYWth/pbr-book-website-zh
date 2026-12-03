@@ -1,0 +1,22 @@
+{
+  "scenemanage-u41": "<p>最后，由于用户可能会在场景描述文件中拼错参数名，<a href=\"#ParameterDictionary\"><tt>ParameterDictionary</tt></a> 还提供了 <tt>ReportUnused()</tt> 函数：如果有参数从未被查询过，该函数就会报错；此时假设用户提供了错误参数。（此检查基于 <a href=\"../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameter::lookedUp\"><tt>ParsedParameter::lookedUp</tt></a> 成员变量的值。） </p>",
+  "scenemanage-u42": "<h3>C.2.3 跟踪图形状态</h3>",
+  "scenemanage-u43": "<p><a href=\"#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> 管理的所有图形状态都存储在一个 <tt>GraphicsState</tt> 类实例中。 </p>",
+  "scenemanage-u44": "<p>一个 <tt>GraphicsState</tt> 实例保存在成员变量中。 </p>",
+  "scenemanage-u45": "<p>在场景描述文件中遇到修改图形状态的语句时，通常无需进行很多处理。例如，下面是解析 <tt>ReverseOrientation</tt> 语句时调用的方法实现。该语句只在 world 块中有效，因此先检查当前状态，再更新图形状态中相应的变量。 </p>",
+  "scenemanage-u46": "<p>world 块和 options 块都可以指定当前 RGB 色彩空间，因此相应方法无需检查 <tt>currentBlock</tt> 的值。 </p>",
+  "scenemanage-u47": "<p>其他许多与图形状态管理相关的方法实现也同样简单，因此下面只列出其中几个有趣的例子。 </p>",
+  "scenemanage-u48": "<h4>管理变换</h4>",
+  "scenemanage-u49": "<p><em>当前变换矩阵</em>（CTM）是图形状态中广泛使用的一部分。CTM 初始为单位矩阵，并会被场景描述文件中的 <tt>Translate</tt> 和 <tt>Scale</tt> 等语句修改。定义形状或光源等对象时，CTM 给出其物体坐标系到世界空间的变换。 </p>",
+  "scenemanage-u50": "<p>当前变换矩阵实际上是一对变换矩阵，每个矩阵指定一个特定时刻的变换。如果这两个变换不同，就表示动画变换。我们提供了若干方法来修改其中一个或两个 CTM，并指定各自关联的时刻。 </p>",
+  "scenemanage-u51": "<p><tt>GraphicsState</tt> 将这两个 CTM 存储在成员变量 <tt>ctm</tt> 中。它们由 <tt>TransformSet</tt><span class=\"anchor\" id=\"TransformSet\"></span> 表示；这是一个简单的辅助类，用于存储变换数组并提供一些管理变换的例程。其方法包括用于索引 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> 的 <tt>operator[]</tt>、返回一个 <tt>TransformSet</tt> 逆变换集的 <tt>Inverse()</tt><span class=\"anchor\" id=\"TransformSet::Inverse\"></span>，以及用于指示两个 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> 是否不同的 <tt>IsAnimated()</tt><span class=\"anchor\" id=\"TransformSet::IsAnimated\"></span>。 </p>",
+  "scenemanage-u52": "<p>成员变量 <tt>activeTransformBits</tt> 是一个位向量，指出哪些 CTM 处于激活状态；调用与变换相关的 API 时会更新激活的 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>，其他变换保持不变。该机制允许用户有选择地修改 CTM，以定义动画变换。 </p>",
+  "scenemanage-u53": "<p>当前只支持两个变换。本附录末尾的一道练习将探讨如何放宽这一限制。 </p>",
+  "scenemanage-u54": "<p>场景描述中指定当前变换发生变化时调用的方法都很简单。由于 CTM 同时用于渲染选项和场景描述部分，因此无需在这些方法中检查 <tt>currentBlock</tt> 的值。下面是处理 <tt>Identity</tt> 语句的方法，它会将 CTM 设为单位变换。 </p>",
+  "scenemanage-u55": "<p><tt>ForActiveTransforms()</tt> 是一个便捷方法，它封装了确定哪些 CTM 处于激活状态的逻辑，并将它们当前的值传给一个返回更新后变换的函数。 </p>",
+  "scenemanage-u56": "<p><tt>Translate()</tt> 将激活的 CTM 与指定平移变换进行后乘。 </p>",
+  "scenemanage-u57": "<p>其余变换方法的定义方式类似，这里不再展示。 </p>",
+  "scenemanage-u58": "<p><tt>RenderFromObject()</tt> 是一个便捷方法，可返回给定变换索引对应的物体到渲染空间变换。例如，指定形状时就会调用此方法。在 world 描述块中，CTM 指定物体到世界空间的变换；但由于 <tt>pbrt</tt> 在单独定义的渲染坐标系中执行渲染计算（回忆第&nbsp;<a href=\"../Cameras_and_Film/Camera_Interface.html#sec:camera-coordinate-spaces\">5.1.1</a> 节），还必须加入世界到渲染空间的变换，才能得到完整变换。 </p>",
+  "scenemanage-u59": "<p>在场景描述中指定相机时，CTM 给出世界到相机空间的变换。因此，<tt>renderFromWorld</tt> 会在 <tt>BasicSceneBuilder::Camera()</tt> 方法（此处未列出）中设置：调用相机对应的 <a href=\"../Cameras_and_Film/Camera_Interface.html#CameraTransform::RenderFromWorld\"><tt>CameraTransform::RenderFromWorld()</tt></a> 方法，并传入相机的 <a href=\"../Cameras_and_Film/Camera_Interface.html#CameraTransform\"><tt>CameraTransform</tt></a> 即可。 </p>",
+  "scenemanage-u60": "<p><tt>RenderFromObject</tt> 的另一个版本会返回一个包含两个变换的 <tt>AnimatedTransform</tt>。 </p>"
+}

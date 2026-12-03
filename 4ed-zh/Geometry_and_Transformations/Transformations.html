@@ -1491,7 +1491,7 @@
 
 
 </p>
-<p>这种变换表示方式相当占用内存：假设每个 <tt>Float</tt> 值占 4 字节，一个 <a href="#Transform"><tt>Transform</tt></a> 就需要 128 字节。若不加考虑地使用，这种做法可能造成浪费；如果场景有数百万个形状，却只有几千种不同的变换，就没有理由重复存储相同的矩阵。因此，<tt>pbrt</tt> 中的 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 会存储指向 <tt>Transform</tt> 的指针，而第&nbsp;<a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:managing-xforms">C.2.3</a> 节定义的场景描述代码会使用 <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> 缓存 <a href="#Transform"><tt>Transform</tt></a>，确保共享同一变换的所有形状都指向内存中的同一个变换实例。</p>
+<p>这种变换表示方式相当占用内存：假设每个 <tt>Float</tt> 值占 4 字节，一个 <a href="#Transform"><tt>Transform</tt></a> 就需要 128 字节。若不加考虑地使用，这种做法可能造成浪费；如果场景有数百万个形状，却只有几千种不同的变换，就没有理由重复存储相同的矩阵。因此，<tt>pbrt</tt> 中的 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 会存储指向 <tt>Transform</tt> 的指针，而第&nbsp;<a href="../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:managing-xforms">C.2.3</a> 节定义的场景描述代码会使用 <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> 缓存 <a href="#Transform"><tt>Transform</tt></a>，确保共享同一变换的所有形状都指向内存中的同一个变换实例。</p>
 <p>
 
 </p>

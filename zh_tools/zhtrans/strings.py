@@ -344,6 +344,11 @@ CHROME = {
     "Parallelism": "并行计算",
     "Statistics": "统计",
     "Processing the Scene Description": "处理场景描述",
+    "Tokenizing and Parsing": "词法分析与语法解析",
+    "Managing the Scene Description": "管理场景描述",
+    "BasicScene and Final Object Creation": "BasicScene 与最终对象的创建",
+    "Adding New Object Implementations": "添加新的对象实现",
+    "References": "参考文献",
     "(a)_pbrt-v1_reference60": "pbrt-v1 与 pbrt-v4 渲染结果对比",
     "(a) pbrt-v1 reference": "（a）pbrt-v1 参考图像",
     "(b) pbrt-v1": "（b）pbrt-v1",
@@ -457,6 +462,9 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "See the <em>pbrt.org</em> website for more information about the text file format "
+    "used to describe <tt>pbrt</tt> scenes.":
+        "关于 <tt>pbrt</tt> 场景描述所用文本文件格式的更多信息，见 <em>pbrt.org</em> 网站。",
     "Newton&rsquo;s method can exhibit oscillatory or divergent behavior and is only guaranteed to "
     "converge when started sufficiently close to the solution. In practice, it is usually hard to "
     "provide such a guarantee; hence we prefer the unconditionally safe combination with bisection search.":

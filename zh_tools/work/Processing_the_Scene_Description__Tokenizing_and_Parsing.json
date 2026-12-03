@@ -1,0 +1,666 @@
+{
+ "page": "Processing_the_Scene_Description/Tokenizing_and_Parsing.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S3@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Processing_the_Scene_Description.html\">@@S4@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S3@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Processing_the_Scene_Description.html\">@@S5@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>C.1 Tokenizing and Parsing</h2>",
+     "en": "<h2>C.1 Tokenizing and Parsing</h2>",
+     "zh": "<h2>C.1 词法分析与语法解析</h2>",
+     "tags": [],
+     "id": "tokenparse-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Two functions expose <tt>pbrt</tt>&rsquo;s scene-parsing capabilities, one taking one or more names of files to process in sequence, and the other taking a string that holds a scene description. All of <tt>pbrt</tt>&rsquo;s parsing code is in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a>. </p>",
+     "en": "<p>Two functions expose <tt>pbrt</tt>&rsquo;s scene-parsing capabilities, one taking one or more names of files to process in sequence, and the other taking a string that holds a scene description. All of <tt>pbrt</tt>&rsquo;s parsing code is in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a>. </p>",
+     "zh": "<p>有两个函数公开了 <tt>pbrt</tt> 的场景解析功能：一个接收一个或多个文件名，并按顺序处理这些文件；另一个接收包含场景描述的字符串。<tt>pbrt</tt> 的全部解析代码都位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a> 文件中。</p>",
+     "tags": [],
+     "id": "tokenparse-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SceneParsingDeclarations-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Scene Parsing Declarations&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">void <span class=\"anchor\" id=\"ParseFiles\"></span>ParseFiles(<a href=\"#ParserTarget\" class=\"code\">ParserTarget</a> *target,\n                pstd::span&lt;const std::string&gt; filenames);\nvoid <span class=\"anchor\" id=\"ParseString\"></span>ParseString(<a href=\"#ParserTarget\" class=\"code\">ParserTarget</a> *target, std::string str);</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Rather than directly returning an object that represents the parsed scene, the parsing functions call methods of the provided <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> to convey what they have found. <tt>ParserTarget</tt> is an abstract interface class that defines nearly 40 pure virtual functions, each one corresponding to a statement in a <tt>pbrt</tt> scene description file. </p>",
+     "en": "<p>Rather than directly returning an object that represents the parsed scene, the parsing functions call methods of the provided <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> to convey what they have found. <tt>ParserTarget</tt> is an abstract interface class that defines nearly 40 pure virtual functions, each one corresponding to a statement in a <tt>pbrt</tt> scene description file. </p>",
+     "zh": "<p>解析函数不会直接返回表示已解析场景的对象，而是调用所提供的 <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> 的方法，传达它们发现的内容。<tt>ParserTarget</tt> 是一个抽象接口类，定义了近 40 个纯虚函数，每个函数都对应 <tt>pbrt</tt> 场景描述文件中的一条语句。</p>",
+     "tags": [],
+     "id": "tokenparse-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParserTargetDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParserTarget Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"ParserTarget\"></span>ParserTarget {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-ParserTargetInterface-0\">ParserTarget Interface</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-2855\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-2855\"><i></i></a><div id=\"fragbit-2855\" class=\"collapse\"><div class=\"fragmentcode\">       virtual void Scale(Float sx, Float sy, Float sz, FileLoc loc) = 0;\n       virtual void <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a>(const std::string &amp;name,\n                          <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params, FileLoc loc) = 0;\n       virtual ~ParserTarget();\n       \n       virtual void Option(const std::string &amp;name, const std::string &amp;value,\n                           FileLoc loc) = 0;\n       \n       virtual void Identity(FileLoc loc) = 0;\n       virtual void Translate(Float dx, Float dy, Float dz, FileLoc loc) = 0;\n       virtual void Rotate(Float angle, Float ax, Float ay, Float az, FileLoc loc) = 0;\n       virtual void LookAt(Float ex, Float ey, Float ez, Float lx, Float ly, Float lz,\n                           Float ux, Float uy, Float uz, FileLoc loc) = 0;\n       virtual void ConcatTransform(Float transform[16], FileLoc loc) = 0;\n       virtual void <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a>(Float transform[16], FileLoc loc) = 0;\n       virtual void CoordinateSystem(const std::string &amp;, FileLoc loc) = 0;\n       virtual void CoordSysTransform(const std::string &amp;, FileLoc loc) = 0;\n       virtual void ActiveTransformAll(FileLoc loc) = 0;\n       virtual void ActiveTransformEndTime(FileLoc loc) = 0;\n       virtual void ActiveTransformStartTime(FileLoc loc) = 0;\n       virtual void TransformTimes(Float start, Float end, FileLoc loc) = 0;\n       \n       virtual void ColorSpace(const std::string &amp;n, FileLoc loc) = 0;\n       virtual void PixelFilter(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                FileLoc loc) = 0;\n       virtual void <a href=\"../Cameras_and_Film/Film_and_Imaging.html#Film\" class=\"code\">Film</a>(const std::string &amp;type, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                         FileLoc loc) = 0;\n       virtual void Accelerator(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                FileLoc loc) = 0;\n       virtual void <a href=\"../Introduction/pbrt_System_Overview.html#Integrator\" class=\"code\">Integrator</a>(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                               FileLoc loc) = 0;\n       virtual void <a href=\"../Cameras_and_Film/Camera_Interface.html#Camera\" class=\"code\">Camera</a>(const std::string &amp;, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                           FileLoc loc) = 0;\n       virtual void MakeNamedMedium(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                    FileLoc loc) = 0;\n       virtual void <a href=\"../Volume_Scattering/Media.html#MediumInterface\" class=\"code\">MediumInterface</a>(const std::string &amp;insideName,\n                                    const std::string &amp;outsideName, FileLoc loc) = 0;\n       virtual void <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\" class=\"code\">Sampler</a>(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                            FileLoc loc) = 0;\n       \n       virtual void WorldBegin(FileLoc loc) = 0;\n       virtual void AttributeBegin(FileLoc loc) = 0;\n       virtual void AttributeEnd(FileLoc loc) = 0;\n       virtual void Attribute(const std::string &amp;target, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                              FileLoc loc) = 0;\n       virtual void Texture(const std::string &amp;name, const std::string &amp;type,\n                            const std::string &amp;texname, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                            FileLoc loc) = 0;\n       virtual void <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a>(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                             FileLoc loc) = 0;\n       virtual void MakeNamedMaterial(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                      FileLoc loc) = 0;\n       virtual void NamedMaterial(const std::string &amp;name, FileLoc loc) = 0;\n       virtual void LightSource(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                FileLoc loc) = 0;\n       virtual void AreaLightSource(const std::string &amp;name, <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params,\n                                    FileLoc loc) = 0;\n       virtual void ReverseOrientation(FileLoc loc) = 0;\n       virtual void ObjectBegin(const std::string &amp;name, FileLoc loc) = 0;\n       virtual void ObjectEnd(FileLoc loc) = 0;\n       virtual void ObjectInstance(const std::string &amp;name, FileLoc loc) = 0;\n       \n       virtual void EndOfFiles() = 0;</div></div>\n  protected:\n    &lt;&lt;<span class=\"fragmentname\">ParserTarget Protected Methods</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-2856\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-2856\"><i></i></a><div id=\"fragbit-2856\" class=\"collapse\"><div class=\"fragmentcode\">       template &lt;typename... Args&gt;\n       void ErrorExitDeferred(const char *fmt, Args &amp;&amp;... args) const {\n           errorExit = true;\n           Error(fmt, std::forward&lt;Args&gt;(args)...);\n       }\n       template &lt;typename... Args&gt;\n       void ErrorExitDeferred(const FileLoc *loc, const char *fmt, Args &amp;&amp;... args) const {\n           errorExit = true;\n           Error(loc, fmt, std::forward&lt;Args&gt;(args)...);\n       }\n       \n       mutable bool errorExit = false;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>For example, given the statement </p>",
+     "en": "<p>For example, given the statement </p>",
+     "zh": "<p>例如，给定下面这条语句</p>",
+     "tags": [],
+     "id": "tokenparse-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">   Scale 2 2 4</div>"
+    },
+    {
+     "t": "unit",
+     "h": "<p> in a scene description file, the parsing code will call its <tt>ParserTarget</tt>&rsquo;s <tt>Scale()</tt> method. </p>",
+     "en": "<p> in a scene description file, the parsing code will call its <tt>ParserTarget</tt>&rsquo;s <tt>Scale()</tt> method. </p>",
+     "zh": "<p>出现在场景描述文件中时，解析代码会调用其 <tt>ParserTarget</tt> 的 <tt>Scale()</tt> 方法。</p>",
+     "tags": [],
+     "id": "tokenparse-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParserTargetInterface-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParserTarget Interface&gt;&gt;=&nbsp;<a href=\"#fragment-ParserTargetInterface-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">virtual void <span class=\"anchor\" id=\"ParserTarget::Scale\"></span>Scale(Float sx, Float sy, Float sz, FileLoc loc) = 0;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The provided <tt>FileLoc</tt> records the location of the corresponding statement in a file. If it is passed to the <a href=\"../Utilities/User_Interaction.html#Warning\"><tt>Warning()</tt></a>, <a href=\"../Utilities/User_Interaction.html#Error\"><tt>Error()</tt></a>, and <a href=\"../Utilities/User_Interaction.html#ErrorExit\"><tt>ErrorExit()</tt></a> functions, the resulting message includes this information so that it is easier for users to fix errors in their scene files. </p>",
+     "en": "<p>The provided <tt>FileLoc</tt> records the location of the corresponding statement in a file. If it is passed to the <a href=\"../Utilities/User_Interaction.html#Warning\"><tt>Warning()</tt></a>, <a href=\"../Utilities/User_Interaction.html#Error\"><tt>Error()</tt></a>, and <a href=\"../Utilities/User_Interaction.html#ErrorExit\"><tt>ErrorExit()</tt></a> functions, the resulting message includes this information so that it is easier for users to fix errors in their scene files. </p>",
+     "zh": "<p>提供的 <tt>FileLoc</tt> 会记录相应语句在文件中的位置。如果将它传给 <a href=\"../Utilities/User_Interaction.html#Warning\"><tt>Warning()</tt></a>、<a href=\"../Utilities/User_Interaction.html#Error\"><tt>Error()</tt></a> 和 <a href=\"../Utilities/User_Interaction.html#ErrorExit\"><tt>ErrorExit()</tt></a> 函数，生成的消息就会包含该信息，帮助用户更轻松地修正场景文件中的错误。</p>",
+     "tags": [],
+     "id": "tokenparse-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FileLocDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FileLoc Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">struct <span class=\"anchor\" id=\"FileLoc\"></span>FileLoc {\n    std::string_view <span class=\"anchor\" id=\"FileLoc::filename\"></span>filename;\n    int <span class=\"anchor\" id=\"FileLoc::line\"></span>line = 1, <span class=\"anchor\" id=\"FileLoc::column\"></span>column = 0;\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Specifying <tt>ParserTarget</tt> as an abstract base class makes it easy to do a variety of things while parsing <tt>pbrt</tt> scene descriptions. For example, there is a <tt>FormattingParserTarget</tt><span class=\"anchor\" id=\"FormattingParserTarget\"></span> implementation of the <tt>ParserTarget</tt> interface that pretty-prints scene files and can upgrade scene files from the previous version of <tt>pbrt</tt> to conform to the current implementation&rsquo;s syntax. (<tt>FormattingParserTarget</tt> is not described any further in the book.) Section&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder\">C.2</a> will describe the <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> class, which also inherits from <tt>ParserTarget</tt> and builds an in-memory representation of the parsed scene. </p>",
+     "en": "<p>Specifying <tt>ParserTarget</tt> as an abstract base class makes it easy to do a variety of things while parsing <tt>pbrt</tt> scene descriptions. For example, there is a <tt>FormattingParserTarget</tt><span class=\"anchor\" id=\"FormattingParserTarget\"></span> implementation of the <tt>ParserTarget</tt> interface that pretty-prints scene files and can upgrade scene files from the previous version of <tt>pbrt</tt> to conform to the current implementation&rsquo;s syntax. (<tt>FormattingParserTarget</tt> is not described any further in the book.) Section&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder\">C.2</a> will describe the <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> class, which also inherits from <tt>ParserTarget</tt> and builds an in-memory representation of the parsed scene. </p>",
+     "zh": "<p>将 <tt>ParserTarget</tt> 指定为抽象基类，使我们能够轻松地在解析 <tt>pbrt</tt> 场景描述时完成各种工作。例如，<tt>FormattingParserTarget</tt><span class=\"anchor\" id=\"FormattingParserTarget\"></span> 是 <tt>ParserTarget</tt> 接口的一种实现，它会美化打印场景文件，还能将旧版 <tt>pbrt</tt> 场景文件升级为符合当前实现语法的文件。（本书不再进一步介绍 <tt>FormattingParserTarget</tt>。）第 <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder\">C.2</a> 节将介绍 <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> 类；它也继承自 <tt>ParserTarget</tt>，并会构建已解析场景的内存表示。</p>",
+     "tags": [],
+     "id": "tokenparse-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>pbrt</tt>&rsquo;s scene description is easy to convert into tokens.{0} Its salient properties are: </p>",
+     "en": "<p><tt>pbrt</tt>&rsquo;s scene description is easy to convert into tokens.{0} Its salient properties are: </p>",
+     "zh": "<p><tt>pbrt</tt> 的场景描述很容易转换为词法单元。{0}其主要特点如下：</p>",
+     "tags": [
+      "<button style=\"button\" data-toggle=\"tooltip\" data-placement=\"right\" data-html=\"true\" class=\"btn footnote-button\" title=\"@@S2@@\">\n      <sup>&dagger;</sup>\n    </button>"
+     ],
+     "id": "tokenparse-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<ul>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> Individual tokens are separated by whitespace.",
+     "en": "<li> Individual tokens are separated by whitespace.",
+     "zh": "<li>各个词法单元之间以空白字符分隔。",
+     "tags": [],
+     "id": "tokenparse-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> Strings are delimited using double quotes.",
+     "en": "<li> Strings are delimited using double quotes.",
+     "zh": "<li>字符串用双引号括起。",
+     "tags": [],
+     "id": "tokenparse-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> One-dimensional arrays of values can be specified using square brackets: <tt>[&thinsp;]</tt>.",
+     "en": "<li> One-dimensional arrays of values can be specified using square brackets: <tt>[&thinsp;]</tt>.",
+     "zh": "<li>可以用方括号指定一维数值数组：<tt>[&thinsp;]</tt>。",
+     "tags": [],
+     "id": "tokenparse-u11"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> Comments start with a hash character, <tt>#</tt>, and continue to the end of the current line. </ul>",
+     "en": "<li> Comments start with a hash character, <tt>#</tt>, and continue to the end of the current line. </ul>",
+     "zh": "<li>注释以井号 <tt>#</tt> 开头，并延续到当前行末尾。</ul>",
+     "tags": [],
+     "id": "tokenparse-u12"
+    },
+    {
+     "t": "unit",
+     "h": "<p> We have not included <tt>pbrt</tt>&rsquo;s straightforward tokenizer in the book text. (See the <tt>Tokenizer</tt><span class=\"anchor\" id=\"Tokenizer\"></span> class in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a> for its implementation.) </p>",
+     "en": "<p> We have not included <tt>pbrt</tt>&rsquo;s straightforward tokenizer in the book text. (See the <tt>Tokenizer</tt><span class=\"anchor\" id=\"Tokenizer\"></span> class in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a> for its implementation.) </p>",
+     "zh": "<p>本书没有收录 <tt>pbrt</tt> 中直接明了的词法分析器。（其实现可见 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h\"><tt>parser.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp\"><tt>parser.cpp</tt></a> 中的 <tt>Tokenizer</tt><span class=\"anchor\" id=\"Tokenizer\"></span> 类。）</p>",
+     "tags": [],
+     "id": "tokenparse-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given a stream of tokens, the next task is parsing them. Some scene file statements have a fixed format (e.g., <tt>Scale</tt>, which expects three numeric values to follow). For each of those, the parser has fixed logic that looks for the expected number of values and checks that they have the correct types, issuing an error message if they are deficient. Other statements take lists of named parameters and values: </p>",
+     "en": "<p>Given a stream of tokens, the next task is parsing them. Some scene file statements have a fixed format (e.g., <tt>Scale</tt>, which expects three numeric values to follow). For each of those, the parser has fixed logic that looks for the expected number of values and checks that they have the correct types, issuing an error message if they are deficient. Other statements take lists of named parameters and values: </p>",
+     "zh": "<p>获得词法单元流后，下一步就是对其进行语法解析。某些场景文件语句具有固定格式（例如 <tt>Scale</tt> 后面必须跟三个数值）。对于这些语句，解析器会使用固定逻辑查找预期数量的值，并检查其类型是否正确；如果数量不足，就会发出错误消息。其他语句则接收由名称和值组成的列表：</p>",
+     "tags": [],
+     "id": "tokenparse-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">    Shape \"sphere\" \"float radius\" 10 \"float zmin\" 0</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Such named parameter lists are encoded by the parser in instances of the <tt>ParsedParameterVector</tt> class that are passed to <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> interface methods. For example, the signature for the <tt>Shape()</tt> interface method is: </p>",
+     "en": "<p>Such named parameter lists are encoded by the parser in instances of the <tt>ParsedParameterVector</tt> class that are passed to <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> interface methods. For example, the signature for the <tt>Shape()</tt> interface method is: </p>",
+     "zh": "<p>解析器会将这类命名参数列表编码为 <tt>ParsedParameterVector</tt> 类的实例，并将其实例传给 <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> 接口方法。例如，<tt>Shape()</tt> 接口方法的签名如下：</p>",
+     "tags": [],
+     "id": "tokenparse-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParserTargetInterface-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParserTarget Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-ParserTargetInterface-0\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">virtual void <span class=\"anchor\" id=\"ParserTarget::Shape\"></span><a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a>(const std::string &amp;name,\n                   <a href=\"#ParsedParameterVector\" class=\"code\">ParsedParameterVector</a> params, FileLoc loc) = 0;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>One might ask: why tokenize and parse the files using a custom implementation and not use lexer and parser generators like <tt>flex</tt>, <tt>bison</tt>, or <tt>antlr</tt>? In fact, previous versions of <tt>pbrt</tt> did use <tt>flex</tt> and <tt>bison</tt>. However, when investigating <tt>pbrt</tt>&rsquo;s performance in loading multi-gigabyte scene description files when rendering Disney&rsquo;s <em>Moana Island</em> scene (<a href=\"Further_Reading.html#cite:DisneyMoana\">Walt Disney Animation Studios 2018</a>), we found that a substantial fraction of execution time was spent in the mechanics of parsing. Replacing that part of the system with a custom implementation substantially improved parsing performance. A secondary advantage of not using those tools is that doing so makes it easier to build <tt>pbrt</tt> on a variety of systems by eliminating the requirement of ensuring that they are installed. </p>",
+     "en": "<p>One might ask: why tokenize and parse the files using a custom implementation and not use lexer and parser generators like <tt>flex</tt>, <tt>bison</tt>, or <tt>antlr</tt>? In fact, previous versions of <tt>pbrt</tt> did use <tt>flex</tt> and <tt>bison</tt>. However, when investigating <tt>pbrt</tt>&rsquo;s performance in loading multi-gigabyte scene description files when rendering Disney&rsquo;s <em>Moana Island</em> scene (<a href=\"Further_Reading.html#cite:DisneyMoana\">Walt Disney Animation Studios 2018</a>), we found that a substantial fraction of execution time was spent in the mechanics of parsing. Replacing that part of the system with a custom implementation substantially improved parsing performance. A secondary advantage of not using those tools is that doing so makes it easier to build <tt>pbrt</tt> on a variety of systems by eliminating the requirement of ensuring that they are installed. </p>",
+     "zh": "<p>有人可能会问：为什么要用自定义实现来对文件进行词法分析和语法解析，而不使用 <tt>flex</tt>、<tt>bison</tt> 或 <tt>antlr</tt> 之类的词法分析器和解析器生成器？事实上，旧版 <tt>pbrt</tt> 确实使用过 <tt>flex</tt> 和 <tt>bison</tt>。不过，在研究 <tt>pbrt</tt> 加载数 GB 场景描述文件的性能时，我们使用了迪士尼的 <em>Moana Island</em> 场景进行渲染（<a href=\"Further_Reading.html#cite:DisneyMoana\">Walt Disney Animation Studios 2018</a>）；我们发现执行时间中有相当一部分花在了语法解析机制本身。用自定义实现替换系统的这一部分，大幅提升了语法解析性能。不使用这些工具还有一个次要好处：无需确保已安装它们，因而更容易在各种系统上构建 <tt>pbrt</tt>。</p>",
+     "tags": [],
+     "id": "tokenparse-u16"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>ParsedParameterVector</tt> uses <a href=\"../Utilities/Containers_and_Memory_Management.html#InlinedVector\"><tt>InlinedVector</tt></a> to store a vector of parameters, avoiding the performance cost of dynamic allocation that comes with <tt>std::vector</tt> in the common case of a handful of parameters. </p>",
+     "en": "<p><tt>ParsedParameterVector</tt> uses <a href=\"../Utilities/Containers_and_Memory_Management.html#InlinedVector\"><tt>InlinedVector</tt></a> to store a vector of parameters, avoiding the performance cost of dynamic allocation that comes with <tt>std::vector</tt> in the common case of a handful of parameters. </p>",
+     "zh": "<p><tt>ParsedParameterVector</tt> 使用 <a href=\"../Utilities/Containers_and_Memory_Management.html#InlinedVector\"><tt>InlinedVector</tt></a> 存储参数向量；在通常只有少量参数的情况下，这避免了动态分配带来的性能开销，而使用 <tt>std::vector</tt> 时会产生这种开销。</p>",
+     "tags": [],
+     "id": "tokenparse-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParsedParameterVectorDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParsedParameterVector Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">using <span class=\"anchor\" id=\"ParsedParameterVector\"></span>ParsedParameterVector = <a href=\"../Utilities/Containers_and_Memory_Management.html#InlinedVector\" class=\"code\">InlinedVector</a>&lt;<a href=\"#ParsedParameter\" class=\"code\">ParsedParameter</a> *, 8&gt;;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParsedParameterDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParsedParameter Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"ParsedParameter\"></span>ParsedParameter {\n  public:\n    &lt;&lt;<span class=\"fragmentname\">ParsedParameter Public Methods</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-2857\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-2857\"><i></i></a><div id=\"fragbit-2857\" class=\"collapse\"><div class=\"fragmentcode\">       ParsedParameter(FileLoc loc) : loc(loc) {}\n       \n       void AddFloat(Float v);\n       void AddInt(int i);\n       void AddString(std::string_view str);\n       void AddBool(bool v);\n       \n       std::string ToString() const;</div></div>\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-ParsedParameterPublicMembers-0\">ParsedParameter Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-2858\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-2858\"><i></i></a><div id=\"fragbit-2858\" class=\"collapse\"><div class=\"fragmentcode\">       std::string type, name;\n       FileLoc loc;\n       pstd::vector&lt;Float&gt; floats;\n       pstd::vector&lt;int&gt; ints;\n       pstd::vector&lt;std::string&gt; strings;\n       pstd::vector&lt;uint8_t&gt; bools;\n       mutable bool lookedUp = false;\n       </div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a> provides the parameter type and name as strings as well as the location of the parameter in the scene description file. For the first parameter in the sphere example above, <tt>type</tt> would store &ldquo;float&rdquo; and <tt>name</tt> would store &ldquo;radius&rdquo;. Note that the parser makes no effort to ensure that the type is valid or that the parameter name is used by the corresponding statement; those checks are handled subsequently. </p>",
+     "en": "<p><a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a> provides the parameter type and name as strings as well as the location of the parameter in the scene description file. For the first parameter in the sphere example above, <tt>type</tt> would store &ldquo;float&rdquo; and <tt>name</tt> would store &ldquo;radius&rdquo;. Note that the parser makes no effort to ensure that the type is valid or that the parameter name is used by the corresponding statement; those checks are handled subsequently. </p>",
+     "zh": "<p><a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a> 以字符串形式提供参数类型和名称，也提供参数在场景描述文件中的位置。以上面球体示例中的第一个参数为例，<tt>type</tt> 会存储“float”，而 <tt>name</tt> 会存储“radius”。请注意，解析器不会尝试确保类型有效，也不会检查相应语句是否使用了该参数名；这些检查会在后续阶段进行。</p>",
+     "tags": [],
+     "id": "tokenparse-u18"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParsedParameterPublicMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParsedParameter Public Members&gt;&gt;=&nbsp;<a href=\"#fragment-ParsedParameterPublicMembers-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">std::string <span class=\"anchor\" id=\"ParsedParameter::type\"></span>type, <span class=\"anchor\" id=\"ParsedParameter::name\"></span>name;\nFileLoc <span class=\"anchor\" id=\"ParsedParameter::loc\"></span>loc;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Parameter values are provided in one of four formats, corresponding to the basic types used for parameter values in scene description files. (Values for higher-level parameter types like <tt>point3</tt> are subsequently constructed from the corresponding basic type.) Exactly one of the following vectors will be non-empty in each provided <a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a>. </p>",
+     "en": "<p>Parameter values are provided in one of four formats, corresponding to the basic types used for parameter values in scene description files. (Values for higher-level parameter types like <tt>point3</tt> are subsequently constructed from the corresponding basic type.) Exactly one of the following vectors will be non-empty in each provided <a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a>. </p>",
+     "zh": "<p>参数值以四种格式之一提供，分别对应场景描述文件中参数值所用的基本类型。（随后会根据相应基本类型构造 <tt>point3</tt> 之类的高层参数类型值。）对于每个提供的 <a href=\"#ParsedParameter\"><tt>ParsedParameter</tt></a>，以下向量中恰有一个非空。</p>",
+     "tags": [],
+     "id": "tokenparse-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>As before, the parser makes no effort to validate these&mdash;for example, if the user has provided string values for a parameter with &ldquo;float&rdquo; type, those values will be provided in <tt>strings</tt> with no complaint (yet). </p>",
+     "en": "<p>As before, the parser makes no effort to validate these&mdash;for example, if the user has provided string values for a parameter with &ldquo;float&rdquo; type, those values will be provided in <tt>strings</tt> with no complaint (yet). </p>",
+     "zh": "<p>与前面一样，解析器不会尝试验证这些值——例如，如果用户为类型为“float”的参数提供了字符串值，这些值仍会原样放入 <tt>strings</tt>，此时不会报错。</p>",
+     "tags": [],
+     "id": "tokenparse-u20"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParsedParameterPublicMembers-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParsedParameter Public Members&gt;&gt;+=&nbsp;<a href=\"#fragment-ParsedParameterPublicMembers-0\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-ParsedParameterPublicMembers-2\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">pstd::vector&lt;Float&gt; <span class=\"anchor\" id=\"ParsedParameter::floats\"></span>floats;\npstd::vector&lt;int&gt; <span class=\"anchor\" id=\"ParsedParameter::ints\"></span>ints;\npstd::vector&lt;std::string&gt; <span class=\"anchor\" id=\"ParsedParameter::strings\"></span>strings;\npstd::vector&lt;uint8_t&gt; <span class=\"anchor\" id=\"ParsedParameter::bools\"></span>bools;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>lookedUp</tt> member variable is provided for the code related to extracting parameter values. It makes it easy to issue an error message if any provided parameters were not actually used by <tt>pbrt</tt>, which generally indicates a misspelling or other user error. </p>",
+     "en": "<p>The <tt>lookedUp</tt> member variable is provided for the code related to extracting parameter values. It makes it easy to issue an error message if any provided parameters were not actually used by <tt>pbrt</tt>, which generally indicates a misspelling or other user error. </p>",
+     "zh": "<p><tt>lookedUp</tt> 成员变量供提取参数值的相关代码使用。如果用户提供的参数实际上没有被 <tt>pbrt</tt> 使用，它便于发出错误消息；这通常意味着参数名拼写错误或存在其他用户错误。</p>",
+     "tags": [],
+     "id": "tokenparse-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-ParsedParameterPublicMembers-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;ParsedParameter Public Members&gt;&gt;+=&nbsp;<a href=\"#fragment-ParsedParameterPublicMembers-1\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">mutable bool <span class=\"anchor\" id=\"ParsedParameter::lookedUp\"></span>lookedUp = false;\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We will not discuss the remainder of the methods in the <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> interface here, though we will see more of them in the <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> methods that implement them in Sections&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:graphics-state\">C.2.3</a> and&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:specifying-scene-elements\">C.2.4</a>. </p>",
+     "en": "<p>We will not discuss the remainder of the methods in the <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> interface here, though we will see more of them in the <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> methods that implement them in Sections&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:graphics-state\">C.2.3</a> and&nbsp;<a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:specifying-scene-elements\">C.2.4</a>. </p>",
+     "zh": "<p>这里不再讨论 <a href=\"#ParserTarget\"><tt>ParserTarget</tt></a> 接口中的其余方法，不过我们会在 <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:graphics-state\">C.2.3</a> 节和 <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:specifying-scene-elements\">C.2.4</a> 节中看到其中更多方法，以及 <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> 中对它们的实现。</p>",
+     "tags": [],
+     "id": "tokenparse-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S6@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S7@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S8@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S9@@ <a href=\"../Processing_the_Scene_Description/Managing_the_Scene_Description.html\">@@S10@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "See\nthe <em>pbrt.org</em> website for more information about the text file\nformat used to describe <tt>pbrt</tt> scenes.",
+  "S3": "Tokenizing and Parsing",
+  "S4": "Processing the Scene Description",
+  "S5": "(Previous: Processing the Scene Description)",
+  "S6": "Physically Based Rendering: From Theory To Implementation",
+  "S7": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S8": "Purchase a printed copy:",
+  "S9": "Next:",
+  "S10": "Processing the Scene Description / Managing the Scene Description"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "关于 <tt>pbrt</tt> 场景描述所用文本文件格式的更多信息，见 <em>pbrt.org</em> 网站。",
+  "S3": "词法分析与语法解析",
+  "S4": "处理场景描述",
+  "S5": "（上一页：处理场景描述）",
+  "S6": "Physically Based Rendering: From Theory To Implementation",
+  "S7": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S8": "购买纸质版：",
+  "S9": "下一页：",
+  "S10": "处理场景描述 / 管理场景描述"
+ }
+}

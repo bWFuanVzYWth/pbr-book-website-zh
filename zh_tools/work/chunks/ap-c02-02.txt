@@ -1,0 +1,83 @@
+== Page: Processing_the_Scene_Description/Managing_the_Scene_Description.html
+== Chunk ap-c02-02: 20 units, ~810 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Processing the Scene Description terminology:
+  scene description 场景描述                  scene entity 场景实体
+  tokenizer 词法分析器                       token 词法单元
+  parser 语法分析器                          graphics state 图形状态
+  parameter dictionary 参数字典               object instancing 对象实例化
+  transformation matrix 变换矩阵              animated transformation 动画变换
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[scenemanage-u21] <p>These methods all take the name of the parameter and a default value. If the parameter is not found, the default value is returned. This makes it easy to write initialization code like: </p>
+
+[scenemanage-u22] <p>The single value lookup methods for the other types follow the same form and so their declarations are not included here. </p>
+
+[scenemanage-u23] <p>In contrast, if calling code wants to detect a missing parameter and issue an error, it should instead use the corresponding parameter array lookup method, which returns an empty vector if the parameter is not present. (Those methods will be described in a few pages.) </p>
+
+[scenemanage-u24] <p>For parameters that represent spectral distributions, it is necessary to specify if the spectrum represents an illuminant, a reflectance that is bounded between&nbsp;0 and&nbsp;1, or is an arbitrary spectral distribution (e.g., a scattering coefficient). In turn, if a parameter has been specified using RGB color, the appropriate one of <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum"><tt>RGBIlluminantSpectrum</tt></a>, <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBAlbedoSpectrum"><tt>RGBAlbedoSpectrum</tt></a>, or <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> is used for the returned <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a>. </p>
+
+[scenemanage-u25] <p>The parameter lookup methods make use of C++ type traits, which make it possible to associate additional information with specific types that can then be accessed at compile time via templates. This approach allows succinct implementations of the lookup methods. Here we will discuss the corresponding implementation for <tt>Point3f</tt>-valued parameters; the other types are analogous. </p>
+
+[scenemanage-u26] <p>The implementation of <tt>GetOnePoint3f()</tt> requires a single line of code to forward the request on to the <tt>lookupSingle()</tt> method. </p>
+
+[scenemanage-u27] <p>The following signature of the <tt>lookupSingle()</tt> method alone has brought us into the realm of template-based type information. <tt>lookupSingle()</tt> is itself a template method, parameterized by an instance of the <a href="#ParameterType"><tt>ParameterType</tt></a> enumeration. In turn, we can see that another template class, <a href="#ParameterTypeTraits"><tt>ParameterTypeTraits</tt></a>, not yet defined, is expected to provide the type <tt>ReturnType</tt>, which is used for both <tt>lookupSingle</tt>&rsquo;s return type and the provided default value. </p>
+
+[scenemanage-u28] <p>Each of the parameter types in the <a href="#ParameterType"><tt>ParameterType</tt></a> enumeration has a <tt>ParameterTypeTraits</tt> template specialization. Here is the one for <tt>Point3f</tt>: </p>
+
+[scenemanage-u29] <p>All the specializations provide a type definition for <tt>ReturnType</tt>. Naturally, the <tt>ParameterType::Point3f</tt> specialization uses <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> for <tt>ReturnType</tt>. </p>
+
+[scenemanage-u30] <p>Type traits also provide the string name for each type. </p>
+
+[scenemanage-u31] <p>In turn, the search for a parameter checks not only for the specified parameter name but also for a matching type string. </p>
+
+[scenemanage-u32] <p>A <tt>static</tt> <tt>GetValues()</tt> method in each type traits template specialization returns a reference to one of the <tt>floats</tt>, <tt>ints</tt>, <tt>strings</tt>, or <tt>bools</tt> <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameter"><tt>ParsedParameter</tt></a> member variables. Note that using <tt>auto</tt> for the declaration of <tt>values</tt> makes it possible for this code in <tt>lookupSingle()</tt> to work with any of those. </p>
+
+[scenemanage-u33] <p>For <tt>Point3f</tt> parameters, the parameter values are floating-point. </p>
+
+[scenemanage-u34] <p>Another trait, <tt>nPerItem</tt>, provides the number of individual values associated with each parameter. In addition to making it possible to check that the right number of values were provided in the <tt>GetOne*()</tt> methods, this value is also used when parsing arrays of parameter values. </p>
+
+[scenemanage-u35] <p>For each <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>, three values are expected. </p>
+
+[scenemanage-u36] <p>Finally, a <tt>static</tt> <tt>Convert()</tt> method in the type traits specialization takes care of converting from the raw values to the returned parameter type. At this point, the fact that the parameter was in fact used is also recorded. </p>
+
+[scenemanage-u37] <p>The <tt>Convert()</tt> method converts the parameter values, starting at a given location, to the return type. When arrays of values are returned, this method is called once per returned array element, with the pointer incremented after each one by the type traits <tt>nPerItem</tt> value. The current <tt>FileLoc</tt> is passed along to this method in case any errors need to be reported. </p>
+
+[scenemanage-u38] <p>Implementing the parameter lookup methods via type traits is more complex than implementing each one directly would be. However, this approach has the advantage that each additional parameter type effectively only requires defining an appropriate <a href="#ParameterTypeTraits"><tt>ParameterTypeTraits</tt></a> specialization, which is just a few lines of code. Further, that additional code is mostly declarative, which in turn is easier to verify as correct than multiple independent implementations of parameter processing logic. </p>
+
+[scenemanage-u39] <p>The second set of parameter lookup functions returns an array of values. An empty vector is returned if the parameter is not found, so no default value need be provided by the caller. Here are the declarations of a few of them. The rest are equivalent, though <tt>GetSpectrumArray()</tt> also takes a <a href="#SpectrumType"><tt>SpectrumType</tt></a> and an <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a> to use for allocating any returned <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> values. </p>
+
+[scenemanage-u40] <p>We will not include the implementations of any of the array lookup methods or the type traits for the other parameter types here. We also note that the methods corresponding to <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a> parameters are more complex than the other ones, since spectral distributions may be specified in a number of different ways, including as RGB colors, blackbody emission temperatures, and spectral distributions stored in files; see the source code for details. </p>

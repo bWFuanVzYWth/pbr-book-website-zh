@@ -1,0 +1,22 @@
+{
+  "scenemanage-u21": "<p>这些方法都接受参数名称和默认值。如果找不到该参数，就返回默认值。这样便于编写如下初始化代码：</p>",
+  "scenemanage-u22": "<p>其他类型的单值查找方法形式相同，因此这里不列出其声明。</p>",
+  "scenemanage-u23": "<p>相比之下，如果调用代码需要检测参数缺失并报告错误，就应改用相应的参数数组查找方法；若参数不存在，该方法会返回空向量。（这些方法将在几页后介绍。）</p>",
+  "scenemanage-u24": "<p>对于表示光谱分布的参数，必须指定该光谱表示光源、取值限制在&nbsp;0 到 1 之间的反射率，还是任意光谱分布（例如散射系数）。因此，如果参数以 RGB 颜色指定，返回的<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum\"><tt>Spectrum</tt></a>会使用<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum\"><tt>RGBIlluminantSpectrum</tt></a>、<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBAlbedoSpectrum\"><tt>RGBAlbedoSpectrum</tt></a>或<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum\"><tt>RGBUnboundedSpectrum</tt></a>中适当的一种。</p>",
+  "scenemanage-u25": "<p>参数查找方法使用 C++ 类型特征，这种机制能够将额外信息关联到特定类型，并在编译时通过模板访问这些信息。这种方法使查找方法的实现简洁明了。这里介绍针对<tt>Point3f</tt>参数的对应实现；其他类型也类似。</p>",
+  "scenemanage-u26": "<p><tt>GetOnePoint3f()</tt>的实现只需一行代码，即将请求转发给<tt>lookupSingle()</tt>方法。</p>",
+  "scenemanage-u27": "<p>仅仅是<tt>lookupSingle()</tt>方法的以下签名，就已经涉及基于模板的类型信息。<tt>lookupSingle()</tt>本身是一个模板方法，以<a href=\"#ParameterType\"><tt>ParameterType</tt></a>枚举的某个实例作为参数。进而可以看到，另一个尚未定义的模板类<a href=\"#ParameterTypeTraits\"><tt>ParameterTypeTraits</tt></a>应提供<tt>ReturnType</tt>类型，该类型既用作<tt>lookupSingle</tt>的返回类型，也用于给定的默认值。</p>",
+  "scenemanage-u28": "<p><a href=\"#ParameterType\"><tt>ParameterType</tt></a>枚举中的每种参数类型，都有一个对应的<tt>ParameterTypeTraits</tt>模板特化。下面是针对<tt>Point3f</tt>的特化：</p>",
+  "scenemanage-u29": "<p>所有特化都会提供<tt>ReturnType</tt>类型定义。自然，<tt>ParameterType::Point3f</tt>特化将<a href=\"../Geometry_and_Transformations/Points.html#Point3f\"><tt>Point3f</tt></a>用作<tt>ReturnType</tt>。</p>",
+  "scenemanage-u30": "<p>类型特征还提供每种类型对应的字符串名称。</p>",
+  "scenemanage-u31": "<p>因此，查找参数时不仅会检查指定的参数名称，还会检查类型字符串是否匹配。</p>",
+  "scenemanage-u32": "<p>每个类型特征模板特化中的<tt>static</tt> <tt>GetValues()</tt>方法，会返回对某个<tt>floats</tt>、<tt>ints</tt>、<tt>strings</tt>或<tt>bools</tt><a href=\"../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameter\"><tt>ParsedParameter</tt></a>成员变量的引用。注意，使用<tt>auto</tt>声明<tt>values</tt>，就能让<tt>lookupSingle()</tt>中的这段代码适用于这些成员变量中的任何一种。</p>",
+  "scenemanage-u33": "<p>对于<tt>Point3f</tt>参数，参数值是浮点数。</p>",
+  "scenemanage-u34": "<p>另一个特征<tt>nPerItem</tt>提供每个参数关联的单独值数量。除了用于在<tt>GetOne*()</tt>方法中检查值数量是否正确外，该值还会用于解析参数值数组。</p>",
+  "scenemanage-u35": "<p>每个<a href=\"../Geometry_and_Transformations/Points.html#Point3f\"><tt>Point3f</tt></a>都需要三个值。</p>",
+  "scenemanage-u36": "<p>最后，类型特征特化中的<tt>static</tt> <tt>Convert()</tt>方法负责将原始值转换为返回的参数类型。此时也会记录该参数确实已被使用。</p>",
+  "scenemanage-u37": "<p><tt>Convert()</tt>方法将从给定位置开始的参数值转换为返回类型。返回值为数组时，每个数组元素都会调用一次该方法，并在每次调用后将指针按类型特征的<tt>nPerItem</tt>值递增。如果需要报告错误，当前<tt>FileLoc</tt>会一并传给该方法。</p>",
+  "scenemanage-u38": "<p>使用类型特征实现参数查找方法，比逐个直接实现更复杂。不过，这种方法的优点在于，每增加一种参数类型，实际上只需定义相应的<a href=\"#ParameterTypeTraits\"><tt>ParameterTypeTraits</tt></a>特化，代码只有几行。此外，新增代码大多是声明式的，比起多份相互独立的参数处理逻辑实现，更容易验证其正确性。</p>",
+  "scenemanage-u39": "<p>第二组参数查找函数返回值数组。如果找不到参数，就返回空向量，因此调用者无需提供默认值。下面列出其中几个声明。其余声明与之等价，不过<tt>GetSpectrumArray()</tt>还接受一个<a href=\"#SpectrumType\"><tt>SpectrumType</tt></a>和一个<a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\"><tt>Allocator</tt></a>，用于分配返回的<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum\"><tt>Spectrum</tt></a>值。</p>",
+  "scenemanage-u40": "<p>这里不列出任何数组查找方法或其他参数类型的类型特征实现。还要注意，对应<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum\"><tt>Spectrum</tt></a>参数的方法比其他方法复杂，因为光谱分布可以通过多种方式指定，包括 RGB 颜色、黑体发射温度以及存储在文件中的光谱分布；详情请参见源代码。</p>"
+}

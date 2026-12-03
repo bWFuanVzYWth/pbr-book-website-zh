@@ -186,6 +186,14 @@ PAGE_KEYS = {
     "Utilities/Statistics.html": "statistics",
     "Utilities/Further_Reading.html": "apbread",
     "Utilities/Exercises.html": "apbex",
+    # Processing the Scene Description
+    "Processing_the_Scene_Description.html": "scenech",
+    "Processing_the_Scene_Description/Tokenizing_and_Parsing.html": "tokenparse",
+    "Processing_the_Scene_Description/Managing_the_Scene_Description.html": "scenemanage",
+    "Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html": "basicscene",
+    "Processing_the_Scene_Description/Adding_New_Object_Implementations.html": "objectimpl",
+    "Processing_the_Scene_Description/Further_Reading.html": "apcread",
+    "Processing_the_Scene_Description/Exercises.html": "apcex",
 }
 
 # The mapping preserves the source book order.

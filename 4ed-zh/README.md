@@ -1,6 +1,6 @@
-# 4ed-zh：前言、第 1–16 章和附录 A–B 中文译本
+# 4ed-zh：前言、第 1–16 章和附录 A–C 中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 至第 16 章和附录 A–B 的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 至第 16 章和附录 A–C 的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -34,6 +34,7 @@
 | [Retrospective_and_the_Future.html](Retrospective_and_the_Future.html) | 第 16 章 回顾与展望 |
 | [Sampling_Algorithms.html](Sampling_Algorithms.html) | 附录 A 采样算法 |
 | [Utilities.html](Utilities.html) | 附录 B 实用工具 |
+| [Processing_the_Scene_Description.html](Processing_the_Scene_Description.html) | 附录 C 处理场景描述 |
 
 ## 本地浏览
 

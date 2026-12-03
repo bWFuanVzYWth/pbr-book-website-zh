@@ -1,0 +1,54 @@
+== Page: Processing_the_Scene_Description/Exercises.html
+== Chunk ap-c06: 5 units, ~749 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Processing the Scene Description terminology:
+  scene description 场景描述                  scene entity 场景实体
+  tokenizer 词法分析器                       token 词法单元
+  parser 语法分析器                          graphics state 图形状态
+  parameter dictionary 参数字典               object instancing 对象实例化
+  transformation matrix 变换矩阵              animated transformation 动画变换
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[apcex-u1] <h2>Exercises</h2>
+
+[apcex-u2] <li class="exercise"><span class="exerciseicon">&#9314;</span> An advantage of the way that <tt>pbrt</tt> separates parsing, graphics state management, and the creation of scene objects is that it is easier to replace or extend those components of the system than it might be if all those responsibilities were in a single class. Investigate <tt>pbrt</tt>&rsquo;s parsing performance with scenes that have multi-gigabyte <tt>*.pbrt</tt> scene description files (Disney&rsquo;s <em>Moana Island</em> scene (<a href="Further_Reading.html#cite:DisneyMoana">Walt Disney Animation Studios 2018</a>) is a good choice) and develop a scene description format for <tt>pbrt</tt> that is more efficient to parse. You might, for example, consider a compact binary format. Take advantage of the <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget"><tt>ParserTarget</tt></a> interface to write a converter from <tt>pbrt</tt>&rsquo;s current scene file format to your format and then implement new parsing routines that call <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget"><tt>ParserTarget</tt></a> interface methods. Use a profiler to measure how much time is spent in parsing before and after your changes. What is the performance benefit from your representation? How much smaller are file sizes?
+
+[apcex-u3] <li class="exercise"><span class="exerciseicon">&#9314;</span> Generalize <tt>pbrt</tt>&rsquo;s mechanism for specifying animation; the current implementation only allows the user to provide two transformation matrices, at the start and end of a fixed time range. For specifying more complex motion, a more flexible approach may be useful. One improvement is to allow the user to specify an arbitrary number of <em>keyframe</em> transformations, each associated with an arbitrary time. More generally, the system could be extended to support transformations that are explicit functions of time. For example, a rotation could be described with an expression of the form <tt>Rotate (time * 2 + 1) 0 0 1</tt> to describe a time-varying rotation about the {0} axis. Extend <tt>pbrt</tt> to support a more general matrix animation scheme, and render images showing results that are not possible with the current implementation. Is there a performance cost due to your changes for scenes with animated objects that do not need the generality of your improvements?
+      {0}: math: z
+
+[apcex-u4] <li class="exercise"><span class="exerciseicon">&#9314;</span> Extend <tt>pbrt</tt> to have some retained mode semantics so that animated sequences of images can be rendered without needing to respecify the entire scene for each frame. Make sure that it is possible to remove some objects from the scene, add others, modify objects&rsquo; materials and transformations from frame to frame, and so on. Measure the performance benefit from your approach versus the current implementation. How is the benefit affected by how fast rendering is?
+
+[apcex-u5] <li class="exercise"><span class="exerciseicon">&#9313;</span> In <tt>pbrt</tt>&rsquo;s current implementation, a unique <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> is created for each <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> with an animated transformation when the CPU is used for rendering. If many shapes have exactly the same animated transformation, this turns out to be a poor choice. Consider the difference between a million-triangle mesh with an animated transformation versus a million independent triangles, all of which happen to have the same animated transformation. In the first case, all the triangles in the mesh are stored in a single instance of a <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> with an animated transformation. If a ray intersects the bounding box that encompasses all the object&rsquo;s motion over the frame time, then it is transformed to the mesh&rsquo;s object space according to the interpolated transformation at the ray&rsquo;s time. At this point, the intersection computation is no different from the intersection test with a static primitive; the only overhead due to the animation is from the larger bounding box and rays that hit the bounding box but not the animated primitive and the extra computation for matrix interpolation and transforming each ray once, according to its time. In the second case, each triangle is stored in its own <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>, all of which happen to have the same <tt>AnimatedTransform</tt>. Each instance of <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> will have a large bounding box to encompass each triangle&rsquo;s motion, giving the acceleration structure a difficult set of inputs to deal with: many primitives with substantially overlapping bounding boxes. The impact on ray&ndash;primitive intersection efficiency will be high: the ray will be redundantly transformed many times by what happens to be the same recomputed interpolated transformation, and many intersection tests will be performed due to the large bounding boxes. Performance will be much worse than the first case. To address this case, modify the code that creates primitives so that if independent shapes are provided with the same animated transformation, they are all collected into a single acceleration structure with a single animated transformation. What is the performance improvement for the worst case outlined above? Are there cases where the current implementation is a better choice? </ol>

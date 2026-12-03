@@ -248,6 +248,13 @@ SPLITS = {
     "Utilities/Statistics.html": [("ap-b07", None)],
     "Utilities/Further_Reading.html": [("ap-b08", (0, 15)), ("ap-b08-bib", (15, None))],
     "Utilities/Exercises.html": [("ap-b09", None)],
+    "Processing_the_Scene_Description.html": [("ap-c00", None)],
+    "Processing_the_Scene_Description/Tokenizing_and_Parsing.html": [("ap-c01", None)],
+    "Processing_the_Scene_Description/Managing_the_Scene_Description.html": _fixed_spans("ap-c02", 77),
+    "Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html": [("ap-c03", None)],
+    "Processing_the_Scene_Description/Adding_New_Object_Implementations.html": [("ap-c04", None)],
+    "Processing_the_Scene_Description/Further_Reading.html": [("ap-c05", (0, 4)), ("ap-c05-bib", (4, None))],
+    "Processing_the_Scene_Description/Exercises.html": [("ap-c06", None)],
 }
 
 GLOSSARY = """\
@@ -496,6 +503,16 @@ Utilities terminology:
 """
 
 
+SCENE_DESCRIPTION_GLOSSARY = """\
+Processing the Scene Description terminology:
+  scene description 场景描述                  scene entity 场景实体
+  tokenizer 词法分析器                       token 词法单元
+  parser 语法分析器                          graphics state 图形状态
+  parameter dictionary 参数字典               object instancing 对象实例化
+  transformation matrix 变换矩阵              animated transformation 动画变换
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -567,6 +584,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + SAMPLING_ALGORITHMS_GLOSSARY
     elif page.startswith("Utilities"):
         glossary += "\n" + UTILITIES_GLOSSARY
+    elif page.startswith("Processing_the_Scene_Description"):
+        glossary += "\n" + SCENE_DESCRIPTION_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

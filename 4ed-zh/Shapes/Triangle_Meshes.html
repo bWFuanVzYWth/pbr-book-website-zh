@@ -468,7 +468,7 @@ extern BufferCache&lt;<a href="../Geometry_and_Transformations/Points.html#Point
 
 
 </p>
-<p><tt>BufferCache</tt> 支持多个线程并发使用，因此可以并行地向场景中添加多个网格；附录&nbsp;<a href="/4ed/Processing_the_Scene_Description.html#chap:API">C</a> 中的场景构建代码利用了这一能力。虽然可以用单个互斥锁管理访问，但多个线程争用该锁会妨碍并发执行，降低多线程的收益。因此，缓存被拆分为 64 个独立的<em>分片</em>，每个分片保存部分条目。每个分片都有自己的互斥锁，使不同线程可以并发访问不同分片。</p>
+<p><tt>BufferCache</tt> 支持多个线程并发使用，因此可以并行地向场景中添加多个网格；附录&nbsp;<a href="../Processing_the_Scene_Description.html#chap:API">C</a> 中的场景构建代码利用了这一能力。虽然可以用单个互斥锁管理访问，但多个线程争用该锁会妨碍并发执行，降低多线程的收益。因此，缓存被拆分为 64 个独立的<em>分片</em>，每个分片保存部分条目。每个分片都有自己的互斥锁，使不同线程可以并发访问不同分片。</p>
 <p></p>
 <span class="anchor" id="fragment-BufferCachePrivateMembers-0"></span><div class="fragmentname">&lt;&lt;BufferCache Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">static constexpr int <span class="anchor" id="BufferCache::logShards"></span><a href="#BufferCache::logShards" class="code">logShards</a> = 6;
 static constexpr int <span class="anchor" id="BufferCache::nShards"></span><a href="#BufferCache::nShards" class="code">nShards</a> = 1 &lt;&lt; <a href="#BufferCache::logShards" class="code">logShards</a>;

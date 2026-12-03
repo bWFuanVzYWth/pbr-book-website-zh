@@ -63,6 +63,8 @@ TARGET_ANCHOR_FIXES = {
         "x5-Reprojection:Quadrics",
     ("Shapes/Managing_Rounding_Error.html", "sec:bounding-intersection-error"):
         "sec:fp-effect-of-xforms",
+    ("Processing_the_Scene_Description/Managing_the_Scene_Description.html", "sec:graphics-state"):
+        "TrackingGraphicsState",
 }
 
 

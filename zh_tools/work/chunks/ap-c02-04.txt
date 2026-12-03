@@ -1,0 +1,77 @@
+== Page: Processing_the_Scene_Description/Managing_the_Scene_Description.html
+== Chunk ap-c02-04: 17 units, ~792 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Processing the Scene Description terminology:
+  scene description 场景描述                  scene entity 场景实体
+  tokenizer 词法分析器                       token 词法单元
+  parser 语法分析器                          graphics state 图形状态
+  parameter dictionary 参数字典               object instancing 对象实例化
+  transformation matrix 变换矩阵              animated transformation 动画变换
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[scenemanage-u61] <p><tt>GraphicsState</tt> also maintains the starting and ending times for the specified transformations. </p>
+
+[scenemanage-u62] <p>A final issue related to <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a>s is minimizing their storage costs. In the usual case of using 32-bit <tt>float</tt>s for <tt>pbrt</tt>&rsquo;s <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> type, each <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> class instance uses 128 bytes of memory. Because the same transformation may be applied to many objects in the scene, it is worthwhile to reuse the same <tt>Transform</tt> for all of them when possible. The <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> class helps with this task, allocating and storing a single <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> for each unique transformation that is passed to its <tt>Lookup()</tt> method. In turn, classes like <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> implementations are able to save memory by storing just a <tt>const Transform *</tt> rather than a full <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a>. </p>
+
+[scenemanage-u63] <h4>Hierarchical Graphics State</h4>
+
+[scenemanage-u64] <p>When specifying the scene, it is useful to be able to make a set of changes to the graphics state, instantiate some scene objects, and then roll back to an earlier graphics state. For example, one might want to specify a base transformation to position a car model in a scene and then to use additional transformations relative to the initial one to place the wheels, the seats, and so forth. A convenient way to do this is via a stack of saved <tt>GraphicsState</tt> objects: the user can specify that the current graphics state should be copied and pushed on the stack and then later specify that the current state should be replaced with the state on the top of the stack. </p>
+
+[scenemanage-u65] <p>This stack is managed by the <tt>AttributeBegin</tt> and <tt>AttributeEnd</tt> statements in <tt>pbrt</tt>&rsquo;s scene description files. The former saves the current graphics state and the latter restores the most recent saved state. Thus, a scene description file might contain the following: </p>
+
+[scenemanage-u66] <p> The first sphere is affected by the translation and is bound to the dielectric material, while the second sphere is diffuse and is not translated. </p>
+
+[scenemanage-u67] <p><a href="#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> maintains a <tt>vector</tt> of <tt>GraphicsState</tt>s for this stack. </p>
+
+[scenemanage-u68] <p>The <tt>AttributeEnd()</tt> method also checks to see if the stack is empty and issues an error if there was no matching <tt>AttributeBegin()</tt> call earlier. </p>
+
+[scenemanage-u69] <h3>C.2.4 Creating Scene Elements</h3>
+
+[scenemanage-u70] <p>As soon as an entity in the scene is fully specified, <a href="#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> passes its specification on to the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>. It is thus possible to immediately begin construction of the associated object that is used for rendering even as parsing the rest of the scene description continues. For brevity, in this section and in Section&nbsp;<a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a> we will only discuss how this process works for <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>s and for the <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> objects that represent participating media. (Those two are representative of how the rest of the scene objects are handled.) </p>
+
+[scenemanage-u71] <p>When a <tt>Sampler</tt> statement is parsed in the scene description, the following <tt>Sampler()</tt> method is called by the parser. All that needs to be done is to record the sampler&rsquo;s name and parameters; because the sampler may be changed by a subsequent <tt>Sampler</tt> statement in the scene description, it should not immediately be passed along to the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>. </p>
+
+[scenemanage-u72] <p><tt>BasicSceneBuilder</tt> holds on to a <a href="#SceneEntity"><tt>SceneEntity</tt></a> for the sampler in a member variable until its value is known to be final. </p>
+
+[scenemanage-u73] <p>Once the <tt>WorldBegin</tt> statement is parsed, the sampler, camera, film, pixel filter, accelerator, and integrator are all set; they cannot be subsequently changed. Thus, when the parser calls the <tt>WorldBegin()</tt> method of <tt>BasicSceneBuilder</tt>, each corresponding <tt>SceneEntity</tt> can be passed along to the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>. (This method also does some maintenance of the graphics state, resetting the CTM to the identity transformation and handling other details; that code is not included here.) </p>
+
+[scenemanage-u74] <p>All the entities are passed with a single method call; as we will see in the implementation of the <tt>SetOptions()</tt> method, having all of them at hand simultaneously makes it easier to start creating the corresponding objects for rendering. </p>
+
+[scenemanage-u75] <p>There is not much more to do for media. <tt>MakeNamedMedium()</tt> begins with a check to make sure that a medium with the given name has not already been specified. </p>
+
+[scenemanage-u76] <p>Assuming the medium is not multiply defined, all that is to be done is to pass along a <a href="#MediumSceneEntity"><tt>MediumSceneEntity</tt></a> to the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>. This can be done immediately in this case, as there is no way for it to be subsequently changed during parsing. </p>
+
+[scenemanage-u77] <p>The other object specification methods follow the same general form, though the <tt>BasicSceneBuilder::Shape()</tt><span class="anchor" id="BasicSceneBuilder::Shape"></span> method is more complex than the others. Not only does it need to check to see if an <tt>AreaLight</tt> specification is active and call <tt>BasicScene::AddAreaLight()</tt> if so, but it also needs to distinguish between shapes with animated transformations and those without, creating an <a href="#AnimatedShapeSceneEntity"><tt>AnimatedShapeSceneEntity</tt></a> or a <a href="#ShapeSceneEntity"><tt>ShapeSceneEntity</tt></a> as appropriate. </p>

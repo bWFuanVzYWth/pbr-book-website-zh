@@ -1,0 +1,182 @@
+{
+ "page": "Processing_the_Scene_Description.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"/4ed/pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S2@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"/4ed/contents.html\"><img src=\"/4ed/pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"contents.html\">@@S3@@ </a></li>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S2@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"/4ed/Utilities/Exercises.html\">@@S4@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"chap:API\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h1>C Processing the Scene Description</h1>",
+     "en": "<h1>C Processing the Scene Description</h1>",
+     "zh": "<h1>C 处理场景描述</h1>",
+     "tags": [],
+     "id": "scenech-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>In the discussion of <tt>pbrt</tt>&rsquo;s <tt>main()</tt> function in Section&nbsp;<a href=\"Introduction/pbrt_System_Overview.html#sec:pbrt-main\">1.3.2</a> at the start of the book, we wrote that after the command-line arguments are processed, the scene description is parsed and converted into corresponding <tt>Shape</tt>s, <tt>Light</tt>s, <tt>Material</tt>s, and so forth. Thereafter, as we have discussed the implementations of those classes, we have not worried about when they are created or where the parameter values for their constructors come from. This appendix fills in that gap and explains the path from human-readable scene description files to corresponding C++ objects in memory. </p>",
+     "en": "<p>In the discussion of <tt>pbrt</tt>&rsquo;s <tt>main()</tt> function in Section&nbsp;<a href=\"Introduction/pbrt_System_Overview.html#sec:pbrt-main\">1.3.2</a> at the start of the book, we wrote that after the command-line arguments are processed, the scene description is parsed and converted into corresponding <tt>Shape</tt>s, <tt>Light</tt>s, <tt>Material</tt>s, and so forth. Thereafter, as we have discussed the implementations of those classes, we have not worried about when they are created or where the parameter values for their constructors come from. This appendix fills in that gap and explains the path from human-readable scene description files to corresponding C++ objects in memory. </p>",
+     "zh": "<p>本书开头第&nbsp;<a href=\"Introduction/pbrt_System_Overview.html#sec:pbrt-main\">1.3.2</a>&nbsp;节讨论 <tt>pbrt</tt> 的 <tt>main()</tt> 函数时提到，处理完命令行参数后，系统会解析场景描述，并将其转换为相应的 <tt>Shape</tt>、<tt>Light</tt>、<tt>Material</tt> 等对象。后来介绍这些类的实现时，没有细讲它们什么时候创建，或构造函数的参数值来自哪里。本附录补上这一环节，说明如何从人可读的场景描述文件获得相应的内存中 C++ 对象。 </p>",
+     "tags": [],
+     "id": "scenech-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The scene description is processed in three stages, each of which is described in successive sections of this appendix: </p>",
+     "en": "<p>The scene description is processed in three stages, each of which is described in successive sections of this appendix: </p>",
+     "zh": "<p>场景描述分三个阶段处理，本附录的接续各节将依次介绍。 </p>",
+     "tags": [],
+     "id": "scenech-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<ul>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> The text file format that describes the scene is parsed. Each statement in the file causes a corresponding method to be called in a <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> class implementation.",
+     "en": "<li> The text file format that describes the scene is parsed. Each statement in the file causes a corresponding method to be called in a <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> class implementation.",
+     "zh": "<li> 解析用于描述场景的文本文件。文件中的每条语句都会触发对某个 <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> 类实现的对应方法的调用。",
+     "tags": [],
+     "id": "scenech-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> An instance of the <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> class, which implements the <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> interface, tracks graphics state such as the current material and transformation matrix as the file is parsed. For each entity in the scene (the camera, each light and shape, etc.), it produces a single object that represents the entity and its parameters.",
+     "en": "<li> An instance of the <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> class, which implements the <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> interface, tracks graphics state such as the current material and transformation matrix as the file is parsed. For each entity in the scene (the camera, each light and shape, etc.), it produces a single object that represents the entity and its parameters.",
+     "zh": "<li> 实现了 <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget\"><tt>ParserTarget</tt></a> 接口的 <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> 实例，在解析文件期间跟踪图形状态，例如当前材质和变换矩阵。对于场景中的每个实体，如相机、各光源和各形状，它生成一个表示实体及其参数的对象。",
+     "tags": [],
+     "id": "scenech-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> A <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> instance collects the objects produced by the <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> and creates the corresponding object types that are used for rendering. </ul>",
+     "en": "<li> A <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> instance collects the objects produced by the <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> and creates the corresponding object types that are used for rendering. </ul>",
+     "zh": "<li> <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> 实例收集由 <a href=\"Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder\"><tt>BasicSceneBuilder</tt></a> 生成的对象，并创建用于渲染的对应类型的对象。 </ul>",
+     "tags": [],
+     "id": "scenech-u6"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Once the <tt>BasicScene</tt> is complete, it is passed to either the <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> or <a href=\"Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront\"><tt>RenderWavefront()</tt></a> function, as appropriate. Those functions then create the final representation of the scene that they will use for rendering. For most types of scene objects (e.g., the <a href=\"Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>), both call a <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> method that returns the object that corresponds to what was specified in the scene description. Those two functions diverge in how they represent the intersectable scene geometry. In <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> as well as when the wavefront renderer is running on the CPU, the primitives and accelerators defined in Chapter&nbsp;<a href=\"Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> are used to represent it. With GPU rendering, shapes are converted to the representation expected by the GPU&rsquo;s ray-tracing API. </p>",
+     "en": "<p>Once the <tt>BasicScene</tt> is complete, it is passed to either the <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> or <a href=\"Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront\"><tt>RenderWavefront()</tt></a> function, as appropriate. Those functions then create the final representation of the scene that they will use for rendering. For most types of scene objects (e.g., the <a href=\"Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>), both call a <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> method that returns the object that corresponds to what was specified in the scene description. Those two functions diverge in how they represent the intersectable scene geometry. In <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> as well as when the wavefront renderer is running on the CPU, the primitives and accelerators defined in Chapter&nbsp;<a href=\"Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> are used to represent it. With GPU rendering, shapes are converted to the representation expected by the GPU&rsquo;s ray-tracing API. </p>",
+     "zh": "<p><tt>BasicScene</tt> 构建完成后，按渲染方式将它传给 <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> 或 <a href=\"Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront\"><tt>RenderWavefront()</tt></a> 函数。这两个函数会创建实际用于渲染的最终场景表示。对于大部分类型的场景对象，例如 <a href=\"Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>，两种函数都会调用 <a href=\"Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene\"><tt>BasicScene</tt></a> 的方法，取得与场景描述中所指定对象相对应的对象。两个函数的区别在于如何表示可求交的场景几何。在 <a href=\"Introduction/pbrt_System_Overview.html#RenderCPU\"><tt>RenderCPU()</tt></a> 中，以及波前渲染器在 CPU 上运行时，都采用第&nbsp;<a href=\"Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a>&nbsp;章定义的图元与加速结构来表示几何。使用 GPU 渲染时，形状会转换为 GPU 光线追踪 API 所要求的表示。 </p>",
+     "tags": [],
+     "id": "scenech-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S5@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S6@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S7@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S8@@ <a href=\"Processing_the_Scene_Description/Tokenizing_and_Parsing.html\">@@S9@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "Processing the Scene Description",
+  "S3": "Physically Based Rendering:",
+  "S4": "(Previous: Exercises)",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S7": "Purchase a printed copy:",
+  "S8": "Next:",
+  "S9": "Processing the Scene Description / Tokenizing and Parsing"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "处理场景描述",
+  "S3": "Physically Based Rendering：",
+  "S4": "（上一页：习题）",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S7": "购买纸质版：",
+  "S8": "下一页：",
+  "S9": "处理场景描述 / 词法分析与语法解析"
+ }
+}

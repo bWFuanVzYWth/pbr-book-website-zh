@@ -905,7 +905,7 @@ const <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code"
 
 
 </p>
-<p>使用 <tt>vector</tt> 存储网格会带来一个微妙问题。附录&nbsp;<a href="/4ed/Processing_the_Scene_Description.html#chap:API">C</a> 中 <tt>pbrt</tt> 的场景初始化代码会尽可能并行执行工作，其中包括并行读取磁盘上编码网格的二进制文件。添加网格到此 vector 时会使用互斥锁保护；不过，随着 vector 增长，它会定期重新分配空间。由此，<a href="#BilinearPatch"><tt>BilinearPatch</tt></a> 构造函数不能调用 <tt>GetMesh()</tt> 获取其 <tt>BilinearPatchMesh *</tt>，因为 <tt>GetMesh()</tt> 访问 <tt>allMeshes</tt> 时没有互斥保护。因此，上文将网格作为参数传给构造函数。</p>
+<p>使用 <tt>vector</tt> 存储网格会带来一个微妙问题。附录&nbsp;<a href="../Processing_the_Scene_Description.html#chap:API">C</a> 中 <tt>pbrt</tt> 的场景初始化代码会尽可能并行执行工作，其中包括并行读取磁盘上编码网格的二进制文件。添加网格到此 vector 时会使用互斥锁保护；不过，随着 vector 增长，它会定期重新分配空间。由此，<a href="#BilinearPatch"><tt>BilinearPatch</tt></a> 构造函数不能调用 <tt>GetMesh()</tt> 获取其 <tt>BilinearPatchMesh *</tt>，因为 <tt>GetMesh()</tt> 访问 <tt>allMeshes</tt> 时没有互斥保护。因此，上文将网格作为参数传给构造函数。</p>
 <p></p>
 <span class="anchor" id="fragment-BilinearPatchPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;BilinearPatch Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BilinearPatchPrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-BilinearPatchPrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">static pstd::vector&lt;const BilinearPatchMesh *&gt; *<span class="anchor" id="BilinearPatch::allMeshes"></span>allMeshes;</div><p>
 

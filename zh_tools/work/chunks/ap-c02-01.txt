@@ -1,0 +1,84 @@
+== Page: Processing_the_Scene_Description/Managing_the_Scene_Description.html
+== Chunk ap-c02-01: 20 units, ~1065 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Processing the Scene Description terminology:
+  scene description 场景描述                  scene entity 场景实体
+  tokenizer 词法分析器                       token 词法单元
+  parser 语法分析器                          graphics state 图形状态
+  parameter dictionary 参数字典               object instancing 对象实例化
+  transformation matrix 变换矩阵              animated transformation 动画变换
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[scenemanage-u1] <h2>C.2 Managing the Scene Description</h2>
+
+[scenemanage-u2] <p><tt>pbrt</tt>&rsquo;s scene description files allow the user to specify various properties that then apply to the definition of subsequent objects in the scene. One example is a current material. Once the current material is set, all subsequent shapes are assigned that material until it is changed. In addition to the material, the current transformation matrix, RGB color space, an area light specification, and the current media are similarly maintained. We will call this collective information the <em>graphics state</em>. Tracking graphics state provides the advantage that it is not necessary to specify a material with every shape in the scene description, but it imposes the requirement that the scene processing code keep track of the current graphics state while the scene description is being parsed. </p>
+
+[scenemanage-u3] <p>Managing this graphics state is the primary task of the <tt>BasicSceneBuilder</tt>, which implements the interface defined by <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParserTarget"><tt>ParserTarget</tt></a>. Its implementation is in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/scene.h"><tt>scene.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/scene.cpp"><tt>scene.cpp</tt></a>. An initial <a href="#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> is allocated at the start of parsing the scene description. Typically, it handles graphics state management for the provided scene description files. However, <tt>pbrt</tt>&rsquo;s scene description format supports an <tt>Import</tt> directive that indicates that a file can be parsed in parallel with the file that contains it. (<tt>Import</tt> effectively discards any changes to the graphics state at the end of an imported file, which allows parsing of the current file to continue concurrently without needing to wait for the imported file.) A new <a href="#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> is allocated for each imported file; it makes a copy of the current graphics state before parsing begins. </p>
+
+[scenemanage-u4] <p>As the entities in the scene are fully specified, they are passed along to an instance of the <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> class, which will be described in the next section. When parsing is being performed in parallel with multiple <a href="#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a>s, all share a single <a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>. </p>
+
+[scenemanage-u5] <p>In addition to storing a pointer to a <tt>BasicScene</tt>, the <tt>BasicSceneBuilder</tt> constructor sets a few default values so that if, for example, no camera is specified in the scene description, a basic 90 degree perspective camera is used. The fragment that sets these values is not included here. </p>
+
+[scenemanage-u6] <p><tt>pbrt</tt> scene descriptions are split into sections by the <tt>WorldBegin</tt> statement. Before <tt>WorldBegin</tt> is encountered, it is legal to specify global rendering options including the camera, film, sampler, and integrator, but shapes, lights, textures, and materials cannot yet be specified. After <tt>WorldBegin</tt>, all of that flips: things like the camera specification are fixed, and the rest of the scene can be specified. Some scene description statements, like those that modify the current transformation or specify participating media, are allowed in both contexts. </p>
+
+[scenemanage-u7] <p>This separation of information can help simplify the implementation of the renderer. For example, consider a spline patch shape that tessellates itself into triangles. This shape might compute the size of its triangles based on the area of the screen that it covers. If the camera&rsquo;s position and the image resolution are fixed when the shape is created, then the shape can tessellate itself immediately at creation time. </p>
+
+[scenemanage-u8] <p>An enumeration records which part of the scene description is currently being specified. Two macros that are not included here, <tt>VERIFY_OPTIONS()</tt><span class="anchor" id="VERIFY_OPTIONS"></span> and <tt>VERIFY_WORLD()</tt><span class="anchor" id="VERIFY_WORLD"></span>, check the current block against the one that is expected and issue an error if there is a mismatch. </p>
+
+[scenemanage-u9] <h3>C.2.1 Scene Entities</h3>
+
+[scenemanage-u10] <p>Before further describing the <tt>BasicSceneBuilder</tt>&rsquo;s operation, we will start by describing the form of its output, which is a high-level representation of the parsed scene. In this representation, all the objects in the scene are represented by various <tt>*Entity</tt> classes. </p>
+
+[scenemanage-u11] <p><tt>SceneEntity</tt> is the simplest of them; it records the name of the entity (e.g., &ldquo;rgb&rdquo; or &ldquo;gbuffer&rdquo; for the film), the file location of the associated statement in the scene description, and any user-provided parameters. It is used for the film, sampler, integrator, pixel filter, and accelerator, and is also used as a base class for some of the other scene entity types. </p>
+
+[scenemanage-u12] <p>All the scene entity objects use <a href="../Utilities/Containers_and_Memory_Management.html#InternedString"><tt>InternedString</tt></a>s for any string member variables to save memory when strings are repeated. (Often many are, including frequently used shape names like &ldquo;trianglemesh&rdquo; and the names of object instances that are used repeatedly.) </p>
+
+[scenemanage-u13] <p>A single <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> defined as a public static member in <tt>SceneEntity</tt> is used for all string interning in this part of the system. </p>
+
+[scenemanage-u14] <p>Other entity types include the <tt>CameraSceneEntity</tt><span class="anchor" id="CameraSceneEntity"></span>, <tt>LightSceneEntity</tt><span class="anchor" id="LightSceneEntity"></span>, <tt>TextureSceneEntity</tt><span class="anchor" id="TextureSceneEntity"></span>, <tt>MediumSceneEntity</tt><span class="anchor" id="MediumSceneEntity"></span>, <tt>ShapeSceneEntity</tt><span class="anchor" id="ShapeSceneEntity"></span>, and <tt>AnimatedShapeSceneEntity</tt><span class="anchor" id="AnimatedShapeSceneEntity"></span>. All have the obvious roles. There is furthermore an <tt>InstanceDefinitionSceneEntity</tt><span class="anchor" id="InstanceDefinitionSceneEntity"></span>, which represents an instance definition, and <tt>InstanceSceneEntity</tt><span class="anchor" id="InstanceSceneEntity"></span>, which represents the use of an instance definition. We will not include the definitions of these classes in the text as they are all easily understood from their definitions in the source code. </p>
+
+[scenemanage-u15] <h3>C.2.2 Parameter Dictionaries</h3>
+
+[scenemanage-u16] <p>Most of the scene entity objects store lists of associated parameters from the scene description file. While the <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameter"><tt>ParsedParameter</tt></a> is a convenient representation for the parser to generate, it does not provide capabilities for checking the validity of parameters or for easily extracting parameter values. To that end, <a href="#ParameterDictionary"><tt>ParameterDictionary</tt></a> adds both semantics and convenience to vectors of <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameter"><tt>ParsedParameter</tt></a>s. Thus, it is the class that is used for <a href="#SceneEntity::parameters"><tt>SceneEntity::parameters</tt></a>. </p>
+
+[scenemanage-u17] <p>Its constructor takes both a <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameterVector"><tt>ParsedParameterVector</tt></a> and an <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace"><tt>RGBColorSpace</tt></a> that defines the color space of any RGB-valued parameters. </p>
+
+[scenemanage-u18] <p>It directly stores the provided <a href="../Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParsedParameterVector"><tt>ParsedParameterVector</tt></a>; no preprocessing of it is performed in the constructor&mdash;for example, to sort the parameters by name or to validate that the parameters are valid. An implication of this is that the following methods that look up parameter values have {0} time complexity in the total number of parameters. For the small numbers of parameters that are provided in practice, this inefficiency is not a concern. </p>
+      {0}: math: upper O ( n )
+
+[scenemanage-u19] <p>A <a href="#ParameterDictionary"><tt>ParameterDictionary</tt></a> can hold eleven types of parameters: Booleans, integers, floating-point values, points (2D and 3D), vectors (2D and 3D), normals, spectra, strings, and the names of <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a>s that are used as parameters for <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>s and other <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a>s. An enumeration of these types will be useful in the following. </p>
+
+[scenemanage-u20] <p>For each parameter type, there is a method for looking up parameters that have a single data value. Here are the declarations of a few: </p>
