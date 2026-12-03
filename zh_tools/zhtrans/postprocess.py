@@ -36,6 +36,10 @@ SOURCE_LINK_FIXES = {
         "Further_Reading.html#cite:DisneyMoana":
             "../Processing_the_Scene_Description/Further_Reading.html#cite:DisneyMoana",
     },
+    "Shapes/Triangle_Meshes.html": {
+        "../Shapes/Exercises.html#ex:shapes-exercise-quadrics":
+            "../Shapes/Exercises.html",
+    },
 }
 
 # Misspelled or outdated fragments recur in links from different chapters.
@@ -49,6 +53,10 @@ TARGET_ANCHOR_FIXES = {
         "sec:sampling-sensor-response",
     ("Cameras_and_Film/Film_and_Imaging.html", "sec:white-balance"):
         "x2-ChromaticAdaptationandWhiteBalance",
+    ("Shapes/Managing_Rounding_Error.html", "sec:ray-quadric-precision"):
+        "x5-Reprojection:Quadrics",
+    ("Shapes/Managing_Rounding_Error.html", "sec:bounding-intersection-error"):
+        "sec:fp-effect-of-xforms",
 }
 
 

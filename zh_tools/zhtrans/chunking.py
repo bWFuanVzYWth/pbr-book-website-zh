@@ -16,6 +16,15 @@ import re
 from . import extract
 from . import layout
 
+
+def _fixed_spans(prefix, units, size=20):
+    """Give consecutive assignments stable names for a source snapshot."""
+    return [
+        (f"{prefix}-{i:02d}", (start, start + size if start + size < units else None))
+        for i, start in enumerate(range(0, units, size), 1)
+    ]
+
+
 # page -> [(chunk name, (first unit, last unit))].  A None range means "all".
 # Ranges are tuned to roughly 1000-1500 English words per chunk.
 SPLITS = {
@@ -109,6 +118,19 @@ SPLITS = {
         ("f18", (0, 22)), ("f19", (22, None)),
     ],
     "Cameras_and_Film/Exercises.html": [("f20", None)],
+    "Shapes.html": [("s00", None)],
+    "Shapes/Basic_Shape_Interface.html": _fixed_spans("s01", 56),
+    "Shapes/Spheres.html": _fixed_spans("s02", 97),
+    "Shapes/Cylinders.html": _fixed_spans("s03", 30, size=15),
+    "Shapes/Disks.html": _fixed_spans("s04", 27, size=14),
+    "Shapes/Triangle_Meshes.html": _fixed_spans("s05", 181, size=19),
+    "Shapes/Bilinear_Patches.html": _fixed_spans("s06", 102, size=18),
+    "Shapes/Curves.html": _fixed_spans("s07", 66, size=17),
+    "Shapes/Managing_Rounding_Error.html": _fixed_spans("s08", 242),
+    "Shapes/Further_Reading.html": [
+        ("s09-01", (0, 14)), ("s09-02", (14, 31)), ("s09-bib", (31, None)),
+    ],
+    "Shapes/Exercises.html": _fixed_spans("s10", 26, size=9),
 }
 
 GLOSSARY = """\
@@ -196,6 +218,24 @@ Camera and film terminology:
   denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
 """
 
+SHAPE_GLOSSARY = """\
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+"""
+
 # Placeholder payload hints, so a translator knows what {0} stands for.
 _SVG_SUBSTITUTIONS = (
     ("left-parenthesis", "("), ("right-parenthesis", ")"),
@@ -257,6 +297,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + RADIOMETRY_GLOSSARY
     elif page.startswith("Cameras_and_Film"):
         glossary += "\n" + CAMERA_GLOSSARY
+    elif page.startswith("Shapes"):
+        glossary += "\n" + SHAPE_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),
@@ -286,8 +328,11 @@ def write_all_chunks(prefix=None):
     """Write every chunk file; `prefix` limits to names starting with it."""
     written = []
     for page, entries in SPLITS.items():
+        entries = [(name, span) for name, span in entries
+                   if not prefix or name.startswith(prefix)]
+        if not entries:
+            continue
+        data = extract.build_page(page)
         for name, span in entries:
-            if prefix and not name.startswith(prefix):
-                continue
-            written.append(write_chunk(name, page, chunk_units(page, span)))
+            written.append(write_chunk(name, page, chunk_units(page, span, data)))
     return written

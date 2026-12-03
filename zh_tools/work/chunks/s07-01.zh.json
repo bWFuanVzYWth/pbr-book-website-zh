@@ -1,0 +1,19 @@
+{
+ "curves-u1": "<h2>6.7 曲线{0}</h2>",
+ "curves-u2": "<p>可以用三角形或双线性曲面片来表示头发、毛发或草地等纤细几何体。但场景中往往有许多这样的细小对象，使用专门的 <tt>Shape</tt> 渲染更高效。本节介绍的 <a href=\"#Curve\"><tt>Curve</tt></a> 形状用三次 Bézier 曲线表示纤细几何。曲线由四个控制点 {0}、{1}、{2} 和 {3} 定义，并经过首尾两个控制点。曲线上的点由下列多项式给出。</p>",
+ "curves-u3": "<p>（见图&nbsp;<a href=\"#fig:bezier-curve\">6.29</a>。）因此，若曲线原先用其他基（如 Hermite 样条或 B 样条）指定，须先转换到 Bézier 基，才能用于该 <tt>Shape</tt>。</p>",
+ "curves-u4": "<figcaption class=\"caption\">图 6.29：<span class=\"legend\">一条三次 Bézier 曲线由四个控制点 {0} 定义。式&nbsp;(<a href=\"#eq:bezier-basic\">6.16</a>) 定义的曲线 {1} 在 {2} 与 {3} 时分别经过首尾两个控制点。</span></figcaption>",
+ "curves-u5": "<p><tt>Curve</tt> 形状由一维 Bézier 曲线和沿曲线线性插值得到的宽度定义，插值取曲线起点和终点的宽度。两者共同定义一个平坦的二维表面（图&nbsp;<a href=\"#fig:curve-and-width\">6.30</a>）。{0} 可以让光线直接与这一表示求交，无须将其剖分为网格，因此能高效地渲染光滑曲线，且不必占用过多存储。</p>",
+ "curves-u6": "<figcaption class=\"caption\">图 6.30：<tt>Curve</tt> 形状的基本几何。<span class=\"legend\">在一维 Bézier 曲线的每一点处，沿垂直于曲线的两个方向分别向外偏移指定宽度的一半。所得区域就是曲线所表示的表面。</span></figcaption>",
+ "curves-u7": "<p>图&nbsp;<a href=\"#fig:furry-bunny\">6.31</a> 展示了一个用一百多万条 <a href=\"#Curve\"><tt>Curve</tt></a> 模拟毛发的兔子模型。</p>",
+ "curves-u8": "<figcaption class=\"caption\">图 6.31：毛茸茸的兔子。<span class=\"legend\">用一百多万条 <a href=\"#Curve\"><tt>Curve</tt></a> 形状模拟兔子身上的毛发。为了更清楚地展示 <tt>Curve</tt> 的表现力，图中的曲线长于实际兔毛，兔子也因此显得格外蓬松。<em>（基础兔子网格由 Stanford 计算机图形学实验室提供。）</em></span></figcaption>",
+ "curves-u9": "<p><tt>Curve</tt> 形状可以表示三种曲线，见图&nbsp;<a href=\"#fig:curve-types\">6.32</a>。</p>",
+ "curves-u10": "<li><em>平面型：</em>始终将曲线朝向与之求交的光线。适合模拟头发和毛发等细小的扫掠圆柱形状。",
+ "curves-u11": "<li><em>圆柱型：</em>曲线在屏幕上有几个像素宽时，例如在不太远处看到的意大利面，<tt>Curve</tt> 可以算出着色法线，使它看起来像真正的圆柱体。",
+ "curves-u12": "<li><em>带状型：</em>适用于横截面并非圆形的形状，例如一片草叶。 </ul>",
+ "curves-u13": "<figcaption class=\"caption\">图 6.32：<tt>Curve</tt> 形状可以表示的三类曲线。<span class=\"legend\">上方是平面型曲线，始终垂直于朝它射来的光线。中间是它的一种变体，通过调整着色法线来呈现圆柱状外观。下方是带状曲线，起点和终点的朝向固定，中间位置的朝向由两端平滑插值得到。</span></figcaption>",
+ "curves-u14": "<p><tt>CurveType</tt> 枚举记录给定 <tt>Curve</tt> 实例采用的类型。</p>",
+ "curves-u15": "<p>平面型和圆柱型曲线适合近似发生弯曲的圆柱体。用这两种表示算出的交点无法对应一个物理上可实现的三维形状。因此，与用实际圆柱体建模的场景相比，结果可能有细微差异。</p>",
+ "curves-u16": "<p>对于在 <tt>pbrt</tt> 场景描述文件中指定的曲线，通常值得将它分成几段，每段覆盖参数 {0} 范围的一部分。（原因之一是轴对齐包围盒很难紧密包住曲折的曲线，而细分可以减弱 Bézier 曲线的弯曲变化，这是多项式的<em>变差缩减性质</em>。）因此，<tt>Curve</tt> 的构造函数接受 {1} 的参数范围 {2}，以及一个指向 <a href=\"#CurveCommon\"><tt>CurveCommon</tt></a> 结构体的指针。该结构体存储各曲线段共享的控制点和其他信息。这样能降低每段曲线的内存开销，以便在内存中容纳大量曲线段。</p>",
+ "curves-u17": "<p><tt>CurveCommon</tt> 的构造函数用传入的控制点、曲线宽度等值初始化成员变量。控制点需要用曲线的物体空间坐标表示。</p>"
+}

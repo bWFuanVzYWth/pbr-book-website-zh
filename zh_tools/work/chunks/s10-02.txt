@@ -1,0 +1,75 @@
+== Page: Shapes/Exercises.html
+== Chunk s10-02: 9 units, ~974 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[shapeex-u10] <li class="exercise"><span class="exerciseicon">&#9312;</span> Fix the buggy <a href="../Shapes/Spheres.html#Sphere::Sample"><tt>Sphere::Sample()</tt></a> and <a href="../Shapes/Disks.html#Disk::Sample"><tt>Disk::Sample()</tt></a> methods, which currently do not properly account for partial spheres and disks when they sample points on the surface. Create a scene that demonstrates the error from the current implementations and for which your solution is clearly an improvement.
+
+[shapeex-u11] <li class="exercise"><span class="exerciseicon">&#9313;</span> It is possible to derive a sampling method for cylinder area light sources that only chooses points over the visible area as seen from the receiving point, similar to the improved sphere sampling method in this chapter (Gardner et al. <a href="Further_Reading.html#cite:Gardner87">1987</a>; <a href="Further_Reading.html#cite:Zimmerman:1995:DLM">Zimmerman 1995</a>). Write a new implementation of <a href="../Shapes/Cylinders.html#Cylinder::Sample"><tt>Cylinder::Sample()</tt></a> that implements such an algorithm. Verify that <tt>pbrt</tt> still generates correct images with your method, and measure how much the improved version reduces variance for a fixed number of samples taken. How much does it improve efficiency? How do you explain any discrepancy between the amount of reduction in variance and the amount of improvement in efficiency?
+
+[shapeex-u12] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement one of the approaches for sampling the spheres according to the projected solid angle in their visible region (<a href="Further_Reading.html#cite:Urena2018">Ure&ntilde;a and Georgiev 2018</a>; <a href="Further_Reading.html#cite:Peters2019">Peters and Dachsbacher 2019</a>). Measure the change in <tt>pbrt</tt>&rsquo;s execution time when the alternative algorithm is used and discuss your results. Then, measure the MSE of <tt>pbrt</tt>&rsquo;s current approach as well as your approach for a few scenes with spherical light sources, using an image rendered with thousands of samples per pixel as a reference. How do the results differ if the light is always unoccluded versus if it is sometimes partially occluded? How does the BSDF of scene surfaces affect the results?
+
+[shapeex-u13] <li class="exercise"><span class="exerciseicon">&#9312;</span> Currently <tt>pbrt</tt> recomputes the partial derivatives {0} and {1} for triangles every time they are needed, even though they are constant for each triangle. Precompute these vectors and analyze the speed/storage trade-off, especially for large triangle meshes. How do the depth complexity of the scene and the size of triangles in the image affect this trade-off?
+      {0}: math: partial-differential p slash partial-differential u
+      {1}: math: partial-differential p slash partial-differential v
+
+[shapeex-u14] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement a general polygon primitive that supports an arbitrary number of vertices and convex or concave polygons as a new <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> in <tt>pbrt</tt>. You can assume that a valid polygon has been provided and that all the vertices of the polygon lie on the same plane, although you might want to issue a warning when this is not the case. An efficient technique for computing ray&ndash;polygon intersections is to find the plane equation for the polygon from its normal and a point on the plane. Then compute the intersection of the ray with that plane and project the intersection point and the polygon vertices to 2D. You can then apply a 2D point-in-polygon test to determine if the point is inside the polygon. An easy way to do this is to effectively do a 2D ray-tracing computation: intersect the ray with each of the edge segments, and count how many it goes through. If it goes through an odd number of them, the point is inside the polygon and there is an intersection. See Figure&nbsp;<a href="#fig:polygon-project">6.47</a> for an illustration of this idea. You may find it helpful to read the article by Haines (<a href="Further_Reading.html#cite:Haines94pp">1994</a>) that surveys a number of approaches for efficient point-in-polygon tests. Some of the techniques described there may be helpful for optimizing this test. Furthermore, Section 13.3.3 of Schneider and Eberly (<a href="Further_Reading.html#cite:Schneider03">2003</a>) discusses strategies for getting all the corner cases right: for example, when the 2D ray is aligned precisely with an edge or passes through a vertex of the polygon. <span class="anchor" id="fig:polygon-project"></span>
+
+[shapeex-u15] <figcaption class="caption">Figure 6.47: <span class="legend"> A ray&ndash;polygon intersection test can be performed by finding the point where the ray intersects the polygon&rsquo;s plane, projecting the hit point and polygon vertices onto an axis-aligned plane, and doing a 2D point-in-polygon test there.</span> </figcaption>
+
+[shapeex-u16] <li class="exercise"><span class="exerciseicon">&#9313;</span> Constructive solid geometry (CSG) is a solid modeling technique where complex shapes are built up by considering the union, intersection, and differences of more primitive shapes. For example, a sphere could be used to create pits in a cylinder if a shape was modeled as the difference of a cylinder and set of spheres that partially overlapped it. See Hoffmann (<a href="Further_Reading.html#cite:Hoffmann89">1989</a>) for further information about CSG. Add support for CSG to <tt>pbrt</tt> and render images that demonstrate interesting shapes that can be rendered using CSG. You may want to read Roth (<a href="Further_Reading.html#cite:Roth:1982:RCF">1982</a>), which first described how ray tracing could be used to render models described by CSG, as well as Amanatides and Mitchell (<a href="Further_Reading.html#cite:Mitchell90">1990</a>), which discusses accuracy-related issues for CSG ray tracing.
+
+[shapeex-u17] <li class="exercise"><span class="exerciseicon">&#9313;</span> <em>Procedurally described parametric surfaces</em>: Write a <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> that takes a general mathematical expression of the form {0} that describes a parametric surface as a function of {1}. Evaluate the given function at a grid of {2} positions, and create a bilinear patch mesh that approximates the given surface. Render images of interesting shapes using your new <tt>Shape</tt>.
+      {0}: math: f ( u , v ) right-arrow ( x , y , z )
+      {1}: math: ( u , v )
+      {2}: math: ( u , v )
+
+[shapeex-u18] <li class="exercise"><span class="exerciseicon">&#9313;</span> <em>Adaptive curve refinement</em>: Adjust the number of levels of recursive refinement used for intersection with <a href="../Shapes/Curves.html#Curve"><tt>Curve</tt></a> shapes based on the on-screen area that they cover. One approach is to take advantage of the <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a> class, which represents the image space area that a given ray represents. (However, currently, only <a href="../Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a>s&mdash;not <tt>RayDifferential</tt>s&mdash;are passed to the <a href="../Shapes/Basic_Shape_Interface.html#Shape::Intersect"><tt>Shape::Intersect()</tt></a> method implementation, so you would need to modify other parts of the system to make ray differentials available.) Alternatively, you could modify the <tt>Camera</tt> to provide information about the projected length of vectors between points in rendering space on the image plane and make the camera available during <tt>Curve</tt> intersection. Render images that show the benefit of adaptive refinement when the camera is close to curves. Measure performance, varying the camera-to-curves distance. Does performance improve when the camera is far away? How does it change when the camera is close?

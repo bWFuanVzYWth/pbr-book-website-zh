@@ -1,0 +1,121 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-07: 20 units, ~806 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u121] <p> and then substitute in the values of {0}, {1}, and {2} from Equation (<a href="../Shapes/Spheres.html#eq:sphere-isect-coeffs">6.3</a>) to the terms inside the parentheses, we have </p>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: c
+
+[rounding-u122] <p> where we have denoted the vector from {0} to the ray&rsquo;s origin as {1} and {2} is the ray&rsquo;s normalized direction. </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: bold o
+      {2}: math: ModifyingAbove bold d With bold caret
+
+[rounding-u123] <p>Now consider the decomposition of {0} into the sum of two vectors, {1} and {2}, where {3} is parallel to {4} and {5} is perpendicular to it. Those vectors are given by </p>
+      {0}: math: bold o
+      {1}: math: bold d Subscript up-tack
+      {2}: math: bold d Subscript parallel-to
+      {3}: math: bold d Subscript parallel-to
+      {4}: math: ModifyingAbove bold d With bold caret
+      {5}: math: bold d Subscript up-tack
+
+[rounding-u124] <p>These three vectors form a right triangle, and therefore {0}. Applying Equation&nbsp;(<a href="#eq:o-d-per-parl">6.25</a>), </p>
+      {0}: math: double-vertical-bar bold o double-vertical-bar squared equals double-vertical-bar bold d S
+
+[rounding-u125] <p> Rearranging terms gives </p>
+
+[rounding-u126] <p> Expressing the right hand side in terms of the sphere quadratic coefficients from Equation&nbsp;(<a href="../Shapes/Spheres.html#eq:sphere-isect-coeffs">6.3</a>) gives </p>
+
+[rounding-u127] <p> Note that the left hand side is equal to the term in square brackets in Equation&nbsp;(<a href="#eq:sphere-discriminant-rewritten">6.24</a>). </p>
+
+[rounding-u128] <p>Computing that term in this way eliminates {0} from the discriminant, which is of great benefit since its magnitude is proportional to the squared distance to the origin, with accordingly limited accuracy. In the implementation below, we take advantage of the fact that the discriminant is now the difference of squared values and make use of the identity {1} to reduce the magnitudes of the intermediate values, which further reduces error. </p>
+      {0}: math: c
+      {1}: math: x squared minus y squared equals ( x plus y ) ( x minus y )
+
+[rounding-u129] <p>One might ask, why go through this trouble when we could use the <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> function to compute the discriminant, presumably with low error? The reason that is not an equivalent alternative is that the values {0}, {1}, and {2} already suffer from rounding error. In turn, a result computed by <tt>DifferenceOfProducts()</tt> will be inaccurate if its inputs already are inaccurate themselves. {3} is particularly problematic, since it is the difference of two positive values, so is susceptible to catastrophic cancellation. </p>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: c
+      {3}: math: c equals o Subscript x Superscript 2 Baseline plus o Subscript y Superscript 2 Baseline pl
+
+[rounding-u130] <p>A similar derivation gives a more accurate discriminant for the cylinder. </p>
+
+[rounding-u131] <h3>6.8.4 Robust Triangle Intersections</h3>
+
+[rounding-u132] <p>The details of the ray&ndash;triangle intersection algorithm described in Section&nbsp;<a href="../Shapes/Triangle_Meshes.html#sec:ray-triangle">6.5.3</a> were carefully designed to avoid cases where rays could incorrectly pass through an edge or vertex shared by two adjacent triangles without generating an intersection. Fittingly, an intersection algorithm with this guarantee is referred to as being <em>watertight</em>. </p>
+
+[rounding-u133] <p>Recall that the algorithm is based on transforming triangle vertices into a coordinate system with the ray&rsquo;s origin at its origin and the ray&rsquo;s direction aligned along the {0} axis. Although round-off error may be introduced by transforming the vertex positions to this coordinate system, this error does not affect the watertightness of the intersection test, since the same transformation is applied to all triangles. (Further, this error is quite small, so it does not significantly impact the accuracy of the computed intersection points.) </p>
+      {0}: math: plus z
+
+[rounding-u134] <p>Given vertices in this coordinate system, the three edge functions defined in Equation&nbsp;(<a href="../Shapes/Triangle_Meshes.html#eq:edge-function">6.5</a>) are evaluated at the point {0}; the corresponding expressions, Equation&nbsp;(<a href="../Shapes/Triangle_Meshes.html#eq:edge-function-00">6.6</a>), are quite straightforward. The key to the robustness of the algorithm is that with floating-point arithmetic, the edge function evaluations are guaranteed to have the correct sign. In general, we have </p>
+      {0}: math: ( 0 , 0 )
+
+[rounding-u135] <p> First, note that if {0}, then Equation&nbsp;(<a href="#eq:edge-func-fp">6.26</a>) evaluates to exactly zero, even in floating point. We therefore just need to show that if {1}, then {2} is never negative. If {3}, then {4} must be greater than or equal to {5}. In turn, their difference must be greater than or equal to zero. (These properties both follow from the fact that floating-point arithmetic operations are all rounded to the nearest representable floating-point value.) </p>
+      {0}: math: a b equals c d
+      {1}: math: a b greater-than c d
+      {2}: math: ( a circled-times b ) minus ( c circled-times d )
+      {3}: math: a b greater-than c d
+      {4}: math: ( a circled-times b )
+      {5}: math: ( c circled-times d )
+
+[rounding-u136] <p>If the value of the edge function is zero, then it is impossible to tell whether it is exactly zero or whether a small positive or negative value has rounded to zero. In this case, the fragment &lt;&lt;<span class="fragmentname">Fall back to double-precision test at triangle edges</span>&gt;&gt; reevaluates the edge function with double precision; it can be shown that doubling the precision suffices to accurately distinguish these cases, given 32-bit floats as input. </p>
+
+[rounding-u137] <p>The overhead caused by this additional precaution is minimal: in a benchmark with 88 million ray intersection tests, the double-precision fallback had to be used in less than 0.0000023% of the cases. </p>
+
+[rounding-u138] <h3>6.8.5 Bounding Intersection Point Error</h3>
+
+[rounding-u139] <p>We can apply the machinery introduced in this section for analyzing rounding error to derive conservative bounds on the absolute error in computed ray&ndash;shape intersection points, which allows us to construct bounding boxes that are guaranteed to include an intersection point on the actual surface (Figure&nbsp;<a href="#fig:basic-error-setting">6.43</a>). These bounding boxes provide the basis of the algorithm for generating spawned ray origins that will be introduced in Section&nbsp;<a href="#sec:generating-rays">6.8.6</a>. </p>
+
+[rounding-u140] <figcaption class="caption">Figure 6.43: <span class="legend"> Shape intersection algorithms in <tt>pbrt</tt> compute an intersection point, shown here in the 2D setting with a filled circle. The absolute error in this point is bounded by {0} and {1}, giving a small box around the point. Because these bounds are conservative, we know that the actual intersection point on the surface (open circle) must lie somewhere within the box. </span> </figcaption>
+      {0}: math: delta Subscript x
+      {1}: math: delta Subscript y

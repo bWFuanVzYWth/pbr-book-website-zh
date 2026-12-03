@@ -1,0 +1,21 @@
+{
+ "triangle-u1": "<h2>6.5 三角网格</h2>",
+ "triangle-u2": "<p>三角形是计算机图形学中最常用的形状之一；复杂场景可以用数百万个三角形建模，以表现丰富细节。（图&nbsp;<a href=\"#fig:trimesh-ganesha\">6.11</a> 展示了一个由四百多万个三角形组成的复杂三角网格。） </p>",
+ "triangle-u3": "<figcaption class=\"caption\">图 6.11：Ganesha 模型。<span class=\"legend\">这个三角网格包含四百多万个独立三角形。它由真实雕像扫描而成，所用 3D 扫描仪通过结构光确定物体形状。</span> </figcaption>",
+ "triangle-u4": "<p>一种直观的表示方法是实现 <tt>Triangle</tt> 形状，让每个三角形保存其三个顶点的位置。但更节省内存的方法是单独存储整个三角网格的顶点位置数组，每个三角形只保存数组中三个顶点的偏移量。为理解原因，可以考虑著名的欧拉–庞加莱公式，它描述封闭离散网格的顶点数 {0}、边数 {1} 和面数 {2} 之间的关系： </p>",
+ "triangle-u5": "<p>其中 {0} 是网格的<em>亏格</em>。亏格通常是一个较小的数，可理解为网格中“把手”的数量（类似茶杯的把手）。此外，在三角网格中，边数与顶点数还满足以下关系： </p>",
+ "triangle-u6": "<p>可以将每条边分成两段，分别归属于相邻的两个三角形，从而看出这一点。这样的半边共有 {0} 条，每对重合的半边构成网格中的 {1} 条边。对于大型封闭三角网格，亏格的整体影响通常可以忽略；结合前两个公式（其中 {2}），可得 </p>",
+ "triangle-u7": "<p>换句话说，面数大约是顶点数的两倍。每个面引用三个顶点，因此平均而言，每个顶点总共会被引用六次。这样，顶点共享时，每个三角形所需的摊销存储空间为：偏移量占 12 字节（三个 32 位整数偏移量，每个 4 字节），再加上一个顶点位置存储空间的一半，即 6 字节（假设顶点位置由三个 4 字节浮点数组成），总计每个三角形 18 字节。这远少于直接存储三个顶点位置所需的每个三角形 36 字节。如果网格还包含逐顶点表面法线或纹理坐标，共享顶点带来的存储节省比例会更大。 </p>",
+ "triangle-u8": "<h3>6.5.1 网格表示与存储</h3>",
+ "triangle-u9": "<p><tt>pbrt</tt> 使用 <a href=\"#TriangleMesh\"><tt>TriangleMesh</tt></a> 类存储三角网格的共享信息。该类定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mesh.h\"><tt>util/mesh.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mesh.cpp\"><tt>util/mesh.cpp</tt></a> 中。 </p>",
+ "triangle-u10": "<p>除了网格顶点位置和顶点索引外，还可以提供逐顶点法线 <tt>n</tt>、切向量 <tt>s</tt> 和纹理坐标 <tt>uv</tt>。如果没有这些值，相应向量应为空；否则，它们的大小应与 <tt>p</tt> 相同。 </p>",
+ "triangle-u11": "<p>网格数据通过公有成员变量提供；在这种情况下，将信息隐藏起来几乎没有好处，反而会造成一些不便，就像点的坐标或光线的方向一样。 </p>",
+ "triangle-u12": "<p>虽然构造函数接收 <tt>std::vector</tt> 参数，<tt>TriangleMesh</tt> 实际上存储的是指向数据数组的普通指针。<tt>vertexIndices</tt> 指针指向 <tt>3 * nTriangles</tt> 个值；逐顶点数据的指针若非 <tt>nullptr</tt>，则指向 <tt>nVertices</tt> 个值。 </p>",
+ "triangle-u13": "<p>我们选择这种设计，是为了让不同的 <tt>TriangleMesh</tt> 在某些或全部参数相同时，有可能指向内存中的同一数组。虽然 <tt>pbrt</tt> 支持对象实例化，即在场景中放置同一几何体的多个副本，并为其指定不同的变换矩阵（例如通过第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:prim-instance-animated\">7.1.2</a> 节介绍的 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>），但提供给它的场景并不总能充分利用这一功能。例如，对于图&nbsp;<a href=\"../Cameras_and_Film/Projective_Camera_Models.html#fig:ecosys-dof\">5.11</a> 和&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing\">7.2</a> 中的景观场景，检测并复用这类冗余数组可节省 400&nbsp;MB 以上的内存。 </p>",
+ "triangle-u14": "<p><a href=\"#BufferCache\"><tt>BufferCache</tt></a> 类负责存储每个缓冲区的唯一副本。它的 <tt>LookupOrAdd()</tt> 方法（稍后定义）接收一个由其管理类型构成的 <tt>std::vector</tt>，并返回指向内存中相同值的指针。 </p>",
+ "triangle-u15": "<p><tt>BufferCache</tt> 通过 <tt>pbrt</tt> 命名空间中的全局变量提供。其他未在此列出的缓存还负责法线、切向量和纹理坐标。 </p>",
+ "triangle-u16": "<p><tt>BufferCache</tt> 类根据所存储的数组元素类型进行模板化。 </p>",
+ "triangle-u17": "<p><tt>BufferCache</tt> 支持多个线程并发使用，因此可以并行地向场景中添加多个网格；附录&nbsp;<a href=\"../Processing_the_Scene_Description.html#chap:API\">C</a> 中的场景构建代码利用了这一能力。虽然可以用单个互斥锁管理访问，但多个线程争用该锁会妨碍并发执行，降低多线程的收益。因此，缓存被拆分为 64 个独立的<em>分片</em>，每个分片保存部分条目。每个分片都有自己的互斥锁，使不同线程可以并发访问不同分片。 </p>",
+ "triangle-u18": "<p><tt>Buffer</tt> 是一个小型辅助类，用于封装由 <tt>BufferCache</tt> 管理的内存分配。 </p>",
+ "triangle-u19": "<p><tt>Buffer</tt> 构造函数会计算缓冲区的哈希值，并将其存储在成员变量中。 </p>"
+}

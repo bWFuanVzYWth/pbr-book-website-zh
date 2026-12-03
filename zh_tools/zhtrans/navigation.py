@@ -66,11 +66,21 @@ SECTION_TITLES = {
     "Cameras_and_Film/Film_and_Imaging.html": "5.4 胶片与成像",
     "Cameras_and_Film/Further_Reading.html": "延伸阅读",
     "Cameras_and_Film/Exercises.html": "习题",
+    "Shapes.html": "6 形状",
+    "Shapes/Basic_Shape_Interface.html": "6.1 基本形状接口",
+    "Shapes/Spheres.html": "6.2 球面",
+    "Shapes/Cylinders.html": "6.3 圆柱面",
+    "Shapes/Disks.html": "6.4 圆盘",
+    "Shapes/Triangle_Meshes.html": "6.5 三角网格",
+    "Shapes/Bilinear_Patches.html": "6.6 双线性曲面片",
+    "Shapes/Curves.html": "6.7 曲线",
+    "Shapes/Managing_Rounding_Error.html": "6.8 处理舍入误差",
+    "Shapes/Further_Reading.html": "延伸阅读",
+    "Shapes/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Shapes.html", "6 Shapes"),
     ("/4ed/Primitives_and_Intersection_Acceleration.html",
      "7 Primitives and Intersection Acceleration"),
     ("/4ed/Sampling_and_Reconstruction.html", "8 Sampling and Reconstruction"),

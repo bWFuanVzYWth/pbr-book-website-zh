@@ -1,0 +1,132 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-08: 20 units, ~990 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u141] <p>It is illuminating to start by looking at the sources of error in conventional approaches to computing intersection points. It is common practice in ray tracing to compute 3D intersection points by first solving the parametric ray equation {0} for a value {1} where a ray intersects a surface and then computing the hit point {2} with {3}. If {4} carries some error {5}, then we can bound the error in the computed intersection point. Considering the {6} coordinate, for example, we have </p>
+      {0}: math:  o plus t bold d
+      {1}: math: t Subscript h i t
+      {2}: math:  p Subscript
+      {3}: math:  p Subscript Baseline equals o plus t Subscript h i t Baseline bold d
+      {4}: math: t Subscript h i t
+      {5}: math: delta Subscript t
+      {6}: math: x
+
+[rounding-u142] <p> The error term (in square brackets) is bounded by </p>
+
+[rounding-u143] <p>There are two things to see from Equation&nbsp;(<a href="#eq:ray-equation-error">6.27</a>): first, the magnitudes of the terms that contribute to the error in the computed intersection point ({0}, {1}, and {2}) may be quite different from the magnitude of the intersection point. Thus, there is a danger of catastrophic cancellation in the intersection point&rsquo;s computed value. Second, ray intersection algorithms generally perform tens of floating-point operations to compute {3} values, which in turn means that we can expect {4} to be at least of magnitude {5}, with {6} in the tens (and possibly much more, due to catastrophic cancellation). </p>
+      {0}: math:  o Subscript x
+      {1}: math: bold d Subscript x
+      {2}: math: t Subscript h i t Baseline bold d Subscript x
+      {3}: math: t
+      {4}: math: delta Subscript t
+      {5}: math: gamma Subscript n Baseline t
+      {6}: math: n
+
+[rounding-u144] <p>Each of these terms may introduce a significant amount of error in the computed point {0}. We introduce better approaches in the following. </p>
+      {0}: math: x
+
+[rounding-u145] <h4>Reprojection: Quadrics</h4>
+
+[rounding-u146] <p>We would like to reliably compute surface intersection points with just a few ulps of error rather than the orders of magnitude greater error that intersection points computed with the parametric ray equation may have. Previously, Woo et al. (<a href="Further_Reading.html#cite:Woo:1996:RRB">1996</a>) suggested using the first intersection point computed as a starting point for a second ray&ndash;plane intersection, for ray&ndash;polygon intersections. From the bounds in Equation&nbsp;(<a href="#eq:ray-equation-error">6.27</a>), we can see why the second intersection point will often be much closer to the surface than the first: the {0} value along the second ray will be quite close to zero, so that the magnitude of the absolute error in {1} will be quite small, and thus using this value in the parametric ray equation will give a point quite close to the surface (Figure&nbsp;<a href="#fig:ray-reintersect">6.44</a>). Further, the ray origin will have similar magnitude to the intersection point, so the {2} term will not introduce much additional error. </p>
+      {0}: math: t Subscript h i t
+      {1}: math: t Subscript h i t
+      {2}: math: gamma 1 StartAbsoluteValue o Subscript x Baseline EndAbsoluteValue
+
+[rounding-u147] <figcaption class="caption">Figure 6.44: Reintersection to Improve the Accuracy of the Computed Intersection Point. <span class="legend"> Given a ray and a surface, an initial intersection point has been computed with the ray equation (filled circle). This point may be fairly inaccurate due to rounding error but can be used as the origin for a second ray&ndash;shape intersection. The intersection point computed from this second intersection (open circle) is much closer to the surface, though it may be shifted from the true intersection point due to error in the first computed intersection. </span> </figcaption>
+
+[rounding-u148] <p>Although the second intersection point computed with this approach is much closer to the plane of the surface, it still suffers from error by being offset due to error in the first computed intersection. The farther away the ray origin is from the intersection point (and thus, the larger the absolute error is in {0}), the larger this error will be. In spite of this error, the approach has merit: we are generally better off with a computed intersection point that is quite close to the actual surface, even if offset from the most accurate possible intersection point, than we are with a point that is some distance above or below the surface (and likely also far from the most accurate intersection point). </p>
+      {0}: math: t Subscript h i t
+
+[rounding-u149] <p>Rather than doing a full reintersection computation, which may not only be computationally costly but also will still have error in the computed {0} value, an effective alternative is to refine computed intersection points by reprojecting them to the surface. The error bounds for these reprojected points are often remarkably small. (It should be noted that these reprojection error bounds do not capture tangential errors that were present in the original intersection&nbsp;{1}&mdash;the main focus here is to detect errors that might cause the reprojected point {2} to fall below the surface.) </p>
+      {0}: math: t
+      {1}: math:  p Subscript
+      {2}: math:  p prime
+
+[rounding-u150] <p>Consider a ray&ndash;sphere intersection: given a computed intersection point (e.g., from the ray equation) {0} with a sphere at the origin with radius {1}, we can reproject the point onto the surface of the sphere by scaling it with the ratio of the sphere&rsquo;s radius to the computed point&rsquo;s distance to the origin, computing a new point {2} with </p>
+      {0}: math:  p Subscript
+      {1}: math: r
+      {2}: math:  p prime equals ( x prime , y prime , z prime )
+
+[rounding-u151] <p> and so forth. The floating-point computation is </p>
+
+[rounding-u152] <p> Because {0}, {1}, and {2} are all positive, the terms in the square root can share the same {3} term, and we have </p>
+      {0}: math: x squared
+      {1}: math: y squared
+      {2}: math: z squared
+      {3}: math: gamma
+
+[rounding-u153] <p> Thus, the absolute error of the reprojected {0} coordinate is bounded by {1} (and similarly for {2} and {3}) and is thus no more than 2.5 ulps in each dimension from a point on the surface of the sphere. </p>
+      {0}: math: x
+      {1}: math: gamma 5 StartAbsoluteValue x prime EndAbsoluteValue
+      {2}: math: y prime
+      {3}: math: z prime
+
+[rounding-u154] <p>Here is the fragment that reprojects the intersection point for the <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> shape. </p>
+
+[rounding-u155] <p>The error bounds follow from Equation&nbsp;(<a href="#eq:sphere-err-bounds">6.28</a>). </p>
+
+[rounding-u156] <p>Reprojection algorithms and error bounds for other quadrics can be defined similarly: for example, for a cylinder along the {0} axis, only the {1} and {2} coordinates need to be reprojected, and the error bounds in {3} and {4} turn out to be only {5} times their magnitudes. </p>
+      {0}: math: z
+      {1}: math: x
+      {2}: math: y
+      {3}: math: x
+      {4}: math: y
+      {5}: math: gamma 3
+
+[rounding-u157] <p>The disk shape is particularly easy; we just need to set the {0} coordinate of the point to lie on the plane of the disk. </p>
+      {0}: math: z
+
+[rounding-u158] <p>In turn, we have a point with zero error; it lies exactly on the surface on the disk. </p>
+
+[rounding-u159] <p>The quadrics&rsquo; <tt>Sample()</tt> methods also use reprojection. For example, the <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a>&rsquo;s area sampling method is based on <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a>, which uses <tt>std::sin()</tt> and <tt>std::cos()</tt>. Therefore, the error bounds on the computed <tt>pObj</tt> value depend on the accuracy of those functions. By reprojecting the sampled point to the sphere&rsquo;s surface, the error bounds derived earlier in Equation&nbsp;(<a href="#eq:sphere-err-bounds">6.28</a>) can be used without needing to worry about those functions&rsquo; accuracy. </p>
+
+[rounding-u160] <p>The same issue and solution apply to sampling cylinders. </p>

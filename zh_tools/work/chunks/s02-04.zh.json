@@ -1,0 +1,22 @@
+{
+ "sphere-u61": "<p>要计算二次曲面的表面积，我们使用积分学中的标准公式。若曲线 {0} 从 {1} 到 {2} 绕&nbsp;{3} 轴旋转，所得旋转面的表面积为： </p>",
+ "sphere-u62": "<p>其中 {0} 表示导数 {1}。由于我们的大多数旋转面只绕轴旋转一部分，因此改用以下公式： </p>",
+ "sphere-u63": "<p>球面是圆弧绕轴旋转形成的曲面。沿球体 {0} 轴定义轮廓曲线的函数为： </p>",
+ "sphere-u64": "<p>其导数为： </p>",
+ "sphere-u65": "<p>回想一下，球面在 {0} 和 {1} 处被裁剪。因此其表面积为： </p>",
+ "sphere-u66": "<p>对于完整球体，{0}、{1} 和 {2}，因此得到标准公式 {3}，这也验证了公式的合理性。 </p>",
+ "sphere-u67": "<h3>6.2.4 采样</h3>",
+ "sphere-u68": "<p>在球面上均匀采样一点很容易：<tt>Sphere::Sample()</tt> 使用 <a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere\"><tt>SampleUniformSphere()</tt></a> 在单位球面上生成一点，再将该点乘以球体半径。该值的数值误差界由稍后定义的代码片段给出。 </p>",
+ "sphere-u69": "<p>由于物体空间中的球心位于原点，只需将物体空间中的点转换为法线向量并将其归一化，即可轻松求得物体空间表面法线。可用 <tt>pObj</tt> 及其误差界初始化样本点的 <a href=\"../Utilities/Mathematical_Infrastructure.html#Point3fi\"><tt>Point3fi</tt></a>。最终样本以渲染空间坐标返回，其 PDF 等于表面积的倒数，因为此 <tt>Sample()</tt> 方法按表面积均匀采样。 </p>",
+ "sphere-u70": "<p>点的 {0} 参数坐标可通过对式&nbsp;(<a href=\"#eq:sphere-theta-phi\">6.1</a>) 和&nbsp;(<a href=\"#eq:sphere-uv\">6.2</a>) 求逆得到。 </p>",
+ "sphere-u71": "<p>对应的 <tt>PDF()</tt> 方法返回相同的 PDF。 </p>",
+ "sphere-u72": "<p>对于给定受光点的球体采样方法，我们可以做得比在球面整个表面上采样好得多。尽管在球面上均匀采样完全正确，但更好的做法是不采样从该点看肯定不可见的球面点（例如球体背面上的点）。这里的采样例程改为在参考点观察球体所张的立体角内均匀采样方向，然后计算球面上与采样方向对应的点。 </p>",
+ "sphere-u73": "<p>如果点位于球体内部，就应对整个球面采样，因为从内部可以看见整个球面。注意，用于此判断的参考点 <tt>pOrigin</tt> 是通过 <a href=\"../Shapes/Managing_Rounding_Error.html#OffsetRayOrigin\"><tt>OffsetRayOrigin()</tt></a> 函数计算的。这样可以确保，如果参考点来自与球体相交的光线，就不会因舍入误差而使被测试点落在球体的错误一侧。 </p>",
+ "sphere-u74": "<p>调用第一个 <tt>Sample()</tt> 方法，会得到球面上一点对应的初始 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeSample\"><tt>ShapeSample</tt></a>。随后计算从参考点指向样本点的方向向量 <tt>wi</tt>，只要该向量非退化，就将其归一化。 </p>",
+ "sphere-u75": "<p>为了计算 PDF，方法会将调用 <tt>Sample()</tt> 得到的表面积测度 PDF，转换为从参考点出发、以立体角为测度的 PDF。为此，需要除以以下因子： </p>",
+ "sphere-u76": "<p>其中，{0} 是从光源点指向参考点的光线方向与光源表面法线之间的夹角，{1} 是光源点与着色点之间的距离（回顾第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Working_with_Radiometric_Integrals.html#sec:radiometric-area-integrals\">4.2.3</a> 节关于面积积分域与方向积分域之间转换的讨论）。 </p>",
+ "sphere-u77": "<p>在表面法线与 <tt>wi</tt> 垂直的罕见情况下，该因子会导致无穷大，此时不返回有效样本。 </p>",
+ "sphere-u78": "<p>对于更常见的球外点情形，接下来会在圆锥内采样。 </p>",
+ "sphere-u79": "<p>如果参考点位于球体外部，那么从参考点观察，球体所张的角 {0} 为： </p>",
+ "sphere-u80": "<p>其中 {0} 是球体半径，{1} 是球心（图&nbsp;<a href=\"#fig:spheresample\">6.5</a>）。这里的采样方法利用式&nbsp;(<a href=\"#eq:spheresample\">6.4</a>) 计算球体所张角 {2} 的余弦，再使用第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone\">A.5.4</a> 节为 <a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformCone\"><tt>SampleUniformCone()</tt></a> 函数推导的方法，在该方向锥内均匀采样方向：先从中心向量 {4} 的偏移 {3} 中采样，再均匀采样绕该向量的旋转角 {5}。不过这里没有直接调用该函数，因为后续代码片段还需要用到一些中间值。 </p>"
+}

@@ -1,0 +1,117 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-02: 20 units, ~1047 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u21] <p> This hexadecimal number is a value worth remembering, as it often comes up in memory dumps when debugging graphics programs. </p>
+
+[rounding-u22] <p>An implication of this representation is that the spacing between representable floats between two adjacent powers of two is uniform throughout the range. (It corresponds to increments of the significand bits by one.) In a range {0}, the spacing is </p>
+      {0}: math: [ 2 Superscript e Baseline , 2 Superscript e plus 1 Baseline )
+
+[rounding-u23] <p> Thus, for floating-point numbers between 1 and 2, {0}, and the spacing between floating-point values is {1}. This spacing is also referred to as the magnitude of a <em>unit in last place</em> (&ldquo;ulp&rdquo;); note that the magnitude of an ulp is determined by the floating-point value that it is with respect to&mdash;ulps are relatively larger at numbers with larger magnitudes than they are at numbers with smaller magnitudes. </p>
+      {0}: math: e equals 0
+      {1}: math: 2 Superscript negative 23 Baseline ~= 1.19209 ellipsis times 10 Superscript negative 7
+
+[rounding-u24] <p>As we have described the representation so far, it is impossible to exactly represent zero as a floating-point number. This is obviously an unacceptable state of affairs, so the minimum exponent {0}, or {1}, is set aside for special treatment. With this exponent, the floating-point value is interpreted as not having the implicit leading&nbsp;1 bit in the significand, which means that a significand of all 0&nbsp;bits results in </p>
+      {0}: math: e Subscript b Baseline equals 0
+      {1}: math: e equals negative 127
+
+[rounding-u25] <p> Eliminating the leading&nbsp;1 significand bit also makes it possible to represent <em>denormalized</em> numbers:{0} if the leading&nbsp;1 was always present, then the smallest 32-bit float would&nbsp;be </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u26] <p> Without the leading&nbsp;1 bit, the minimum value is </p>
+
+[rounding-u27] <p> (The {0} exponent is used because denormalized numbers are encoded with {1} but are interpreted as if {2} so that there is no excess gap between them and the adjacent smallest regular floating-point number.) Providing some capability to represent these small values can make it possible to avoid needing to round very small values to zero. </p>
+      {0}: math: negative 126
+      {1}: math: e Subscript b Baseline equals 0
+      {2}: math: e Subscript b Baseline equals 1
+
+[rounding-u28] <p>Note that there is both a &ldquo;positive&rdquo; and &ldquo;negative&rdquo; zero value with this representation. This detail is mostly transparent to the programmer. For example, the standard guarantees that the comparison <tt>-0.0 == 0.0</tt> evaluates to true, even though the in-memory representations of these two values are different. Conveniently, a floating-point zero value with an unset sign bit is represented by the value&nbsp;0 in memory. </p>
+
+[rounding-u29] <p>The maximum exponent, {0}, is also reserved for special treatment. Therefore, the largest regular floating-point value that can be represented has {1} (or {2}) and is approximately </p>
+      {0}: math: e Subscript b Baseline equals 255
+      {1}: math: e Subscript b Baseline equals 254
+      {2}: math: e equals 127
+
+[rounding-u30] <p>With {0}, if the significand bits are all&nbsp;0, the value corresponds to positive or negative infinity, according to the sign bit. Infinite values result when performing computations like {1} in floating point, for example. Arithmetic operations with infinity and a noninfinite value usually result in infinity, though dividing a finite value by infinity gives&nbsp;0. For comparisons, positive infinity is larger than any noninfinite value and similarly for negative infinity. </p>
+      {0}: math: e Subscript b Baseline equals 255
+      {1}: math: 1 slash 0
+
+[rounding-u31] <p>The <tt>Infinity</tt> constant is initialized to be the &ldquo;infinity&rdquo; floating-point value. We make it available in a separate constant so that code that uses its value does not need to use the wordy C++ standard library call. </p>
+
+[rounding-u32] <p>With {0}, nonzero significand bits correspond to special &ldquo;not a number&rdquo; (NaN) values, which result from invalid operations like taking the square root of a negative number or trying to compute {1}. NaNs propagate through computations: any arithmetic operation where one of the operands is a NaN itself always returns NaN. Thus, if a NaN emerges from a long chain of computations, we know that something went awry somewhere along the way. In debug builds, <tt>pbrt</tt> has many assertion statements that check for NaN values, as we almost never expect them to come up in the regular course of events. Any comparison with a NaN value returns false; thus, checking for <tt>!(x == x)</tt> serves to check if a value is not a number.{2} </p>
+      {0}: math: e Subscript b Baseline equals 255
+      {1}: math: 0 slash 0
+      {2}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u33] <p>By default, the majority of floating-point computation in <tt>pbrt</tt> uses 32-bit floats. However, as discussed in Section&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:integrator-intro">1.3.3</a>, it is possible to configure it to use 64-bit double-precision values instead. In addition to the sign bit, doubles allocate 11 bits to the exponent and 52 to the significand. <tt>pbrt</tt> also supports 16-bit floats (which are known as halfs) as an in-memory representation for floating-point values stored at pixels in images. Halfs use 5 bits for the exponent and 10 for the significand. (A convenience <tt>Half</tt><span class="anchor" id="Half"></span> class, not discussed further in the text, provides capabilities for working with halfs and converting to and from 32-bit floats.) </p>
+
+[rounding-u34] <h4>Arithmetic Operations</h4>
+
+[rounding-u35] <p>IEEE 754 provides important guarantees about the properties of floating-point arithmetic: specifically, it guarantees that addition, subtraction, multiplication, division, and square root give the same results given the same inputs and that these results are the floating-point number that is closest to the result of the underlying computation if it had been performed in infinite-precision arithmetic.{0} It is remarkable that this is possible on finite-precision digital computers at all; one of the achievements in IEEE 754 was the demonstration that this level of accuracy is possible and can be implemented fairly efficiently in hardware. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u36] <p>Using circled operators to denote floating-point arithmetic operations and {0} for floating-point square root, these accuracy guarantees can be written as: </p>
+      {0}: math: monospace s monospace q monospace r monospace t
+
+[rounding-u37] <p> where {0} indicates the result of rounding a real number to the closest floating-point value and where {1} denotes the <em>fused multiply add</em> operation, which only rounds once. It thus gives better accuracy than computing {2}. </p>
+      {0}: math:  r o u n d ( x )
+      {1}: math: monospace upper F monospace upper M monospace upper A
+      {2}: math: ( a circled-times b ) circled-plus c
+
+[rounding-u38] <p>This bound on the rounding error can also be represented with an interval of real numbers: for example, for addition, we can say that the rounded result is within an interval </p>
+
+[rounding-u39] <p> for some {0}. The amount of error introduced from this rounding can be no more than half the floating-point spacing at {1}&mdash;if it was more than half the floating-point spacing, then it would be possible to round to a different floating-point number with less error (Figure&nbsp;<a href="#fig:fp-rounding">6.40</a>). </p>
+      {0}: math: epsilon
+      {1}: math: a plus b
+
+[rounding-u40] <figcaption class="caption">Figure 6.40: <span class="legend"> The IEEE standard specifies that floating-point calculations must be implemented as if the calculation was performed with infinite-precision real numbers and then rounded to the nearest representable float. Here, an infinite-precision result in the real numbers is denoted by a filled dot, with the representable floats around it denoted by ticks on a number line. We can see that the error introduced by rounding to the nearest float, {0}, can be no more than half the spacing between floats. </span> </figcaption>
+      {0}: math: delta

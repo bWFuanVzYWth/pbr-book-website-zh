@@ -1,0 +1,118 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-01: 20 units, ~1208 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u1] <h2>6.8 Managing Rounding Error{0} </h2>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u2] <p>Thus far, we have been discussing ray&ndash;shape intersection algorithms with respect to idealized arithmetic operations based on the real numbers. This approach has gotten us far, although the fact that computers can only represent finite quantities and therefore cannot actually represent all the real numbers is important. In place of real numbers, computers use floating-point numbers, which have fixed storage requirements. However, error may be introduced each time a floating-point operation is performed, since the result may not be representable in the designated amount of memory. </p>
+
+[rounding-u3] <p>The accumulation of this error has several implications for the accuracy of intersection tests. First, it is possible that it will cause valid intersections to be missed completely&mdash;for example, if a computed intersection&rsquo;s {0} value is negative even though the precise value is positive. Furthermore, computed ray&ndash;shape intersection points may be above or below the actual surface of the shape. This leads to a problem: when new rays are traced starting from computed intersection points for shadow rays and reflection rays, if the ray origin is below the actual surface, we may find an incorrect reintersection with the surface. Conversely, if the origin is too far above the surface, shadows and reflections may appear detached. (See Figure&nbsp;<a href="#fig:fp-isect-errors">6.38</a>.) </p>
+      {0}: math: t
+
+[rounding-u4] <figcaption class="caption">Figure 6.38: Geometric Settings for Rounding-Error Issues That Can Cause Visible Errors in Images. <span class="legend"> The incident ray on the left intersects the surface. On the left, the computed intersection point (black circle) is slightly below the surface and a too-low &ldquo;epsilon&rdquo; offsetting the origin of the shadow ray leads to an incorrect self-intersection, as the shadow ray origin (white circle) is still below the surface; thus the light is incorrectly determined to be occluded. On the right, a too-high &ldquo;epsilon&rdquo; causes a valid intersection to be missed as the ray&rsquo;s origin is past the occluding surface.</span> </figcaption>
+
+[rounding-u5] <p>Typical practice to address this issue in ray tracing is to offset spawned rays by a fixed &ldquo;ray epsilon&rdquo; value, ignoring any intersections along the ray {0} closer than some {1} value. Figure&nbsp;<a href="#fig:tmin-bad">6.39</a> shows why this approach requires fairly high {2} values to work effectively: if the spawned ray is oblique to the surface, incorrect ray intersections may occur quite some distance from the ray origin. Unfortunately, large {3} values cause ray origins to be relatively far from the original intersection points, which in turn can cause valid nearby intersections to be missed, leading to loss of fine detail in shadows and reflections. </p>
+      {0}: math:  p Subscript Baseline plus t bold d
+      {1}: math: t Subscript m i n
+      {2}: math: t Subscript m i n
+      {3}: math: t Subscript m i n
+
+[rounding-u6] <figcaption class="caption">Figure 6.39: <span class="legend"> If the computed intersection point (filled circle) is below the surface and the spawned ray is oblique, incorrect reintersections may occur some distance from the ray origin (open circle). If a minimum {0} value along the ray is used to discard nearby intersections, a relatively large {1} is needed to handle oblique rays well. </span> </figcaption>
+      {0}: math: t
+      {1}: math: t Subscript m i n
+
+[rounding-u7] <p>In this section, we will introduce the ideas underlying floating-point arithmetic and describe techniques for analyzing the error in floating-point computations. We will then apply these methods to the ray&ndash;shape algorithms introduced earlier in this chapter and show how to compute ray intersection points with bounded error. This will allow us to conservatively position ray origins so that incorrect self-intersections are never found, while keeping ray origins extremely close to the actual intersection point so that incorrect misses are minimized. In turn, no additional &ldquo;ray epsilon&rdquo; values are needed. </p>
+
+[rounding-u8] <h3>6.8.1 Floating-Point Arithmetic</h3>
+
+[rounding-u9] <p>Computation must be performed on a finite representation of numbers that fits in a finite amount of memory; the infinite set of real numbers cannot be represented on a computer. One such finite representation is fixed point, where given a 16-bit integer, for example, one might map it to positive real numbers by dividing by 256. This would allow us to represent the range {0} with equal spacing of {1} between values. Fixed-point numbers can be implemented efficiently using integer arithmetic operations (a property that made them popular on early PCs that did not support floating-point computation), but they suffer from a number of shortcomings; among them, the maximum number they can represent is limited, and they are not able to accurately represent very small numbers near zero. </p>
+      {0}: math: [ 0 , 65535 slash 256 ] equals [ 0 , 255 plus 255 slash 256 ]
+      {1}: math: 1 slash 256
+
+[rounding-u10] <p>An alternative representation for real numbers on computers is floating-point numbers. These are based on representing numbers with a sign, a significand,{0} and an exponent: essentially, the same representation as scientific notation but with a fixed number of digits devoted to significand and exponent. (In the following, we will assume base-2 digits exclusively.) This representation makes it possible to represent and perform computations on numbers with a wide range of magnitudes while using a fixed amount of storage. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u11] <p>Programmers using floating-point arithmetic are generally aware that floating-point values may be inaccurate; this understanding sometimes leads to a belief that floating-point arithmetic is unpredictable. In this section we will see that floating-point arithmetic has a carefully designed foundation that in turn makes it possible to compute conservative bounds on the error introduced in a particular computation. For ray-tracing calculations, this error is often surprisingly small. </p>
+
+[rounding-u12] <p>Modern CPUs and GPUs nearly ubiquitously implement a model of floating-point arithmetic based on a standard promulgated by the Institute of Electrical and Electronics Engineers (<a href="Further_Reading.html#cite:IEEE1985">1985</a>, <a href="Further_Reading.html#cite:IEEE2008">2008</a>). (Henceforth when we refer to floats, we will specifically be referring to 32-bit floating-point numbers as specified by IEEE 754.) The IEEE 754 technical standard specifies the format of floating-point numbers in memory as well as specific rules for precision and rounding of floating-point computations; it is these rules that make it possible to reason rigorously about the error present in a computed floating-point value. </p>
+
+[rounding-u13] <h4>Floating-Point Representation</h4>
+
+[rounding-u14] <p>The IEEE standard specifies that 32-bit floats are represented with a sign bit, 8 bits for the exponent, and 23 bits for the significand. The exponent stored in a float ranges from&nbsp;0 to 255. We will denote it by {0}, with the subscript indicating that it is biased; the actual exponent used in computation, {1}, is computed as </p>
+      {0}: math: e Subscript b
+      {1}: math: e
+
+[rounding-u15] <p> The significand actually has {0} bits of precision when a <em>normalized</em> floating-point value is stored. When a number expressed with significand and exponent is normalized, there are no leading&nbsp;0s in the significand. In binary, this means that the leading digit of the significand must be one; in turn, there is no need to store this value explicitly. Thus, the implicit leading&nbsp;1 digit with the 23 digits encoding the fractional part of the significand gives a total of 24 bits of precision. </p>
+      {0}: math: 24
+
+[rounding-u16] <p>Given a sign {0}, significand {1}, and biased exponent {2}, the corresponding floating-point value is </p>
+      {0}: math: s equals plus-or-minus 1
+      {1}: math: m
+      {2}: math: e Subscript b
+
+[rounding-u17] <p>For example, with a normalized significand, the floating-point number 6.5 is written as {0}, where the 2 subscript denotes a base-2 value. (If non-whole binary numbers are not immediately intuitive, note that the first number to the right of the radix point contributes {1}, and so forth.) Thus, we have </p>
+      {0}: math: 1.101 Subscript 2 Baseline times 2 squared
+      {1}: math: 2 Superscript negative 1 Baseline equals 1 slash 2
+
+[rounding-u18] <p> {0}, so {1} and {2}. </p>
+      {0}: math: e equals 2
+      {1}: math: e Subscript b Baseline equals 129 equals 10000001 Subscript 2
+      {2}: math: m equals 10100000000000000000000 Subscript 2
+
+[rounding-u19] <p>Floats are laid out in memory with the sign bit at the most significant bit of the 32-bit value (with negative signs encoded with a&nbsp;1 bit), then the exponent, and the significand. Thus, for the value 6.5 the binary in-memory representation of the value is </p>
+
+[rounding-u20] <p> Similarly, the floating-point value {0} has {1} and {2}, so {3} and its binary representation is: </p>
+      {0}: math: 1.0
+      {1}: math: m equals 0 ellipsis 0 Subscript 2
+      {2}: math: e equals 0
+      {3}: math: e Subscript b Baseline equals 127 equals 01111111 Subscript 2

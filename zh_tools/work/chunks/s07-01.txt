@@ -1,0 +1,99 @@
+== Page: Shapes/Curves.html
+== Chunk s07-01: 17 units, ~757 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[curves-u1] <h2>6.7 Curves{0} </h2>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[curves-u2] <p>While triangles or bilinear patches can be used to represent thin shapes for modeling fine geometry like hair, fur, or fields of grass, it is worthwhile to have a specialized <tt>Shape</tt> in order to more efficiently render these sorts of objects, since many individual instances of them are often present. The <a href="#Curve"><tt>Curve</tt></a> shape, introduced in this section, represents thin geometry modeled with cubic B&eacute;zier curves, which are defined by four control points, {0}, {1}, {2}, and {3}. The B&eacute;zier spline passes through the first and last control points. Points along it are given by the polynomial </p>
+      {0}: math:  p 0
+      {1}: math:  p 1
+      {2}: math:  p 2
+      {3}: math:  p 3
+
+[curves-u3] <p> (See Figure&nbsp;<a href="#fig:bezier-curve">6.29</a>.) Curves specified using another basis (e.g., Hermite splines or b-splines) must therefore be converted to the B&eacute;zier basis to be used with this <tt>Shape</tt>. </p>
+
+[curves-u4] <figcaption class="caption">Figure 6.29: <span class="legend"> A cubic B&eacute;zier curve is defined by four control points, {0}. The curve {1}, defined in Equation&nbsp;(<a href="#eq:bezier-basic">6.16</a>), passes through the first and last control points at {2} and {3}, respectively.</span> </figcaption>
+      {0}: math:  p Subscript Baseline Subscript i
+      {1}: math:  p Subscript Baseline ( u )
+      {2}: math: u equals 0
+      {3}: math: u equals 1
+
+[curves-u5] <p>The <tt>Curve</tt> shape is defined by a 1D B&eacute;zier curve along with a width that is linearly interpolated from starting and ending widths along its extent. Together, these define a flat 2D surface (Figure&nbsp;<a href="#fig:curve-and-width">6.30</a>).{0} It is possible to directly intersect rays with this representation without tessellating it, which in turn makes it possible to efficiently render smooth curves without using too much storage. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[curves-u6] <figcaption class="caption">Figure 6.30: Basic Geometry of the <tt>Curve</tt> Shape. <span class="legend"> A 1D B&eacute;zier curve is offset by half of the specified width in both the directions orthogonal to the curve at each point along it. The resulting area represents the curve&rsquo;s surface.</span> </figcaption>
+
+[curves-u7] <p>Figure&nbsp;<a href="#fig:furry-bunny">6.31</a> shows a bunny model with fur modeled with over one million <a href="#Curve"><tt>Curve</tt></a>s. </p>
+
+[curves-u8] <figcaption class="caption">Figure 6.31: Furry Bunny. <span class="legend"> Bunny model with over one million <a href="#Curve"><tt>Curve</tt></a> shapes used to model fur. Here, we have used unrealistically long curves to better show off the <tt>Curve</tt>&rsquo;s capabilities, giving an unrealistically shaggy bunny. <em>(Underlying bunny mesh courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[curves-u9] <p>There are three types of curves that the <tt>Curve</tt> shape can represent, shown in Figure&nbsp;<a href="#fig:curve-types">6.32</a>. </p>
+
+[curves-u10] <li> <em>Flat:</em> Curves with this representation are always oriented to face the ray being intersected with them; they are useful for modeling fine swept cylindrical shapes like hair or fur.
+
+[curves-u11] <li> <em>Cylinder:</em> For curves that span a few pixels on the screen (like spaghetti seen from not too far away), the <tt>Curve</tt> shape can compute a shading normal that makes the curve appear to actually be a cylinder.
+
+[curves-u12] <li> <em>Ribbon:</em> This variant is useful for modeling shapes that do not actually have a cylindrical cross section (such as a blade of grass). </ul>
+
+[curves-u13] <figcaption class="caption">Figure 6.32: The Three Types of Curves That the <tt>Curve</tt> Shape Can Represent. <span class="legend"> On the top is a flat curve that is always oriented to be perpendicular to a ray approaching it. The middle is a variant of this curve where the shading normal is set so that the curve appears to be cylindrical. On the bottom is a ribbon, which has a fixed orientation at its starting and ending points; intermediate orientations are smoothly interpolated between them.</span> </figcaption>
+
+[curves-u14] <p>The <tt>CurveType</tt> enumerator records which of them a given <tt>Curve</tt> instance models. </p>
+
+[curves-u15] <p>The flat and cylinder curve variants are intended to be used as convenient approximations of deformed cylinders. It should be noted that intersections found with respect to them do not correspond to a physically realizable 3D shape, which can potentially lead to minor inconsistencies when taking a scene with true cylinders as a reference. </p>
+
+[curves-u16] <p>Given a curve specified in a <tt>pbrt</tt> scene description file, it can be worthwhile to split it into a few segments, each covering part of the {0} parametric range of the curve. (One reason for doing so is that axis-aligned bounding boxes do not tightly bound wiggly curves, but subdividing B&eacute;zier curves makes them less wiggly&mdash;the <em>variation diminishing property</em> of polynomials.) Therefore, the <tt>Curve</tt> constructor takes a parametric range of {1} values, {2}, as well as a pointer to a <a href="#CurveCommon"><tt>CurveCommon</tt></a> structure, which stores the control points and other information about the curve that is shared across curve segments. In this way, the memory footprint for individual curve segments is reduced, which makes it easier to keep many of them in memory. </p>
+      {0}: math: u
+      {1}: math: u
+      {2}: math: [ u Subscript m i n Baseline , u Subscript m a x Baseline ]
+
+[curves-u17] <p>The <tt>CurveCommon</tt> constructor initializes member variables with values passed into it for the control points, the curve width, etc. The control points provided to it should be in the curve&rsquo;s object space. </p>

@@ -1,0 +1,130 @@
+== Page: Shapes/Basic_Shape_Interface.html
+== Chunk s01-01: 20 units, ~1037 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[shapeif-u1] <h2>6.1 Basic Shape Interface</h2>
+
+[shapeif-u2] <p>The interface for <a href="#Shape"><tt>Shape</tt></a>s is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/shape.h"><tt>base/shape.h</tt></a>, and the shape implementations can be found in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.h"><tt>shapes.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.cpp"><tt>shapes.cpp</tt></a>. The <tt>Shape</tt> class defines the general shape interface. </p>
+
+[shapeif-u3] <h3>6.1.1 Bounding</h3>
+
+[shapeif-u4] <p> The scenes that <tt>pbrt</tt> renders often contain objects that are computationally expensive to process. For many operations, it is useful to have a 3D <em>bounding volume</em> that encloses an object. For example, if a ray does not pass through a particular bounding volume, <tt>pbrt</tt> can avoid processing all the objects inside of it for that ray. </p>
+
+[shapeif-u5] <p>Axis-aligned bounding boxes are a convenient bounding volume, as they require only six floating-point values to store. They fit many shapes well and it is fairly inexpensive to test for the intersection of a ray with an axis-aligned bounding box. Each <a href="#Shape"><tt>Shape</tt></a> implementation must therefore be capable of bounding itself with an axis-aligned bounding box represented by a <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a>. The returned bounding box should be in the rendering coordinate system (recall the discussion of coordinate systems in Section&nbsp;<a href="../Cameras_and_Film/Camera_Interface.html#sec:camera-coordinate-spaces">5.1.1</a>). </p>
+
+[shapeif-u6] <p>In addition to bounding their spatial extent, shapes must also be able to bound their range of surface normals. The <tt>NormalBounds()</tt> method should return such a bound using a <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone"><tt>DirectionCone</tt></a>, which was defined in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:bounding-directions">3.8.4</a>. Normal bounds are specifically useful in lighting calculations: when a shape is emissive, they sometimes make it possible to efficiently determine that the shape does not illuminate a particular point in the scene. </p>
+
+[shapeif-u7] <h3>6.1.2 Ray&ndash;Bounds Intersections</h3>
+
+[shapeif-u8] <p>Given the use of <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> instances to bound shapes, we will add a <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3"><tt>Bounds3</tt></a> method, <a href="#Bounds3::IntersectP"><tt>Bounds3::IntersectP()</tt></a>, that checks for a ray&ndash;box intersection and returns the two parametric {0} values of the intersection, if any. </p>
+      {0}: math: t
+
+[shapeif-u9] <p>One way to think of bounding boxes is as the intersection of three slabs, where a slab is the region of space between two parallel planes. To intersect a ray with a box, we intersect the ray with each of the box&rsquo;s three slabs in turn. Because the slabs are aligned with the three coordinate axes, a number of optimizations can be made in the ray&ndash;slab tests. </p>
+
+[shapeif-u10] <p>The basic ray&ndash;bounding box intersection algorithm works as follows: we start with a parametric interval that covers that range of positions {0} along the ray where we are interested in finding intersections; typically, this is {1}. We will then successively compute the two parametric {2} positions where the ray intersects each axis-aligned slab. We compute the set intersection of the per-slab intersection interval with the current intersection interval, returning failure if we find that the resulting interval is degenerate. If, after checking all three slabs, the interval is nondegenerate, we have the parametric range of the ray that is inside the box. Figure&nbsp;<a href="#fig:ray-box">6.1</a> illustrates this process, and Figure&nbsp;<a href="#fig:ray-slabs">6.2</a> shows the basic geometry of a ray intersecting a slab. </p>
+      {0}: math: t
+      {1}: math: ( 0 , infinity )
+      {2}: math: t
+
+[shapeif-u11] <figcaption class="caption">Figure 6.1: Intersecting a Ray with an Axis-Aligned Bounding Box. <span class="legend"> We compute intersection points with each slab in turn, progressively narrowing the parametric interval. Here, in 2D, the intersection of the {0} and {1} extents along the ray (thick segment) gives the extent where the ray is inside the box.</span> </figcaption>
+      {0}: math: x
+      {1}: math: y
+
+[shapeif-u12] <figcaption class="caption">Figure 6.2: Intersecting a Ray with an Axis-Aligned Slab. <span class="legend"> The two planes shown here are described by {0} for constant values {1}. The normal of each plane is {2}. Unless the ray is parallel to the planes, it will intersect the slab twice, at parametric positions {3} and {4}.</span> </figcaption>
+      {0}: math: x equals c
+      {1}: math: c
+      {2}: math: ( 1 , 0 , 0 )
+      {3}: math: t Subscript n e a r
+      {4}: math: t Subscript f a r
+
+[shapeif-u13] <p>If the <a href="#Bounds3::IntersectP"><tt>Bounds3::IntersectP()</tt></a> method returns <tt>true</tt>, the intersection&rsquo;s parametric range is returned in the optional arguments <tt>hitt0</tt> and <tt>hitt1</tt>. Intersections outside of the <tt>(0, tMax)</tt> range of the ray are ignored. If the ray&rsquo;s origin is inside the box, {0} is returned for <tt>hitt0</tt>. </p>
+      {0}: math: 0
+
+[shapeif-u14] <p>For each pair of planes, this routine needs to compute two ray&ndash;plane intersections. For example, the slab described by two planes perpendicular to the {0} axis can be described by planes through points {1} and {2}, each with normal {3}. Consider the first {4} value for a plane intersection, {5}. The parametric {6} value for the intersection between a ray with origin {7} and direction {8} and a plane {9} can be found by substituting the ray equation into the plane equation: </p>
+      {0}: math: x
+      {1}: math: ( x 0 , 0 , 0 )
+      {2}: math: ( x 1 , 0 , 0 )
+      {3}: math: ( 1 , 0 , 0 )
+      {4}: math: t
+      {5}: math: t 0
+      {6}: math: t
+      {7}: math:  o
+      {8}: math: bold d
+      {9}: math: a x plus b y plus c z plus d equals 0
+
+[shapeif-u15] <p> Solving for {0} gives </p>
+      {0}: math: t
+
+[shapeif-u16] <p> Because the {0} and {1} components of the plane&rsquo;s normal are zero, {2} and {3} are zero, and {4} is one. The plane&rsquo;s {5} coefficient is {6}. We can use this information and the definition of the dot product to simplify the calculation substantially: </p>
+      {0}: math: y
+      {1}: math: z
+      {2}: math: b
+      {3}: math: c
+      {4}: math: a
+      {5}: math: d
+      {6}: math: minus x 0
+
+[shapeif-u17] <p>The code to compute the {0} values of the slab intersections starts by computing the reciprocal of the corresponding component of the ray direction so that it can multiply by this factor instead of performing multiple divisions. Note that, although it divides by this component, it is not necessary to verify that it is nonzero. If it is zero, then <tt>invRayDir</tt> will hold an infinite value, either {1} or {2}, and the rest of the algorithm still works correctly.{3} </p>
+      {0}: math: t
+      {1}: math: negative infinity
+      {2}: math:  infinity
+      {3}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[shapeif-u18] <p>The two distances are reordered so that <tt>tNear</tt> holds the closer intersection and <tt>tFar</tt> the farther one. This gives a parametric range {0}, which is used to compute the set intersection with the current range {1} to compute a new range. If this new range is empty (i.e., {2}), then the code can immediately return failure. </p>
+      {0}: math: [ monospace t monospace upper N monospace e monospace a monospace r , monospace t monospac
+      {1}: math: [ monospace t Baseline monospace 0 , monospace t Baseline monospace 1 ]
+      {2}: math: monospace t Baseline monospace 0 greater-than monospace t Baseline monospace 1
+
+[shapeif-u19] <p>There is another floating-point-related subtlety here: in the case where the ray origin is in the plane of one of the bounding box slabs and the ray lies in the plane of the slab, it is possible that <tt>tNear</tt> or <tt>tFar</tt> will be computed by an expression of the form {0}, which results in a floating-point &ldquo;not a number&rdquo; (NaN) value. Like infinity values, NaNs have well-specified semantics: for example, any logical comparison involving a NaN always evaluates to false. Therefore, the code that updates the values of <tt>t0</tt> and <tt>t1</tt> is carefully written so that if <tt>tNear</tt> or <tt>tFar</tt> is NaN, then <tt>t0</tt> or <tt>t1</tt> will not ever take on a NaN value but will always remain unchanged. </p>
+      {0}: math: 0 slash 0
+
+[shapeif-u20] <p><tt>Bounds3</tt> also provides a specialized <tt>IntersectP()</tt> method that takes the reciprocal of the ray&rsquo;s direction as an additional parameter, so that the three reciprocals do not need to be computed each time <tt>IntersectP()</tt> is called. </p>

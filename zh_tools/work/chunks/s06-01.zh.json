@@ -1,0 +1,20 @@
+{
+ "bilinear-u1": "<h2>6.6 双线性曲面片</h2>",
+ "bilinear-u2": "<p>用四个顶点定义形状很有用。一种选择是平面四边形；不过，不要求四个顶点共面会更好，因为限制更少。这样的形状称为双线性曲面片，它是由四个顶点 {0}、{1}、{2} 和 {3} 定义的参数曲面。每个顶点给出参数 {4} 域 {5} 一个角点对应的位置，曲面上的点则通过双线性插值得到： </p>",
+ "bilinear-u3": "<p>双线性曲面片是<em>双重直纹曲面</em>：曲面上的每一点都通过两条直线。（考虑曲面上的参数点 {0}，固定 {1} 和 {2} 中任意一个并观察所得函数，即可看出这一点：它是线性的。） </p>",
+ "bilinear-u4": "<p>双线性曲面片不仅可表示平面四边形，也可表示简单的曲面。它们还适合作为高阶参数曲面的转换目标，转换后的简单形状便于直接进行光线相交测试。图&nbsp;<a href=\"#fig:two-blps\">6.22</a> 展示了两个双线性曲面片。 </p>",
+ "bilinear-u5": "<figcaption class=\"caption\">图 6.22：两个双线性曲面片。<span class=\"legend\">双线性曲面片由四个顶点定义，这些顶点不一定共面。它能够表示多种简单曲面。</span> </figcaption>",
+ "bilinear-u6": "<p><tt>pbrt</tt> 允许指定双线性曲面片网格，原因与允许指定三角形网格相同：让多个曲面片共享位置和表面法线等逐顶点属性，并让整个网格的属性只存储一次。为此，<a href=\"#BilinearPatchMesh\"><tt>BilinearPatchMesh</tt></a> 扮演了与 <a href=\"../Shapes/Triangle_Meshes.html#TriangleMesh\"><tt>TriangleMesh</tt></a> 对应的角色。 </p>",
+ "bilinear-u7": "<p>这里略过 <a href=\"#BilinearPatchMesh\"><tt>BilinearPatchMesh</tt></a> 构造函数，因为它与 <a href=\"../Shapes/Triangle_Meshes.html#TriangleMesh\"><tt>TriangleMesh</tt></a> 的构造函数类似：将位置和法线变换到渲染空间，并使用 <a href=\"../Shapes/Triangle_Meshes.html#BufferCache\"><tt>BufferCache</tt></a> 避免在内存中存储冗余缓冲区。 </p>",
+ "bilinear-u8": "<p><tt>BilinearPatch</tt> 类实现 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 接口，表示双线性曲面片网格中的单个曲面片。 </p>",
+ "bilinear-u9": "<p>与三角形类似，每个 <tt>BilinearPatch</tt> 都存储其所属网格的索引，以及自身在该网格曲面片中的索引。 </p>",
+ "bilinear-u10": "<p><tt>GetMesh()</tt> 方法便于 <a href=\"#BilinearPatch\"><tt>BilinearPatch</tt></a> 获取其关联网格的指针。 </p>",
+ "bilinear-u11": "<p>使用 <tt>vector</tt> 存储网格会带来一个微妙问题。附录&nbsp;<a href=\"../Processing_the_Scene_Description.html#chap:API\">C</a> 中 <tt>pbrt</tt> 的场景初始化代码会尽可能并行执行工作，其中包括并行读取磁盘上编码网格的二进制文件。添加网格到此 vector 时会使用互斥锁保护；不过，随着 vector 增长，它会定期重新分配空间。由此，<a href=\"#BilinearPatch\"><tt>BilinearPatch</tt></a> 构造函数不能调用 <tt>GetMesh()</tt> 获取其 <tt>BilinearPatchMesh *</tt>，因为 <tt>GetMesh()</tt> 访问 <tt>allMeshes</tt> 时没有互斥保护。因此，上文将网格作为参数传给构造函数。 </p>",
+ "bilinear-u12": "<p>在定义于 {0} 上的参数曲面，其面积由以下积分给出： </p>",
+ "bilinear-u13": "<p>双线性曲面片的偏导数很容易推导，结果如下： </p>",
+ "bilinear-u14": "<p>然而，通常无法利用这些偏导数，以闭式形式计算式 (<a href=\"#eq:parametric-surface-area\">6.12</a>) 中的面积积分。因此，<a href=\"#BilinearPatch\"><tt>BilinearPatch</tt></a> 构造函数会将曲面片的表面积缓存到成员变量中；必要时使用数值积分计算该值。 </p>",
+ "bilinear-u15": "<p>由于双线性曲面片常用于表示矩形，构造函数会检查是否属于这种情形；若是，则通过矩形边长之积计算面积。一般情况下，代码片段 &lt;&lt;<span class=\"fragmentname\">计算双线性曲面片的近似面积</span>&gt;&gt; 在 {0} 个点处计算黎曼和，以近似式 (<a href=\"#eq:parametric-surface-area\">6.12</a>)。此处不列出该代码片段。 </p>",
+ "bilinear-u16": "<p>这个代码片段将曲面片的四个顶点载入局部变量，后续多个方法会重复使用。 </p>",
+ "bilinear-u17": "<p>除了计算表面积外，后续还会有多种情形：若 <tt>BilinearPatch</tt> 是矩形，使用专门算法会更有帮助。因此，我们将这项检查封装在 <tt>IsRectangle()</tt> 方法中。 </p>",
+ "bilinear-u18": "<p>该方法首先检查是否有相邻顶点重合；若有，则曲面片肯定不是矩形。必须先进行这项检查，因为否则后续检查可能会尝试执行无效操作，例如对退化向量进行归一化。 </p>"
+}

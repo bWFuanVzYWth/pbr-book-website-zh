@@ -1,0 +1,21 @@
+{
+ "triangle-u77": "<p><tt>TriangleIntersection</tt> 只记录重心坐标，以及交点沿光线的位置参数 {0}。 </p>",
+ "triangle-u78": "<p><tt>Triangle::Intersect()</tt> 方法的结构与前面介绍的求交测试方法相同。 </p>",
+ "triangle-u79": "<p>这里不列出 <tt>Triangle::IntersectP()</tt><span class=\"anchor\" id=\"Triangle::IntersectP\"></span> 方法，因为它只是在内部调用 <tt>IntersectTriangle()</tt>。 </p>",
+ "triangle-u80": "<p><tt>InteractionFromIntersection()</tt> 方法与二次曲面中对应的方法不同：它是一个独立函数，而不是普通成员函数。因此，调用它时并不关联特定的 <tt>Triangle</tt> 实例，而是将 <a href=\"#TriangleMesh\"><tt>TriangleMesh</tt></a> 和该网格中三角形的索引作为参数传入。就它在 <tt>Intersect()</tt> 方法中的用法而言，这种设计似乎有些多余——为什么要把这些信息作为参数传入，而不在非 <tt>static</tt> 方法中直接访问？ </p>",
+ "triangle-u81": "<p>我们如此设计接口，是为了能在 <tt>pbrt</tt> 的 GPU 渲染路径中使用该方法；在那里不会使用 <tt>Triangle</tt> 类。三角形由光线求交 API 抽象表示，几何上的光线与三角形求交测试则由专用硬件执行。求得交点后，API 会提供三角形索引、该三角形所属网格的指针，以及交点的重心坐标。凭这些信息即可调用此方法，并使用与 CPU 上相同的代码，求出这些交点对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>。 </p>",
+ "triangle-u82": "<p>要在三角网格上生成一致的切向量，若提供了三角形顶点处的参数 {2} 值，就必须用它们计算偏导数 {0} 和 {1}。虽然三角形上各点的偏导数相同，这里的实现仍会在每次找到交点时重新计算。这样会产生重复计算，但对大型三角网格而言，可以显著节省存储空间。 </p>",
+ "triangle-u83": "<p>三角形可以用以下点集描述： </p>",
+ "triangle-u84": "<p>其中 {0}，{1} 和 {2} 的取值范围是三角形的参数坐标。我们还知道三个顶点的位置 {3}、{4}，以及每个顶点的纹理坐标 {5}。由此可知，{6} 的偏导数必须满足 </p>",
+ "triangle-u85": "<p>换句话说，从二维 {0} 空间到三角形上各点之间存在唯一的仿射映射。（尽管三角形是在三维空间中指定的，这种映射仍然存在，因为三角形是平面图形。）要计算&nbsp;{1} 和 {2} 的表达式，先计算差值 {3} 和 {4}，得到矩阵方程 </p>",
+ "triangle-u86": "<p>因此， </p>",
+ "triangle-u87": "<p>求 2{0}2 矩阵的逆很直接。{1} 差值矩阵的逆为 </p>",
+ "triangle-u88": "<p>&lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Computetrianglepartialderivatives-0\">Compute triangle partial derivatives</a></span>&gt;&gt; 代码片段执行了这一计算，同时处理了其他各种特殊情况。 </p>",
+ "triangle-u89": "<p>如果存在三角形的 <tt>uv</tt> 坐标，就通过索引查找 <a href=\"#TriangleMesh::uv\"><tt>TriangleMesh::uv</tt></a> 数组获取；否则使用默认参数化。此处不列出初始化 <tt>uv</tt> 的代码片段。 </p>",
+ "triangle-u90": "<p>通常，{0} 矩阵非退化，因此偏导数根据式&nbsp;(<a href=\"#eq:tri-inverse-uv-diffs\">6.7</a>) 计算。 </p>",
+ "triangle-u91": "<p>不过还需要处理一些罕见情况。例如，用户可能提供了会造成退化参数化的 {0} 坐标，比如三个顶点处的 {1} 都相同。又或者，由于舍入误差，计算出的 <tt>dpdu</tt> 和 <tt>dpdv</tt> 的叉积发生退化。在这些情况下，我们会退而求其次，计算至少能给出正确法线向量的 <tt>dpdu</tt> 和 <tt>dpdv</tt>。 </p>",
+ "triangle-u92": "<p>要计算交点位置以及命中点处的 {0} 参数坐标，需要将重心插值公式应用于顶点位置和各顶点处的 {1} 坐标。正如第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:bounding-intersection-error\">6.8.5</a> 节将要介绍的，与使用参数 <tt>t</tt> 计算光线方程相比，这种方法求出的交点位置更准确。 </p>",
+ "triangle-u93": "<p>与此前介绍的形状不同，这里无需将 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 变换到渲染空间，因为逐顶点几何值已经处于渲染空间。与圆盘一样，三角形法线的两个偏导数 {0} 都为零，因为三角形是平的。 </p>",
+ "triangle-u94": "<p>返回 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 之前，还需要处理与表面法线和着色几何有关的最后一些细节。 </p>",
+ "triangle-u95": "<p><a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 构造函数将几何法线 <tt>n</tt> 初始化为 <tt>dpdu</tt> 与 <tt>dpdv</tt> 叉积的归一化结果。对大多数形状而言，这种方法效果很好；但对于三角网格，最好使用不依赖底层纹理坐标的初始化方式：网格参数化错误且无法保持网格朝向的情况相当常见，此时几何法线的朝向会出错。 </p>"
+}

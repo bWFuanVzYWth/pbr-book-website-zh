@@ -1,0 +1,84 @@
+== Page: Shapes/Bilinear_Patches.html
+== Chunk s06-06: 12 units, ~466 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bilinear-u91] <p>Rectangular patches are projected on the sphere to form a spherical rectangle that can then be sampled directly. Doing so gives similar benefits to sampling spherical triangles, as was implemented in Section&nbsp;<a href="../Shapes/Triangle_Meshes.html#sec:triangle-sampling">6.5.4</a>. </p>
+
+[bilinear-u92] <p>Also as with triangles, we incorporate an approximation to the {0} factor at the reference point by warping the uniform sample <tt>u</tt> using a bilinear approximation to the {1} function in the {2} sampling space. </p>
+      {0}: math: cosine theta
+      {1}: math: cosine theta
+      {2}: math: [ 0 , 1 ] squared
+
+[bilinear-u93] <p>The spherical rectangle sampling algorithm maintains the relationship between each corner of the {0} sampling space and the corresponding corner of the patch in its parametric space. Therefore, each bilinear sampling weight is set using the {1} factor to the corresponding vertex of the patch. </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: cosine theta
+
+[bilinear-u94] <p>In addition to the sample <tt>u</tt>, <tt>SampleSphericalRectangle()</tt> takes a reference point, the {0} corner of the rectangle, and two vectors that define its edges. It returns a point on the patch and the sampling PDF, which is one over the solid angle that it subtends. </p>
+      {0}: math: ( 0 , 0 )
+
+[bilinear-u95] <p>The implementation of the <tt>SampleSphericalRectangle()</tt> function is another interesting exercise in spherical trigonometry, like <a href="../Shapes/Triangle_Meshes.html#SampleSphericalTriangle"><tt>SampleSphericalTriangle()</tt></a> was. However, in the interests of space, we will not include discussion of its implementation here; the &ldquo;Further Reading&rdquo; section has a pointer to the paper that introduced the approach and describes its derivation. </p>
+
+[bilinear-u96] <p>A rectangle has the same surface normal across its entire surface, which can be found by taking the cross product of the two edge vectors. The parametric {0} coordinates for the point <tt>p</tt> are then found by computing the normalized projection of <tt>p</tt> onto each of the edges. </p>
+      {0}: math: ( u , v )
+
+[bilinear-u97] <p>If the bilinear patch has per-vertex texture coordinates associated with it, the interpolated texture coordinates at the sampled point are easily computed. </p>
+
+[bilinear-u98] <p>The associated <tt>PDF()</tt> method follows the usual form, determining which sampling method would be used for the patch and then computing its solid angle PDF. </p>
+
+[bilinear-u99] <p>In all cases, the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> corresponding to the intersection of the ray from <tt>ctx</tt> in the direction <tt>wi</tt> will be needed, so the method starts by performing a ray&ndash;patch intersection test. </p>
+
+[bilinear-u100] <p>If one of the area sampling approaches was used, then a call to the other <tt>PDF()</tt> method provides the PDF with respect to surface area, which is converted to be with respect to solid angle before it is returned. </p>
+
+[bilinear-u101] <p>Otherwise, the spherical rectangle sampling technique was used. The uniform solid angle PDF is&nbsp;1 over the solid angle that the rectangle subtends. If the reference point is on a surface and the approximation to the {0} factor would be applied in the <tt>Sample()</tt> method, then the PDF for sampling <tt>u</tt> must be included as well. </p>
+      {0}: math: cosine theta
+
+[bilinear-u102] <p>The <tt>InvertSphericalRectangleSample()</tt> function, not included here, returns the sample value <tt>u</tt> that maps to the given point <tt>pRect</tt> on the rectangle when the <a href="#SampleSphericalRectangle"><tt>SampleSphericalRectangle()</tt></a> is called with the given reference point <tt>pRef</tt>. </p>

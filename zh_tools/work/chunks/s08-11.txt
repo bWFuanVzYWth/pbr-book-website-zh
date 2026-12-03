@@ -1,0 +1,100 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-11: 20 units, ~1043 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u201] <p>For a point not on the plane, the value of the plane equation {0} gives the offset along the normal that gives a plane that goes through the point. We would like to find the maximum value of {1} for the eight corners of the error bounding box; if we offset the plane plus and minus this offset, we have two planes that do not intersect the error box that should be (locally) on opposite sides of the surface, at least at the computed intersection point offset along the normal (Figure&nbsp;<a href="#fig:spawned-rays">6.45</a>). </p>
+      {0}: math: f ( x , y , z )
+      {1}: math: f ( x , y , z )
+
+[rounding-u202] <figcaption class="caption">Figure 6.45: <span class="legend"> Given a computed intersection point (filled circle) with surface normal (arrow) and error bounds (rectangle), we compute two planes offset along the normal that are offset just far enough so that they do not intersect the error bounds. The points on these planes along the normal from the computed intersection point give us the origins for spawned rays (open circles); one of the two is selected based on the ray direction so that the spawned ray will not pass through the error bounding box. By construction, such rays cannot incorrectly reintersect the actual surface (thick line).</span> </figcaption>
+
+[rounding-u203] <p>If the eight corners of the error bounding box are given by {0}, then the maximum value of {1} is easily computed: </p>
+      {0}: math: ( plus-or-minus delta Subscript x Baseline , plus-or-minus delta Subscript y Baseline , pl
+      {1}: math: f ( x , y , z )
+
+[rounding-u204] <p>Computing spawned ray origins by offsetting along the surface normal in this way has a few advantages: assuming that the surface is locally planar (a reasonable assumption, especially at the very small scale of the intersection point error bounds), moving along the normal allows us to get from one side of the surface to the other while moving the shortest distance. In general, minimizing the distance that ray origins are offset is desirable for maintaining shadow and reflection detail. </p>
+
+[rounding-u205] <p><tt>OffsetRayOrigin()</tt> is a short function that implements this computation. </p>
+
+[rounding-u206] <figcaption class="caption">Figure 6.46: <span class="legend"> The rounded value of the offset point <tt>p+offset</tt> computed in <a href="#OffsetRayOrigin"><tt>OffsetRayOrigin()</tt></a> may end up in the interior of the error box rather than on its boundary, which in turn introduces the risk of incorrect self-intersections if the rounded point is on the wrong side of the surface. Advancing each coordinate of the computed point one floating-point value away from <tt>p</tt> ensures that it is outside of the error box. </span> </figcaption>
+
+[rounding-u207] <p>We also must handle round-off error when computing the offset point: when <tt>offset</tt> is added to <tt>p</tt>, the result will in general need to be rounded to the nearest floating-point value. In turn, it may be rounded down toward <tt>p</tt> such that the resulting point is in the interior of the error box rather than on its boundary (Figure&nbsp;<a href="#fig:offset-ray-origin-round-up">6.46</a>). Therefore, the offset point is rounded away from <tt>p</tt> here to ensure that it is not inside the box.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u208] <p>Alternatively, the floating-point rounding mode could have been set to round toward plus or minus infinity (based on the sign of the value). Changing the rounding mode is fairly expensive on many processors, so we just shift the floating-point value by one ulp here. This will sometimes cause a value already outside of the error box to go slightly farther outside it, but because the floating-point spacing is so small, this is not a problem in practice. </p>
+
+[rounding-u209] <p>For convenience, <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> provides two variants of this functionality via methods that perform the ray offset computation using its stored position and surface normal. The first takes a ray direction, like the stand-alone <a href="#OffsetRayOrigin"><tt>OffsetRayOrigin()</tt></a> function. </p>
+
+[rounding-u210] <p>The second takes a position for the ray&rsquo;s destination that is used to compute a direction <tt>w</tt> to pass to the first method. </p>
+
+[rounding-u211] <p>There are also some helper functions for the <a href="../Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a> class that generate rays leaving intersection points that account for these offsets. </p>
+
+[rounding-u212] <p>To generate a ray between two points requires offsets at both endpoints before the vector between them is computed. </p>
+
+[rounding-u213] <p>We can also implement <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> methods that generate rays leaving intersection points. </p>
+
+[rounding-u214] <p>A variant of <tt>Interaction::SpawnRayTo()</tt> that takes an <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> is similar and not included here. </p>
+
+[rounding-u215] <p>The <a href="../Shapes/Basic_Shape_Interface.html#ShapeSampleContext"><tt>ShapeSampleContext</tt></a> class also provides <tt>OffsetRayOrigin()</tt><span class="anchor" id="ShapeSampleContext::OffsetRayOrigin"></span> and <tt>SpawnRay()</tt><span class="anchor" id="ShapeSampleContext::SpawnRay"></span> helper methods that correspond to the ones we have added to <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> here. Their implementations are essentially the same, so they are not included here. </p>
+
+[rounding-u216] <p>The approach we have developed so far addresses the effect of floating-point error at the origins of rays leaving surfaces; there is a related issue for shadow rays to area light sources: we would like to find any intersections with shapes that are close to the light source and actually occlude it, while avoiding reporting incorrect intersections with the surface of the light source. Unfortunately, our implementation does not address this issue, so we set the <tt>tMax</tt> value of shadow rays to be just under one so that they stop before the surface of light sources. </p>
+
+[rounding-u217] <p>One last issue must be dealt with in order to maintain robust spawned ray origins: error introduced when performing transformations. Given a ray in one coordinate system where its origin was carefully computed to be on the appropriate side of some surface, transforming that ray to another coordinate system may introduce error in the transformed origin such that the origin is no longer on the correct side of the surface it was spawned from. </p>
+
+[rounding-u218] <p>Therefore, whenever a ray is transformed by the <tt>Ray</tt> variant of <tt>Transform::operator()</tt> (which was implemented in Section&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:transform-rays">3.10.4</a>), its origin is advanced to the edge of the bounds on the error that was introduced by the transformation. This ensures that the origin conservatively remains on the correct side of the surface it was spawned from, if any. </p>
+
+[rounding-u219] <h3>6.8.7 Avoiding Intersections behind Ray Origins</h3>
+
+[rounding-u220] <p>Bounding the error in computed intersection points allows us to compute ray origins that are guaranteed to be on the right side of the surface so that a ray with infinite precision would not incorrectly intersect the surface it is leaving. However, a second source of rounding error must also be addressed: the error in parametric {0} values computed for ray&ndash;shape intersections. Rounding error can lead to an intersection algorithm computing a value {1} for the intersection point even though the {2} value for the actual intersection is negative (and thus should be ignored). </p>
+      {0}: math: t
+      {1}: math: t greater-than 0
+      {2}: math: t

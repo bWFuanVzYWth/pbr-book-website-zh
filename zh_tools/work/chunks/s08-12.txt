@@ -1,0 +1,142 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-12: 20 units, ~780 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u221] <p>It is possible to show that some intersection test algorithms always return a {0} value with the correct sign; this is the best case, as no further computation is needed to bound the actual error in the computed {1} value. For example, consider the ray&ndash;axis-aligned slab computation: {2}. The IEEE floating-point standard guarantees that if {3}, then {4} (and if {5}, then {6}). To see why this is so, note that if {7}, then the real number {8} must be greater than zero. When rounded to a floating-point number, the result must be either zero or a positive float; there is no a way a negative floating-point number could be the closest floating-point number. Second, floating-point division returns the correct sign; these together guarantee that the sign of the computed {9} value is correct. (Or that {10}, but this case is fine, since our test for an intersection is carefully chosen to be {11}.) </p>
+      {0}: math: t
+      {1}: math: t
+      {2}: math: t equals ( x minus o Subscript x Baseline ) circled-division-slash bold d Subscript x
+      {3}: math: a greater-than b
+      {4}: math: a minus b >= 0
+      {5}: math: a less-than b
+      {6}: math: a minus b <= 0
+      {7}: math: a greater-than b
+      {8}: math: a minus b
+      {9}: math: t
+      {10}: math: t equals 0
+      {11}: math: t greater-than 0
+
+[rounding-u222] <p>For shape intersection routines that are based on the <tt>Interval</tt> class, the computed {0} value in the end has an error bound associated with it, and no further computation is necessary to perform this test. See the definition of the fragment &lt;&lt;<span class="fragmentname"><a href="Spheres.html#fragment-Checkquadricshapemonot0andmonot1fornearestintersection-0">Check quadric shape <tt>t0</tt> and <tt>t1</tt> for nearest intersection</a></span>&gt;&gt; in Section&nbsp;<a href="../Shapes/Spheres.html#sec:sphere-intersection">6.2.2</a>. </p>
+      {0}: math: t
+
+[rounding-u223] <h4>Triangles</h4>
+
+[rounding-u224] <p><tt>Interval</tt> introduces computational overhead that we would prefer to avoid for more commonly used shapes where efficient intersection code is more important. For these shapes, we can derive efficient-to-evaluate conservative bounds on the error in computed {0} values. The ray&ndash;triangle intersection algorithm in Section&nbsp;<a href="../Shapes/Triangle_Meshes.html#sec:ray-triangle">6.5.3</a> computes a final {1} value by computing three edge function values {2} and using them to compute a barycentric-weighted sum of transformed vertex {3} coordinates, {4}: </p>
+      {0}: math: t
+      {1}: math: t
+      {2}: math: e Subscript i
+      {3}: math: z
+      {4}: math: z Subscript i
+
+[rounding-u225] <p> By successively bounding the error in these terms and then in the final {0} value, we can conservatively check that it is positive. </p>
+      {0}: math: t
+
+[rounding-u226] <p>Given a ray {0} with origin {1}, direction {2}, and a triangle vertex {3}, the projected {4} coordinate&nbsp;is </p>
+      {0}: math: r
+      {1}: math:  o
+      {2}: math: bold d
+      {3}: math:  p Subscript
+      {4}: math: z
+
+[rounding-u227] <p> Applying the usual approach, we can find that the maximum error in {0} for each of three vertices of the triangle {1} is bounded by {2}, and we can thus find a conservative upper bound for the error in <em>any</em> of the {3} positions by taking the maximum of these errors: </p>
+      {0}: math: z Subscript i
+      {1}: math:  p Subscript Baseline Subscript i
+      {2}: math: gamma 3 StartAbsoluteValue z Subscript i Baseline EndAbsoluteValue
+      {3}: math: z
+
+[rounding-u228] <p>The edge function values are computed as the difference of two products of transformed {0} and {1} vertex positions: </p>
+      {0}: math: x
+      {1}: math: y
+
+[rounding-u229] <p> Bounds for the error in the transformed positions {0} and {1} are </p>
+      {0}: math: x Subscript i
+      {1}: math: y Subscript i
+
+[rounding-u230] <p>Taking the maximum error over all three of the vertices, the {0} products in the edge functions are bounded by </p>
+      {0}: math: x Subscript i Baseline circled-times y Subscript j
+
+[rounding-u231] <p> which have an absolute error bound of </p>
+
+[rounding-u232] <p> Dropping the (negligible) higher-order terms of products of {0} and {1} terms, the error bound on the difference of two {2} and {3} terms for the edge function is </p>
+      {0}: math: gamma
+      {1}: math: delta
+      {2}: math: x
+      {3}: math: y
+
+[rounding-u233] <p>Again bounding error by taking the maximum of error over all the {0} terms, the error bound for the computed value of the numerator of {1} in Equation&nbsp;(<a href="#eq:triangle-t">6.32</a>) is </p>
+      {0}: math: e Subscript i
+      {1}: math: t
+
+[rounding-u234] <p> A computed {0} value (before normalization by the sum of {1}) must be greater than this value for it to be accepted as a valid intersection that definitely has a positive {2} value. </p>
+      {0}: math: t
+      {1}: math: e Subscript i
+      {2}: math: t
+
+[rounding-u235] <p>Although it may seem that we have made a number of choices to compute looser bounds than we might have, in practice the bounds on error in {0} are extremely small. For a regular scene that fills a bounding box roughly {1} in each dimension, our {2} error bounds near ray origins are generally around {3}. </p>
+      {0}: math: t
+      {1}: math: plus-or-minus 10
+      {2}: math: t
+      {3}: math: 10 Superscript negative 7
+
+[rounding-u236] <h4>Bilinear Patches</h4>
+
+[rounding-u237] <p>Recall from Section&nbsp;<a href="../Shapes/Bilinear_Patches.html#sec:blp-intersection-tests">6.6.1</a> that the {0} value for a bilinear patch intersection is found by taking the determinant of a {1} matrix. Each matrix element includes round-off error from the series of floating-point computations used to compute its value. While it is possible to derive bounds on the error in the computed {2} using a similar approach as was used for triangle intersections, the algebra becomes unwieldy because the computation involves many more operations. </p>
+      {0}: math: t
+      {1}: math: 3 times 3
+      {2}: math: t
+
+[rounding-u238] <p>Therefore, here we compute an epsilon value that is based on the magnitudes of all of the inputs of the computation of {0}. </p>
+      {0}: math: t
+
+[rounding-u239] <h3>6.8.8 Discussion</h3>
+
+[rounding-u240] <p>Minimizing and bounding numerical error in other geometric computations (e.g., partial derivatives of surface positions, interpolated texture coordinates, etc.) are much less important than they are for the positions of ray intersections. In a similar vein, the computations involving color and light in physically based rendering generally do not present trouble with respect to round-off error; they involve sums of products of positive numbers (usually with reasonably close magnitudes); hence catastrophic cancellation is not a commonly encountered issue. Furthermore, these sums are of few enough terms that accumulated error is small: the variance that is inherent in the Monte Carlo algorithms used for them dwarfs any floating-point error in computing them. </p>

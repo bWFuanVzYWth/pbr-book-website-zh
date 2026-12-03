@@ -1,0 +1,22 @@
+{
+ "shapeif-u21": "<p>此版本的方法还接收预先计算的值，用于指示每个方向分量是否为负。这样便可省去原例程中对计算所得 <tt>tNear</tt> 和 <tt>tFar</tt> 值的比较，直接计算各自的近端值和远端值。原代码中将这些值从小到大排序的比较依赖计算结果，因此处理器执行时可能效率较低，因为必须先完成这些值的计算，才能进行比较。渲染期间可能会执行大量光线与范围相交测试，因此值得采用这一小优化。 </p>",
+ "shapeif-u22": "<p>即使交点不在光线的 {0} 范围内，只要整段光线都位于包围盒内，此例程仍返回 <tt>true</tt>。 </p>",
+ "shapeif-u23": "<p>如果光线方向向量为负，那么参数意义上的“近端”交点位于包围值较大的薄片上，而远端交点位于包围值较小的薄片上。实现可利用这一点，直接计算各方向上的近端和远端参数值。 </p>",
+ "shapeif-u24": "<p>代码片段 &lt;&lt;<span class=\"fragmentname\">检查光线与 {0} 薄片是否相交</span>&gt;&gt; 与此类似，此处不再列出。 </p>",
+ "shapeif-u25": "<p>这一相交测试是遍历 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 加速结构的核心，该结构将在第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh\">7.3</a> 节介绍。遍历 BVH 树时会执行大量光线与包围盒相交测试；与不接收预先计算的方向倒数和符号的 <a href=\"#Bounds3::IntersectP\"><tt>Bounds3::IntersectP()</tt></a> 版本相比，我们发现这一优化方法使整体渲染时间的性能提升约 15%。 </p>",
+ "shapeif-u26": "<h3>6.1.3 相交测试</h3>",
+ "shapeif-u27": "<p><a href=\"#Shape\"><tt>Shape</tt></a> 实现必须提供两个方法，用于测试光线与形状是否相交。第一个方法 <tt>Intersect()</tt> 返回一次光线与形状相交的几何信息；若有交点，则返回给定光线沿参数区间 <tt>(0, tMax)</tt> 遇到的第一个交点。 </p>",
+ "shapeif-u28": "<p>若找到交点，则通过 <tt>ShapeIntersection</tt> 实例返回与交点对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>，以及交点沿光线所在的参数距离 {0}。 </p>",
+ "shapeif-u29": "<p>阅读（和编写）相交例程时，有几点需要牢记： </p>",
+ "shapeif-u30": "<li>给定的 <tt>tMax</tt> 值定义了光线的终点。相交例程必须忽略此点之后发生的任何相交。",
+ "shapeif-u31": "<li>如果光线与形状有多个交点，应报告最近的交点。",
+ "shapeif-u32": "<li>传给相交例程的光线位于渲染空间中，因此形状需要在必要时将其变换到物体空间，以进行相交测试。返回的相交信息应位于渲染空间中。 </ul>",
+ "shapeif-u33": "<p>第二个相交测试方法 <a href=\"#Shape::IntersectP\"><tt>Shape::IntersectP()</tt></a> 是一个谓词函数，用于判断是否发生相交，但不返回相交本身的任何细节。它通常比完整的相交测试更高效。该方法尤其用于阴影光线，以测试场景中某点是否能看到光源。 </p>",
+ "shapeif-u34": "<h3>6.1.4 相交坐标空间</h3>",
+ "shapeif-u35": "<p>对于某些形状，在物体空间中表达相交例程最为自然。例如，下面的 <a href=\"../Shapes/Spheres.html#Sphere\"><tt>Sphere</tt></a> 形状计算与一个位于原点、半径给定的球体的相交。球体位于原点，使相交算法可以进行多种简化。<a href=\"../Shapes/Triangle_Meshes.html#Triangle\"><tt>Triangle</tt></a> 等其他形状则会将其表示变换到渲染空间，并在那里进行相交测试。 </p>",
+ "shapeif-u36": "<p>像 <a href=\"../Shapes/Spheres.html#Sphere\"><tt>Sphere</tt></a> 这样在物体空间中运算的形状，必须先将给定光线变换到物体空间，再将任何相交结果变换回渲染空间。这些操作大多可借助 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> 类中关联的方法轻松完成；这些方法已在第&nbsp;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms\">3.10</a> 节介绍。不过，一个自然的问题是：“物体到渲染空间的变换会如何影响应返回的正确参数距离？”相交方法求得的是物体空间光线上到交点的参数距离 {0}；而该光线从渲染空间变换过来时，可能经过了平移、旋转、缩放，甚至更复杂的变换。 </p>",
+ "shapeif-u37": "<p>利用变换的性质可以证明，到交点的 {0} 距离不受变换影响。考虑渲染空间中的光线 {1}，其原点为 {2}、方向为 {3}。给定物体到渲染空间的变换矩阵 {4}，便可得到物体空间光线 {5}，其原点为 {6}、方向为 {7}。 </p>",
+ "shapeif-u38": "<p>如果光线与形状相交算法找到物体空间光线上距离 {0} 处的交点，那么物体空间中的交点为 </p>",
+ "shapeif-u39": "<p>现在考虑渲染空间中的交点 {0}：将 {1} 的逆变换作用于该等式两边即可得到 </p>",
+ "shapeif-u40": "<p>因此，在物体空间中计算出的 {0} 值，同样是渲染空间中交点的正确 {1} 值。注意，如果变换后将物体空间光线的方向归一化，结论便不再成立，需要根据未归一化光线的长度进行修正。这也是 <tt>pbrt</tt> 在变换后不对物体空间光线方向归一化的原因之一。 </p>"
+}

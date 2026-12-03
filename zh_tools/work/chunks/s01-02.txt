@@ -1,0 +1,109 @@
+== Page: Shapes/Basic_Shape_Interface.html
+== Chunk s01-02: 20 units, ~850 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[shapeif-u21] <p>This version of the method also takes precomputed values that indicate whether each direction component is negative, which makes it possible to eliminate the comparisons of the computed <tt>tNear</tt> and <tt>tFar</tt> values in the original routine and to directly compute the respective near and far values. Because the comparisons that order these values from low to high in the original code are dependent on computed values, they can be inefficient for processors to execute, since the computation of their values must be finished before the comparison can be made. Because many ray&ndash;bounds intersection tests may be performed during rendering, this small optimization is worth using. </p>
+
+[shapeif-u22] <p>This routine returns <tt>true</tt> if the ray segment is entirely inside the bounding box, even if the intersections are not within the ray&rsquo;s {0} range. </p>
+      {0}: math: ( 0 , monospace t monospace upper M monospace a monospace x )
+
+[shapeif-u23] <p>If the ray direction vector is negative, the &ldquo;near&rdquo; parametric intersection will be found with the slab with the larger of the two bounding values, and the far intersection will be found with the slab with the smaller of them. The implementation can use this observation to compute the near and far parametric values in each direction directly. </p>
+
+[shapeif-u24] <p>The fragment &lt;&lt;<span class="fragmentname">Check for ray intersection against {0} slab</span>&gt;&gt; is analogous and is not included here. </p>
+      {0}: math: z
+
+[shapeif-u25] <p>This intersection test is at the heart of traversing the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> acceleration structure, which is introduced in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh">7.3</a>. Because so many ray&ndash;bounding box intersection tests are performed while traversing the BVH tree, we found that this optimized method provided approximately a 15% performance improvement in overall rendering time compared to using the <a href="#Bounds3::IntersectP"><tt>Bounds3::IntersectP()</tt></a> variant that did not take the precomputed direction reciprocals and signs. </p>
+
+[shapeif-u26] <h3>6.1.3 Intersection Tests</h3>
+
+[shapeif-u27] <p> <a href="#Shape"><tt>Shape</tt></a> implementations must provide an implementation of two methods that test for ray intersections with their shape. The first, <tt>Intersect()</tt>, returns geometric information about a single ray&ndash;shape intersection corresponding to the first intersection, if any, in the <tt>(0, tMax)</tt> parametric range along the given ray. </p>
+
+[shapeif-u28] <p>In the event that an intersection is found, a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> corresponding to the intersection point and the parametric {0} distance along the ray where the intersection occurred are returned via a <tt>ShapeIntersection</tt> instance. </p>
+      {0}: math: t
+
+[shapeif-u29] <p>There are a few important things to keep in mind when reading (and writing) intersection routines: </p>
+
+[shapeif-u30] <li> The provided <tt>tMax</tt> value defines the endpoint of the ray. Intersection routines must ignore any intersections that occur after this point.
+
+[shapeif-u31] <li> If there are multiple intersections with a shape along the ray, the closest one should be reported.
+
+[shapeif-u32] <li> The rays passed into intersection routines are in rendering space, so shapes are responsible for transforming them to object space if needed for intersection tests. The intersection information returned should be in rendering space. </ul>
+
+[shapeif-u33] <p>The second intersection test method, <a href="#Shape::IntersectP"><tt>Shape::IntersectP()</tt></a>, is a predicate function that determines whether or not an intersection occurs without returning any details about the intersection itself. That test is often more efficient than a full intersection test. This method is used in particular for shadow rays that are testing the visibility of a light source from a point in the scene. </p>
+
+[shapeif-u34] <h3>6.1.4 Intersection Coordinate Spaces</h3>
+
+[shapeif-u35] <p>For some shapes, intersection routines are most naturally expressed in their object space. For example, the following <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> shape computes the intersection with a sphere of a given radius positioned at the origin. The sphere being at the origin allows various simplifications to the intersection algorithm. Other shapes, like the <a href="../Shapes/Triangle_Meshes.html#Triangle"><tt>Triangle</tt></a>, transform their representation to rendering space and perform intersection tests there. </p>
+
+[shapeif-u36] <p>Shapes like <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> that operate in object space must transform the specified ray to object space and then transform any intersection results back to rendering space. Most of this is handled easily using associated methods in the <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> class that were introduced in Section&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms">3.10</a>, though a natural question to ask is, &ldquo;What effect does the object-from-rendering-space transformation have on the correct parametric distance to return?&rdquo; The intersection method has found a parametric {0} distance to the intersection for the object-space ray, which may have been translated, rotated, scaled, or worse when it was transformed from rendering space. </p>
+      {0}: math: t
+
+[shapeif-u37] <p>Using the properties of transformations, it is possible to show that the {0} distance to the intersection is unaffected by the transformation. Consider a rendering-space ray {1} with associated origin {2} and direction {3}. Given an object-from-rendering-space transformation matrix {4}, we can then find the object-space ray {5} with origin {6} and direction {7}. </p>
+      {0}: math: t
+      {1}: math:  r Subscript r
+      {2}: math:  o Subscript r
+      {3}: math: bold d Subscript r
+      {4}: math: bold upper M
+      {5}: math:  r Subscript o
+      {6}: math: bold upper M o Subscript o
+      {7}: math: bold upper M bold d Subscript o
+
+[shapeif-u38] <p>If the ray&ndash;shape intersection algorithm finds an object-space intersection at a distance {0} along the ray, then the object-space intersection point is </p>
+      {0}: math: t
+
+[shapeif-u39] <p> Now consider the rendering-space intersection point {0} that is found by applying {1}&rsquo;s inverse to both sides of that equation: </p>
+      {0}: math:  p Subscript r
+      {1}: math: bold upper M
+
+[shapeif-u40] <p> Therefore, the {0} value that was computed in object space is the correct {1} value for the intersection point in rendering space as well. Note that if the object-space ray&rsquo;s direction had been normalized after the transformation, then this would no longer be the case and a correction factor related to the unnormalized ray&rsquo;s length would be needed. This is one reason that <tt>pbrt</tt> does not normalize object-space rays&rsquo; directions after transformation. </p>
+      {0}: math: t
+      {1}: math: t

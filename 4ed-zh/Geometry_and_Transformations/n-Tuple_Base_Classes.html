@@ -221,7 +221,7 @@ class <span class="anchor" id="Tuple2"></span>Tuple2 {
 class <span class="anchor" id="Tuple3"></span>Tuple3 {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Tuple3PublicMethods-0">Tuple3 Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-75" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-75"><i></i></a><div id="fragbit-75" class="collapse"><div class="fragmentcode">       Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!HasNaN()); }
-       bool HasNaN() const { return <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }
+       bool HasNaN() const { return <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }
        T operator[](int i) const {
            if (i == 0) return x;
            if (i == 1) return y;
@@ -294,7 +294,7 @@ class <span class="anchor" id="Tuple3"></span>Tuple3 {
        }
        template &lt;typename U&gt;
        PBRT_CPU_GPU Child&lt;T&gt; &amp;operator*=(U s) {
-           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!<a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(s));
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!<a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(s));
            x *= s;
            y *= s;
            z *= s;
@@ -342,7 +342,7 @@ class <span class="anchor" id="Tuple3"></span>Tuple3 {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="2342" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="2810" y="0"></use>
 </g>
-</svg> 的值都设为零，不过类的使用者也可以选择为各个分量提供值。如果提供了值，构造函数会使用 <a href="/4ed/Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> 宏检查它们是否包含浮点“非数”（NaN）值。在优化模式下编译时，这个宏会从编译后的代码中消失，从而省去这项检查的开销。NaN 几乎总是意味着系统中存在错误；如果某项计算产生了 NaN，我们希望尽早捕获，以便更容易定位其来源。（关于 NaN 值的更多讨论，见第&nbsp;<a href="/4ed/Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> 节。）</p>
+</svg> 的值都设为零，不过类的使用者也可以选择为各个分量提供值。如果提供了值，构造函数会使用 <a href="/4ed/Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> 宏检查它们是否包含浮点“非数”（NaN）值。在优化模式下编译时，这个宏会从编译后的代码中消失，从而省去这项检查的开销。NaN 几乎总是意味着系统中存在错误；如果某项计算产生了 NaN，我们希望尽早捕获，以便更容易定位其来源。（关于 NaN 值的更多讨论，见第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> 节。）</p>
 <p></p>
 <span class="anchor" id="fragment-Tuple3PublicMethods-0"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;=&nbsp;<a href="#fragment-Tuple3PublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!HasNaN()); }</div><p>
 
@@ -356,7 +356,7 @@ class <span class="anchor" id="Tuple3"></span>Tuple3 {
 </p>
 <p><tt>HasNaN()</tt> 测试会逐一检查每个分量。</p>
 <p></p>
-<span class="anchor" id="fragment-Tuple3PublicMethods-1"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Tuple3PublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="Tuple3::HasNaN"></span>HasNaN() const { return <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }</div><p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-1"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Tuple3PublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="Tuple3::HasNaN"></span>HasNaN() const { return <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="../Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }</div><p>
 
 
 </p>

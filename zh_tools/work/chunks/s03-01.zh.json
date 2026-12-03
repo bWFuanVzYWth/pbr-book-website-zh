@@ -1,0 +1,17 @@
+{
+ "cylinder-u1": "<h2>6.3 圆柱面</h2>",
+ "cylinder-u2": "<p>另一种有用的二次曲面是圆柱面。<tt>pbrt</tt> 提供以 {0} 轴为中心轴的圆柱面 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>。用户可以指定圆柱面 {1} 的最小值与最大值，以及半径和最大的 {2} 扫掠角（图&nbsp;<a href=\"#fig:cylinder-setting\">6.7</a>）。</p>",
+ "cylinder-u3": "<figcaption class=\"caption\">图 6.7：圆柱面的基本几何关系。<span class=\"legend\">圆柱面半径为&nbsp;{0}，沿 {1} 轴延伸一定距离。指定 {2} 的上限即可截取部分&nbsp;圆柱面。</span></figcaption>",
+ "cylinder-u4": "<p>圆柱面的参数方程为</p>",
+ "cylinder-u5": "<p>图&nbsp;<a href=\"#fig:cylinder-rendered\">6.8</a> 是两个圆柱面的渲染图。与球面图类似，右边是完整圆柱面，左边由于 {0} 小于&nbsp;{1}，只保留了一部分圆柱面。</p>",
+ "cylinder-u6": "<figcaption class=\"caption\">图 6.8：两个圆柱面。<span class=\"legend\">左侧为部分圆柱面，右侧为完整圆柱面。</span></figcaption>",
+ "cylinder-u7": "<p>与 <a href=\"../Shapes/Spheres.html#Sphere\"><tt>Sphere</tt></a> 构造函数类似，<a href=\"#Cylinder\"><tt>Cylinder</tt></a> 的构造函数接受定义物体空间的变换和定义圆柱面本身的参数。它只需初始化相应的成员变量，这里省略其实现。</p>",
+ "cylinder-u8": "<h3>6.3.1 面积与包围盒</h3>",
+ "cylinder-u9": "<p>圆柱面可以由矩形卷成。将它展开后，所得矩形的高为 {0}，宽为 {1}。</p>",
+ "cylinder-u10": "<p>与球面一样，圆柱面的空间包围方法根据 {0} 的范围计算保守包围盒，无须考虑 {1} 的最大值。</p>",
+ "cylinder-u11": "<p>计算表面法线的包围范围时有两处采用了保守估计。首先省略了 {0} 的限制。其次，圆柱面的法线实际在所有方向构成的球面上形成一个圆，而 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone\"><tt>DirectionCone</tt></a> 无法为这一分布给出比整个方向球面更紧的包围范围，因此函数返回整个方向球面。</p>",
+ "cylinder-u12": "<h3>6.3.2 求交测试</h3>",
+ "cylinder-u13": "<p>和球面的设计类似，<tt>Cylinder</tt> 提供了返回 <a href=\"../Shapes/Spheres.html#QuadricIntersection\"><tt>QuadricIntersection</tt></a> 的 <tt>BasicIntersect()</tt> 方法，以及将其转换为完整 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 的 <tt>InteractionFromIntersection()</tt> 方法。<tt>Intersect()</tt> 只需依次调用这两个方法。（如果 <tt>pbrt</tt> 使用虚函数，另一种设计是定义 <tt>QuadricShape</tt> 类，为 <tt>Intersect()</tt> 提供默认实现，并把 <tt>BasicIntersect()</tt> 与 <tt>InteractionFromIntersection()</tt> 留作纯虚函数，由各子类实现。）</p>",
+ "cylinder-u14": "<p><tt>BasicIntersect()</tt> 的形式也与球面的实现类似。先计算适当的二次方程系数，解方程，再处理部分圆柱面的各种情况。这里可以复用 <a href=\"../Shapes/Spheres.html#Sphere\"><tt>Sphere</tt></a> 实现中的多个代码片段。</p>",
+ "cylinder-u15": "<p>与前面一样，计算二次方程判别式的片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"Managing_Rounding_Error.html#fragment-Computecylinderquadraticdiscriminantmonodiscrim-0\">Compute cylinder quadratic discriminant <tt>discrim</tt></a></span>&gt;&gt; 在第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:accurate-quadratic-discriminants\">6.8.3</a> 节讨论过浮点精度相关问题后再定义。</p>"
+}

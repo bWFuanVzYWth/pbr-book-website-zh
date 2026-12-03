@@ -66,6 +66,18 @@ PAGES = [
     "Cameras_and_Film/Film_and_Imaging.html",
     "Cameras_and_Film/Further_Reading.html",
     "Cameras_and_Film/Exercises.html",
+    # chapter 6
+    "Shapes.html",
+    "Shapes/Basic_Shape_Interface.html",
+    "Shapes/Spheres.html",
+    "Shapes/Cylinders.html",
+    "Shapes/Disks.html",
+    "Shapes/Triangle_Meshes.html",
+    "Shapes/Bilinear_Patches.html",
+    "Shapes/Curves.html",
+    "Shapes/Managing_Rounding_Error.html",
+    "Shapes/Further_Reading.html",
+    "Shapes/Exercises.html",
 ]
 
 # Short stable prefix for the unit ids of each page ("basics-u12").
@@ -118,6 +130,17 @@ PAGE_KEYS = {
     "Cameras_and_Film/Film_and_Imaging.html": "film",
     "Cameras_and_Film/Further_Reading.html": "camread",
     "Cameras_and_Film/Exercises.html": "camex",
+    "Shapes.html": "shapech",
+    "Shapes/Basic_Shape_Interface.html": "shapeif",
+    "Shapes/Spheres.html": "sphere",
+    "Shapes/Cylinders.html": "cylinder",
+    "Shapes/Disks.html": "disk",
+    "Shapes/Triangle_Meshes.html": "triangle",
+    "Shapes/Bilinear_Patches.html": "bilinear",
+    "Shapes/Curves.html": "curves",
+    "Shapes/Managing_Rounding_Error.html": "rounding",
+    "Shapes/Further_Reading.html": "shaperead",
+    "Shapes/Exercises.html": "shapeex",
 }
 
 

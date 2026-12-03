@@ -1,0 +1,138 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-04: 19 units, ~753 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u58] <p> Half of this area is the area of the triangle that they define. Thus, we can see that in 2D, the area of a triangle with vertices {0}, {1}, and {2} is </p>
+      {0}: math:  p 0
+      {1}: math:  p 1
+      {2}: math:  p 2
+
+[triangle-u59] <p> Figure&nbsp;<a href="#fig:triangle-area">6.13</a> visualizes this idea geometrically. </p>
+
+[triangle-u60] <figcaption class="caption">Figure 6.13: <span class="legend"> The area of a triangle with two edges given by vectors {0} and {1} is one-half of the area of the parallelogram shown here. The parallelogram area is given by the length of the cross product of {2} and {3}.</span> </figcaption>
+      {0}: math: bold v 1
+      {1}: math: bold v 2
+      {2}: math: bold v 1
+      {3}: math: bold v 2
+
+[triangle-u61] <p>We will use this expression of triangle area to define a signed <em>edge function</em>: given two triangle vertices {0} and {1}, we can define the directed edge function {2} as the function that gives twice the area of the triangle given by {3}, {4}, and a given third point {5}: </p>
+      {0}: math:  p 0
+      {1}: math:  p 1
+      {2}: math: e
+      {3}: math:  p 0
+      {4}: math:  p 1
+      {5}: math:  p Subscript
+
+[triangle-u62] <p> (See Figure&nbsp;<a href="#fig:tri-edge-function">6.14</a>.) </p>
+
+[triangle-u63] <figcaption class="caption">Figure 6.14: <span class="legend"> The edge function {0} characterizes points with respect to an oriented line between two points {1} and {2}. The value of the edge function is positive for points {3} to the left of the line, zero for points on the line, and negative for points to the right of the line. The ray&ndash;triangle intersection algorithm uses an edge function that is twice the signed area of the triangle formed by the three points.</span> </figcaption>
+      {0}: math: e ( p Subscript Baseline )
+      {1}: math:  p 0
+      {2}: math:  p 1
+      {3}: math:  p Subscript
+
+[triangle-u64] <p>The edge function gives a positive value for points to the right of the line, and a negative value for points to the left. Thus, if a point has edge function values of the same sign for all three edges of a triangle, it must be on the same side of all three edges and thus must be inside the triangle. </p>
+
+[triangle-u65] <p>Thanks to the coordinate system transformation, the point {0} that we are testing has coordinates {1}. This simplifies the edge function expressions. For example, for the edge {2} from {3} to {4}, we have: </p>
+      {0}: math:  p Subscript
+      {1}: math: ( 0 , 0 )
+      {2}: math: e 0
+      {3}: math:  p 1
+      {4}: math:  p 2
+
+[triangle-u66] <p>In the following, we will use the indexing scheme that the edge function {0} corresponds to the directed edge from vertex {1} to {2}. </p>
+      {0}: math: e Subscript i
+      {1}: math:  p Subscript Baseline Subscript ( i plus 1 ) m o d 3
+      {2}: math:  p Subscript Baseline Subscript ( i plus 2 ) m o d 3
+
+[triangle-u67] <p>In the rare case that any of the edge function values is exactly zero, it is not possible to be sure if the ray hits the triangle or not, and the edge equations are reevaluated using double-precision floating-point arithmetic. (Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:robust-ray-tri">6.8.4</a> discusses the need for this step in more detail.) The fragment that implements this computation, &lt;&lt;<span class="fragmentname">Fall back to double-precision test at triangle edges</span>&gt;&gt;, is just a reimplementation of &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeedgefunctioncoefficientsmonoe0monoe1andmonoe2-0">Compute edge function coefficients <tt>e0</tt>, <tt>e1</tt>, and <tt>e2</tt></a></span>&gt;&gt; using <tt>double</tt>s and so is not included here. </p>
+
+[triangle-u68] <p>Given the values of the three edge functions, we have our first two opportunities to determine that there is no intersection. First, if the signs of the edge function values differ, then the point {0} is not on the same side of all three edges and therefore is outside the triangle. Second, if the sum of the three edge function values is zero, then the ray is approaching the triangle edge-on, and we report no intersection. (For a closed triangle mesh, the ray will hit a neighboring triangle instead.) </p>
+      {0}: math: ( 0 , 0 )
+
+[triangle-u69] <p>Because the ray starts at the origin, has unit length, and is along the {0} axis, the {1} coordinate value of the intersection point is equal to the intersection&rsquo;s parametric {2} value. To compute this {3} value, we first need to go ahead and apply the shear transformation to the {4} coordinates of the triangle vertices. Given these {5} values, the <em>barycentric coordinates</em> of the intersection point in the triangle can be used to interpolate them across the triangle. They are given by dividing each edge function value by the sum of edge function values: </p>
+      {0}: math: plus z
+      {1}: math: z
+      {2}: math: t
+      {3}: math: z
+      {4}: math: z
+      {5}: math: z
+
+[triangle-u70] <p> Thus, the {0} sum to one. </p>
+      {0}: math: b Subscript i
+
+[triangle-u71] <p>The interpolated {0} value is given by </p>
+      {0}: math: z
+
+[triangle-u72] <p> where {0} are the coordinates of the three vertices in the ray&ndash;triangle intersection coordinate system. </p>
+      {0}: math: z Subscript i
+
+[triangle-u73] <p>To save the cost of the floating-point division to compute {0} in cases where the final {1} value is out of the range of valid {2} values, the implementation here first computes {3} by interpolating {4} with {5} (in other words, not yet performing the division by {6}). If the sign of {7} and the sign of the interpolated {8} value are different, then the final {9} value will certainly be negative and thus not a valid intersection. </p>
+      {0}: math: b Subscript i
+      {1}: math: t
+      {2}: math: t
+      {3}: math: t
+      {4}: math: z Subscript i
+      {5}: math: e Subscript i
+      {6}: math: d equals e 0 plus e 1 plus e 2
+      {7}: math: d
+      {8}: math: t
+      {9}: math: t
+
+[triangle-u74] <p>Along similar lines, the check {0} can be equivalently performed in two ways: </p>
+      {0}: math: t less-than t Subscript m a x
+
+[triangle-u75] <p>Given a valid intersection, the actual barycentric coordinates and {0} value for the intersection are found. </p>
+      {0}: math: t
+
+[triangle-u76] <p>After a final test on the {0} value that will be discussed in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:avoid-negative-t-intersections">6.8.7</a>, a <tt>TriangleIntersection</tt> object that represents the intersection can be returned. </p>
+      {0}: math: t

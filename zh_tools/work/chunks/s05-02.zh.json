@@ -1,0 +1,21 @@
+{
+ "triangle-u20": "<p><tt>std::unordered_set</tt> 所需的相等运算符仅当两个缓冲区大小相同且存储值完全一致时才返回 true。 </p>",
+ "triangle-u21": "<p><tt>BufferHasher</tt> 是另一个供 <tt>std::unordered_set</tt> 使用的辅助类。它返回缓冲区预先计算好的哈希值。 </p>",
+ "triangle-u22": "<p><tt>BufferCache</tt> 的 <tt>LookUpOrAdd()</tt> 方法会检查给定缓冲区存储的值是否已在缓存中；若已存在，则返回指向这些值的指针。否则，它会分配内存存储这些值并返回相应指针。 </p>",
+ "triangle-u23": "<p>要在缓存中查找匹配的缓冲区，必须先将 <tt>pstd::span</tt> 的内容封装到一个 <tt>Buffer</tt> 实例中。如果缓存中已有该缓冲区，就返回其指针。此处只读取缓存而不修改它，因此使用 <tt>std::shared_mutex</tt> 的 <tt>lock_shared()</tt> 能力，使多个线程可以并发读取哈希表。 </p>",
+ "triangle-u24": "<p>否则，就使用分配器分配内存来存储缓冲区，并将值从给定的 span 复制过来，然后把 <tt>Buffer</tt> 加入缓存。修改缓存时必须持有互斥锁的独占锁；这里先释放共享锁，再调用常规的 <tt>lock()</tt> 方法获取独占锁。 </p>",
+ "triangle-u25": "<p>当前线程取得锁之前，另一个线程可能已经将该缓冲区加入缓存；如果多个线程同时添加同一缓冲区，其中一个线程会先于另一个取得独占锁。在这种罕见情况下，方法会返回已加入缓冲区的指针，并释放当前线程分配的内存。 </p>",
+ "triangle-u26": "<p>回到 <tt>TriangleMesh</tt> 构造函数，接下来处理顶点位置。其他形状会将形状描述保留在物体空间中，再把传入的光线从渲染空间变换到物体空间；三角网格则将形状变换到渲染空间，从而省去将传入光线变换到物体空间，以及将交点的几何表示变换回渲染空间的工作。这是合理的做法，因为该操作可以在启动时执行一次，避免渲染过程中反复变换光线。对二次曲面使用这种方法会更复杂，不过并非不可能——参见本章末尾的习题&nbsp;<a href=\"../Shapes/Exercises.html#ex:shapes-exercise-quadrics\">6.1</a>。 </p>",
+ "triangle-u27": "<p>变换后的位置也会提供给缓冲区缓存，不过要先应用从物体空间到渲染空间的变换。由于位置已变换到渲染空间，此次缓存查找很少能命中。如果位置保留在物体空间，命中率可能更高，但每次访问顶点位置时都要额外执行变换计算。相比之下，顶点索引和 <tt>uv</tt> 纹理坐标更适合用缓冲区缓存。 </p>",
+ "triangle-u28": "<p>我们省略 <a href=\"#TriangleMesh\"><tt>TriangleMesh</tt></a> 构造函数的其余部分，因为其他逐顶点缓冲区类型的处理方式与位置类似。其余成员变量如下。除了其余网格顶点和面数据，<tt>TriangleMesh</tt> 还记录是否应翻转法线，这由 <tt>reverseOrientation</tt> 和 <tt>transformSwapsHandedness</tt> 的值决定。由于整个网格中的所有三角形这两个值都相同，可以将其在网格中存储一次，而不必在每个三角形中重复存储，从而节省内存。 </p>",
+ "triangle-u29": "<h3>6.5.2 Triangle 类</h3>",
+ "triangle-u30": "<p><a href=\"#Triangle\"><tt>Triangle</tt></a> 类实际实现了 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 接口，表示单个三角形。 </p>",
+ "triangle-u31": "<p>复杂场景可能包含数十亿个三角形，因此必须尽量减少每个三角形的内存占用。<tt>pbrt</tt> 用一个向量存储场景中所有 <a href=\"#TriangleMesh\"><tt>TriangleMesh</tt></a> 的指针，这样每个三角形只需用两个整数表示：一个记录它所属的网格，另一个记录它在网格中对应的三角形。对于 4 字节的 <tt>int</tt>，每个 <tt>Triangle</tt> 只占 8 字节内存。 </p>",
+ "triangle-u32": "<p>鉴于三角形的这种紧凑表示，请回顾第&nbsp;<a href=\"../Introduction/Using_and_Understanding_the_Code.html#sec:dynamic-dispatch\">1.5.7</a> 节关于含虚函数类的内存开销的讨论：如果 <tt>Triangle</tt> 继承自定义了纯虚函数的抽象 <tt>Shape</tt> 基类，那么仅每个 <tt>Triangle</tt> 的虚函数指针就会使其大小翻倍（假设是 64 位架构，指针为 8 字节）。 </p>",
+ "triangle-u33": "<p>只需计算一个包含三顶点的包围盒，就能轻松求出三角形的包围盒。由于顶点已变换到渲染空间，无需再变换边界。 </p>",
+ "triangle-u34": "<p>查找三角形三个顶点的位置需要经过几次间接访问：首先找到网格指针；然后根据三角形在网格中的索引找到三个顶点的索引；最后从网格的 <tt>p</tt> 数组读取位置。后续会反复使用这个代码片段，因为 <tt>Triangle</tt> 的许多方法都需要顶点位置。 </p>",
+ "triangle-u35": "<p><tt>GetMesh()</tt> 方法封装了查找网格指针的索引操作。 </p>",
+ "triangle-u36": "<p>平行四边形的面积等于其两条边向量叉积的长度。利用这一点，<tt>Area()</tt> 方法将三角形面积计算为其两条边向量构成的平行四边形面积的一半（见图&nbsp;<a href=\"#fig:triangle-area\">6.13</a>）。 </p>",
+ "triangle-u37": "<p>求三角形法线的边界看似很简单：对适当的边向量求叉积，就能得到唯一的法线方向。不过，返回边界之前必须处理两个会影响法线朝向的细节。 </p>",
+ "triangle-u38": "<p>返回法线面临的第一个问题来自逐顶点法线的存在，尽管 <tt>NormalBounds()</tt> 本应返回的是几何法线的边界。<tt>pbrt</tt> 要求几何法线与插值得到的逐顶点法线都位于表面的同一侧。如果二者位于不同侧，<tt>pbrt</tt> 按照约定翻转几何法线。 </p>"
+}

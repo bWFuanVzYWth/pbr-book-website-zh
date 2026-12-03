@@ -1,0 +1,90 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-02: 19 units, ~988 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u20] <p>An equality operator, which is required by the <tt>std::unordered_set</tt>, only returns true if both buffers are the same size and store the same values. </p>
+
+[triangle-u21] <p><tt>BufferHasher</tt> is another helper class, used by <tt>std::unordered_set</tt>. It returns the buffer&rsquo;s already-computed hash. </p>
+
+[triangle-u22] <p>The <tt>BufferCache</tt> <tt>LookUpOrAdd()</tt> method checks to see if the values stored by the provided buffer are already in the cache and returns a pointer to them if so. Otherwise, it allocates memory to store them and returns a pointer to it. </p>
+
+[triangle-u23] <p>The <tt>pstd::span</tt>&rsquo;s contents need to be wrapped in a <tt>Buffer</tt> instance to be able to search for a matching buffer in the cache. The buffer&rsquo;s pointer is returned if it is already present. Because the cache is only read here and is not being modified, the <tt>lock_shared()</tt> capability of <tt>std::shared_mutex</tt> is used here, allowing multiple threads to read the hash table concurrently. </p>
+
+[triangle-u24] <p>Otherwise, memory is allocated using the allocator to store the buffer, and the values are copied from the provided span before the <tt>Buffer</tt> is added to the cache. An exclusive lock to the mutex must be held in order to modify the cache; one is acquired by giving up the shared lock and then calling the regular <tt>lock()</tt> method. </p>
+
+[triangle-u25] <p>It is possible that another thread may have added the buffer to the cache before the current thread is able to; if the same buffer is being added by multiple threads concurrently, then one will end up acquiring the exclusive lock before the other. In that rare case, a pointer to the already-added buffer is returned and the memory allocated by this thread is released. </p>
+
+[triangle-u26] <p>Returning now to the <tt>TriangleMesh</tt> constructor, the vertex positions are processed next. Unlike the other shapes that leave the shape description in object space and then transform incoming rays from rendering space to object space, triangle meshes transform the shape into rendering space and thus save the work of transforming incoming rays into object space and the work of transforming the intersection&rsquo;s geometric representation out to rendering space. This is a good idea because this operation can be performed once at startup, avoiding transforming rays many times during rendering. Using this approach with quadrics is more complicated, although possible&mdash;see Exercise&nbsp;<a href="../Shapes/Exercises.html#ex:shapes-exercise-quadrics">6.8.8</a> at the end of the chapter. </p>
+
+[triangle-u27] <p>The resulting points are also provided to the buffer cache, though after the rendering from object transformation has been applied. Because the positions were transformed to rendering space, this cache lookup is rarely successful. The hit rate would likely be higher if positions were left in object space, though doing so would require additional computation to transform vertex positions when they were accessed. Vertex indices and <tt>uv</tt> texture coordinates fare better with the buffer cache, however. </p>
+
+[triangle-u28] <p>We will omit the remainder of the <a href="#TriangleMesh"><tt>TriangleMesh</tt></a> constructor, as handling the other per-vertex buffer types is similar to how the positions are processed. The remainder of its member variables are below. In addition to the remainder of the mesh vertex and face data, the <tt>TriangleMesh</tt> records whether the normals should be flipped by way of the values of <tt>reverseOrientation</tt> and <tt>transformSwapsHandedness</tt>. Because these two have the same value for all triangles in a mesh, memory can be saved by storing them once with the mesh itself rather than redundantly with each of the triangles. </p>
+
+[triangle-u29] <h3>6.5.2 Triangle Class</h3>
+
+[triangle-u30] <p>The <a href="#Triangle"><tt>Triangle</tt></a> class actually implements the <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> interface. It represents a single triangle. </p>
+
+[triangle-u31] <p>Because complex scenes may have billions of triangles, it is important to minimize the amount of memory that each triangle uses. <tt>pbrt</tt> stores pointers to all the <a href="#TriangleMesh"><tt>TriangleMesh</tt></a>es for the scene in a vector, which allows each triangle to be represented using just two integers: one to record which mesh it is a part of and another to record which triangle in the mesh it represents. With 4-byte <tt>int</tt>s, each <tt>Triangle</tt> uses just 8 bytes of memory. </p>
+
+[triangle-u32] <p>Given this compact representation of triangles, recall the discussion in Section&nbsp;<a href="../Introduction/Using_and_Understanding_the_Code.html#sec:dynamic-dispatch">1.5.7</a> about the memory cost of classes with virtual functions: if <tt>Triangle</tt> inherited from an abstract <tt>Shape</tt> base class that defined pure virtual functions, the virtual function pointer with each <tt>Triangle</tt> alone would double its size, assuming a 64-bit architecture with 8-byte pointers. </p>
+
+[triangle-u33] <p>The bounding box of a triangle is easily found by computing a bounding box that encompasses its three vertices. Because the vertices have already been transformed to rendering space, no transformation of the bounds is necessary. </p>
+
+[triangle-u34] <p>Finding the positions of the three triangle vertices requires some indirection: first the mesh pointer must be found; then the indices of the three triangle vertices can be found given the triangle&rsquo;s index in the mesh; finally, the positions can be read from the mesh&rsquo;s <tt>p</tt> array. We will reuse this fragment repeatedly in the following, as the vertex positions are needed in many of the <tt>Triangle</tt> methods. </p>
+
+[triangle-u35] <p>The <tt>GetMesh()</tt> method encapsulates the indexing operation to get the mesh&rsquo;s pointer. </p>
+
+[triangle-u36] <p>Using the fact that the area of a parallelogram is given by the length of the cross product of the two vectors along its sides, the <tt>Area()</tt> method computes the triangle area as half the area of the parallelogram formed by two of its edge vectors (see Figure&nbsp;<a href="#fig:triangle-area">6.13</a>). </p>
+
+[triangle-u37] <p>Bounding the triangle&rsquo;s normal should be trivial: a cross product of appropriate edges gives its single normal vector direction. However, two subtleties that affect the orientation of the normal must be handled before the bounds are returned. </p>
+
+[triangle-u38] <p>The first issue with the returned normal comes from the presence of per-vertex normals, even though it is a bound on geometric normals that <tt>NormalBounds()</tt> is supposed to return. <tt>pbrt</tt> requires that both the geometric normal and the interpolated per-vertex normal lie on the same side of the surface. If the two of them are on different sides, then <tt>pbrt</tt> follows the convention that the geometric normal is the one that should be flipped. </p>

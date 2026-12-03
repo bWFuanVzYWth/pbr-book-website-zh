@@ -1,0 +1,130 @@
+== Page: Shapes/Bilinear_Patches.html
+== Chunk s06-03: 18 units, ~752 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bilinear-u37] <p>Given two infinite and non-parallel lines, one defined by the two points {0} and {1} and the other defined by {2} and {3}, the minimum distance between them can be found by determining the pair of parallel planes that each contain one of the lines and then finding the distance between them. (See Figure&nbsp;<a href="#fig:mindist-two-lines">6.25</a>.) </p>
+      {0}: math:  p Subscript a
+      {1}: math:  p Subscript b
+      {2}: math:  p Subscript c
+      {3}: math:  p Subscript d
+
+[bilinear-u38] <figcaption class="caption">Figure 6.25: <span class="legend"> The minimum distance between two lines can be computed by finding two parallel planes that contain each line and then computing the distance between them.</span> </figcaption>
+
+[bilinear-u39] <p>To find the coefficients of those plane equations, we start by taking the cross product {0}. This gives a vector that is perpendicular to both lines and provides the first three coefficients of the plane equation {1}. In turn, the {2} and {3} coefficients can be found for each line&rsquo;s plane by substituting a point along the respective line into the plane equation and solving for {4}. Because the planes are parallel, the distance between them is then </p>
+      {0}: math: ( p Subscript b Baseline minus p Subscript a Baseline ) times ( p Subscript d Baseline min
+      {1}: math: a x plus b y plus c z plus d equals 0
+      {2}: math: d Subscript a b
+      {3}: math: d Subscript c d
+      {4}: math: d
+
+[bilinear-u40] <p>In the case of ray&ndash;bilinear patch intersection, one line corresponds to the ray and the other to a line from the family of lines given by {0}. </p>
+      {0}: math: f Subscript u
+
+[bilinear-u41] <p>Given a ray and the bilinear patch vertices, we have {0}, the ray&rsquo;s origin, and {1} can be set as the point along the ray {2}. Then, {3} and {4} can be set as {5} and {6} from Equation&nbsp;(<a href="#eq:bilinear-fu-points">6.14</a>). After taking the cross product to find the plane coefficients, finding each {7} value, and simplifying, we can find that {8} is a quadratic equation in {9}. (That it is quadratic is reassuring, since a ray can intersect a bilinear patch up to two times.) </p>
+      {0}: math:  p Subscript a Baseline equals o
+      {1}: math:  p Subscript b
+      {2}: math:  p Subscript b Baseline equals o plus bold d
+      {3}: math:  p Subscript c
+      {4}: math:  p Subscript d
+      {5}: math:  p Subscript c Baseline equals p Subscript u , 0
+      {6}: math:  p Subscript d Baseline equals p Subscript u , 1
+      {7}: math: d
+      {8}: math: d Subscript r a y Baseline minus d Subscript u
+      {9}: math: u
+
+[bilinear-u42] <p>Because we only care about finding zeros of the distance function, we can neglect the denominator of Equation&nbsp;(<a href="#eq:line-line-distance">6.15</a>). After equating the difference {0} to&nbsp;0, collecting terms and simplifying, we end up with the following code to compute the quadratic coefficients.{1} </p>
+      {0}: math: d Subscript r a y Baseline minus d Subscript u
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[bilinear-u43] <p>The {0} values where the ray intersects the patch are given by the solution to the corresponding quadratic equation. If there are no real solutions, then there is no intersection and the function returns. </p>
+      {0}: math: u
+
+[bilinear-u44] <p>The two {0} values are handled in turn. The first step is to check whether each is between&nbsp;0 and&nbsp;1. If not, it does not represent a valid intersection in the patch&rsquo;s parametric domain. Otherwise, the {1} and {2} values for the intersection point are computed. </p>
+      {0}: math: u
+      {1}: math: v
+      {2}: math: t
+
+[bilinear-u45] <p>One way to compute the {0} and {1} values is to find the parametric values along the ray and the line {2} where the distance between them is minimized. Although this distance should be zero since we have determined that there is an intersection between the ray and {3}, there may be some round-off error in the computed <tt>u</tt> value. Thus, formulating this computation in terms of minimizing that distance is a reasonable way to make the most of the values at hand. </p>
+      {0}: math: v
+      {1}: math: t
+      {2}: math: f Subscript u
+      {3}: math: f Subscript u
+
+[bilinear-u46] <p>With {0} the ray&rsquo;s origin and {1} its direction, the parameter values where the distances are minimized are given by </p>
+      {0}: math:  o
+      {1}: math: bold d
+
+[bilinear-u47] <p> and </p>
+
+[bilinear-u48] <p> where {0} is shorthand for the determinant of the {1} matrix formed from the three column vectors. We will not derive these equations here. The &ldquo;Further Reading&rdquo; section has more details. </p>
+      {0}: math:  d e t
+      {1}: math: 3 times 3
+
+[bilinear-u49] <p>We start by computing a handful of common values that are used in computing the matrix determinants and final parametric values. </p>
+
+[bilinear-u50] <p>The matrix determinants in the numerators can easily be computed using the <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix"><tt>SquareMatrix</tt></a> class. Note that there are some common subexpressions among the two of them, though we leave it to the compiler to handle them. In a more optimized implementation, writing out the determinant computations explicitly in order to do so manually could be worthwhile. </p>
+
+[bilinear-u51] <p>Due to round-off error, it is possible that the computed {0} distance is positive and seemingly represents a valid intersection even though the true value of {1} is negative and corresponds to a point behind the ray&rsquo;s origin. Testing {2} against an epsilon value (which is discussed further in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:avoid-negative-t-intersections">6.8.7</a>) helps avoid reporting incorrect intersections in such cases. Because we defer the division to compute the final {3} value, it is necessary to test <tt>t1</tt> against <tt>p2 * eps</tt> here. </p>
+      {0}: math: t
+      {1}: math: t
+      {2}: math: t
+      {3}: math: t
+
+[bilinear-u52] <p>The second {0} root is handled with equivalent code, though with added logic to keep the closer of the intersections if there are two of them. That fragment is not included here. </p>
+      {0}: math: u
+
+[bilinear-u53] <p>If the final closest {0} value is less than the given <tt>tMax</tt>, then an intersection is returned. </p>
+      {0}: math: t
+
+[bilinear-u54] <p>The {0} coordinates and ray parametric {1} value are sufficient to encapsulate the intersection so that the rest of its geometric properties can be computed later. </p>
+      {0}: math: ( u , v )
+      {1}: math: t

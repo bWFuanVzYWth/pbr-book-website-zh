@@ -1,0 +1,94 @@
+== Page: Shapes/Disks.html
+== Chunk s04-01: 14 units, ~324 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[disk-u1] <h2>6.4 Disks</h2>
+
+[disk-u2] <p>The disk is an interesting quadric since it has a particularly straightforward intersection routine that avoids solving the quadratic equation. In <tt>pbrt</tt>, a <a href="#Disk"><tt>Disk</tt></a> is a circular disk of radius {0} at height {1} along the {2} axis. </p>
+      {0}: math: r
+      {1}: math: h
+      {2}: math: z
+
+[disk-u3] <p>To describe partial disks, the user may specify a maximum {0} value beyond which the disk is cut off (Figure&nbsp;<a href="#fig:disk-setting">6.9</a>). The disk can also be generalized to an annulus by specifying an inner radius, {1}. In parametric form, it is described by </p>
+      {0}: math: phi
+      {1}: math: r Subscript i
+
+[disk-u4] <figcaption class="caption">Figure 6.9: Basic Setting for the Disk Shape. <span class="legend"> The disk has radius {0} and is located at height {1} along the {2} axis. A partial disk may be swept by specifying a maximum {3} value and an inner radius {4}.</span> </figcaption>
+      {0}: math: r
+      {1}: math: h
+      {2}: math: z
+      {3}: math: phi
+      {4}: math: r Subscript i
+
+[disk-u5] <p>Figure&nbsp;<a href="#fig:disk-rendered">6.10</a> is a rendered image of two disks. </p>
+
+[disk-u6] <figcaption class="caption">Figure 6.10: Two Disks. <span class="legend"> A partial disk is on the left, and a complete disk is on the right.</span> </figcaption>
+
+[disk-u7] <p>The <tt>Disk</tt> constructor directly initializes its various member variables from the values passed to it. We have omitted it here because it is trivial. </p>
+
+[disk-u8] <h3>6.4.1 Area and Bounding</h3>
+
+[disk-u9] <p> Disks have easily computed surface area, since they are just portions of an annulus: </p>
+
+[disk-u10] <p> The bounding method is also quite straightforward; it computes a bounding box centered at the height of the disk along {0}, with extent of <tt>radius</tt> in both the {1} and {2} directions. </p>
+      {0}: math: z
+      {1}: math: x
+      {2}: math: y
+
+[disk-u11] <p>A disk has a single surface normal. </p>
+
+[disk-u12] <h3>6.4.2 Intersection Tests</h3>
+
+[disk-u13] <p>The <tt>Disk</tt> intersection test methods follow the same form as the earlier quadrics. We omit <tt>Intersect()</tt><span class="anchor" id="Disk::Intersect"></span>, as it is exactly the same as <a href="../Shapes/Spheres.html#Sphere::Intersect"><tt>Sphere::Intersect()</tt></a> and <a href="../Shapes/Cylinders.html#Cylinder::Intersect"><tt>Cylinder::Intersect()</tt></a>, with calls to <tt>BasicIntersect()</tt> and then <tt>InteractionFromIntersection()</tt>. </p>
+
+[disk-u14] <p>The basic intersection test for a ray with a disk is easy. The intersection of the ray with the {0} plane that the disk lies in is found and then the intersection point is checked to see if it lies inside the disk. </p>
+      {0}: math: z equals h

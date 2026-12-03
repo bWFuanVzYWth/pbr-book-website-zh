@@ -1,0 +1,127 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-06: 20 units, ~937 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u101] <p> which is in the interval {0} and so the absolute error is bounded by {1}. </p>
+      {0}: math: a ( 1 plus-or-minus gamma Subscript i plus 1 Baseline ) plus b ( 1 plus-or-minus gamma Sub
+      {1}: math: StartAbsoluteValue a EndAbsoluteValue gamma Subscript i plus 1 plus StartAbsoluteValue b E
+
+[rounding-u102] <p>If the signs of {0} and {1} are the same, then the absolute error is bounded by {2} and the relative error is approximately {3} ulps around the computed value. </p>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: StartAbsoluteValue a plus b EndAbsoluteValue gamma Subscript i plus j plus 1
+      {3}: math: ( i plus j plus 1 ) slash 2
+
+[rounding-u103] <p>However, if the signs of {0} and {1} differ (or, equivalently, they are the same but subtraction is performed), then the relative error can be quite high. Consider the case where {2}: the relative error is </p>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: a ~= negative b
+
+[rounding-u104] <p> The numerator&rsquo;s magnitude is proportional to the original value {0} yet is divided by a very small number, and thus the relative error is quite high. This substantial increase in relative error is called <em>catastrophic cancellation</em>. Equivalently, we can have a sense of the issue from the fact that the absolute error is in terms of the magnitude of {1}, though it is in relation to a value much smaller than {2}. </p>
+      {0}: math: StartAbsoluteValue a EndAbsoluteValue
+      {1}: math: StartAbsoluteValue a EndAbsoluteValue
+      {2}: math: a
+
+[rounding-u105] <h4>Running Error Analysis</h4>
+
+[rounding-u106] <p>In addition to working out error bounds algebraically, we can also have the computer do this work for us as some computation is being performed. This approach is known as <em>running error analysis</em>. The idea behind it is simple: each time a floating-point operation is performed, we compute intervals based on Equation&nbsp;(<a href="#eq:fp-add-error-bounds">6.20</a>) that bound its true value. </p>
+
+[rounding-u107] <p>The <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> class, which is defined in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:interval-arithmetic">B.2.15</a>, provides this functionality. The <tt>Interval</tt> class also tracks rounding errors in floating-point arithmetic and is useful even if none of the initial values are intervals. While computing error bounds in this way has higher runtime overhead than using derived expressions that give an error bound directly, it can be convenient when derivations become unwieldy. </p>
+
+[rounding-u108] <h3>6.8.2 Conservative Ray&ndash;Bounds Intersections</h3>
+
+[rounding-u109] <p>Floating-point round-off error can cause the ray&ndash;bounding box intersection test to miss cases where a ray actually does intersect the box. While it is acceptable to have occasional false positives from ray&ndash;box intersection tests, we would like to never miss an intersection&mdash;getting this right is important for the correctness of the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> acceleration data structure in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh">7.3</a> so that valid ray&ndash;shape intersections are not missed. The ray&ndash;bounding box test introduced in Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect">6.1.2</a> is based on computing a series of ray&ndash;slab intersections to find the parametric {0} along the ray where the ray enters the bounding box and the {1} where it exits. If {2}, the ray passes through the box; otherwise, it misses it. With floating-point arithmetic, there may be error in the computed {3} values&mdash;if the computed {4} value is greater than {5} purely due to round-off error, the intersection test will incorrectly return a false result. </p>
+      {0}: math: t Subscript m i n
+      {1}: math: t Subscript m a x
+      {2}: math: t Subscript m i n Baseline less-than t Subscript m a x
+      {3}: math: t
+      {4}: math: t Subscript m i n
+      {5}: math: t Subscript m a x
+
+[rounding-u110] <p>Recall that the computation to find the {0} value for a ray intersection with a plane perpendicular to the {1} axis at a point {2} is {3}. Expressed as a floating-point computation and applying Equation&nbsp;(<a href="#eq:ieee-arith-op-rounding">6.19</a>), we have </p>
+      {0}: math: t
+      {1}: math: x
+      {2}: math: x
+      {3}: math: t equals ( x minus o Subscript x Baseline ) slash bold d Subscript x
+
+[rounding-u111] <p> and so </p>
+
+[rounding-u112] <p> The difference between the computed result {0} and the precise result is bounded by {1}. </p>
+      {0}: math: t
+      {1}: math: gamma 3 StartAbsoluteValue t EndAbsoluteValue
+
+[rounding-u113] <p>If we consider the intervals around the computed {0} values that bound the true value of {1}, then the case we are concerned with is when the intervals overlap; if they do not, then the comparison of computed values will give the correct result (Figure&nbsp;<a href="#fig:ray-bbox-error-offset">6.41</a>). If the intervals do overlap, it is impossible to know the true ordering of the {2} values. In this case, increasing {3} by twice the error bound, {4}, before performing the comparison ensures that we conservatively return true in this case. </p>
+      {0}: math: t
+      {1}: math: t
+      {2}: math: t
+      {3}: math: t Subscript m a x
+      {4}: math: 2 gamma 3 t Subscript m a x
+
+[rounding-u114] <figcaption class="caption">Figure 6.41: <span class="legend"> If the error bounds of the computed {0} and {1} values overlap, the comparison {2} may not indicate if a ray hit a bounding box. It is better to conservatively return true in this case than to miss an intersection. Extending {3} by twice its error bound ensures that the comparison is conservative. </span> </figcaption>
+      {0}: math: t Subscript m i n
+      {1}: math: t Subscript m a x
+      {2}: math: t Subscript m i n Baseline less-than t Subscript m a x
+      {3}: math: t Subscript m a x
+
+[rounding-u115] <p>We can now define the fragment for the ray&ndash;bounding box test in Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect">6.1.2</a> that makes this adjustment. </p>
+
+[rounding-u116] <p>The fragments for the <tt>Bounds3::IntersectP()</tt> method, &lt;&lt;<span class="fragmentname">Update <tt>tMax</tt> and <tt>tyMax</tt> to ensure robust bounds intersection</span>&gt;&gt; and &lt;&lt;<span class="fragmentname">Update <tt>tzMax</tt> to ensure robust bounds intersection</span>&gt;&gt;, are similar and therefore not included here. </p>
+
+[rounding-u117] <h3>6.8.3 Accurate Quadratic Discriminants</h3>
+
+[rounding-u118] <p>Recall from Sections&nbsp;<a href="../Shapes/Spheres.html#sec:sphere-intersection">6.2.2</a> and&nbsp;<a href="../Shapes/Cylinders.html#sec:cylinder-intersection">6.3.2</a> that intersecting a ray with a sphere or cylinder involves finding the zeros of a quadratic equation, which requires calculating its discriminant, {0}. If the discriminant is computed as written, then when the sphere is far from the ray origin, {1} and catastrophic cancellation occurs. This issue is made worse since the magnitudes of the two terms of the discriminant are related to the <em>squared</em> distance between the sphere and the ray origin. Even for rays that are far from ever hitting the sphere, a discriminant may be computed that is exactly equal to zero, leading to the intersection code reporting an invalid intersection. See Figure&nbsp;<a href="#fig:ray-sphere-discriminant-error">6.42</a>, which shows that this error can be meaningful in practice. </p>
+      {0}: math: b squared minus 4 a c
+      {1}: math: b squared ~= 4 a c
+
+[rounding-u119] <figcaption class="caption">Figure 6.42: The Effect of Reducing the Error in the Computation of the Discriminant for Ray&ndash;Sphere Intersection. <span class="legend"> Unit sphere, viewed using an orthographic projection with a camera 400 units away. (a)&nbsp;If the quadratic discriminant is computed in the usual fashion, numeric error causes intersections at the edges to be missed. In the found intersections, the inaccuracy is evident in the wobble of the textured lines. (b)&nbsp;With the more precise formulation described in this section, the sphere is rendered correctly. (With the improved discriminant, such a sphere can be translated as far as 7,500 or so units from an orthographic camera and still be rendered accurately.)</span> </figcaption>
+
+[rounding-u120] <p>Algebraically rewriting the discriminant computation makes it possible to compute it with more accuracy. First, if we rewrite the quadratic discriminant as </p>

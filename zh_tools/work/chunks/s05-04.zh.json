@@ -1,0 +1,21 @@
+{
+ "triangle-u58": "<p>它们围成的三角形面积为上述面积的一半。因此，顶点为 {0}、{1} 和 {2} 的三角形在二维平面中的面积为 </p>",
+ "triangle-u59": "<p>图&nbsp;<a href=\"#fig:triangle-area\">6.13</a> 以几何方式展示了这一想法。 </p>",
+ "triangle-u60": "<figcaption class=\"caption\">图 6.13：<span class=\"legend\">两条边分别由向量 {0} 和 {1} 表示的三角形，其面积是图中平行四边形面积的一半。平行四边形面积等于向量 {2} 与 {3} 叉积的长度。</span> </figcaption>",
+ "triangle-u61": "<p>我们利用这个三角形面积表达式定义带符号的<em>边函数</em>：给定三角形顶点 {0} 和 {1}，可将有向边函数 {2} 定义为一个函数，其值是顶点为 {3}、{4} 和给定第三点 {5} 的三角形面积的两倍： </p>",
+ "triangle-u62": "<p>（见图&nbsp;<a href=\"#fig:tri-edge-function\">6.14</a>。） </p>",
+ "triangle-u63": "<figcaption class=\"caption\">图 6.14：<span class=\"legend\">边函数 {0} 描述点相对于两点 {1} 和 {2} 之间有向直线的位置。对于直线左侧的点 {3}，边函数值为正；对于直线上的点，值为零；对于直线右侧的点，值为负。光线与三角形求交算法使用的边函数，是三个点构成三角形的有向面积的两倍。</span> </figcaption>",
+ "triangle-u64": "<p>对于有向直线左侧的点，边函数值为正，右侧的点则为负。因此，如果一个点相对于三角形三条边的边函数值符号都相同，那么它必定位于三条边的同一侧，也就是三角形内部。 </p>",
+ "triangle-u65": "<p>得益于坐标系变换，我们正在测试的点 {0} 的坐标为 {1}。这使边函数表达式简化了。例如，对于从 {3} 到 {4} 的边 {2}，有： </p>",
+ "triangle-u66": "<p>以下我们采用这样的索引方案：边函数 {0} 对应于从顶点 {1} 指向顶点 {2} 的有向边。 </p>",
+ "triangle-u67": "<p>在极少数情况下，如果某个边函数值恰好为零，就无法确定光线是否击中了三角形；此时会使用双精度浮点运算重新计算边方程。（第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:robust-ray-tri\">6.8.4</a> 节将进一步讨论这一步的必要性。）执行该计算的代码片段 &lt;&lt;<span class=\"fragmentname\">Fall back to double-precision test at triangle edges</span>&gt;&gt;，只是用 <tt>double</tt> 重新实现了 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Computeedgefunctioncoefficientsmonoe0monoe1andmonoe2-0\">Compute edge function coefficients <tt>e0</tt>, <tt>e1</tt>, and <tt>e2</tt></a></span>&gt;&gt;，因此此处不再列出。 </p>",
+ "triangle-u68": "<p>给定三个边函数值后，我们有两种情况可以据此判断不存在交点。第一，如果边函数值的符号不同，那么点 {0} 不在三条边的同一侧，因此位于三角形之外。第二，如果三个边函数值之和为零，那么光线正沿着三角形边缘掠过，因此报告无交点。（对于封闭三角网格，光线会改为击中相邻三角形。） </p>",
+ "triangle-u69": "<p>由于光线从原点出发、长度为单位长度并沿 {0} 轴前进，交点的 {1} 坐标值就等于交点的参数 {2} 值。要计算该 {3} 值，我们首先需要对三角形顶点的 {4} 坐标应用剪切变换。得到这些 {5} 值后，可以用交点相对于三角形的<em>重心坐标</em>在整个三角形上插值。重心坐标由各边函数值分别除以边函数值之和得到： </p>",
+ "triangle-u70": "<p>因此，{0} 之和为 1。 </p>",
+ "triangle-u71": "<p>插值得到的 {0} 值为 </p>",
+ "triangle-u72": "<p>其中 {0} 是三个顶点在光线与三角形求交坐标系中的坐标。 </p>",
+ "triangle-u73": "<p>为避免在最终 {1} 值超出有效 {2} 值范围时仍耗费浮点除法来计算 {0}，此处的实现先通过用 {5} 插值 {4} 来计算 {3}（也就是说，暂不除以 {6}）。如果 {7} 的符号与插值得到的 {8} 值符号不同，那么最终的 {9} 值必定为负，因此不是有效交点。 </p>",
+ "triangle-u74": "<p>同理，检查 {0} 也可以用以下两种等价方式完成： </p>",
+ "triangle-u75": "<p>确定交点有效后，就可以求出实际的重心坐标以及交点的 {0} 值。 </p>",
+ "triangle-u76": "<p>最后根据第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:avoid-negative-t-intersections\">6.8.7</a> 节将要讨论的 {0} 值进行测试，然后即可返回表示交点的 <tt>TriangleIntersection</tt> 对象。 </p>"
+}

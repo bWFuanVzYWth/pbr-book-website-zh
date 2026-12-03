@@ -1,0 +1,22 @@
+{
+ "rounding-u41": "<p>对于 32 位浮点数，利用式&nbsp;(<a href=\"#eq:fp-spacing\">6.18</a>)，可以将 {0} 处的浮点间距（即该值处的 ulp）上界限定为 {1}；因此，半个间距的上界为 {2}，从而有 {3}。这个界称为<em>机器精度</em>。{4} 对于 32 位浮点数，{5}。 </p>",
+ "rounding-u42": "<p>因此，我们有： </p>",
+ "rounding-u43": "<p>类似的关系也适用于其他算术运算符和平方根运算符。{0} </p>",
+ "rounding-u44": "<p>由式&nbsp;(<a href=\"#eq:ieee-arith-op-rounding\">6.19</a>) 可直接得到若干有用性质。对于浮点数 {0}， </p>",
+ "rounding-u45": "<li>{0}。",
+ "rounding-u46": "<li>{0}。",
+ "rounding-u47": "<li>{0}。",
+ "rounding-u48": "<li>{0}。",
+ "rounding-u49": "<li>{0} 和 {1} 是精确的；计算最终结果时不会进行舍入。更一般地，乘以或除以 2 的幂会得到精确结果（假设没有上溢或下溢）。",
+ "rounding-u50": "<li>对于任意整数 {1}，{0}（假设 {2} 不会上溢）。</ul>",
+ "rounding-u51": "<p>所有这些性质都源于以下原则：运算结果必须是最接近实际结果的浮点数；如果结果能够精确表示，就必须计算出精确结果。 </p>",
+ "rounding-u52": "<h4>实用例程</h4>",
+ "rounding-u53": "<p>下面会用到几个基本实用例程。首先，我们定义自己的 <tt>IsNaN()</tt> 函数来检查 NaN 值。该函数使用 C++ 的 <tt>enable_if</tt> 结构来声明返回类型，确保它只能用于浮点类型；这也带来了一些额外的复杂性。 </p>",
+ "rounding-u54": "<p>我们还为基于整数的类型定义了 <tt>IsNaN()</tt>；由于这些类型无法表示 NaN，它会直接返回 <tt>false</tt>。你可能会问，为什么还要使用 <tt>enable_if</tt>，并添加一个说明已知事实的第二个定义。一个原因是第&nbsp;<a href=\"../Geometry_and_Transformations/n-Tuple_Base_Classes.html#sec:ntuple\">3.2</a> 节中的模板类 <a href=\"../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple2\"><tt>Tuple2</tt></a> 和 <a href=\"../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3\"><tt>Tuple3</tt></a>，其元素类型既可以是 <a href=\"../Introduction/pbrt_System_Overview.html#Float\"><tt>Float</tt></a>，也可以是 <tt>int</tt>。有了这两个函数，这些类就可以放心地断言元素未存储 NaN 值，无需关心元素的具体类型。 </p>",
+ "rounding-u55": "<p>出于类似原因，我们定义一对 <tt>IsInf()</tt> 函数，用于检测无穷大。 </p>",
+ "rounding-u56": "<p>同样，由于整数类型无法表示无穷大，这个函数的整数版本会返回 <tt>false</tt>。 </p>",
+ "rounding-u57": "<p>一对 <tt>IsFinite()</tt> 函数用于检查一个数是否既非无穷大也非 NaN。 </p>",
+ "rounding-u58": "<p>虽然标准库提供了融合乘加运算，我们也实现了自己的 <tt>FMA()</tt> 函数。 </p>",
+ "rounding-u59": "<p>另一个针对整数类型的版本使代码无论使用哪种数值类型，都可以调用 <tt>FMA()</tt>。 </p>",
+ "rounding-u60": "<p>对于某些底层操作，需要将浮点值解释为其组成位，并将表示浮点值的位转换为实际的 <tt>float</tt> 或 <tt>double</tt>。一种自然的做法是，取得待转换值的指针，再将其强制转换为指向另一类型的指针： </p>"
+}

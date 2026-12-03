@@ -1,0 +1,19 @@
+{
+ "curves-u18": "<p>对 <tt>Ribbon</tt> 曲线，<tt>CurveCommon</tt> 在每个端点存储一条表面法线，以确定该端的朝向。构造函数预先算出两条法线的夹角及其正弦的倒数，便于之后求曲线任一点的朝向。</p>",
+ "curves-u19": "<h3>6.7.1 曲线的包围盒</h3>",
+ "curves-u20": "<p>要求曲线在物体空间中的包围盒，先包围曲线中线的样条，再向外扩张整条曲线最大宽度的一半。<tt>Bounds()</tt> 方法将这个包围盒变换到渲染空间后返回。</p>",
+ "curves-u21": "<p><tt>Curve</tt> 形状没有实现面光源所需的采样方法，因此不能用作面光源。它提供了 <tt>NormalBounds()</tt> 方法来返回法线的保守范围。</p>",
+ "curves-u22": "<h3>6.7.2 求交测试</h3>",
+ "curves-u23": "<p><tt>Shape</tt> 接口要求的两个求交方法，都通过 <tt>Curve</tt> 的 <tt>IntersectRay()</tt> 方法实现。该方法通过指针接收一个可选的 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> 对象，以便直接写入结果。</p>",
+ "curves-u24": "<p><tt>IntersectP()</tt> 向 <tt>IntersectRay()</tt> 传入 <tt>nullptr</tt>，表示发现交点后即可立即返回。</p>",
+ "curves-u25": "<p><tt>Curve</tt> 的求交算法一旦确认光线不可能与某段曲线相交，就立即舍弃它。对其余曲线段，将其递归地对半切成两段并继续测试。最终用线性近似表示曲线，以高效地进行求交。<tt>IntersectRay()</tt> 先进行一些准备和早期剔除测试，再开始这一过程。</p>",
+ "curves-u26": "<p><a href=\"#CurveCommon\"><tt>CurveCommon</tt></a> 类存储完整曲线的控制点。但 <a href=\"#Curve\"><tt>Curve</tt></a> 实例通常需要表示其 {0} 范围内 Bézier 曲线的四个控制点，由辅助函数 <a href=\"../Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints\"><tt>CubicBezierControlPoints()</tt></a> 完成这一计算。</p>",
+ "curves-u27": "<p>与第&nbsp;<a href=\"../Shapes/Triangle_Meshes.html#sec:ray-triangle\">6.5.3</a> 节的光线与三角形求交算法一样，光线与曲线求交时先变换曲线，使新坐标系的原点与光线原点重合，{0} 轴沿光线方向。先做这一步变换，可以大幅减少各次求交测试所需的运算。</p>",
+ "curves-u28": "<p><tt>Curve</tt> 形状需要显式表示这个变换，因此在这里用 <tt>LookAt()</tt> 生成它。变换的原点取光线原点，「注视点」取沿光线方向离开原点的一点。「向上」方向同时垂直于光线方向和从首控制点指向末控制点的向量。这样有助于使曲线在光线坐标系中大致与 {0} 轴平行，得到在 {1} 方向更紧的包围盒（见图&nbsp;<a href=\"#fig:bezier-2d-bboxes\">6.33</a>）。更紧的包围范围常使递归求交可以提前终止。</p>",
+ "curves-u29": "<figcaption class=\"caption\">图 6.33：Bézier 曲线的二维包围盒。<span class=\"legend\">(a)&nbsp;直接用给定控制点计算的包围盒。(b)&nbsp;先旋转曲线，使首尾控制点之间的向量与 {0} 轴对齐，然后计算包围盒。所得包围盒贴合得多。</span></figcaption>",
+ "curves-u30": "<p>如果光线与首尾控制点之间的向量平行，<tt>dx</tt> 就会退化。遇到这种少见的情况，选取任意一个合适的「向上」方向，让求交测试继续进行。</p>",
+ "curves-u31": "<p>类似于 <a href=\"#Curve::Bounds\"><tt>Curve::Bounds()</tt></a> 的实现，可以先求曲线控制点的包围盒，再向外扩张所考察 {0} 范围内曲线最大宽度的一半，得到该曲线段的保守包围盒。</p>",
+ "curves-u32": "<figcaption class=\"caption\">图 6.34：光线与曲线的包围盒测试。<span class=\"legend\">在光线坐标系中，光线原点为 {0}，方向沿 {1} 轴。因此，如果二维点 {2} 不在曲线段的 {3} 包围盒内，光线就不可能与曲线相交。</span></figcaption>",
+ "curves-u33": "<p>在求交空间中，光线原点为 {0}，方向沿 {1} 轴。因此光线包围盒在 {2} 和 {3} 上只包含原点（图&nbsp;<a href=\"#fig:curve-bounds-check\">6.34</a>）。它在 {4} 上的范围，由光线参数所覆盖的 {5} 区间确定。在开始递归求交测试之前，先检查光线包围盒和曲线包围盒是否相交。若两者不相交，方法即可立即返回。</p>",
+ "curves-u34": "<p>计算曲线的最大细分次数，使最细一级的线性近似与曲线之间的最大距离小于某个固定的小值。计算由片段 &lt;&lt;<span class=\"fragmentname\">Compute refinement depth for curve, <tt>maxDepth</tt></span>&gt;&gt; 实现，细节略去。通过剔除测试并得到细分深度后，递归求交测试就开始了。</p>"
+}

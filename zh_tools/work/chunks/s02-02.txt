@@ -1,0 +1,117 @@
+== Page: Shapes/Spheres.html
+== Chunk s02-02: 20 units, ~899 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sphere-u21] <p>There are two motivations for separating the intersection test into two stages like this. One is that doing so allows the <tt>IntersectP()</tt> method to be implemented as a trivial wrapper around <tt>BasicIntersect()</tt>. The second is that <tt>pbrt</tt>&rsquo;s GPU rendering path is organized such that the closest intersection among all shapes is found before the full <tt>SurfaceInteraction</tt> is constructed; this decomposition fits that directly. </p>
+
+[sphere-u22] <p><tt>QuadricIntersection</tt> stores the parametric {0} along the ray where the intersection occurred, the object-space intersection point, and the sphere&rsquo;s {1} value there. As its name suggests, this structure will be used by the other quadrics in the same way it is here. </p>
+      {0}: math: t
+      {1}: math: phi
+
+[sphere-u23] <p>The basic intersection test transforms the provided rendering-space ray to object space and intersects it with the complete sphere. If a partial sphere has been specified, some additional tests reject intersections with portions of the sphere that have been removed. </p>
+
+[sphere-u24] <p>The transformed ray origin and direction are respectively stored using <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> and <a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi"><tt>Vector3fi</tt></a> classes rather than the usual <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> and <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>. These classes represent those quantities as small intervals in each dimension that bound the floating-point round-off error that was introduced by applying the transformation. Later, we will see that these error bounds will be useful for improving the geometric accuracy of the intersection computation. For the most part, these classes can respectively be used just like <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> and <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>. </p>
+
+[sphere-u25] <p>If a sphere is centered at the origin with radius {0}, its implicit representation is </p>
+      {0}: math: r
+
+[sphere-u26] <p>By substituting the parametric representation of the ray from Equation&nbsp;(<a href="../Geometry_and_Transformations/Rays.html#eq:ray">3.4</a>) into the implicit sphere equation, we have </p>
+
+[sphere-u27] <p>Note that all elements of this equation besides {0} are known values. The {1} values where the equation holds give the parametric positions along the ray where the implicit sphere equation is satisfied and thus the points along the ray where it intersects the sphere. We can expand this equation and gather the coefficients for a general quadratic equation in&nbsp;{2}, </p>
+      {0}: math: t
+      {1}: math: t
+      {2}: math: t
+
+[sphere-u28] <p> where{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[sphere-u29] <p>The <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> class stores a small range of floating-point values to maintain bounds on floating-point rounding error. It is defined in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:interval-arithmetic">B.2.15</a> and is analogous to <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> in the way that <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> is to <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>, for example. </p>
+
+[sphere-u30] <p>Given <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a>, Equation (<a href="#eq:sphere-isect-coeffs">6.3</a>) directly translates to the following fragment of source code. </p>
+
+[sphere-u31] <p>The fragment &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computespherequadraticdiscriminantmonodiscrim-0">Compute sphere quadratic discriminant <tt>discrim</tt></a></span>&gt;&gt; computes the discriminant {0} in a way that maintains numerical accuracy in tricky cases. It is defined later, in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:accurate-quadratic-discriminants">6.8.3</a>, after related topics about floating-point arithmetic have been introduced. Proceeding here with its value in <tt>discrim</tt>, the quadratic equation can be applied. Here we use a variant of the traditional {1} approach that gives more accuracy; it is described in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:math-finding-zeros">B.2.10</a>. </p>
+      {0}: math: b squared minus 4 a c
+      {1}: math: ( negative b plus-or-minus StartRoot b squared minus 4 a c EndRoot ) slash ( 2 a )
+
+[sphere-u32] <p>Because <tt>t0</tt> and <tt>t1</tt> represent intervals of floating-point values, it may be ambiguous which of them is less than the other. We use their lower bound for this test, so that in ambiguous cases, at least we do not risk returning a hit that is potentially farther away than an actual closer hit. </p>
+
+[sphere-u33] <p>A similar ambiguity must be accounted for when testing the {0} values against the acceptable range. In ambiguous cases, we err on the side of returning no intersection rather than an invalid one. The closest valid {1} is then stored in <tt>tShapeHit</tt>. </p>
+      {0}: math: t
+      {1}: math: t
+
+[sphere-u34] <p>Given the parametric distance along the ray to the intersection with a full sphere, the intersection point <tt>pHit</tt> can be computed as that offset along the ray. In its initializer, all the respective interval types are cast back to their non-interval equivalents, which gives their midpoint. (The remainder of the intersection test no longer needs the information provided by the intervals.) Due to floating-point precision limitations, this computed intersection point <tt>pHit</tt> may lie a bit to one side of the actual sphere surface; the &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Refinesphereintersectionpoint-0">Refine sphere intersection point</a></span>&gt;&gt; fragment, which is defined in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ray-quadric-precision">6.8.5</a>, improves the accuracy of this value. </p>
+
+[sphere-u35] <p>It is next necessary to handle partial spheres with clipped {0} or {1} ranges&mdash;intersections that are in clipped areas must be ignored. The implementation starts by computing the {2} value for the hit point. Using the parametric representation of the sphere, </p>
+      {0}: math: z
+      {1}: math: phi
+      {2}: math: phi
+
+[sphere-u36] <p> so {0}. It is necessary to remap the result of the standard library&rsquo;s <tt>std::atan()</tt> function to a value between {1} and {2}, to match the sphere&rsquo;s original definition. </p>
+      {0}: math: phi equals arc tangent y slash x
+      {1}: math: 0
+      {2}: math: 2 pi
+
+[sphere-u37] <p>The hit point can now be tested against the specified minima and maxima for {0} and {1}. One subtlety is that it is important to skip the {2} tests if the {3} range includes the entire sphere; the computed <tt>pHit.z</tt> value may be slightly out of the {4} range due to floating-point round-off, so we should only perform this test when the user expects the sphere to be partially incomplete. If the {5} intersection is not valid, the routine tries again with {6}. </p>
+      {0}: math: z
+      {1}: math: phi
+      {2}: math: z
+      {3}: math: z
+      {4}: math: z
+      {5}: math: t 0
+      {6}: math: t 1
+
+[sphere-u38] <p>At this point in the routine, it is certain that the ray hits the sphere. A <tt>QuadricIntersection</tt> is returned that encapsulates sufficient information about it to determine the rest of the geometric information at the intersection point. Recall from Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces">6.1.4</a> that even though <tt>tShapeHit</tt> was computed in object space, it is also the correct {0} value in rendering space. Therefore, it can be returned directly. </p>
+      {0}: math: t
+
+[sphere-u39] <p>With <tt>BasicIntersect()</tt> implemented, <tt>Sphere::IntersectP()</tt> is easily taken care of. </p>
+
+[sphere-u40] <p>A <a href="#QuadricIntersection"><tt>QuadricIntersection</tt></a> can be upgraded to a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> with a call to <tt>InteractionFromIntersection()</tt>. </p>

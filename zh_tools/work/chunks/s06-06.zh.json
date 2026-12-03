@@ -1,0 +1,14 @@
+{
+ "bilinear-u91": "<p>将矩形曲面片投影到球面上即可得到一个球面矩形，之后可以直接对此进行采样。这样做带来的好处与第&nbsp;<a href=\"../Shapes/Triangle_Meshes.html#sec:triangle-sampling\">6.5.4</a> 节实现的球面三角形采样类似。 </p>",
+ "bilinear-u92": "<p>与三角形采样一样，我们通过对均匀样本 <tt>u</tt> 进行扭曲，来近似计入参考点处的 {0} 因子；扭曲时在 {2} 采样空间中使用 {1} 函数的双线性近似。 </p>",
+ "bilinear-u93": "<p>球面矩形采样算法会保持 {0} 采样空间的每个角与曲面片参数空间中对应角点之间的对应关系。因此，设置每个双线性采样权重时，会使用曲面片对应顶点处的 {1} 因子。 </p>",
+ "bilinear-u94": "<p>除了样本 <tt>u</tt> 外，<tt>SampleSphericalRectangle()</tt> 还接收一个参考点、矩形的 {0} 个角点，以及定义其两条边的两个向量。该函数返回曲面片上的一个点和采样 PDF；后者等于该曲面片所张立体角的倒数。 </p>",
+ "bilinear-u95": "<p>与 <a href=\"../Shapes/Triangle_Meshes.html#SampleSphericalTriangle\"><tt>SampleSphericalTriangle()</tt></a> 类似，<tt>SampleSphericalRectangle()</tt> 函数的实现也是一道有趣的球面三角学练习。不过为节省篇幅，此处不讨论其实现；“延伸阅读”部分给出了介绍这一方法及其推导的论文。 </p>",
+ "bilinear-u96": "<p>矩形表面上的法线处处相同，可通过两条边向量的叉积求得。随后，将点 <tt>p</tt> 分别投影到两条边上并归一化，即可求得点 <tt>p</tt> 的参数 {0} 坐标。 </p>",
+ "bilinear-u97": "<p>如果双线性曲面片关联了逐顶点纹理坐标，就很容易计算采样点处插值后的纹理坐标。 </p>",
+ "bilinear-u98": "<p>对应的 <tt>PDF()</tt> 方法采用常见形式：先确定曲面片会使用哪种采样方法，再计算其立体角 PDF。 </p>",
+ "bilinear-u99": "<p>所有情形下都需要光线从 <tt>ctx</tt> 沿方向 <tt>wi</tt> 与曲面片相交处对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>，因此该方法首先执行光线与曲面片的相交测试。 </p>",
+ "bilinear-u100": "<p>如果使用了某种面积采样方法，就调用另一个 <tt>PDF()</tt> 方法取得相对于表面积定义的 PDF，将其转换为相对于立体角定义后再返回。 </p>",
+ "bilinear-u101": "<p>否则，使用的是球面矩形采样技术。均匀立体角 PDF 等于用&nbsp;1 除以矩形所张的立体角。如果参考点位于表面上，而且 <tt>Sample()</tt> 方法会应用对 {0} 因子的近似，那么还必须计入对 <tt>u</tt> 采样的 PDF。 </p>",
+ "bilinear-u102": "<p>此处未列出的 <tt>InvertSphericalRectangleSample()</tt> 函数会返回样本值 <tt>u</tt>；当使用给定参考点 <tt>pRef</tt> 调用 <a href=\"#SampleSphericalRectangle\"><tt>SampleSphericalRectangle()</tt></a> 时，该样本值会映射到矩形上的给定点 <tt>pRect</tt>。 </p>"
+}

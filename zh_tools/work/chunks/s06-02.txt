@@ -1,0 +1,102 @@
+== Page: Shapes/Bilinear_Patches.html
+== Chunk s06-02: 18 units, ~699 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bilinear-u19] <p>If the four vertices are not coplanar, then they do not form a rectangle. We can check this case by computing the surface normal of the plane formed by three of the vertices and then testing if the vector from one of those three to the fourth vertex is not (nearly) perpendicular to the plane normal. </p>
+
+[bilinear-u20] <p>Four coplanar vertices form a rectangle if they all have the same distance from the average of their positions. The implementation here computes the squared distance to save the square root operations and then tests the relative error with respect to the first squared distance. Because the test is based on relative error, it is not sensitive to the absolute size of the patch; scaling all the vertex positions does not affect it. </p>
+
+[bilinear-u21] <p>With the area cached, implementation of the <tt>Area()</tt> method is trivial. </p>
+
+[bilinear-u22] <p>The bounds of a bilinear patch are given by the bounding box that bounds its four corner vertices. As with <a href="../Shapes/Triangle_Meshes.html#Triangle"><tt>Triangle</tt></a>s, the mesh vertices are already in rendering space, so no further transformation is necessary here. </p>
+
+[bilinear-u23] <p>Although a planar patch has a single surface normal, the surface normal of a nonplanar patch varies across its surface. </p>
+
+[bilinear-u24] <p>If the bilinear patch is actually a triangle, the &lt;&lt;<span class="fragmentname">If patch is a triangle, return bounds for single surface normal</span>&gt;&gt; fragment evaluates its surface normal and returns the corresponding <tt>DirectionCone</tt>. We have not included that straightforward fragment here. </p>
+
+[bilinear-u25] <p>Otherwise, the normals are computed at the four corners of the patch. The following fragment computes the normal at the {0} parametric position. It is particularly easy to evaluate the partial derivatives at the corners; they work out to be the differences with the adjacent vertices in {1} and {2}. Some care is necessary with the orientation of the normals, however. As with triangle meshes, if per-vertex shading normals were specified, they determine which side of the surface the geometric normal lies on. Otherwise, the normal may need to be flipped, depending on the user-specified orientation and the handedness of the rendering-to-object-space transformation. </p>
+      {0}: math: ( 0 , 0 )
+      {1}: math: u
+      {2}: math: v
+
+[bilinear-u26] <p>Normals at the other three vertices are computed in an equivalent manner, so the fragment that handles the rest is not included here. </p>
+
+[bilinear-u27] <p>A bounding cone for the normals is found by taking their average and then finding the cosine of the maximum angle that any of them makes with their average. Although this does not necessarily give an optimal bound, it usually works well in practice. (See the &ldquo;Further Reading&rdquo; section in Chapter&nbsp;<a href="../Geometry_and_Transformations.html#chap:geometry">3</a> for more information on this topic.) </p>
+
+[bilinear-u28] <h3>6.6.1 Intersection Tests</h3>
+
+[bilinear-u29] <p>Unlike triangles (but like spheres and cylinders), a ray may intersect a bilinear patch twice, in which case the closest of the two intersections is returned. An example is shown in Figure&nbsp;<a href="#fig:ray-blp-one-or-two">6.23</a>. </p>
+
+[bilinear-u30] <figcaption class="caption">Figure 6.23: Ray&ndash;Bilinear Patch Intersections. <span class="legend"> Rays may intersect a bilinear patch either once or two times.</span> </figcaption>
+
+[bilinear-u31] <p>As with triangles, it is useful to have a stand-alone ray&ndash;bilinear patch intersection test function rather than only providing this functionality through an instance of a <tt>BilinearPatch</tt> object. Rather than being based on computing {0} values along the ray and then finding the {1} coordinates for any found intersections, the algorithm here first determines the parametric {2} coordinates of any intersections. Only if any are found within {3} are the corresponding {4} and {5} values computed to find the full intersection information. </p>
+      {0}: math: t
+      {1}: math: ( u , v )
+      {2}: math: u
+      {3}: math: [ 0 , 1 ]
+      {4}: math: v
+      {5}: math: t
+
+[bilinear-u32] <p>Going back to the definition of the bilinear surface, Equation&nbsp;(<a href="#eq:blp-definition">6.11</a>), we can see that if we fix one of {0} or {1}, then we are left with an equation that defines a line. For example, with {2} fixed, we have </p>
+      {0}: math: u
+      {1}: math: v
+      {2}: math: u
+
+[bilinear-u33] <p> with </p>
+
+[bilinear-u34] <p> (See Figure&nbsp;<a href="#fig:blp-intersect-fix-u">6.24</a>.) </p>
+
+[bilinear-u35] <figcaption class="caption">Figure 6.24: <span class="legend"> Fixing the {0} parameter of a bilinear patch gives a linear function between two opposite edges of the patch.</span> </figcaption>
+      {0}: math: u
+
+[bilinear-u36] <p>The first step of the intersection test considers the set of all such lines defined by the patch&rsquo;s vertices. For any intersection, the minimum distance from a point along the ray to a point along one of these lines will be zero. Therefore, we start with the task of trying to find {0} values that give lines with zero distance to a point on the ray. </p>
+      {0}: math: u

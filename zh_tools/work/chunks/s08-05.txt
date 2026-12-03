@@ -1,0 +1,127 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-05: 20 units, ~771 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u81] <p> Thus, if we add four floating-point numbers together with the above parenthesization, we can be certain that the difference between the final rounded result and the result we would get if we added them with infinite-precision real numbers is bounded by Equation&nbsp;(<a href="#eq:add-4-error">6.22</a>); this error bound is easily computed given specific values of {0}, {1}, {2}, and&nbsp;{3}. </p>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: c
+      {3}: math: d
+
+[rounding-u82] <p>This is a fairly interesting result; we see that the magnitude of {0} makes a relatively large contribution to the error bound, especially compared to {1}. (This result gives a sense for why, if adding a large number of floating-point numbers together, sorting them from small to large magnitudes generally gives a result with a lower final error than an arbitrary ordering.) </p>
+      {0}: math: a plus b
+      {1}: math: d
+
+[rounding-u83] <p>Our analysis here has implicitly assumed that the compiler would generate instructions according to the expression used to define the sum. Compilers are required to follow the form of the given floating-point expressions in order to not break carefully crafted computations that may have been designed to minimize round-off error. Here again is a case where certain transformations that would be valid on expressions with integers cannot be safely applied when floats are involved. </p>
+
+[rounding-u84] <p>What happens if we change the expression to the algebraically equivalent <tt>float r = (a + b) + (c + d)</tt>? This corresponds to the floating-point computation </p>
+
+[rounding-u85] <p> If we use the same process of applying Equation&nbsp;(<a href="#eq:fp-add-error-bounds">6.20</a>), expanding out terms, converting higher-order {0} terms to {1}, we get absolute error bounds of </p>
+      {0}: math: ( 1 plus-or-minus epsilon Subscript m Baseline ) Superscript n
+      {1}: math: ( 1 plus-or-minus ( n plus 1 ) epsilon Subscript m Baseline )
+
+[rounding-u86] <p> which are lower than the first formulation if {0} is relatively large, but possibly higher if {1} is relatively large. </p>
+      {0}: math: StartAbsoluteValue a plus b EndAbsoluteValue
+      {1}: math: StartAbsoluteValue c plus d EndAbsoluteValue
+
+[rounding-u87] <p>This approach to computing error is known as <em>forward error analysis</em>; given inputs to a computation, we can apply a fairly mechanical process that provides conservative bounds on the error in the result. The derived bounds in the result may overstate the actual error&mdash;in practice, the signs of the error terms are often mixed, so that there is cancellation when they are added.{0} An alternative approach is <em>backward error analysis</em>, which treats the computed result as exact and finds bounds on perturbations on the inputs that give the same result. This approach can be more useful when analyzing the stability of a numerical algorithm but is less applicable to deriving conservative error bounds on the geometric computations we are interested in here. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u88] <p>The conservative bounding of {0} by {1} is somewhat unsatisfying since it adds a whole {2} term purely to conservatively bound the sum of various higher powers of {3}. Higham (<a href="Further_Reading.html#cite:Higham2002">2002</a>, Section&nbsp;3.1) gives an approach to more tightly bound products of {4} error terms. If we have {5}, it can be shown that this value is bounded by {6}, where </p>
+      {0}: math: ( 1 plus-or-minus epsilon Subscript m Baseline ) Superscript n
+      {1}: math: ( 1 plus-or-minus ( n plus 1 ) epsilon Subscript m Baseline )
+      {2}: math: epsilon Subscript m
+      {3}: math: epsilon Subscript m
+      {4}: math: ( 1 plus-or-minus epsilon Subscript m Baseline )
+      {5}: math: ( 1 plus-or-minus epsilon Subscript m Baseline ) Superscript n
+      {6}: math: 1 plus theta Subscript n
+
+[rounding-u89] <p> as long as {0} (which will certainly be the case for the calculations we consider). Note that the denominator of this expression will be just less than one for reasonable {1} values, so it just barely increases {2} to achieve a conservative bound. </p>
+      {0}: math: n epsilon Subscript m Baseline less-than 1
+      {1}: math: n
+      {2}: math: n epsilon Subscript m
+
+[rounding-u90] <p>We will denote this bound by {0}: </p>
+      {0}: math: gamma Subscript n
+
+[rounding-u91] <p>The function that computes its value is declared as <tt>constexpr</tt> so that any invocations with compile-time constants will be replaced with the corresponding floating-point return value. </p>
+
+[rounding-u92] <p>Using the {0} notation, our bound on the error of the first sum of four values is </p>
+      {0}: math: gamma
+
+[rounding-u93] <p>An advantage of this approach is that quotients of {0} terms can also be bounded with the {1} function. Given </p>
+      {0}: math: ( 1 plus-or-minus epsilon Subscript m Baseline ) Superscript n
+      {1}: math: gamma
+
+[rounding-u94] <p> the interval is bounded by {0}. Thus, {1} can be used to collect {2} terms from both sides of an equality over to one side by dividing them through; this will be useful in some of the following derivations. (Note that because {3} terms represent intervals, canceling them would be incorrect: </p>
+      {0}: math: ( 1 plus-or-minus gamma Subscript m plus n Baseline )
+      {1}: math: gamma
+      {2}: math: epsilon Subscript m
+      {3}: math: ( 1 plus-or-minus epsilon Subscript m Baseline )
+
+[rounding-u95] <p> the {0} bounds must be used instead.) </p>
+      {0}: math: gamma Subscript m plus n
+
+[rounding-u96] <p>Given inputs to some computation that themselves carry some amount of error, it is instructive to see how this error is carried through various elementary arithmetic operations. Given two values, {0} and {1}, that each carry accumulated error from earlier operations, consider their product. Using the definition of {2}, the result is in the interval: </p>
+      {0}: math: a ( 1 plus-or-minus gamma Subscript i Baseline )
+      {1}: math: b ( 1 plus-or-minus gamma Subscript j Baseline )
+      {2}: math: circled-times
+
+[rounding-u97] <p> where we have used the relationship {0}, which follows directly from Equation&nbsp;(<a href="#eq:higham-error-prod-bounds">6.23</a>). </p>
+      {0}: math: ( 1 plus-or-minus gamma Subscript i Baseline ) ( 1 plus-or-minus gamma Subscript j Baselin
+
+[rounding-u98] <p> The relative error in this result is bounded by </p>
+
+[rounding-u99] <p> and so the final error is no more than roughly {0} ulps at the value of the product&mdash;about as good as we might hope for, given the error going into the multiplication. (The situation for division is similarly good.) </p>
+      {0}: math: ( i plus j plus 1 ) slash 2
+
+[rounding-u100] <p>Unfortunately, with addition and subtraction, it is possible for the relative error to increase substantially. Using the same definitions of the values being operated on, consider </p>

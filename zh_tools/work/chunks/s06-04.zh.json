@@ -1,0 +1,20 @@
+{
+ "bilinear-u55": "<p><tt>InteractionFromIntersection()</tt> 方法会计算返回 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 所需的全部几何信息。该交互对应双线性曲面片上指定的 {0} 点，由相交例程求得。 </p>",
+ "bilinear-u56": "<p>给定交点的参数 {0} 坐标后，利用式&nbsp;(<a href=\"#eq:blp-definition\">6.11</a>) 和式&nbsp;(<a href=\"#eq:blp-dpdu-dpdv\">6.13</a>) 中的偏导数，很容易计算出双线性曲面片上对应的点。 </p>",
+ "bilinear-u57": "<p>若指定了逐顶点纹理坐标，也会在交点处对它们进行插值；否则，使用参数 {0} 坐标进行纹理映射。在此方法余下部分，我们将纹理坐标记为 {1}，以区别于曲面片的 {2} 参数化。（由于此方法不使用光线上的参数距离 {3}，这样的记法不会产生歧义。） </p>",
+ "bilinear-u58": "<p>这里还定义了变量，用于存储两组坐标之间的偏导数：{0}、{1}、{2} 和 {3}。目前先将它们初始化为 {4} 时对应的适当值。 </p>",
+ "bilinear-u59": "<p>如果指定了逐顶点纹理坐标，就按通常方式进行双线性插值。 </p>",
+ "bilinear-u60": "<p>由于 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 中的偏导数 {0} 和 {1} 是相对于纹理所用的 {2} 参数化定义的，因此如果指定了纹理坐标，就必须更新这些值。 </p>",
+ "bilinear-u61": "<p>首先计算更新后的偏导数 {0} 等。求出用于计算 {1} 的双线性插值函数的相应偏导数，即可得到 {2} 和 {3}。（注意，这与前面计算 {4} 偏导数的形式类似。）对这些偏导数取倒数，即可得到所需的偏导数。 </p>",
+ "bilinear-u62": "<p>得到偏导数后，可以应用链式法则计算更新后的位置偏导数。例如， </p>",
+ "bilinear-u63": "<p>另一个偏导数 {0} 也可类似求得。 </p>",
+ "bilinear-u64": "<p>如果给定的纹理坐标定义了退化映射，{0} 或 {1} 可能为零。这种情况下，<tt>dpdu</tt> 和 <tt>dpdv</tt> 保持不变，因为至少它们的叉积仍能给出正确的法线向量。通过点积检查由 {2} 给出的法线是否与 {3} 的原始偏导数叉积所得法线位于同一半球；必要时翻转 {4}。最后更新 <tt>dpdu</tt> 和 <tt>dpdv</tt>。 </p>",
+ "bilinear-u65": "<p>容易求出 {0} 的二阶偏导数，进而计算表面法线的偏导数；除 {1} 外，其余都是零向量。然后可以按照常规方法计算法线的偏导数，并像处理 {3} 和 {4} 一样，根据 {2} 参数化对其进行调整。相应代码片段的形式与 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Computepartialderivativesofptwithrespecttost-0\">计算 {5} 相对于 {6} 的偏导数</a></span>&gt;&gt; 相同，因此此处不再列出。 </p>",
+ "bilinear-u66": "<p>现在已经具备初始化 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 所需的全部信息。 </p>",
+ "bilinear-u67": "<p>创建 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 之后才会设置着色几何信息。因此，接下来处理逐顶点着色法线。 </p>",
+ "bilinear-u68": "<p>按通常方式进行双线性插值；如果得到的法线非退化，就将着色几何信息提供给 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>。 </p>",
+ "bilinear-u69": "<p>着色法线的偏导数按计算 {0} 偏导数的相同方式求得；若提供了逐顶点纹理坐标，也会计入该参数化的调整。由于着色几何由着色 {1} 和 {2} 向量指定，这里求出将几何法线旋转到着色法线的旋转矩阵，并将其应用于 <tt>dpdu</tt> 和 <tt>dpdv</tt>。所得向量的叉积即为着色法线。 </p>",
+ "bilinear-u70": "<p>有了相交测试和 <tt>InteractionFromIntersection()</tt> 方法后，<tt>BilinearPatch::Intersect()</tt><span class=\"anchor\" id=\"BilinearPatch::Intersect\"></span> 和 <tt>IntersectP()</tt><span class=\"anchor\" id=\"BilinearPatch::IntersectP\"></span> 方法都很容易实现。由于二者的形式现在应该已经很熟悉，这里不再列出。 </p>",
+ "bilinear-u71": "<h3>6.6.2 采样</h3>",
+ "bilinear-u72": "<p>双线性曲面片的采样例程会根据曲面片的特征选择采样算法。对于面积采样，矩形曲面片以及发射分布由图像贴图定义的曲面片都会特殊处理。从参考点按立体角采样时，会将矩形曲面片投影到球面上，并作为球面矩形进行采样。其他情况下，两种情形都会使用通用采样例程。 </p>"
+}

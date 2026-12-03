@@ -1,0 +1,22 @@
+{
+ "shapeif-u1": "<h2>6.1 基本形状接口</h2>",
+ "shapeif-u2": "<p><a href=\"#Shape\"><tt>Shape</tt></a> 的接口定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/shape.h\"><tt>base/shape.h</tt></a> 中，形状实现则位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.h\"><tt>shapes.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.cpp\"><tt>shapes.cpp</tt></a> 中。<tt>Shape</tt> 类定义了通用形状接口。 </p>",
+ "shapeif-u3": "<h3>6.1.1 包围</h3>",
+ "shapeif-u4": "<p><tt>pbrt</tt> 渲染的场景通常包含处理起来计算开销很大的物体。对于许多操作，使用三维<em>包围体</em>包住物体会很有帮助。例如，如果一条光线没有穿过某个包围体，<tt>pbrt</tt> 就可以避免为这条光线处理其中所有物体。 </p>",
+ "shapeif-u5": "<p>轴对齐包围盒是一种方便的包围体，只需六个浮点值即可存储。它能很好地包围许多形状，而且测试光线与轴对齐包围盒是否相交的开销相当低。因此，每种 <a href=\"#Shape\"><tt>Shape</tt></a> 实现都必须能够用 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a> 表示的轴对齐包围盒来包围自身。返回的包围盒应处于渲染坐标系中（回顾第&nbsp;<a href=\"../Cameras_and_Film/Camera_Interface.html#sec:camera-coordinate-spaces\">5.1.1</a> 节对坐标系的讨论）。 </p>",
+ "shapeif-u6": "<p>除了包围空间范围，形状还必须能够包围其表面法线的范围。<tt>NormalBounds()</tt> 方法应使用 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone\"><tt>DirectionCone</tt></a> 返回这样的范围；该类型已在第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:bounding-directions\">3.8.4</a> 节定义。法线范围在光照计算中特别有用：如果形状会发光，有时可以利用它高效判断该形状是否不会照亮场景中的某个点。 </p>",
+ "shapeif-u7": "<h3>6.1.2 光线与范围的相交</h3>",
+ "shapeif-u8": "<p>既然使用 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a> 实例包围形状，我们将在 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3\"><tt>Bounds3</tt></a> 中添加一个方法 <a href=\"#Bounds3::IntersectP\"><tt>Bounds3::IntersectP()</tt></a>，用于检查光线与包围盒是否相交；若相交，则返回两个参数值 {0}。 </p>",
+ "shapeif-u9": "<p>一种理解包围盒的方式是将其看作三个薄片的交集，其中薄片是两平行平面之间的空间区域。要测试光线与盒体是否相交，就依次测试光线与盒体的三个薄片是否相交。由于这些薄片与三个坐标轴对齐，光线与薄片相交测试可以进行多项优化。 </p>",
+ "shapeif-u10": "<p>光线与包围盒相交的基本算法如下：首先，设定一个参数区间，覆盖沿光线查找交点的位置范围 {0}；通常该区间是 {1}。然后依次计算光线与每个轴对齐薄片相交的两个参数位置 {2}。将各薄片的相交区间与当前相交区间求集合交；若所得区间退化，则返回失败。若检查完三个薄片后区间仍未退化，就得到了光线位于盒内的参数范围。图&nbsp;<a href=\"#fig:ray-box\">6.1</a> 展示了这一过程，图&nbsp;<a href=\"#fig:ray-slabs\">6.2</a> 展示了光线与薄片相交的基本几何关系。 </p>",
+ "shapeif-u11": "<figcaption class=\"caption\">图 6.1：光线与轴对齐包围盒相交。<span class=\"legend\">我们依次计算光线与每个薄片的交点，逐步缩小参数区间。这里以二维情形为例，沿光线的 {0} 和 {1} 范围的交集（粗线段）给出了光线位于盒内的范围。</span> </figcaption>",
+ "shapeif-u12": "<figcaption class=\"caption\">图 6.2：光线与轴对齐薄片相交。<span class=\"legend\">图中的两个平面由 {0} 和常数值 {1} 描述。每个平面的法线为 {2}。除非光线与平面平行，否则它会在参数位置 {3} 和 {4} 处与薄片相交两次。</span> </figcaption>",
+ "shapeif-u13": "<p>如果 <a href=\"#Bounds3::IntersectP\"><tt>Bounds3::IntersectP()</tt></a> 方法返回 <tt>true</tt>，则相交的参数范围会通过可选参数 <tt>hitt0</tt> 和 <tt>hitt1</tt> 返回。光线参数范围 <tt>(0, tMax)</tt> 之外的交点会被忽略。如果光线原点位于盒内，<tt>hitt0</tt> 将返回 {0}。 </p>",
+ "shapeif-u14": "<p>对于每一对平面，该例程都需要计算两次光线与平面的相交。例如，由两个垂直于 {0} 轴的平面描述的薄片，可以用经过点 {1} 和 {2}、法线均为 {3} 的平面表示。考虑光线与平面相交时的第一个 {4} 值 {5}。将光线方程代入平面方程，即可求出原点为 {7}、方向为 {8} 的光线与平面 {9} 相交处的参数值 {6}： </p>",
+ "shapeif-u15": "<p>解出 {0} 得 </p>",
+ "shapeif-u16": "<p>由于平面法线的 {0} 和 {1} 分量为零，因此 {2} 和 {3} 为零，而 {4} 为一。平面的 {5} 系数为 {6}。利用这些信息以及点积的定义，可以大幅简化计算： </p>",
+ "shapeif-u17": "<p>计算薄片相交 {0} 值的代码，首先求光线方向对应分量的倒数，以便将其作为乘数使用，而不必进行多次除法。注意，尽管这里要除以该分量，却无需检查它是否非零。若该分量为零，<tt>invRayDir</tt> 会是正无穷 {1} 或负无穷 {2}，算法的其余部分仍可正确运行。{3} </p>",
+ "shapeif-u18": "<p>两个距离会重新排序，使 <tt>tNear</tt> 保存较近的交点，<tt>tFar</tt> 保存较远的交点。由此得到参数范围 {0}，并将它与当前范围 {1} 求集合交，得到新的范围。若新区间为空（即 {2}），代码即可立即返回失败。 </p>",
+ "shapeif-u19": "<p>这里还有一个与浮点数有关的细节：如果光线原点位于包围盒某个薄片所在平面内，而且光线也位于该平面内，那么 <tt>tNear</tt> 或 <tt>tFar</tt> 可能由形如 {0} 的表达式计算而得，从而得到浮点“非数”（NaN）。与无穷值一样，NaN 也有明确规定的语义：例如，任何涉及 NaN 的逻辑比较结果都为假。因此，用于更新 <tt>t0</tt> 和 <tt>t1</tt> 的代码经过仔细编写，确保当 <tt>tNear</tt> 或 <tt>tFar</tt> 为 NaN 时，<tt>t0</tt> 或 <tt>t1</tt> 不会变成 NaN，而是保持不变。 </p>",
+ "shapeif-u20": "<p><tt>Bounds3</tt> 还提供了一个专用的 <tt>IntersectP()</tt> 方法，将光线方向的倒数作为额外参数传入，这样每次调用 <tt>IntersectP()</tt> 时就不必重新计算三个倒数。 </p>"
+}

@@ -1,0 +1,121 @@
+== Page: Shapes/Curves.html
+== Chunk s07-03: 17 units, ~996 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[curves-u35] <p>The <tt>RecursiveIntersect()</tt> method then tests whether the given ray intersects the given curve segment over the given parametric range {0}. It assumes that the ray has already been tested against the curve&rsquo;s bounding box and found to intersect it. </p>
+      {0}: math: [ monospace u Baseline monospace 0 monospace , monospace u Baseline monospace 1 monospace
+
+[curves-u36] <p>If the maximum depth has not been reached, a call to <a href="../Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier"><tt>SubdivideCubicBezier()</tt></a> gives the control points for the two B&eacute;zier curves that result in splitting the B&eacute;zier curve given by <tt>cp</tt> in half. The last control point of the first curve is the same as the first control point of the second, so 7 values are returned for the total of 8 control points. The <tt>u</tt> array is then initialized so that it holds the parametric range of the two curves before each one is processed in turn. </p>
+
+[curves-u37] <p>The bounding box test in the &lt;&lt;<span class="fragmentname">Check ray against curve segment&rsquo;s bounding box</span>&gt;&gt; fragment is essentially the same as the one in &lt;&lt;<span class="fragmentname"><a href="#fragment-Testrayagainstboundofprojectedcontrolpoints-0">Test ray against bound of projected control points</a></span>&gt;&gt; except that it takes {0} values from the <tt>u</tt> array when computing the curve&rsquo;s maximum width over the {1} range and it uses control points from <tt>cpSplit</tt>. Therefore, it is not included here. </p>
+      {0}: math: u
+      {1}: math: u
+
+[curves-u38] <p>If the ray does intersect the bounding box, the corresponding segment is given to a recursive call of <tt>RecursiveIntersect()</tt>. If an intersection is found and the ray is a shadow ray, <tt>si</tt> will be <tt>nullptr</tt> and an intersection can immediately be reported. For non-shadow rays, even if an intersection has been found, it may not be the closest intersection, so the other segment still must be considered. </p>
+
+[curves-u39] <p>The intersection test is made more efficient by using a linear approximation of the curve; the variation diminishing property allows us to make this approximation without introducing too much error. </p>
+
+[curves-u40] <figcaption class="caption">Figure 6.35: Curve Segment Boundaries. <span class="legend"> The intersection test for a segment of a larger curve computes edge functions for the lines that are perpendicular to the segment endpoints (dashed lines). If a potential intersection point (solid dot) is on the other side of the edge than the segment, it is rejected; another curve segment (if present on that side) should account for this intersection instead. </span> </figcaption>
+
+[curves-u41] <p>It is important that the intersection test only accepts intersections that are on the <tt>Curve</tt>&rsquo;s surface for the {0} segment currently under consideration. Therefore, the first step of the intersection test is to compute edge functions for lines perpendicular to the curve starting point and ending point and to classify the potential intersection point against them (Figure&nbsp;<a href="#fig:curve-segment-boundaries">6.35</a>). </p>
+      {0}: math: u
+
+[curves-u42] <p>Projecting the curve control points into the ray coordinate system makes this test more efficient for two reasons. First, because the ray&rsquo;s direction is oriented with the {0} axis, the problem is reduced to a 2D test in {1} and {2}. Second, because the ray origin is at the origin of the coordinate system, the point we need to classify is {3}, which simplifies evaluating the edge function, just like the ray&ndash;triangle intersection test. </p>
+      {0}: math: plus z
+      {1}: math: x
+      {2}: math: y
+      {3}: math: ( 0 , 0 )
+
+[curves-u43] <p>Edge functions were introduced for ray&ndash;triangle intersection tests in Equation&nbsp;(<a href="../Shapes/Triangle_Meshes.html#eq:edge-function">6.5</a>); see also Figure&nbsp;<a href="../Shapes/Triangle_Meshes.html#fig:tri-edge-function">6.14</a>. To define the edge function here, we need any two points on the line perpendicular to the curve going through the starting point. The first control point, {0}, is a fine choice for the first. For the second, we will compute the vector perpendicular to the curve&rsquo;s tangent and add that offset to the control point. </p>
+      {0}: math:  p 0
+
+[curves-u44] <p>Differentiation of Equation&nbsp;(<a href="#eq:bezier-basic">6.16</a>) shows that the tangent to the curve at the first control point {0} is {1}. The scaling factor does not matter here, so we will use {2} here. Computing the vector perpendicular to the tangent is easy in 2D: it is just necessary to swap the {3} and {4} coordinates and negate one of them. (To see why this works, consider the dot product {5}. Because the cosine of the angle between the two vectors is zero, they must be perpendicular.) Thus, the second point on the edge is </p>
+      {0}: math:  p 0
+      {1}: math: 3 ( p 1 minus p 0 )
+      {2}: math: bold t equals p 1 minus p 0
+      {3}: math: x
+      {4}: math: y
+      {5}: math: ( x , y ) dot ( y , negative x ) equals x y plus minus y x equals 0
+
+[curves-u45] <p> Substituting these two points into the definition of the edge function, Equation&nbsp;(<a href="../Shapes/Triangle_Meshes.html#eq:edge-function">6.5</a>), and simplifying gives </p>
+
+[curves-u46] <p> Finally, substituting {0} gives the final expression to test: </p>
+      {0}: math:  p Subscript Baseline equals ( 0 , 0 )
+
+[curves-u47] <p>The &lt;&lt;<span class="fragmentname">Test sample point against tangent perpendicular at curve end</span>&gt;&gt; fragment, not included here, does the corresponding test at the end of the curve. </p>
+
+[curves-u48] <p>The next part of the test is to determine the {0} value along the curve segment where the point {1} is closest to the curve. This will be the intersection point, if it is no farther than the curve&rsquo;s width away from the center at that point. Determining this distance for a cubic B&eacute;zier curve requires a significant amount of computation, so instead the implementation here approximates the curve with a linear segment to compute this {2} value. </p>
+      {0}: math: u
+      {1}: math: ( 0 , 0 )
+      {2}: math: u
+
+[curves-u49] <figcaption class="caption">Figure 6.36: Approximation of a Cubic B&eacute;zier Curve with a Linear Segment. <span class="legend"> For this part of the ray&ndash;curve intersection test, we approximate the B&eacute;zier with a linear segment (dashed line) passing through its starting and ending points. (In practice, after being subdivided, the curve will be already nearly linear, so the error is less than this figure suggests.) </span> </figcaption>
+
+[curves-u50] <p>We linearly approximate the B&eacute;zier curve with a line segment from its starting point {0} to its endpoint {1} that is parameterized by {2}. In this case, the position is {3} at {4} and {5} at {6} (Figure&nbsp;<a href="#fig:bezier-linear-approximate">6.36</a>). Our task is to compute the value of {7} along the line corresponding to the point on the line {8} that is closest to the point {9}. The key insight to apply is that at {10}, the vector from the corresponding point on the line to {11} will be perpendicular to the line (Figure&nbsp;<a href="#fig:point-line-compute-w">6.37</a>(a)). </p>
+      {0}: math:  p 0
+      {1}: math:  p 3
+      {2}: math: w
+      {3}: math:  p 0
+      {4}: math: w equals 0
+      {5}: math:  p 3
+      {6}: math: w equals 1
+      {7}: math: w
+      {8}: math:  p prime
+      {9}: math:  p Subscript
+      {10}: math:  p prime
+      {11}: math:  p Subscript
+
+[curves-u51] <figcaption class="caption">Figure 6.37: <span class="legend"> (a) Given an infinite line and a point {0}, the vector from the point to the closest point on the line, {1}, is then perpendicular to the line. (b)&nbsp;Because this vector is perpendicular, we can compute the distance from the first point of the line to the point of closest approach, {2}, as {3}.</span> </figcaption>
+      {0}: math:  p
+      {1}: math:  p prime
+      {2}: math:  p prime
+      {3}: math: d equals double-vertical-bar p Subscript Baseline minus p 0 double-vertical-bar cosine the

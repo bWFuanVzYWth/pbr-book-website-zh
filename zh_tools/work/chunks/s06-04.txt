@@ -1,0 +1,123 @@
+== Page: Shapes/Bilinear_Patches.html
+== Chunk s06-04: 18 units, ~687 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bilinear-u55] <p>The <tt>InteractionFromIntersection()</tt> method computes all the geometric information necessary to return the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> corresponding to a specified {0} point on a bilinear patch, as is found by the intersection routine. </p>
+      {0}: math: ( u , v )
+
+[bilinear-u56] <p>Given the parametric {0} coordinates of an intersection point, it is easy to compute the corresponding point on the bilinear patch using Equation&nbsp;(<a href="#eq:blp-definition">6.11</a>) and its partial derivatives with Equation&nbsp;(<a href="#eq:blp-dpdu-dpdv">6.13</a>). </p>
+      {0}: math: ( u , v )
+
+[bilinear-u57] <p>If per-vertex texture coordinates have been specified, then they, too, are interpolated at the intersection point. Otherwise, the parametric {0} coordinates are used for texture mapping. For the remainder of this method, we will denote the texture coordinates as {1} to distinguish them from the patch&rsquo;s {2} parameterization. (Because this method does not use the parametric {3} distance along the ray, this notation is unambiguous.) </p>
+      {0}: math: ( u , v )
+      {1}: math: ( s , t )
+      {2}: math: ( u , v )
+      {3}: math: t
+
+[bilinear-u58] <p>Variables are also defined here to store the partial derivatives between the two sets of coordinates: {0}, {1}, {2}, and {3}. These are initialized for now to the appropriate values for when {4}. </p>
+      {0}: math: partial-differential u slash partial-differential s
+      {1}: math: partial-differential u slash partial-differential t
+      {2}: math: partial-differential v slash partial-differential s
+      {3}: math: partial-differential v slash partial-differential t
+      {4}: math: ( s , t ) equals ( u , v )
+
+[bilinear-u59] <p>If per-vertex texture coordinates have been specified, they are bilinearly interpolated in the usual manner. </p>
+
+[bilinear-u60] <p>Because the partial derivatives {0} and {1} in the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> are in terms of the {2} parameterization used for texturing, these values must be updated if texture coordinates have been specified. </p>
+      {0}: math: partial-differential p slash partial-differential u
+      {1}: math: partial-differential p slash partial-differential v
+      {2}: math: ( u , v )
+
+[bilinear-u61] <p>The first step is to compute the updated partial derivatives {0} and so forth. These can be found by first taking the corresponding partial derivatives of the bilinear interpolation used to compute {1} to find {2} and {3}. (Note the similar form to how the partial derivatives of {4} were computed earlier.) The desired partial derivatives can be found by taking reciprocals. </p>
+      {0}: math: partial-differential u slash partial-differential s
+      {1}: math: ( s , t )
+      {2}: math: partial-differential ( s , t ) slash partial-differential u
+      {3}: math: partial-differential ( s , t ) slash partial-differential v
+      {4}: math:  p Subscript
+
+[bilinear-u62] <p>Given the partial derivatives, the chain rule can be applied to compute the updated partial derivatives of position. For example, </p>
+
+[bilinear-u63] <p> and similarly for {0}. </p>
+      {0}: math: partial-differential p Subscript slash partial-differential t
+
+[bilinear-u64] <p>If the provided texture coordinates specify a degenerate mapping, {0} or {1} may be zero. In that case, <tt>dpdu</tt> and <tt>dpdv</tt> are left unchanged, as at least their cross product provides a correct normal vector. A dot product checks that the normal given by {2} lies in the same hemisphere as the normal given by the cross product of the original partial derivatives of {3}, flipping {4} if necessary. Finally, <tt>dpdu</tt> and <tt>dpdv</tt> can be updated. </p>
+      {0}: math: partial-differential p Subscript slash partial-differential s
+      {1}: math: partial-differential p Subscript slash partial-differential t
+      {2}: math: partial-differential p Subscript slash partial-differential s times partial-differential p
+      {3}: math:  p Subscript
+      {4}: math: partial-differential p Subscript slash partial-differential t
+
+[bilinear-u65] <p>The second partial derivatives of {0} are easily found to compute the partial derivatives of the surface normal; all but {1} are zero vectors. Thence, the partial derivatives of the normal can be computed using the regular approach. These are then adjusted to account for the {2} parameterization in the same way that {3} and {4} were. The corresponding fragment follows the same form as &lt;&lt;<span class="fragmentname"><a href="#fragment-Computepartialderivativesofptwithrespecttost-0">Compute partial derivatives of {5} with respect to {6}</a></span>&gt;&gt; and is therefore not included here. </p>
+      {0}: math:  p Subscript
+      {1}: math: partial-differential squared p slash partial-differential u partial-differential v
+      {2}: math: ( s , t )
+      {3}: math: partial-differential p Subscript slash partial-differential u
+      {4}: math: partial-differential p Subscript slash partial-differential v
+      {5}: math:  p Subscript
+      {6}: math: ( s , t )
+
+[bilinear-u66] <p>All the necessary information for initializing the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> is now at hand. </p>
+
+[bilinear-u67] <p>Shading geometry is set in the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> after it is created. Therefore, per-vertex shading normals are handled next. </p>
+
+[bilinear-u68] <p>The usual bilinear interpolation is performed and if the resulting normal is non-degenerate, the shading geometry is provided to the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>. </p>
+
+[bilinear-u69] <p>The partial derivatives of the shading normal are computed in the same manner as the partial derivatives of {0} were found, including the adjustment for the parameterization given by per-vertex texture coordinates, if provided. Because shading geometry is specified via shading {1} and {2} vectors, here we find the rotation matrix that takes the geometric normal to the shading normal and apply it to <tt>dpdu</tt> and <tt>dpdv</tt>. The cross product of the resulting vectors then gives the shading normal. </p>
+      {0}: math:  p Subscript
+      {1}: math: partial-differential p slash partial-differential u
+      {2}: math: partial-differential p slash partial-differential v
+
+[bilinear-u70] <p>Given the intersection and <tt>InteractionFromIntersection()</tt> methods, both of the <tt>BilinearPatch::Intersect()</tt><span class="anchor" id="BilinearPatch::Intersect"></span> and <tt>IntersectP()</tt><span class="anchor" id="BilinearPatch::IntersectP"></span> methods are easy to implement. Since they both follow what should be by now a familiar form, we have not included them here. </p>
+
+[bilinear-u71] <h3>6.6.2 Sampling</h3>
+
+[bilinear-u72] <p>The sampling routines for bilinear patches select between sampling algorithms depending on the characteristics of the patch. For area sampling, both rectangular patches and patches that have an emission distribution defined by an image map are given special treatment. When sampling by solid angle from a reference point, rectangular patches are projected on to the sphere and sampled as spherical rectangles. For both cases, general-purpose sampling routines are used otherwise. </p>

@@ -1,0 +1,129 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-09: 19 units, ~800 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u153] <p>The code to compute this cosine follows directly from this solution. In it, we have also applied trigonometric identities to compute {0} and {1} in terms of other sines and cosines. </p>
+      {0}: math: sine phi
+      {1}: math: cosine phi
+
+[triangle-u154] <p>The arc of the great circle between the two points {0} and {1} can be parameterized by {2}, where {3} is the normalized perpendicular component of {4} with respect to {5}. This vector is given by the <a href="../Geometry_and_Transformations/Vectors.html#GramSchmidt"><tt>GramSchmidt()</tt></a> function introduced earlier, which makes the computation of {6} straightforward. In this case, {7} can then be found using {8} with the Pythagorean identity, since we know that it must be nonnegative. </p>
+      {0}: math: bold a
+      {1}: math: bold c
+      {2}: math: cosine theta bold a plus sine theta bold c Subscript up-tack
+      {3}: math: bold c Subscript up-tack
+      {4}: math: bold c
+      {5}: math: bold a
+      {6}: math: bold c prime
+      {7}: math: sine bold b overbar prime
+      {8}: math: cosine bold b overbar prime
+
+[triangle-u155] <p>For the sample points to be uniformly distributed in the spherical triangle, it can be shown that if the edge from {0} to {1} is parameterized using {2} in the same way as was used for the edge from {3} to {4}, then {5} should be sampled as </p>
+      {0}: math: bold b
+      {1}: math: bold c prime
+      {2}: math: theta
+      {3}: math: bold a
+      {4}: math: bold c
+      {5}: math: cosine theta
+
+[triangle-u156] <p> (The &ldquo;Further Reading&rdquo; section has pointers to the details.) </p>
+
+[triangle-u157] <p>With that, we can compute the final sampled direction {0}. The remaining step is to compute the barycentric coordinates for the sampled direction. </p>
+      {0}: math: omega Subscript
+
+[triangle-u158] <p>The barycentric coordinates of the corresponding point in the planar triangle can be found using part of a ray&ndash;triangle intersection algorithm that finds the barycentrics along the way (<a href="Further_Reading.html#cite:Moller97">M&ouml;ller and Trumbore 1997</a>). It starts with equating the parametric form of the ray with the barycentric interpolation of the triangle&rsquo;s vertices {0}, </p>
+      {0}: math:  v Subscript i
+
+[triangle-u159] <p> expressing this as a matrix equation, and solving the resulting linear system for the barycentrics. The solution is implemented in the following fragment, which includes the result of factoring out various common subexpressions. </p>
+
+[triangle-u160] <p>The computed barycentrics may be invalid for very small and very large triangles. This happens rarely, but to protect against it, they are clamped to be within the triangle before they are returned. </p>
+
+[triangle-u161] <p>As noted earlier, uniform solid angle sampling does not account for the incident cosine factor at the reference point. Indeed, there is no known analytic method to do so. However, it is possible to apply a warping function to the uniform samples <tt>u</tt> that approximately accounts for this factor. </p>
+
+[triangle-u162] <p>To understand the idea, first note that {0} varies smoothly over the spherical triangle. Because the spherical triangle sampling algorithm that we have just defined maintains a continuous relationship between sample values and points in the triangle, then if we consider the image of the {1} function back in the {2} sampling domain, as would be found by mapping it through the inverse of the spherical triangle sampling algorithm, the {3} function is smoothly varying there as well. (See Figure&nbsp;<a href="#fig:spherical-triangle-cos-theta">6.19</a>.) </p>
+      {0}: math: cosine theta
+      {1}: math: cosine theta
+      {2}: math: [ 0 , 1 ] squared
+      {3}: math: cosine theta
+
+[triangle-u163] <figcaption class="caption">Figure 6.19: <span class="legend"> (a)&nbsp;The {0} factor varies smoothly over the area of a spherical triangle. (b)&nbsp;If it is mapped back to the {1} sampling domain, it also varies smoothly there, thanks to the sampling algorithm not introducing any discontinuities or excessive distortion.</span> </figcaption>
+      {0}: math: cosine theta
+      {1}: math: [ 0 , 1 ] squared
+
+[triangle-u164] <p>It can be shown through simple application of the chain rule that a suitable transformation of uniform {0} sample points can account for the {1} factor. Specifically, if transformed points are distributed according to the distribution of {2} in {3} and then used with the spherical triangle sampling algorithm, then the distribution of directions on the sphere will include the {4} factor. </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: cosine theta
+      {2}: math: cosine theta
+      {3}: math: [ 0 , 1 ] squared
+      {4}: math: cosine theta
+
+[triangle-u165] <p>The true function has no convenient analytic form, but because it is smoothly varying, here we will approximate it with a bilinear function. Each corner of the {0} sampling domain maps to one of the three vertices of the spherical triangle, and so we set the bilinear function&rsquo;s value at each corner according to the {1} factor computed at the associated triangle vertex. </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: cosine theta
+
+[triangle-u166] <p>Sampling a point in the triangle then proceeds by using the initial uniform sample to sample the bilinear distribution and to use the resulting nonuniform point in {0} with the triangle sampling algorithm. (See Figure&nbsp;<a href="#fig:spherical-triangle-approx-cos">6.20</a>.) </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[triangle-u167] <figcaption class="caption">Figure 6.20: <span class="legend"> If (a)&nbsp;uniform sample points are warped to (b)&nbsp;approximate the distribution of the incident cosine factor in {0} before being used with the spherical triangle sampling algorithm, then (c)&nbsp;the resulting points in the triangle are approximately cosine-distributed.</span> </figcaption>
+      {0}: math: [ 0 , 1 ] squared
+
+[triangle-u168] <p>Applying the principles of transforming between distributions that were introduced in Section&nbsp;<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-transform-multiple-dimensions">2.4.1</a>, we can find that the overall PDF of such a sample is given by the product of the PDF for the bilinear sample and the PDF of the spherical triangle sample. </p>
+
+[triangle-u169] <p>This technique is only applied for reference points on surfaces. For points in scattering media, the surface normal <a href="../Shapes/Basic_Shape_Interface.html#ShapeSampleContext::ns"><tt>ShapeSampleContext::ns</tt></a> is degenerate and no sample warping is applied. </p>
+
+[triangle-u170] <p>For the spherical triangle sampling algorithm, the vertex <tt>v0</tt> corresponds to the sample {0}, <tt>v1</tt> to {1} and {2} (and the line in between), and <tt>v2</tt> to {3}. Therefore, the sampling weights at the corners of the {4} domain are computed using the cosine of the direction to the corresponding vertex. </p>
+      {0}: math: ( 0 , 1 )
+      {1}: math: ( 0 , 0 )
+      {2}: math: ( 1 , 0 )
+      {3}: math: ( 1 , 1 )
+      {4}: math: [ 0 , 1 ] squared
+
+[triangle-u171] <p>The associated <tt>PDF()</tt> method is thankfully much simpler than the sampling routine. </p>

@@ -86,7 +86,7 @@
 
 
 </p>
-<p>本章最后介绍的两个抽象是 <tt>SurfaceInteraction</tt> 和 <tt>MediumInteraction</tt>，分别表示表面上一点与参与介质中一点的局部信息。例如，第&nbsp;<a href="/4ed/Shapes.html#chap:shapes">6</a> 章的光线与形状求交例程用 <tt>SurfaceInteraction</tt> 返回交点处的局部微分几何信息。第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章的纹理代码则用 <tt>SurfaceInteraction</tt> 中的值计算材质属性。与其密切相关的 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 类表示光与烟雾、云等参与介质发生交互的位置。这些类在 <tt>interaction.h</tt><span class="anchor" id="interaction.h"></span> 和 <tt>interaction.cpp</tt><span class="anchor" id="interaction.cpp"></span> 中实现。</p>
+<p>本章最后介绍的两个抽象是 <tt>SurfaceInteraction</tt> 和 <tt>MediumInteraction</tt>，分别表示表面上一点与参与介质中一点的局部信息。例如，第&nbsp;<a href="../Shapes.html#chap:shapes">6</a> 章的光线与形状求交例程用 <tt>SurfaceInteraction</tt> 返回交点处的局部微分几何信息。第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章的纹理代码则用 <tt>SurfaceInteraction</tt> 中的值计算材质属性。与其密切相关的 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 类表示光与烟雾、云等参与介质发生交互的位置。这些类在 <tt>interaction.h</tt><span class="anchor" id="interaction.h"></span> 和 <tt>interaction.cpp</tt><span class="anchor" id="interaction.cpp"></span> 中实现。</p>
 <p><tt>SurfaceInteraction</tt> 和 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 都继承自通用的 <tt>Interaction</tt> 类，该基类提供共有的成员变量和方法。系统中无需区分表面交互和介质交互的部分，因此可以只用 <tt>Interaction</tt> 实现。</p>
 <p></p>
 <span class="anchor" id="fragment-InteractionDefinition-0"></span><div class="fragmentname">&lt;&lt;Interaction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Interaction"></span>Interaction {
@@ -143,23 +143,23 @@
        }
        
        std::string ToString() const;
-       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="/4ed/Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) const {
-           return pbrt::<a href="/4ed/Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, w);
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="../Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) const {
+           return pbrt::<a href="../Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, w);
        }
-       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="/4ed/Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pt) const {
-           return <a href="/4ed/Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(pt - <a href="#Interaction::p" class="code">p</a>());
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="../Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pt) const {
+           return <a href="../Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(pt - <a href="#Interaction::p" class="code">p</a>());
        }
        <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> SpawnRay(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) const {
-           return <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a>(<a href="/4ed/Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>), <a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>, time, <a href="/4ed/Volume_Scattering/Media.html#Interaction::GetMedium" class="code">GetMedium</a>(<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));
+           return <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a>(<a href="../Shapes/Managing_Rounding_Error.html#Interaction::OffsetRayOrigin" class="code">OffsetRayOrigin</a>(<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>), <a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>, time, <a href="/4ed/Volume_Scattering/Media.html#Interaction::GetMedium" class="code">GetMedium</a>(<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));
        }
-       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="/4ed/Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p2) const {
-           <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> r = pbrt::<a href="/4ed/Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, time, p2);
+       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="../Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p2) const {
+           <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> r = pbrt::<a href="../Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, time, p2);
            r.<a href="#Interaction::medium" class="code">medium</a> = <a href="/4ed/Volume_Scattering/Media.html#Interaction::GetMedium" class="code">GetMedium</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>);
            return r;
        }
        PBRT_CPU_GPU
-       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="/4ed/Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(const <a href="#Interaction" class="code">Interaction</a> &amp;it) const {
-           <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> r = pbrt::<a href="/4ed/Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, time, it.<a href="#Interaction::pi" class="code">pi</a>, it.<a href="#Interaction::n" class="code">n</a>);
+       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="../Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(const <a href="#Interaction" class="code">Interaction</a> &amp;it) const {
+           <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> r = pbrt::<a href="../Shapes/Managing_Rounding_Error.html#SpawnRayTo" class="code">SpawnRayTo</a>(<a href="#Interaction::pi" class="code">pi</a>, <a href="#Interaction::n" class="code">n</a>, time, it.<a href="#Interaction::pi" class="code">pi</a>, it.<a href="#Interaction::n" class="code">n</a>);
            r.<a href="#Interaction::medium" class="code">medium</a> = <a href="/4ed/Volume_Scattering/Media.html#Interaction::GetMedium" class="code">GetMedium</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>);
            return r;
        }
@@ -209,7 +209,7 @@
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNMAIN-70" x="0" y="0"></use>
 </g>
-</svg> 由光线求交算出时，存成单个 <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> 就无法表示这一误差范围。第&nbsp;<a href="/4ed/Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a> 节会说明，如何利用这些信息避免离开表面的光线被误判为与同一表面相交。</p>
+</svg> 由光线求交算出时，存成单个 <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> 就无法表示这一误差范围。第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a> 节会说明，如何利用这些信息避免离开表面的光线被误判为与同一表面相交。</p>
 <p></p>
 <span class="anchor" id="fragment-InteractionPublicMembers-0"></span><div class="fragmentname">&lt;&lt;Interaction Public Members&gt;&gt;=&nbsp;<a href="#fragment-InteractionPublicMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> <span class="anchor" id="Interaction::pi"></span>pi;</div><p>
 
@@ -292,7 +292,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
 </p>
 <p>类还提供了转换为子类类型的方法，适合在此进行运行时检查，确保所请求的转换有效。该方法的非 <tt>const</tt> 版本和对应的 <tt>AsMedium()</tt> 方法<span class="anchor" id="Interaction::AsMedium"></span> 写法类似，&nbsp;正文从略。</p>
 <p></p>
-<span class="anchor" id="fragment-InteractionPublicMethods-3"></span><div class="fragmentname">&lt;&lt;Interaction Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-InteractionPublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="/4ed/Shapes/Managing_Rounding_Error.html#fragment-InteractionPublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;<span class="anchor" id="Interaction::AsSurface"></span>AsSurface() const {
+<span class="anchor" id="fragment-InteractionPublicMethods-3"></span><div class="fragmentname">&lt;&lt;Interaction Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-InteractionPublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#fragment-InteractionPublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;<span class="anchor" id="Interaction::AsSurface"></span>AsSurface() const {
     <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
     return (const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;)*this;
 }</div><p>

@@ -1,0 +1,122 @@
+== Page: Shapes/Spheres.html
+== Chunk s02-05: 17 units, ~727 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sphere-u81] <figcaption class="caption">Figure 6.5: <span class="legend"> To sample points on a spherical light source, we can uniformly sample within the cone of directions around a central vector {0} with an angular spread of up to {1}. Trigonometry can be used to derive the value of {2}, {3}.</span> </figcaption>
+      {0}: math: omega Subscript c
+      {1}: math: theta Subscript m a x
+      {2}: math: sine theta Subscript m a x
+      {3}: math: r slash StartAbsoluteValue p Subscript c Baseline minus p Subscript Baseline EndAbsoluteVa
+
+[sphere-u82] <p>As shown in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a>, uniform sampling of {0} between {1} and 1 gives the cosine of a uniformly sampled direction in the cone. </p>
+      {0}: math: cosine theta
+      {1}: math: cosine theta Subscript m a x
+
+[sphere-u83] <p>For very small {0} angles, {1} is close to one. Computing {2} by subtracting this value from 1 gives a value close to 0, but with very little accuracy, since there is much less floating-point precision close to 1 than there is by 0. Therefore, in this case, we use single-term Taylor expansions near 0 to compute {3} and related terms, which gives much better accuracy. </p>
+      {0}: math: theta Subscript m a x
+      {1}: math: cosine squared theta Subscript m a x
+      {2}: math: sine squared theta
+      {3}: math: sine squared theta
+
+[sphere-u84] <p>Given a sample angle {0} with respect to the sampling coordinate system computed earlier, we can directly compute the corresponding point on the sphere. The first step is to find the angle {1} between the vector from the reference point {2} to the sampled point on the sphere {3} and the vector from the center of the sphere {4} to {5}. The basic setting is shown in Figure&nbsp;<a href="#fig:sphere-compute-alpha">6.6</a>. </p>
+      {0}: math: ( theta , phi )
+      {1}: math: gamma
+      {2}: math:  p Subscript r
+      {3}: math:  p Subscript s
+      {4}: math:  p Subscript c
+      {5}: math:  p Subscript s
+
+[sphere-u85] <figcaption class="caption">Figure 6.6: Geometric Setting for Computing the Sampled Point on the Sphere Corresponding to a Sampled Angle {0}. <span class="legend"> Consider the triangle shown here. The lengths of two sides are known: one is the radius of the sphere {1} and the other is {2}, the distance from the reference point to the center of the sphere. We also know one angle, {3}. Given these, we first solve for the angle {4} before finding {5}. </span> </figcaption>
+      {0}: math: theta
+      {1}: math: r
+      {2}: math: d Subscript c
+      {3}: math: theta
+      {4}: math: gamma
+      {5}: math: cosine alpha
+
+[sphere-u86] <p>We denote the distance from the reference point to the center of the sphere by {0}. Applying the law of sines, we can find that </p>
+      {0}: math: d Subscript c
+
+[sphere-u87] <p> Because {0} is an obtuse angle, {1}. Given two of the three angles of the triangle, it follows that </p>
+      {0}: math: gamma
+      {1}: math: gamma equals pi minus arc sine ( d Subscript c Baseline slash r sine theta )
+
+[sphere-u88] <p>We can avoid expensive inverse trigonometric functions by taking advantage of the fact that we only need the sine and cosine of {0}. If we take the cosine of both sides of this equation, apply the cosine angle addition formula, and then use the two relationships {1} and {2}, we can find </p>
+      {0}: math: alpha
+      {1}: math: sine theta Subscript m a x Baseline equals r slash d Subscript c
+      {2}: math: cosine ( arc sine x ) equals StartRoot 1 minus x squared EndRoot
+
+[sphere-u89] <p> The value of {0} follows from the identity {1}. </p>
+      {0}: math: sine alpha
+      {1}: math: sine alpha equals StartRoot 1 minus cosine squared alpha EndRoot
+
+[sphere-u90] <p>The {0} angle and {1} give the spherical coordinates for the sampled direction with respect to a coordinate system with {2} axis centered around the vector from the reference point to the sphere center. We can use an instance of the <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame"><tt>Frame</tt></a> class to transform the direction from that coordinate system to rendering space. The surface normal on the sphere can then be computed as the negation of that vector and the point on the sphere can be found by scaling by the radius and translating by the sphere&rsquo;s center point. </p>
+      {0}: math: alpha
+      {1}: math: phi
+      {2}: math: z
+
+[sphere-u91] <p>The &lt;&lt;<span class="fragmentname">Compute {0} coordinates for sampled point on sphere</span>&gt;&gt; fragment applies the same mapping using the object space sampled point as is done in the <tt>Intersect()</tt> method, and so it is elided. The PDF for uniform sampling in a cone is {1}. (A derivation is in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:sampling-a-cone">A.5.4</a>.) </p>
+      {0}: math: ( u , v )
+      {1}: math: 1 slash ( 2 pi ( 1 minus cosine theta Subscript m a x Baseline ) )
+
+[sphere-u92] <p>The method that computes the PDF for sampling a direction toward a sphere from a reference point also differs depending on which of the two sampling strategies would be used for the point. </p>
+
+[sphere-u93] <p>If the reference point is inside the sphere, a uniform area sampling strategy would have been used. </p>
+
+[sphere-u94] <p>First, the corresponding point on the sphere is found by intersecting a ray leaving the reference point in direction <tt>wi</tt> with the sphere. Note that this is a fairly efficient computation since it is only intersecting the ray with a single sphere and not the entire scene. </p>
+
+[sphere-u95] <p>In turn, the uniform area density of one over the surface area is converted to a solid angle density following the same approach as was used in the previous <tt>Sample()</tt> method. </p>
+
+[sphere-u96] <p>The value of the PDF is easily computed using the same trigonometric identities as were used in the sampling routine. </p>
+
+[sphere-u97] <p>Here it is also worth considering numerical accuracy when the sphere subtends a small solid angle from the reference point. In that case, <tt>cosThetaMax</tt> will be close to&nbsp;1 and the value of <tt>oneMinusCosThetaMax</tt> will be relatively inaccurate; we then switch to the one-term Taylor approximation of {0}, which is more accurate near zero. </p>
+      {0}: math: 1 minus cosine theta ~= 1 slash 2 sine squared theta

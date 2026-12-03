@@ -1,0 +1,88 @@
+== Page: Shapes/Exercises.html
+== Chunk s10-01: 9 units, ~454 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[shapeex-u1] <h2>Exercises</h2>
+
+[shapeex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> One nice property of mesh-based shapes like triangle meshes and subdivision surfaces is that the shape&rsquo;s vertices can be transformed into rendering space, so that it is not necessary to transform rays into object space before performing ray intersection tests. Interestingly enough, it is possible to do the same thing for ray&ndash;quadric intersections. The implicit forms of the quadrics in this chapter were all of the form
+
+[shapeex-u3] where some of the constants {0} were zero. More generally, we can define quadric surfaces by the equation
+      {0}: math: a ellipsis g
+
+[shapeex-u4] where most of the parameters {0} do not directly correspond to the earlier {1}. In this form, the quadric can be represented by a {2} symmetric matrix&nbsp;{3}:
+      {0}: math: a ellipsis j
+      {1}: math: a ellipsis g
+      {2}: math: 4 times 4
+      {3}: math: bold upper Q
+
+[shapeex-u5] Given this representation, first show that the matrix {0} representing a quadric transformed by the matrix {1} is
+      {0}: math: bold upper Q prime
+      {1}: math: bold upper M
+
+[shapeex-u6] To do so, show that for any point {0} where {1}, if we apply a transformation {2} to {3} and compute {4}, we would like to find {5} so that {6}. Next, substitute the ray equation into the earlier, more general quadric equation to compute coefficients for the quadratic equation in terms of entries of the matrix {7} to pass to the <a href="../Utilities/Mathematical_Infrastructure.html#Quadratic"><tt>Quadratic()</tt></a> function. Now implement this approach in <tt>pbrt</tt> and use it instead of the original quadric intersection routines. Note that you will still need to transform the resulting rendering space hit points into object space to test against {8}, if it is not {9}, and so on. How does performance compare to the original scheme?
+      {0}: math:  p Subscript
+      {1}: math:  p Subscript Baseline Superscript upper T Baseline bold upper Q p Subscript Baseline equal
+      {2}: math: bold upper M
+      {3}: math:  p Subscript
+      {4}: math:  p prime equals bold upper M p Subscript
+      {5}: math: bold upper Q prime
+      {6}: math: ( p prime ) Superscript upper T Baseline bold upper Q prime p Superscript prime Baseline e
+      {7}: math: bold upper Q
+      {8}: math: theta Subscript m a x
+      {9}: math: 2 pi
+
+[shapeex-u7] <li class="exercise"><span class="exerciseicon">&#9313;</span> Transforming the object-space bounding box of a quadric to rendering space does not necessarily give an optimal bounding box. However, the matrix form of a quadric described in Exercise&nbsp;6.1 can also be applied to computing optimal bounds. Read the article by Barnes (<a href="Further_Reading.html#cite:Barnes2014">2014</a>) on this topic and implement the approach he described in <tt>pbrt</tt>. How much are bounding boxes improved with this approach? Measure the effect of your changes on rendering performance for a scene with many transformed quadrics.
+
+[shapeex-u8] <li class="exercise"><span class="exerciseicon">&#9312;</span> Improve the object-space bounding box routines for the quadrics to properly account for {0}, and compute tighter bounding boxes when possible. How much does this improve performance when rendering scenes with partial quadric shapes?
+      {0}: math: phi Subscript m a x Baseline less-than 3 pi slash 2
+
+[shapeex-u9] <li class="exercise"><span class="exerciseicon">&#9313;</span> There is room to optimize the implementations of the various quadric primitives in <tt>pbrt</tt> in a number of ways. For example, for complete spheres some of the tests in the intersection routine related to partial spheres are unnecessary. Furthermore, some of the quadrics have calls to trigonometric functions that could be turned into simpler expressions using insight about the geometry of the particular primitives. Investigate ways to speed up these methods. How much does doing so improve the overall run time of <tt>pbrt</tt> when rendering scenes with quadrics?

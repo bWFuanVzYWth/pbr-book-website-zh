@@ -1,0 +1,119 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-03: 19 units, ~850 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u39] <p>Furthermore, if there are not per-vertex normals, then&mdash;as with earlier shapes&mdash;the normal is flipped if either <tt>ReverseOrientation</tt> was specified in the scene description or the rendering to object transformation swaps the coordinate system handedness, but not both. Both of these considerations must be accounted for in the normal returned for the normal bounds. </p>
+
+[triangle-u40] <p>Although it is not required by the <tt>Shape</tt> interface, we will find it useful to be able to compute the solid angle that a triangle subtends from a reference point. The previously defined <a href="../Geometry_and_Transformations/Spherical_Geometry.html#SphericalTriangleArea"><tt>SphericalTriangleArea()</tt></a> function takes care of this directly. </p>
+
+[triangle-u41] <h3>6.5.3 Ray&ndash;Triangle Intersection</h3>
+
+[triangle-u42] <p>Unlike the other shapes so far, <tt>pbrt</tt> provides a stand-alone triangle intersection function that takes a ray and the three triangle vertices directly. Having this functionality available without needing to instantiate both a <tt>Triangle</tt> and a <a href="#TriangleMesh"><tt>TriangleMesh</tt></a> in order to do a ray&ndash;triangle intersection test is helpful in a few other parts of the system. The <a href="#Triangle"><tt>Triangle</tt></a> class intersection methods, described next, use this function in their implementations. </p>
+
+[triangle-u43] <p><tt>pbrt</tt>&rsquo;s ray&ndash;triangle intersection test is based on first computing an affine transformation that transforms the ray such that its origin is at {0} in the transformed coordinate system and such that its direction is along the {1} axis. Triangle vertices are also transformed into this coordinate system before the intersection test is performed. In the following, we will see that applying this coordinate system transformation simplifies the intersection test logic since, for example, the {2} and {3} coordinates of any intersection point must be zero. Later, in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:robust-ray-tri">6.8.4</a>, we will see that this transformation makes it possible to have a <em>watertight</em> ray&ndash;triangle intersection algorithm, such that intersections with tricky rays like those that hit the triangle right on the edge are never incorrectly reported as misses. </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: plus z
+      {2}: math: x
+      {3}: math: y
+
+[triangle-u44] <p>One side effect of the transformation that we will apply to the vertices is that, due to floating-point round-off error, a degenerate triangle may be transformed into a non-degenerate triangle. If an intersection is reported with a degenerate triangle, then later code that tries to compute the geometric properties of the intersection will be unable to compute valid results. Therefore, this function starts with testing for a degenerate triangle and returning immediately if one was provided. </p>
+
+[triangle-u45] <p>There are three steps to computing the transformation from rendering space to the ray&ndash;triangle intersection coordinate space: a translation {0}, a coordinate permutation {1}, and a shear {2}. Rather than computing explicit transformation matrices for each of these and then computing an aggregate transformation matrix {3} to transform vertices to the coordinate space, the following implementation applies each step of the transformation directly, which ends up being a more efficient approach. </p>
+      {0}: math: bold upper T
+      {1}: math: bold upper P
+      {2}: math: bold upper S
+      {3}: math: bold upper M equals bold upper S bold upper P bold upper T
+
+[triangle-u46] <p>The translation that places the ray origin at the origin of the coordinate system&nbsp;is: </p>
+
+[triangle-u47] <p>This transformation does not need to be explicitly applied to the ray origin, but we will apply it to the three triangle vertices. </p>
+
+[triangle-u48] <p>Next, the three dimensions of the space are permuted so that the {0} dimension is the one where the absolute value of the ray&rsquo;s direction is largest. The {1} and {2} dimensions are arbitrarily assigned to the other two dimensions. This step ensures that if, for example, the original ray&rsquo;s {3} direction is zero, then a dimension with nonzero magnitude is mapped to {4}. </p>
+      {0}: math: z
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+      {4}: math: plus z
+
+[triangle-u49] <p>For example, if the ray&rsquo;s direction had the largest magnitude in {0}, the permutation would&nbsp;be: </p>
+      {0}: math: x
+
+[triangle-u50] <p> As before, it is easiest to permute the dimensions of the ray direction and the translated triangle vertices directly. </p>
+
+[triangle-u51] <p>Finally, a shear transformation aligns the ray direction with the {0} axis: </p>
+      {0}: math: plus z
+
+[triangle-u52] <p> To see how this transformation works, consider its operation on the ray direction vector {0}. </p>
+      {0}: math: [ bold d Subscript x Baseline bold d Subscript y Baseline bold d Subscript z Baseline 0 ]
+
+[triangle-u53] <p>For now, only the {0} and {1} dimensions are sheared; we can wait and shear the {2} dimension only if the ray intersects the triangle. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[triangle-u54] <p>Note that the calculations for the coordinate permutation and the shear coefficients only depend on the given ray; they are independent of the triangle. In a high-performance ray tracer, it may be worthwhile to compute these values once and store them in the <tt>Ray</tt> class, rather than recomputing them for each triangle the ray is intersected with. </p>
+
+[triangle-u55] <p>With the triangle vertices transformed to this coordinate system, our task now is to find whether the ray starting from the origin and traveling along the {0} axis intersects the transformed triangle. Because of the way the coordinate system was constructed, this problem is equivalent to the 2D problem of determining if the {1}, {2} coordinates {3} are inside the {4} projection of the triangle (Figure&nbsp;<a href="#fig:tri-intersect-2d">6.12</a>). </p>
+      {0}: math: plus z
+      {1}: math: x
+      {2}: math: y
+      {3}: math: ( 0 , 0 )
+      {4}: math: x y
+
+[triangle-u56] <figcaption class="caption">Figure 6.12: <span class="legend"> In the ray&ndash;triangle intersection coordinate system, the ray starts at the origin and goes along the {0} axis. The intersection test can be performed by considering only the {1} projection of the ray and the triangle vertices, which in turn reduces to determining if the 2D point {2} is within the triangle. </span> </figcaption>
+      {0}: math: plus z
+      {1}: math: x y
+      {2}: math: ( 0 , 0 )
+
+[triangle-u57] <p>To understand how the intersection algorithm works, first recall from Figure&nbsp;<a href="../Geometry_and_Transformations/Vectors.html#fig:parallelogram-area">3.6</a> that the length of the cross product of two vectors gives the area of the parallelogram that they define. In 2D, with vectors {0} and {1}, the area is </p>
+      {0}: math: bold a
+      {1}: math: bold b

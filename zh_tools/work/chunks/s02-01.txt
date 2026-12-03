@@ -1,0 +1,129 @@
+== Page: Shapes/Spheres.html
+== Chunk s02-01: 20 units, ~882 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sphere-u1] <h2>6.2 Spheres</h2>
+
+[sphere-u2] <p>Spheres are a special case of a general type of surface called <em>quadrics</em>&mdash;surfaces described by quadratic polynomials in {0}, {1}, and&nbsp;{2}. They offer a good starting point for introducing ray intersection algorithms. In conjunction with a transformation matrix, <tt>pbrt</tt>&rsquo;s <tt>Sphere</tt> shape can also take the form of an ellipsoid. <tt>pbrt</tt> supports two other basic types of quadrics: cylinders and disks. Other quadrics such as the cone, hyperboloid, and paraboloid are less useful for most rendering applications, and so are not included in the system. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[sphere-u3] <p>Many surfaces can be described in one of two main ways: in <em>implicit form</em> and in <em>parametric form</em>. An implicit function describes a 3D surface as </p>
+
+[sphere-u4] <p> The set of all points ({0}, {1}, {2}) that fulfill this condition defines the surface. For a unit sphere at the origin, the familiar implicit equation is {3}. Only the set of points one unit from the origin satisfies this constraint, giving the unit sphere&rsquo;s surface. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: x squared plus y squared plus z squared minus 1 equals 0
+
+[sphere-u5] <p>Many surfaces can also be described parametrically using a function to map 2D points to 3D points on the surface. For example, a sphere of radius {0} can be described as a function of 2D spherical coordinates {1}, where {2} ranges from {3} to {4} and {5} ranges from {6} to {7} (Figure&nbsp;<a href="#fig:sphere-setting">6.3</a>): </p>
+      {0}: math: r
+      {1}: math: ( theta , phi )
+      {2}: math: theta
+      {3}: math: 0
+      {4}: math: pi
+      {5}: math: phi
+      {6}: math: 0
+      {7}: math: 2 pi
+
+[sphere-u6] <figcaption class="caption">Figure 6.3: Basic Setting for the Sphere Shape. <span class="legend"> It has a radius of {0} and is centered at the object space origin. A&nbsp;partial sphere may be described by specifying a maximum {1} value.</span> </figcaption>
+      {0}: math: r
+      {1}: math: phi
+
+[sphere-u7] <p> We can transform this function {0} into a function {1} over {2} and generalize it slightly to allow partial spheres that only sweep out {3} and {4} with the substitution </p>
+      {0}: math: f ( theta , phi )
+      {1}: math: f ( u , v )
+      {2}: math: [ 0 , 1 ] squared
+      {3}: math: theta in [ theta Subscript m i n Baseline , theta Subscript m a x Baseline ]
+      {4}: math: phi in [ 0 , phi Subscript m a x Baseline ]
+
+[sphere-u8] <p> This form is particularly useful for texture mapping, where it can be directly used to map a texture defined over {0} to the sphere. Figure&nbsp;<a href="#fig:sphere-rendered">6.4</a> shows an image of two spheres; a grid image map has been used to show the {1} parameterization. </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: ( u , v )
+
+[sphere-u9] <figcaption class="caption">Figure 6.4: Two Spheres. <span class="legend"> On the left is a partial sphere (with {0} and {1}) and on the right is a complete sphere. Note that the texture image used shows the {2} parameterization of the shape; the singularity at one of the poles is visible in the complete sphere.</span> </figcaption>
+      {0}: math: z Subscript m a x Baseline less-than r
+      {1}: math: phi Subscript m a x Baseline less-than 2 pi
+      {2}: math: ( u , v )
+
+[sphere-u10] <p>As we describe the implementation of the sphere shape, we will make use of both the implicit and parametric descriptions of the shape, depending on which is a more natural way to approach the particular problem we are facing. </p>
+
+[sphere-u11] <p>The <a href="#Sphere"><tt>Sphere</tt></a> class represents a sphere that is centered at the origin. As with all the other shapes, its implementation is in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.h"><tt>shapes.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.cpp"><tt>shapes.cpp</tt></a>. </p>
+
+[sphere-u12] <p>As mentioned earlier, spheres in <tt>pbrt</tt> are defined in a coordinate system where the center of the sphere is at the origin. The sphere constructor is provided transformations that map between the sphere&rsquo;s object space and rendering space. </p>
+
+[sphere-u13] <p>Although <tt>pbrt</tt> supports animated transformation matrices, the transformations here are not <tt>AnimatedTransform</tt>s. (Such is also the case for all the shapes defined in this chapter.) Animated shape transformations are instead handled by using a <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> to represent the shape in the scene. Doing so allows us to centralize some of the tricky details related to animated transformations in a single place, rather than requiring all <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a>s to handle this case. </p>
+
+[sphere-u14] <p>The radius of the sphere can have an arbitrary positive value, and the sphere&rsquo;s extent can be truncated in two different ways. First, minimum and maximum {0} values may be set; the parts of the sphere below and above these planes, respectively, are cut off. Second, considering the parameterization of the sphere in spherical coordinates, a maximum {1} value can be set. The sphere sweeps out {2} values from 0 to the given {3} such that the section of the sphere with spherical {4} values above {5} is also removed. </p>
+      {0}: math: z
+      {1}: math: phi
+      {2}: math: phi
+      {3}: math: phi Subscript m a x
+      {4}: math: phi
+      {5}: math: phi Subscript m a x
+
+[sphere-u15] <p>Finally, the <tt>Sphere</tt> constructor also takes a Boolean parameter, <tt>reverseOrientation</tt>, that indicates whether their surface normal directions should be reversed from the default (which is pointing outside the sphere). This capability is useful because the orientation of the surface normal is used to determine which side of a shape is &ldquo;outside.&rdquo; For example, shapes that emit illumination are by default emissive only on the side the surface normal lies on. The value of this parameter is managed via the <tt>ReverseOrientation</tt> statement in <tt>pbrt</tt> scene description&nbsp;files. </p>
+
+[sphere-u16] <h3>6.2.1 Bounding</h3>
+
+[sphere-u17] <p> Computing an object-space bounding box for a sphere is straightforward. The implementation here uses the values of {0} and {1} provided by the user to tighten up the bound when less than an entire sphere is being rendered. However, it does not do the extra work to compute a tighter bounding box when {2} is less than {3}. This improvement is left as an exercise. This object-space bounding box is transformed to rendering space before being returned. </p>
+      {0}: math: z Subscript m i n
+      {1}: math: z Subscript m a x
+      {2}: math: phi Subscript m a x
+      {3}: math: 3 pi slash 2
+
+[sphere-u18] <p>The <tt>Sphere</tt>&rsquo;s <tt>NormalBounds()</tt> method does not consider any form of partial spheres but always returns the bounds for an entire sphere, which is all possible directions. </p>
+
+[sphere-u19] <h3>6.2.2 Intersection Tests</h3>
+
+[sphere-u20] <p>The ray intersection test is broken into two stages. First, <tt>BasicIntersect()</tt> does the basic ray&ndash;sphere intersection test and returns a small structure, <tt>QuadricIntersection</tt>, if an intersection is found. A subsequent call to the <tt>InteractionFromIntersection()</tt> method transforms the <tt>QuadricIntersection</tt> into a full-blown <tt>SurfaceInteraction</tt>, which can be returned from the <tt>Intersection()</tt> method. </p>

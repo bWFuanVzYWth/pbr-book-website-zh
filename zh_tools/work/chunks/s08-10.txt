@@ -1,0 +1,110 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-10: 20 units, ~764 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u181] <p>The last detail to attend to in order to bound the error in computed intersection points is the effect of transformations, which introduce additional rounding error when they are applied. </p>
+
+[rounding-u182] <p>The quadric <tt>Shape</tt>s in <tt>pbrt</tt> transform rendering-space rays into object space before performing ray&ndash;shape intersections, and then transform computed intersection points back to rendering space. Both of these transformation steps introduce rounding error that needs to be accounted for in order to maintain robust rendering-space bounds around intersection points. </p>
+
+[rounding-u183] <p>If possible, it is best to try to avoid coordinate-system transformations of rays and intersection points. For example, it is better to transform triangle vertices to rendering space and intersect rendering-space rays with them than to transform rays to object space and then transform intersection points to rendering space.{0} Transformations are still useful&mdash;for example, for the quadrics and for object instancing&mdash;so we will show how to bound the error that they introduce. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u184] <p>We will discuss these topics in the context of the <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> <tt>operator()</tt> method that takes a <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a>, which is the <a href="../Geometry_and_Transformations/Points.html#Point3"><tt>Point3</tt></a> variant that uses an <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> for each of the coordinates. </p>
+
+[rounding-u185] <p>This method starts by computing the transformed position of the point {0} where each coordinate is at the midpoint of its respective interval in <tt>p</tt>. The fragment that implements that computation, &lt;&lt;<span class="fragmentname">Compute transformed coordinates from point <tt>(x, y, z)</tt></span>&gt;&gt;, is not included here; it implements the same matrix/point multiplication as in Section&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms">3.10</a>. </p>
+      {0}: math: ( x , y , z )
+
+[rounding-u186] <p>Next, error bounds are computed, accounting both for rounding error when applying the transformation as well as the effect of non-empty intervals, if <tt>p</tt> is not exact. </p>
+
+[rounding-u187] <p>If {0} has no accumulated error, then given a {1} non-projective transformation matrix with elements denoted by {2}, the transformed coordinate {3} is </p>
+      {0}: math: ( x , y , z )
+      {1}: math: 4 times 4
+      {2}: math: m Subscript i , j
+      {3}: math: x prime
+
+[rounding-u188] <p> Thus, the absolute error in the result is bounded by </p>
+
+[rounding-u189] <p> Similar bounds follow for the transformed {0} and {1} coordinates, and the implementation follows directly. </p>
+      {0}: math: y prime
+      {1}: math: z prime
+
+[rounding-u190] <p>Now consider the case of the point <tt>p</tt> having error that is bounded by {0}, {1}, and {2} in each dimension. The transformed {3} coordinate is given by: </p>
+      {0}: math: delta Subscript x
+      {1}: math: delta Subscript y
+      {2}: math: delta Subscript z
+      {3}: math: x
+
+[rounding-u191] <p> Applying the definitions of floating-point addition and multiplication and their error bounds, we have </p>
+
+[rounding-u192] <p> Transforming to use {0}, we can find the absolute error term to be bounded by </p>
+      {0}: math: gamma
+
+[rounding-u193] <p>We have not included the fragment &lt;&lt;<span class="fragmentname">Compute error for transformed approximate <tt>p</tt></span>&gt;&gt; that implements this computation, as it is nearly 20 lines of code for the direct translation of Equation (<a href="#eq:transform-point-with-error-error">6.31</a>). </p>
+
+[rounding-u194] <p>It would have been much easier to implement this method using the <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> class to automatically compute error bounds. We found that that approach gives bounds that are generally 3&ndash;6{0} wider and cause the method to be six times slower than the implementation presented here. Given that transformations are frequently applied during rendering, deriving and then using tighter bounds is worthwhile. </p>
+      {0}: math: times
+
+[rounding-u195] <p>Note that the code that computes error bounds is buggy if the matrix is projective and the homogeneous {0} coordinate of the projected point is not one; this nit is not currently a problem for <tt>pbrt</tt>&rsquo;s usage of this method. </p>
+      {0}: math: w
+
+[rounding-u196] <p>The <tt>Transform</tt> class also provides methods to transform vectors and rays, returning the resulting error. The vector error bound derivations (and thence, implementations) are very similar to those for points, and so also are not included here. </p>
+
+[rounding-u197] <h3>6.8.6 Robust Spawned Ray Origins</h3>
+
+[rounding-u198] <p>Computed intersection points and their error bounds give us a small 3D box that bounds a region of space. We know that the precise intersection point must be somewhere inside this box and that thus the surface must pass through the box (at least enough to present the point where the intersection is). (Recall Figure&nbsp;<a href="#fig:basic-error-setting">6.43</a>.) Having these boxes makes it possible to position the origins of rays leaving the surface so that they are always on the right side of the surface and do not incorrectly reintersect it. When tracing spawned rays leaving the intersection point {0}, we offset their origins enough to ensure that they are past the boundary of the error box and thus will not incorrectly reintersect the surface. </p>
+      {0}: math:  p Subscript
+
+[rounding-u199] <p>In order to ensure that the spawned ray origin is definitely on the right side of the surface, we move far enough along the normal so that the plane perpendicular to the normal is outside the error bounding box. To see how to do this, consider a computed intersection point at the origin, where the equation for the plane going through the intersection point is </p>
+
+[rounding-u200] <p> The plane is implicitly defined by {0}, and the normal is {1}. </p>
+      {0}: math: f ( x , y , z ) equals 0
+      {1}: math: ( bold n Subscript Baseline Subscript x Baseline , bold n Subscript Baseline Subscript y B

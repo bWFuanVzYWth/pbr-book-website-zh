@@ -1,0 +1,22 @@
+{
+ "rounding-u201": "<p>对于不在平面上的点，平面方程 {0} 的值给出沿法线的偏移量；经过该点且与原平面平行的平面可由此确定。我们希望求误差包围盒八个角点处 {1} 的最大值；将平面沿法线向两侧各偏移这个最大值，就得到两个不会与误差盒相交的平面。至少在计算交点沿法线偏移的位置处，这两个平面应分别位于表面的两侧（图&nbsp;<a href=\"#fig:spawned-rays\">6.45</a>）。 </p>",
+ "rounding-u202": "<figcaption class=\"caption\">图 6.45：<span class=\"legend\">给定计算得到的交点（实心圆）、表面法线（箭头）和误差界（矩形），沿法线计算两个平面，并使它们恰好偏移到不与误差界相交的位置。从计算交点沿法线到达这两个平面的点，就作为派生光线的原点（空心圆）；根据光线方向选择其中一个，使派生光线不会穿过误差盒。按构造，这些光线不可能错误地与实际表面（粗线）重新相交。</span> </figcaption>",
+ "rounding-u203": "<p>若误差盒的八个角点为 {0}，则很容易计算 {1} 的最大值： </p>",
+ "rounding-u204": "<p>以这种方式沿表面法线偏移来计算派生光线原点有几个优点：假设表面局部平坦（这是合理的假设，特别是在交点误差界非常小的尺度上），沿法线移动就能以最短距离从表面一侧到达另一侧。一般而言，应尽量减小光线原点的偏移距离，以保留阴影和反射细节。 </p>",
+ "rounding-u205": "<p><tt>OffsetRayOrigin()</tt> 是实现这一计算的简短函数。 </p>",
+ "rounding-u206": "<figcaption class=\"caption\">图 6.46：<span class=\"legend\"><a href=\"#OffsetRayOrigin\"><tt>OffsetRayOrigin()</tt></a> 中计算出的偏移点 <tt>p+offset</tt> 经舍入后可能落在误差盒内部，而非边界上；如果舍入后的点位于表面错误的一侧，就可能导致错误的自相交。将计算点的每个坐标向远离 <tt>p</tt> 的方向推进一个浮点值，可确保它位于误差盒之外。</span> </figcaption>",
+ "rounding-u207": "<p>计算偏移点时也必须处理舍入误差：将 <tt>offset</tt> 加到 <tt>p</tt> 上后，结果通常需要舍入到最接近的浮点值。结果可能向 <tt>p</tt> 的方向舍入，从而落在误差盒内部，而非其边界上（图&nbsp;<a href=\"#fig:offset-ray-origin-round-up\">6.46</a>）。因此这里将偏移点向远离 <tt>p</tt> 的方向舍入，以确保它不在盒内。{0} </p>",
+ "rounding-u208": "<p>另一种方法是设置浮点舍入模式，根据数值符号向正无穷或负无穷舍入。许多处理器上，修改舍入模式的开销相当大，因此这里直接将浮点值移动一个 ulp。有时这会让本来已在误差盒外的值进一步偏离盒体一点；但由于浮点间距极小，实际中并无大碍。 </p>",
+ "rounding-u209": "<p>为方便起见，<a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 提供了两种实现此功能的方法，它们利用对象存储的位置和表面法线来计算光线偏移。第一种接收光线方向，与独立函数 <a href=\"#OffsetRayOrigin\"><tt>OffsetRayOrigin()</tt></a> 类似。 </p>",
+ "rounding-u210": "<p>第二种接收光线的目标位置，并据此计算方向 <tt>w</tt>，再传给第一种方法。 </p>",
+ "rounding-u211": "<p><a href=\"../Geometry_and_Transformations/Rays.html#Ray\"><tt>Ray</tt></a> 类还提供了一些辅助函数，用于生成从交点出发、并考虑这些偏移的光线。 </p>",
+ "rounding-u212": "<p>要生成连接两点的光线，必须先偏移两个端点，再计算它们之间的向量。 </p>",
+ "rounding-u213": "<p>我们还可以实现 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 方法，生成从交点出发的光线。 </p>",
+ "rounding-u214": "<p>接收 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 参数的 <tt>Interaction::SpawnRayTo()</tt> 变体也类似，因此此处不再列出。 </p>",
+ "rounding-u215": "<p><a href=\"../Shapes/Basic_Shape_Interface.html#ShapeSampleContext\"><tt>ShapeSampleContext</tt></a> 类也提供了 <tt>OffsetRayOrigin()</tt><span class=\"anchor\" id=\"ShapeSampleContext::OffsetRayOrigin\"></span> 和 <tt>SpawnRay()</tt><span class=\"anchor\" id=\"ShapeSampleContext::SpawnRay\"></span> 辅助方法，与这里为 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 添加的方法相对应。它们的实现基本相同，因此这里不再列出。 </p>",
+ "rounding-u216": "<p>目前提出的方法处理了离开表面的光线原点处浮点误差的影响；面向面光源的阴影光线还存在一个相关问题：我们希望检测到靠近光源、确实会遮挡它的形状交点，同时避免错误地报告与光源表面的交点。遗憾的是，我们的实现没有解决这个问题，因此将阴影光线的 <tt>tMax</tt> 设为略小于 1，使其在到达光源表面前停止。 </p>",
+ "rounding-u217": "<p>要保持派生光线原点的稳健性，还需处理最后一个问题：变换过程中引入的误差。假设某坐标系中的光线原点经过仔细计算，位于表面的正确一侧；将光线变换到另一坐标系时，变换后的原点可能因误差而落到它所出发的表面的错误一侧。 </p>",
+ "rounding-u218": "<p>因此，每当通过 <tt>Transform::operator()</tt> 的 <tt>Ray</tt> 变体变换光线时（该变体在第&nbsp;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#sec:transform-rays\">3.10.4</a> 节实现），都会将其原点推进到变换所引入误差界的边缘。这样可以保守地确保原点仍处于其出发表面的正确一侧（如果有表面的话）。 </p>",
+ "rounding-u219": "<h3>6.8.7 避免与光线原点后方的交点相交</h3>",
+ "rounding-u220": "<p>界定计算交点的误差后，我们可以计算出位于表面正确一侧的光线原点，从而确保无限精度的光线不会错误地与其离开的表面相交。不过，还必须处理第二个舍入误差来源：光线与形状求交时计算出的参数 {0} 值。舍入误差可能导致求交算法为交点计算出 {1} 值，即使实际交点的 {2} 值为负（因此本应忽略该交点）。 </p>"
+}

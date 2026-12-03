@@ -1,0 +1,102 @@
+== Page: Shapes/Curves.html
+== Chunk s07-02: 17 units, ~827 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[curves-u18] <p>For <tt>Ribbon</tt> curves, <tt>CurveCommon</tt> stores a surface normal to orient the curve at each endpoint. The constructor precomputes the angle between the two normal vectors and one over the sine of this angle; these values will be useful when computing the orientation of the curve at arbitrary points along its extent. </p>
+
+[curves-u19] <h3>6.7.1 Bounding Curves</h3>
+
+[curves-u20] <p>The object-space bound of a curve can be found by first bounding the spline along the center of the curve and then expanding that bound by half the maximum width the curve takes on over its extent. The <tt>Bounds()</tt> method then transforms that bound to rendering space before returning it. </p>
+
+[curves-u21] <p>The <tt>Curve</tt> shape cannot be used as an area light, as it does not provide implementations of the required sampling methods. It does provide a <tt>NormalBounds()</tt> method that returns a conservative bound. </p>
+
+[curves-u22] <h3>6.7.2 Intersection Tests</h3>
+
+[curves-u23] <p>Both of the intersection methods required by the <tt>Shape</tt> interface are implemented via another <tt>Curve</tt> method, <tt>IntersectRay()</tt>. Rather than returning an optional <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a>, it takes a pointer to one. </p>
+
+[curves-u24] <p><tt>IntersectP()</tt> passes <tt>nullptr</tt> to <tt>IntersectRay()</tt>, which indicates that it can return immediately if an intersection is found. </p>
+
+[curves-u25] <p>The <tt>Curve</tt> intersection algorithm is based on discarding curve segments as soon as it can be determined that the ray definitely does not intersect them and otherwise recursively splitting the curve in half to create two smaller segments that are then tested. Eventually, the curve is linearly approximated for an efficient intersection test. That process starts after some initial preparation and early culling tests in <tt>IntersectRay()</tt>. </p>
+
+[curves-u26] <p>The <a href="#CurveCommon"><tt>CurveCommon</tt></a> class stores the control points for the full curve, but a <a href="#Curve"><tt>Curve</tt></a> instance generally needs the four control points that represent the B&eacute;zier curve for its {0} extent. The <a href="../Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints"><tt>CubicBezierControlPoints()</tt></a> utility function performs this computation. </p>
+      {0}: math: u
+
+[curves-u27] <p>Like the ray&ndash;triangle intersection algorithm from Section&nbsp;<a href="../Shapes/Triangle_Meshes.html#sec:ray-triangle">6.5.3</a>, the ray&ndash;curve intersection test is based on transforming the curve to a coordinate system with the ray&rsquo;s origin at the origin of the coordinate system and the ray&rsquo;s direction aligned to be along the {0} axis. Performing this transformation at the start greatly reduces the number of operations that must be performed for intersection tests. </p>
+      {0}: math: plus z
+
+[curves-u28] <p>For the <tt>Curve</tt> shape, we will need an explicit representation of the transformation, so the <tt>LookAt()</tt> function is used to generate it here. The origin is the ray&rsquo;s origin and the &ldquo;look at&rdquo; point is a point offset from the origin along the ray&rsquo;s direction. The &ldquo;up&rdquo; direction is set to be perpendicular to both the ray&rsquo;s direction and the vector from the first to the last control point. Doing so helps orient the curve to be roughly parallel to the {0} axis in the ray coordinate system, which in turn leads to tighter bounds in {1} (see Figure&nbsp;<a href="#fig:bezier-2d-bboxes">6.33</a>). This improvement in the fit of the bounds often makes it possible to terminate the recursive intersection tests earlier than would be possible otherwise. </p>
+      {0}: math: x
+      {1}: math: y
+
+[curves-u29] <figcaption class="caption">Figure 6.33: 2D Bounding Boxes of a B&eacute;zier Curve. <span class="legend"> (a)&nbsp;Bounding box computed using the curve&rsquo;s control points as given. (b)&nbsp;The effect of rotating the curve so that the vector from its first to last control point is aligned with the {0} axis before computing bounds. The resulting bounding box is a much tighter fit.</span> </figcaption>
+      {0}: math: x
+
+[curves-u30] <p>If the ray and the vector between the first and last control points are parallel, <tt>dx</tt> will be degenerate. In that case we find an arbitrary &ldquo;up&rdquo; vector direction so that intersection tests can proceed in this unusual case. </p>
+
+[curves-u31] <p>Along the lines of the implementation in <a href="#Curve::Bounds"><tt>Curve::Bounds()</tt></a>, a conservative bounding box for a curve segment can be found by taking the bounds of the curve&rsquo;s control points and expanding by half of the maximum width of the curve over the {0} range being considered. </p>
+      {0}: math: u
+
+[curves-u32] <figcaption class="caption">Figure 6.34: Ray&ndash;Curve Bounds Test. <span class="legend"> In the ray coordinate system, the ray&rsquo;s origin is at {0} and its direction is aligned with the {1} axis. Therefore, if the 2D point {2} is outside the {3} bounding box of the curve segment, then it is impossible that the ray intersects the curve. </span> </figcaption>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: plus z
+      {2}: math: ( x , y ) equals ( 0 , 0 )
+      {3}: math: x y
+
+[curves-u33] <p>Because the ray&rsquo;s origin is at {0} and its direction is aligned with the {1} axis in the intersection space, its bounding box only includes the origin in {2} and {3} (Figure&nbsp;<a href="#fig:curve-bounds-check">6.34</a>); its {4} extent is given by the {5} range that its parametric extent covers. Before proceeding with the recursive intersection testing algorithm, the ray&rsquo;s bounding box is tested for intersection with the curve&rsquo;s bounding box. The method can return immediately if they do not intersect. </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: plus z
+      {2}: math: x
+      {3}: math: y
+      {4}: math: z
+      {5}: math: z
+
+[curves-u34] <p>The maximum number of times to subdivide the curve is computed so that the maximum distance from the eventual linearized curve at the finest refinement level is bounded to be less than a small fixed distance. We will not go into the details of this computation, which is implemented in the fragment &lt;&lt;<span class="fragmentname">Compute refinement depth for curve, <tt>maxDepth</tt></span>&gt;&gt;. With the culling tests passed and that value in hand, the recursive intersection tests begin. </p>

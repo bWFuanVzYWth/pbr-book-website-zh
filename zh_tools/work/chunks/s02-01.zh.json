@@ -1,0 +1,22 @@
+{
+ "sphere-u1": "<h2>6.2 球体</h2>",
+ "sphere-u2": "<p>球体是称为<em>二次曲面</em>的一类一般曲面的特例；二次曲面是由 {0}、{1} 和&nbsp;{2} 的二次多项式描述的曲面。球体是介绍光线求交算法的良好起点。结合变换矩阵，<tt>pbrt</tt> 的 <tt>Sphere</tt> 形状也可以表示椭球体。<tt>pbrt</tt> 还支持另外两种基本二次曲面：圆柱面和圆盘。圆锥面、双曲面和抛物面等其他二次曲面对大多数渲染应用用处较少，因此系统中没有实现。 </p>",
+ "sphere-u3": "<p>许多曲面都可以用两种主要形式之一描述：<em>隐式形式</em>和<em>参数形式</em>。隐式函数将三维曲面描述为： </p>",
+ "sphere-u4": "<p>所有满足此条件的点 ({0}, {1}, {2}) 的集合定义了该曲面。原点处单位球面的常见隐式方程为 {3}。只有距原点一个单位的点满足此约束，因此构成单位球面。 </p>",
+ "sphere-u5": "<p>许多曲面也可以用参数形式描述，即用函数将二维点映射到曲面上的三维点。例如，半径为 {0} 的球面可以表示为二维球坐标 {1} 的函数，其中 {2} 的范围是 {3} 到 {4}，而 {5} 的范围是 {6} 到 {7}（图&nbsp;<a href=\"#fig:sphere-setting\">6.3</a>）： </p>",
+ "sphere-u6": "<figcaption class=\"caption\">图 6.3：球面的基本几何关系。<span class=\"legend\">球面半径为 {0}，中心位于物体空间原点。指定&nbsp;{1} 的最大值即可描述球面片。</span> </figcaption>",
+ "sphere-u7": "<p>我们可以将函数 {0} 变换为定义在 {2} 上的函数 {1}，并略作推广，通过代入以下表达式来支持只扫过 {3} 到 {4} 的球面片： </p>",
+ "sphere-u8": "<p>这种形式对于纹理映射尤其有用，因为它可以直接把定义在 {0} 上的纹理映射到球面。图&nbsp;<a href=\"#fig:sphere-rendered\">6.4</a> 展示了两个球体的图像；其中使用了网格图像映射，以显示其 {1} 参数化。 </p>",
+ "sphere-u9": "<figcaption class=\"caption\">图 6.4：两个球体。<span class=\"legend\">左侧是球面片（{0} 和 {1}），右侧是完整球体。注意，所用纹理图像显示了该形状的 {2} 参数化；在完整球体的一极处可以看到奇点。</span> </figcaption>",
+ "sphere-u10": "<p>介绍球体形状的实现时，我们会根据具体问题的特点，选择使用隐式描述或参数描述。 </p>",
+ "sphere-u11": "<p><a href=\"#Sphere\"><tt>Sphere</tt></a> 类表示一个中心位于原点的球体。与其他所有形状一样，其实现位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.h\"><tt>shapes.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.cpp\"><tt>shapes.cpp</tt></a> 文件中。 </p>",
+ "sphere-u12": "<p>如前所述，<tt>pbrt</tt> 中的球体定义在球心位于原点的坐标系中。球体构造函数接收在球体物体空间与渲染空间之间进行映射的变换。 </p>",
+ "sphere-u13": "<p>虽然 <tt>pbrt</tt> 支持动画变换矩阵，但此处的变换并非 <tt>AnimatedTransform</tt>。（本章中定义的所有形状也都如此。）动画形状变换改由 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 表示场景中的形状来处理。这样可以将动画变换的部分复杂细节集中在一处处理，而不必要求所有 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 都处理这种情况。 </p>",
+ "sphere-u14": "<p>球体半径可以是任意正值，球体范围可以通过两种方式截断。第一，可以设置最小和最大 {0} 值，分别裁去位于这些平面下方和上方的球体部分。第二，考虑球面在球坐标中的参数化，可以设置 {1} 的最大值。球面会扫过从 0 到给定 {3} 的 {2} 值，并裁去球坐标 {4} 值高于 {5} 的部分。 </p>",
+ "sphere-u15": "<p>最后，<tt>Sphere</tt> 构造函数还接收布尔参数 <tt>reverseOrientation</tt>，用于指定是否反转表面法线的默认方向（默认朝向球体外部）。表面法线的朝向用于确定形状哪一侧是“外部”，因此这一功能很有用。例如，发光形状默认只在表面法线朝向的一侧发光。此参数的值由 <tt>pbrt</tt> 场景描述文件中的&nbsp;<tt>ReverseOrientation</tt> 语句控制。 </p>",
+ "sphere-u16": "<h3>6.2.1 包围盒</h3>",
+ "sphere-u17": "<p>计算球体在物体空间中的包围盒很直接。下面的实现利用用户提供的 {0} 和 {1} 值，在渲染球面片时收紧包围范围。不过，当 {2} 小于 {3} 时，它没有额外计算更紧的包围盒。如何改进这一点留作练习。返回前，会将该物体空间包围盒变换到渲染空间。 </p>",
+ "sphere-u18": "<p><tt>Sphere</tt> 的 <tt>NormalBounds()</tt> 方法不考虑任何球面片，而总是返回整个球体的范围，也就是所有可能的方向。 </p>",
+ "sphere-u19": "<h3>6.2.2 相交测试</h3>",
+ "sphere-u20": "<p>光线求交测试分为两个阶段。首先，<tt>BasicIntersect()</tt> 执行基本的光线与球体求交测试；若找到交点，就返回一个小型结构体 <tt>QuadricIntersection</tt>。随后调用 <tt>InteractionFromIntersection()</tt> 方法，将 <tt>QuadricIntersection</tt> 转换为完整的 <tt>SurfaceInteraction</tt>，供 <tt>Intersection()</tt> 方法返回。 </p>"
+}

@@ -1,0 +1,17 @@
+{
+ "cylinder-u16": "<p>与球面一样，把光线方程代入圆柱面的隐式方程，就能得到光线与圆柱面的求交公式。以 {0} 轴为中心轴、半径为&nbsp;{1} 的无限长圆柱面的隐式方程为</p>",
+ "cylinder-u17": "<p>代入光线方程，即式 (<a href=\"../Geometry_and_Transformations/Rays.html#eq:ray\">3.4</a>)，可得</p>",
+ "cylinder-u18": "<p>展开该方程，求出二次方程 {0} 的各项系数，可得</p>",
+ "cylinder-u19": "<p>与球面的实现一样，这里进一步修正算出的交点，以减小对光线方程求值得到的坐标的舍入误差，详见第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ray-quadric-precision\">6.8.5</a> 节。然后对圆柱面的参数表示求逆，由 {1} 和 {2} 求出 {0}，结果和球面相同。</p>",
+ "cylinder-u20": "<p>求交方法接下来确认交点是否处于指定的 {0} 范围内，以及角度 {1} 是否有效。如果条件不成立，就舍弃这个交点，并在尚未检查 {2} 的情况下检查它。这些测试类似于 <a href=\"../Shapes/Spheres.html#Sphere::Intersect\"><tt>Sphere::Intersect()</tt></a> 中的条件判断。</p>",
+ "cylinder-u21": "<p>如果求交成功，这三个值就足以在之后算出对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>。</p>",
+ "cylinder-u22": "<p>与球面一样，<tt>IntersectP()</tt> 的实现只对 <tt>BasicIntersect()</tt> 做一层简单封装。</p>",
+ "cylinder-u23": "<p><tt>InteractionFromIntersection()</tt> 根据圆柱面的 <a href=\"../Shapes/Spheres.html#QuadricIntersection\"><tt>QuadricIntersection</tt></a>，计算初始化 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 所需的各个量。</p>",
+ "cylinder-u24": "<p>同样，把 {1} 缩放到 0 与&nbsp;1 之间，就能算出参数 {0}。将圆柱面中关于 {2} 的参数方程求逆，即可得到参数坐标 {3}。</p>",
+ "cylinder-u25": "<p>圆柱面的偏导数很容易求出。</p>",
+ "cylinder-u26": "<p>这里仍用 Weingarten 方程计算圆柱面法线关于各参数的偏导数。所需偏导数为</p>",
+ "cylinder-u27": "<h3>6.3.3 采样</h3>",
+ "cylinder-u28": "<p>按面积在圆柱面上均匀采样很直接，只要均匀采样高度和 {0} 即可。直观地说，这是因为圆柱面就是由一个矩形卷成的。</p>",
+ "cylinder-u29": "<p>给定 {0} 和 {1}，很容易求出物体空间中对应的位置与法线。</p>",
+ "cylinder-u30": "<p><a href=\"../Shapes/Spheres.html#Sphere\"><tt>Sphere</tt></a> 有专门的立体角采样方法，而 <tt>pbrt</tt> 的 <tt>Cylinder</tt> 直接按面积在圆柱面上均匀采样，采样时无需用到参考点。得到采样点后，再把该点的面积密度转成立体角密度并返回。<tt>Sample()</tt> 和 <tt>PDF()</tt> 都可以复用参考点位于球体内部时进行立体角采样的代码片段。</p>"
+}

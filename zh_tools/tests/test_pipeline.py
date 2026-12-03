@@ -23,7 +23,7 @@ from zhtrans import marking                 # noqa: E402
 from zhtrans import verify                  # noqa: E402
 from zhtrans import validate                # noqa: E402
 from zhtrans import layout                  # noqa: E402
-from zhtrans import importer, io, postprocess  # noqa: E402
+from zhtrans import importer, io, postprocess, strings  # noqa: E402
 
 
 class TestScanTags(unittest.TestCase):
@@ -189,6 +189,15 @@ class TestValidation(unittest.TestCase):
         errors, warnings = validate.validate(en, zh, [], set())
         self.assertEqual(errors, [])
         self.assertTrue(warnings)
+
+
+class TestFootnotes(unittest.TestCase):
+    def test_translates_footnote_with_intact_embedded_formulae(self):
+        svg = [f"<svg><title>{i}</title></svg>" for i in range(4)]
+        en = ("Note that these are coefficients to the equation %s and not "
+              "%s, %s, and %s plane coefficients.") % tuple(svg)
+        zh = strings.lookup(en)
+        self.assertEqual(zh, "这些是方程 %s 的系数，与平面系数 %s、%s 和 %s 含义不同。" % tuple(svg))
 
 
 class TestImport(unittest.TestCase):

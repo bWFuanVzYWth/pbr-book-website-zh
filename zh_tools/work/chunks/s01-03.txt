@@ -1,0 +1,89 @@
+== Page: Shapes/Basic_Shape_Interface.html
+== Chunk s01-03: 16 units, ~895 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[shapeif-u41] <h3>6.1.5 Sidedness</h3>
+
+[shapeif-u42] <p> Many rendering systems, particularly those based on scanline or {0}-buffer algorithms, support the concept of shapes being &ldquo;one-sided&rdquo;&mdash;the shape is visible if seen from the front but disappears when viewed from behind. In particular, if a geometric object is closed and always viewed from the outside, then the backfacing parts of it can be discarded without changing the resulting image. This optimization can substantially improve the speed of these types of hidden surface removal algorithms. The potential for improved performance is reduced when using this technique with ray tracing, however, since it is often necessary to perform the ray&ndash;object intersection before determining the surface normal to do the backfacing test. Furthermore, this feature can lead to a physically inconsistent scene description if one-sided objects are not in fact closed. For example, a surface might block light when a shadow ray is traced from a light source to a point on another surface, but not if the shadow ray is traced in the other direction. For all of these reasons, <tt>pbrt</tt> does not support this feature. </p>
+      {0}: math: z
+
+[shapeif-u43] <h3>6.1.6 Area</h3>
+
+[shapeif-u44] <p>In <tt>pbrt</tt>, area lights are defined by attaching an emission profile to a <tt>Shape</tt>. To use <tt>Shape</tt>s as area lights, it is necessary that shapes be able to return their surface area of a shape in rendering space. </p>
+
+[shapeif-u45] <h3>6.1.7 Sampling</h3>
+
+[shapeif-u46] <p>A few methods are necessary to sample points on the surface of shapes in order to use them as emitters. Additional <tt>Shape</tt> methods make this possible. </p>
+
+[shapeif-u47] <p>There are two shape sampling methods, both named <tt>Sample()</tt>. The first chooses points on the surface of the shape using a sampling distribution with respect to surface area and returns the local geometric information about the sampled point in a <a href="#ShapeSample"><tt>ShapeSample</tt></a>. The provided sample value <tt>u</tt>, a uniform sample in {0}, should be used to determine the point on the shape. </p>
+      {0}: math: [ 0 , 1 ) squared
+
+[shapeif-u48] <p>The <tt>ShapeSample</tt> structure that is returned stores an <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> corresponding to a sampled point on the surface as well as the probability density with respect to surface area on the shape for sampling that point. </p>
+
+[shapeif-u49] <p>Shapes must also provide an associated <tt>PDF()</tt> method that returns probability density for sampling the specified point on the shape that corresponds to the given <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a>. This method should only be called with interactions that are on the shape&rsquo;s surface. Although <tt>Sample()</tt> already returns the probability density for the point it samples, this method is useful when using multiple importance sampling, in which case it is necessary to compute the probability density for samples generated using other sampling techniques. An important detail is that implementations are allowed to assume that the provided point is on their surface; callers are responsible for ensuring that this is the case. </p>
+
+[shapeif-u50] <p>The second shape sampling method takes a reference point from which the shape is being viewed. This method is particularly useful for lighting, since the caller can pass in the point to be lit and allow shape implementations to ensure that they only sample the portion of the shape that is potentially visible from that point. </p>
+
+[shapeif-u51] <p>Unlike the first <a href="#Shape"><tt>Shape</tt></a> sampling method, which generates points on the shape according to a probability density with respect to surface area on the shape, the second one uses a density with respect to solid angle from the reference point. This difference stems from the fact that the area light sampling routines evaluate the direct lighting integral as an integral over directions from the reference point&mdash;expressing these sampling densities with respect to solid angle at the point is more convenient. </p>
+
+[shapeif-u52] <p>Information about the reference point and its geometric and shading normals is provided by the <tt>ShapeSampleContext</tt> structure. The reference point position is specified using the <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> class, which can represent the numerical uncertainty in a ray intersection point computed using floating-point arithmetic. Discussion of related topics is in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:fp-error">6.8</a>. For points in participating media that are not associated with a surface, the normal and shading normal are left with their default values of {0}. </p>
+      {0}: math: ( 0 , 0 , 0 )
+
+[shapeif-u53] <p><tt>ShapeSampleContext</tt> provides a variety of convenience constructors that allow specifying the member variable values directly or from various types of <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a>. </p>
+
+[shapeif-u54] <p>For code that does not need to be aware of numeric error in the intersection point, a method provides it as a regular <a href="../Geometry_and_Transformations/Points.html#Point3"><tt>Point3</tt></a>. </p>
+
+[shapeif-u55] <p>A second <tt>PDF()</tt> method comes along with this sampling approach. It returns the shape&rsquo;s probability of sampling a point on the light such that the incident direction {0} at the reference point is <tt>wi</tt>. As with the corresponding sampling method, this density should be with respect to solid angle at the reference point. As with the other <a href="#Shape"><tt>Shape</tt></a> <tt>PDF()</tt> method, this should only be called for a direction that is known to intersect the shape from the reference point; as such, implementations are not responsible for checking that case. </p>
+      {0}: math: omega Subscript i
+
+[shapeif-u56] <p>Some of the <tt>PDF()</tt> method implementations will need to trace a ray from the reference point in the direction {0} to see if it intersects the shape. The following <tt>ShapeSampleContext</tt> methods should be used to find the origin or the ray itself rather than using the point returned by <a href="#ShapeSampleContext::p"><tt>ShapeSampleContext::p()</tt></a>. This, too, stems from a subtlety related to handling numeric error in intersection points. The implementation of these methods and discussion of the underlying issues can be found in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a>. </p>
+      {0}: math: omega Subscript i

@@ -1,0 +1,22 @@
+{
+ "sphere-u41": "<p>该方法首先通过缩放先前计算出的命中点 {2} 值，使其介于&nbsp;0 和&nbsp;1 之间，从而计算 {0} 和 {1} 值；再根据给定球体的 {4} 值范围，求出命中点对应的 {3} 值（同样介于&nbsp;0 和&nbsp;1 之间）。随后计算位置 {5}、{6} 以及表面法线 {7}、{8} 的参数偏导数。 </p>",
+ "sphere-u42": "<p>计算球面上一点的偏导数，只需做一些代数运算。这里展示如何计算 {1} 的 {0} 分量 {2}；其他分量的求法类似。根据球面的参数定义，有： </p>",
+ "sphere-u43": "<p>根据球面 {0} 坐标的参数定义进行代换后，可化简为： </p>",
+ "sphere-u44": "<p>类似地， </p>",
+ "sphere-u45": "<p>并且 </p>",
+ "sphere-u46": "<p>同样的过程可得 {0}。完整结果为： </p>",
+ "sphere-u47": "<p>实现也可直接由此得出。 </p>",
+ "sphere-u48": "<p>了解法线沿曲面 {0} 和 {1} 方向移动时如何变化，也很有用。（例如，第&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a> 章中的抗锯齿技术会利用这些信息，对反射在曲面物体上的纹理进行抗锯齿处理。）微分几何中的<em>Weingarten 方程</em>给出了法线的微分变化 {2} 和 {3}： </p>",
+ "sphere-u49": "<p>其中 {0}、{1} 和 {2} 是<em>第一基本形式</em>的系数，定义如下： </p>",
+ "sphere-u50": "<p>利用前面求得的 {0} 和 {1} 值即可轻松计算这些系数。{2}、{3} 和 {4} 是<em>第二基本形式</em>的系数： </p>",
+ "sphere-u51": "<p>两种基本形式刻画了曲面的基本度量性质，包括距离、角度和曲率等概念；详情可参阅 Gray 的微分几何教材（<a href=\"Further_Reading.html#cite:Gray93\">1993</a>）。要计算 {0}、{1} 和 {2}，还需要计算二阶偏导数 {3} 等。 </p>",
+ "sphere-u52": "<p>对于球面，进一步的代数运算可得二阶导数： </p>",
+ "sphere-u53": "<p>将其转换为代码很直接。 </p>",
+ "sphere-u54": "<p>有了所有偏导数后，也很容易计算两种基本形式的系数。 </p>",
+ "sphere-u55": "<p>现在已经具备应用 Weingarten 方程所需的全部数值。计算时，我们发现使用 <a href=\"../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts\"><tt>DifferenceOfProducts()</tt></a> 计算 {0} 很有帮助，因为与直接表达式相比，它能提供更高的数值精度。还要注意，如果该表达式的值为零，必须避免除以&nbsp;0，以免 <tt>dndu</tt> 和 <tt>dndv</tt> 取到非数值（NaN）。 </p>",
+ "sphere-u56": "<p>完成曲面参数化及所有相关偏导数的计算后，就可以返回包含此交点所需全部几何信息的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 结构体。传给 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 构造函数的参数有三点需要注意。 </p>",
+ "sphere-u57": "<li>交点以 <a href=\"../Geometry_and_Transformations/Points.html#Point3i\"><tt>Point3i</tt></a> 的形式提供，它接收前面计算的交点 <tt>pHit</tt> 和误差界 <tt>pError</tt>；后者在代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"Managing_Rounding_Error.html#fragment-Computeerrorboundsforsphereintersection-0\">计算球面求交的误差界</a></span>&gt;&gt; 中初始化，该代码片段将在第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ray-quadric-precision\">6.8.5</a> 节定义。",
+ "sphere-u58": "<li><tt>SurfaceInteraction</tt> 先用物体空间中的几何量（<tt>pHit</tt>、<tt>dpdu</tt> 等）初始化，返回时再变换到渲染空间。不过，其中一个参数是出射方向 {0}。它会传给 <tt>InteractionFromIntersection()</tt>，但在传入构造函数前必须先变换到物体空间，这样返回的 <tt>Interaction::wo</tt> 值才会再次处于渲染空间。",
+ "sphere-u59": "<li><tt>flipNormal</tt> 参数表示，在通过 <tt>dpdu</tt> 与 <tt>dpdv</tt> 的叉积初步计算表面法线后，是否需要将其翻转。启用 <tt>ReverseOrientation</tt> 指令时应翻转；物体空间到渲染空间的变换改变坐标系手性时也应翻转，但两种情况同时发生时则不应翻转。（第&nbsp;<a href=\"../Geometry_and_Transformations/Interactions.html#sec:surface-interaction\">3.11.1</a> 节讨论了后一条件的原因。）</ol>",
+ "sphere-u60": "<h3>6.2.3 表面积</h3>"
+}

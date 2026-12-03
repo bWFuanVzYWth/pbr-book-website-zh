@@ -1,0 +1,99 @@
+== Page: Shapes/Bilinear_Patches.html
+== Chunk s06-01: 18 units, ~730 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bilinear-u1] <h2>6.6 Bilinear Patches</h2>
+
+[bilinear-u2] <p>It is useful to have a shape defined by four vertices. One option would be a planar quadrilateral, though not requiring all four vertices to be coplanar is preferable, as it is less restrictive. Such a shape is the bilinear patch, which is a parametric surface defined by four vertices {0}, {1}, {2}, and {3}. Each vertex gives the position associated with a corner of the parametric {4} domain {5} and points on the surface are defined via bilinear interpolation: </p>
+      {0}: math:  p Subscript 0 , 0
+      {1}: math:  p Subscript 1 , 0
+      {2}: math:  p Subscript 0 , 1
+      {3}: math:  p Subscript 1 , 1
+      {4}: math: ( u , v )
+      {5}: math: [ 0 , 1 ] squared
+
+[bilinear-u3] <p> The bilinear patch is a <em>doubly ruled surface</em>: there are two straight lines through every point on it. (This can be seen by considering a parametric point on the surface {0} and then fixing either of {1} and {2} and considering the function that results: it is linear.) </p>
+      {0}: math: ( u , v )
+      {1}: math: u
+      {2}: math: v
+
+[bilinear-u4] <p>Not only can bilinear patches be used to represent planar quadrilaterals, but they can also represent simple curved surfaces. They are a useful target for converting higher-order parametric surfaces to simpler shapes that are amenable to direct ray intersection. Figure&nbsp;<a href="#fig:two-blps">6.22</a> shows two bilinear patches. </p>
+
+[bilinear-u5] <figcaption class="caption">Figure 6.22: Two Bilinear Patches. <span class="legend"> The bilinear patch is defined by four vertices that are not necessarily planar. It is able to represent a variety of simple curved surfaces.</span> </figcaption>
+
+[bilinear-u6] <p><tt>pbrt</tt> allows the specification of bilinear patch meshes for the same reasons that triangle meshes can be specified: to allow per-vertex attributes like position and surface normal to be shared by multiple patches and to allow mesh-wide properties to be stored just once. To this end, <a href="#BilinearPatchMesh"><tt>BilinearPatchMesh</tt></a> plays the equivalent role to the <a href="../Shapes/Triangle_Meshes.html#TriangleMesh"><tt>TriangleMesh</tt></a>. </p>
+
+[bilinear-u7] <p>We will skip past the <a href="#BilinearPatchMesh"><tt>BilinearPatchMesh</tt></a> constructor, as it mirrors the <a href="../Shapes/Triangle_Meshes.html#TriangleMesh"><tt>TriangleMesh</tt></a>&rsquo;s, transforming the positions and normals to rendering space and using the <a href="../Shapes/Triangle_Meshes.html#BufferCache"><tt>BufferCache</tt></a> to avoid storing redundant buffers in memory. </p>
+
+[bilinear-u8] <p>The <tt>BilinearPatch</tt> class implements the <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> interface and represents a single patch in a bilinear patch mesh. </p>
+
+[bilinear-u9] <p>Also similar to triangles, each <tt>BilinearPatch</tt> stores the index of the mesh that it is a part of as well as its own index in the mesh&rsquo;s patches. </p>
+
+[bilinear-u10] <p>The <tt>GetMesh()</tt> method makes it easy for a <a href="#BilinearPatch"><tt>BilinearPatch</tt></a> to get the pointer to its associated mesh. </p>
+
+[bilinear-u11] <p>There is a subtlety that comes with the use of a <tt>vector</tt> to store the meshes. <tt>pbrt</tt>&rsquo;s scene initialization code in Appendix&nbsp;<a href="../Processing_the_Scene_Description.html#chap:API">C</a> does its best to parallelize its work, which includes the parallelization of reading binary files that encode meshes from disk. A mutex is used to protect adding meshes to this vector, though as this vector grows, it is periodically reallocated to make more space. A consequence is that the <a href="#BilinearPatch"><tt>BilinearPatch</tt></a> constructor must not call the <tt>GetMesh()</tt> method to get its <tt>BilinearPatchMesh *</tt>, since <tt>GetMesh()</tt> accesses <tt>allMeshes</tt> without mutual exclusion. Thus, the mesh is passed to the constructor as a parameter above. </p>
+
+[bilinear-u12] <p>The area of a parametric surface defined over {0} is given by the integral </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[bilinear-u13] <p> The partial derivatives of a bilinear patch are easily derived. They are: </p>
+
+[bilinear-u14] <p> However, it is not generally possible to evaluate the area integral from Equation (<a href="#eq:parametric-surface-area">6.12</a>) in closed form with these partial derivatives. Therefore, the <a href="#BilinearPatch"><tt>BilinearPatch</tt></a> constructor caches the patch&rsquo;s surface area in a member variable, using numerical integration to compute its value if necessary. </p>
+
+[bilinear-u15] <p>Because bilinear patches are often used to represent rectangles, the constructor checks for that case and takes the product of the lengths of the sides of the rectangle to compute the area when appropriate. In the general case, the fragment &lt;&lt;<span class="fragmentname">Compute approximate area of bilinear patch</span>&gt;&gt; uses a Riemann sum evaluated at {0} points to approximate Equation (<a href="#eq:parametric-surface-area">6.12</a>). We do not include that code fragment here. </p>
+      {0}: math: 3 times 3
+
+[bilinear-u16] <p>This fragment, which loads the four vertices of a patch into local variables, will be reused in many of the following methods. </p>
+
+[bilinear-u17] <p>In addition to the surface area computation, there will be a number of additional cases where we will find it useful to use specialized algorithms if a <tt>BilinearPatch</tt> is a rectangle. Therefore, this check is encapsulated in the <tt>IsRectangle()</tt> method. </p>
+
+[bilinear-u18] <p>It first tests to see if any two neighboring vertices are coincident, in which case the patch is certainly not a rectangle. This check is important to perform first, since the following ones would otherwise end up trying to perform invalid operations like normalizing degenerate vectors in that case. </p>

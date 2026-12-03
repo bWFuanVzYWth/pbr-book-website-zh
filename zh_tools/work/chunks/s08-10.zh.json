@@ -1,0 +1,22 @@
+{
+ "rounding-u181": "<p>为算出的交点确定误差界时，最后还要考虑变换的影响。执行变换会引入额外的舍入误差。</p>",
+ "rounding-u182": "<p><tt>pbrt</tt> 的二次曲面 <tt>Shape</tt> 会在求交之前将渲染空间中的光线变换到物体空间，再把算出的交点变回渲染空间。两次变换都会引入舍入误差，必须纳入计算，才能在渲染空间中为交点得到可靠的误差界。</p>",
+ "rounding-u183": "<p>有条件时，应尽量避免对光线和交点做坐标变换。例如，可以把三角形顶点事先变换到渲染空间，在该空间直接求交。相比先把光线变换到物体空间、再把交点变回渲染空间，这样更合适。{0} 不过，二次曲面求交和物体实例化等场合仍需要变换，下面说明怎样为它们引入的误差确定界限。</p>",
+ "rounding-u184": "<p>以下用 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> 中接收 <a href=\"../Utilities/Mathematical_Infrastructure.html#Point3fi\"><tt>Point3fi</tt></a> 的 <tt>operator()</tt> 方法为例。该类型是 <a href=\"../Geometry_and_Transformations/Points.html#Point3\"><tt>Point3</tt></a> 的变体，用 <a href=\"../Utilities/Mathematical_Infrastructure.html#Interval\"><tt>Interval</tt></a> 表示每个坐标。</p>",
+ "rounding-u185": "<p>该方法先取 <tt>p</tt> 各坐标区间的中点，得到点 {0} 并计算它变换后的位置。代码片段 &lt;&lt;<span class=\"fragmentname\">Compute transformed coordinates from point <tt>(x, y, z)</tt></span>&gt;&gt; 实现了这一计算，采用与第&nbsp;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms\">3.10</a> 节相同的矩阵与点相乘的方法，此处不再列出。</p>",
+ "rounding-u186": "<p>接着计算误差界，同时考虑应用变换时的舍入误差，以及 <tt>p</tt> 不精确时各非退化区间带来的误差。</p>",
+ "rounding-u187": "<p>若 {0} 未累积任何误差，对一个元素记为 {2} 的 {1} 非投影变换矩阵，变换后的 {3} 坐标为</p>",
+ "rounding-u188": "<p>因此，结果的绝对误差满足以下界限。</p>",
+ "rounding-u189": "<p>对变换后的 {0} 与 {1} 坐标，也可以得到类似的误差界。实现可直接照此编写。</p>",
+ "rounding-u190": "<p>现在考虑点 <tt>p</tt> 在各维上的误差界分别为 {0}、{1} 和 {2} 的情形。变换后的 {3} 坐标由下式给出。</p>",
+ "rounding-u191": "<p>根据浮点加法、乘法及其误差界的定义，有</p>",
+ "rounding-u192": "<p>改写为使用 {0} 的形式后，可得绝对误差项的界限。</p>",
+ "rounding-u193": "<p>这里省略实现此运算的代码片段 &lt;&lt;<span class=\"fragmentname\">Compute error for transformed approximate <tt>p</tt></span>&gt;&gt;。它直接实现式 (<a href=\"#eq:transform-point-with-error-error\">6.31</a>)，接近 20 行。</p>",
+ "rounding-u194": "<p>如果直接用 <a href=\"../Utilities/Mathematical_Infrastructure.html#Interval\"><tt>Interval</tt></a> 类自动计算误差界，实现会容易得多。测试发现，这样得到的误差界宽度通常是这里的 3&ndash;6{0}，方法的运行时间则是本实现的六倍。渲染过程频繁应用变换，因此值得推导并使用更紧的误差界。</p>",
+ "rounding-u195": "<p>如果所用矩阵是投影矩阵，且投影后点的齐次坐标 {0} 不为 1，这段计算误差界的代码会出错。<tt>pbrt</tt> 目前的用法不会遇到这个问题。</p>",
+ "rounding-u196": "<p><tt>Transform</tt> 类还提供变换向量和光线并返回所得误差的方法。向量误差界的推导与实现都和点的情形很相似，这里也不再列出。</p>",
+ "rounding-u197": "<h3>6.8.6 稳健地设置新光线的原点</h3>",
+ "rounding-u198": "<p>根据算出的交点和误差界，可以得到一个包围空间区域的小三维盒。精确交点一定在盒内，所以表面必然穿过这个盒，至少在交点处如此。（回顾图&nbsp;<a href=\"#fig:basic-error-setting\">6.43</a>。）利用误差盒，可以把离开表面的光线原点放在正确一侧，避免错误地再次与表面相交。追踪从交点 {0} 发出的新光线时，要将原点偏移到误差盒边界之外，以免误判为再次相交。</p>",
+ "rounding-u199": "<p>为确保新光线的原点确实位于表面的正确一侧，需要沿法线移动足够的距离，直到垂直于法线的平面移到误差盒之外。为了解如何做到这一点，假设算出的交点位于坐标原点，则经过交点的平面方程为</p>",
+ "rounding-u200": "<p>该平面由 {0} 隐式定义，法线为 {1}。</p>"
+}

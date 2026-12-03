@@ -1,0 +1,104 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-10: 10 units, ~493 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u172] <p>It is important that the <tt>PDF()</tt> method makes exactly the same decisions about which technique is used to sample the triangle as the <tt>Sample()</tt> method does. This method therefore starts with the same check for very small and very large triangles to determine whether it should fall back to returning the PDF based on uniform area sampling. </p>
+
+[triangle-u173] <p>If <tt>Sample()</tt> would have warped the initial uniform random sample to account for the incident {0} factor, it is necessary to incorporate the corresponding change of variables factor in the returned PDF here. To do so, we need to be able to invert the spherical triangle sampling algorithm in order to determine the sample value <tt>u</tt> that samples a point on the triangle that gives the incident direction <tt>wi</tt> at the reference point. The <a href="#InvertSphericalTriangleSample"><tt>InvertSphericalTriangleSample()</tt></a> function performs this computation. </p>
+      {0}: math: cosine theta
+
+[triangle-u174] <p>The pair of sample values that give a sampled direction {0} can be found by inverting each of the sampling operations individually. The function that performs this computation starts out with a few reused fragments to compute the angles at the three vertices of the spherical triangle. </p>
+      {0}: math: omega Subscript
+
+[triangle-u175] <p>Next, it finds the vertex {0} along the arc between {1} and {2} that defines the subtriangle that would have been sampled when sampling {3}. This vertex can be found by computing the intersection of the great circle defined by {4} and {5} and the great circle defined by {6} and {7}; see Figure&nbsp;<a href="#fig:invert-sphtri-find-cprimed">6.21</a>. </p>
+      {0}: math: bold c prime
+      {1}: math: bold a
+      {2}: math: bold c
+      {3}: math: omega Subscript
+      {4}: math: bold b
+      {5}: math: omega Subscript
+      {6}: math: bold a
+      {7}: math: bold c
+
+[triangle-u176] <figcaption class="caption">Figure 6.21: <span class="legend"> Given a spherical triangle {0} and a direction {1} that is inside it, the vertex {2} along the edge from {3} to {4} can be found from the intersection of the great circle that passes through {5} and {6} and the great circle that passes through {7} and {8}.</span> </figcaption>
+      {0}: math: bold a bold b bold c
+      {1}: math: omega Subscript
+      {2}: math: bold c prime
+      {3}: math: bold a
+      {4}: math: bold c
+      {5}: math: bold b
+      {6}: math: omega Subscript
+      {7}: math: bold a
+      {8}: math: bold c
+
+[triangle-u177] <p>Recall from Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-polygons">3.8.2</a> that the great circle passing through two points on the sphere is given by the intersection of the sphere with a plane passing through the origin and those two points. Therefore, we can find the intersection between the two corresponding planes, which is a line. In 3D, the cross product of the plane normals gives this line&rsquo;s direction. This line intersects the sphere at two points and so it is necessary to choose the one of them that is between {0} and {1}. </p>
+      {0}: math: bold a
+      {1}: math: bold c
+
+[triangle-u178] <p>Given {0}, it is easy to compute the area of the triangle {1}; the ratio of that area to the original area gives the first sample value <tt>u0</tt>. However, it is necessary to be aware of the case where {2} and {3} are nearly coincident; in that case, computation of the angle {4} may have high error, sometimes to the point that the subtriangle {5} seems to have larger area than the original triangle {6}. That case is caught with a dot product test. </p>
+      {0}: math: bold c prime
+      {1}: math: bold a bold b bold c prime
+      {2}: math: bold a
+      {3}: math: bold c prime
+      {4}: math: gamma prime
+      {5}: math: bold a bold b bold c prime
+      {6}: math: bold a bold b bold c
+
+[triangle-u179] <p>Otherwise, the area of the subtriangle {0} is computed using Girard&rsquo;s theorem. </p>
+      {0}: math: upper A prime
+
+[triangle-u180] <p>The first sample value is then easily found given these two areas. </p>
+
+[triangle-u181] <p>The sampling method for choosing {0} along the arc through {1} and {2}, Equation&nbsp;(<a href="#eq:spherical-triangle-arc-sample">6.10</a>), is also easily inverted. </p>
+      {0}: math: omega Subscript
+      {1}: math: bold b
+      {2}: math: bold c prime

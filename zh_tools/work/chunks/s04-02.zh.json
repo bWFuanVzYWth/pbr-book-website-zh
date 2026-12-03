@@ -1,0 +1,15 @@
+{
+ "disk-u15": "<p>第一步是算出光线与圆盘所在平面相交时的参数 {0}。我们希望求得 {1}，使得该点位置的 {2} 分量等于圆盘的高度。因此有</p>",
+ "disk-u16": "<p>从而有</p>",
+ "disk-u17": "<p>求交方法算出 {0} 值后，检查它是否位于 {1} 的取值范围内。若不在，例程就可以报告没有交点。</p>",
+ "disk-u18": "<p>如果光线平行于圆盘平面，即方向的 {0} 分量为零，例程会报告没有交点。光线恰好位于圆盘所在平面时情况略有歧义，不过把沿侧面掠过圆盘也定义为「不相交」最为合理。必须显式处理这一情形，以免后续代码生成 NaN 浮点值。</p>",
+ "disk-u19": "<p>接下来，求交方法可以算出光线与平面的交点 <tt>pHit</tt>。如果交点到圆盘中心的距离大于 <a href=\"#Disk::radius\"><tt>Disk::radius</tt></a> 或小于 <a href=\"#Disk::innerRadius\"><tt>Disk::innerRadius</tt></a>，则返回无效交点。可对这项检查进行优化，只计算到圆心的距离平方。圆心 {2} 的 {0} 和 {1} 坐标都为零，而 <tt>pHit</tt> 的 {3} 坐标等于 <tt>height</tt>。</p>",
+ "disk-u20": "<p>距离检查通过后，最后还要确认交点的 {0} 值在零与调用方指定的 {1} 之间。对圆盘的参数化求逆，可以得到与其他二次曲面相同的 {2} 表达式。光线至多与圆盘相交一次，因此，如果这里的测试不通过，无须像之前的两种二次曲面那样再检查第二个交点。</p>",
+ "disk-u21": "<p>求圆盘交点对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>，仍然沿用之前对参数表示求逆的方法。</p>",
+ "disk-u22": "<p>首先按 {0} 指定的部分圆盘的角度范围缩放参数 <tt>u</tt>，再对参数方程求逆得到 <tt>v</tt>。交点处偏导数的表达式可以用类似前面几种二次曲面的方法推导。由于圆盘上各点的法线相同，偏导数 {1} 和 {2} 显然都等于 {3}。</p>",
+ "disk-u23": "<p>同样，<tt>IntersectP()</tt> 的实现很直接。</p>",
+ "disk-u24": "<h3>6.4.3 采样</h3>",
+ "disk-u25": "<p><a href=\"#Disk\"><tt>Disk</tt></a> 的面积采样方法用辅助例程 <a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformDiskConcentric\"><tt>SampleUniformDiskConcentric()</tt></a> 在单位圆盘上均匀采样。（它定义在第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unit-disk-sample\">A.5.1</a> 节。）将返回的点按半径缩放，再沿 {0} 方向偏移，便可得到给定半径及高度的圆盘上的点。这里的实现没有处理 <a href=\"#Disk::innerRadius\"><tt>Disk::innerRadius</tt></a> 非零或 <a href=\"#Disk::phiMax\"><tt>Disk::phiMax</tt></a> 小于 {1} 时的部分圆盘。修复这一缺陷是本章末尾的一道习题。</p>",
+ "disk-u26": "<p>沿用 <tt>Intersect()</tt> 方法中的计算，就能得到采样点的参数 {0}。</p>",
+ "disk-u27": "<p>圆盘也沿用圆柱面的采样方法，先按面积均匀采样，再计算以立体角为测度的概率密度。这里省略这些方法的实现，它们与圆柱面的实现相同。</p>"
+}

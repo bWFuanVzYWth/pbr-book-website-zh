@@ -1,0 +1,18 @@
+{
+ "shapeif-u41": "<h3>6.1.5 单面性</h3>",
+ "shapeif-u42": "<p>许多渲染系统，尤其是基于扫描线或 {0} 缓冲算法的系统，支持形状“单面”的概念：从正面看时形状可见，从背面看时则消失。特别是，如果几何物体是封闭的，而且总是从外部观察，那么可以舍弃其背向观察者的部分，而不改变最终图像。这种优化可以显著提高这类隐藏面消除算法的速度。不过，在光线追踪中使用此技术所带来的性能提升较小，因为通常需要先进行光线与物体的相交测试，才能确定表面法线并执行背面测试。此外，如果单面物体实际上并非封闭的，这一特性会导致场景描述违背物理规律。例如，光源到另一个表面上一点的阴影光线可能会被某个表面挡住，而反向追踪阴影光线时却不会被挡住。基于这些原因，<tt>pbrt</tt> 不支持这一特性。 </p>",
+ "shapeif-u43": "<h3>6.1.6 面积</h3>",
+ "shapeif-u44": "<p>在 <tt>pbrt</tt> 中，面光源通过为 <tt>Shape</tt> 附加发射特性来定义。若要将 <tt>Shape</tt> 用作面光源，形状必须能够返回其在渲染空间中的表面积。 </p>",
+ "shapeif-u45": "<h3>6.1.7 采样</h3>",
+ "shapeif-u46": "<p>若要将形状用作发光体，就需要一些方法在形状表面上采样点。添加若干 <tt>Shape</tt> 方法即可实现这一功能。 </p>",
+ "shapeif-u47": "<p>形状有两个采样方法，名称均为 <tt>Sample()</tt>。第一个方法按照相对于表面积的采样分布在形状表面上选取点，并在 <a href=\"#ShapeSample\"><tt>ShapeSample</tt></a> 中返回该采样点的局部几何信息。应使用给定的样本值 <tt>u</tt>（它是 {0} 中的均匀样本）来确定形状上的采样点。 </p>",
+ "shapeif-u48": "<p>返回的 <tt>ShapeSample</tt> 结构体存储了与表面采样点对应的 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a>，以及按形状表面积计算的该点采样概率密度。 </p>",
+ "shapeif-u49": "<p>形状还必须提供相应的 <tt>PDF()</tt> 方法，返回对形状上指定点进行采样的概率密度；该点由给定的 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 指定。此方法只能用于位于形状表面上的交互。虽然 <tt>Sample()</tt> 已经返回其采样点的概率密度，但在使用多重重要性采样时，此方法仍然有用，因为这时需要计算由其他采样技术生成的样本的概率密度。一个重要细节是，实现可以假设给定的点位于自身表面上；调用者有责任确保这一点。 </p>",
+ "shapeif-u50": "<p>第二个形状采样方法接收一个观察形状的参考点。该方法对光照尤其有用，因为调用者可以传入被照亮的点，让形状实现确保只对从该点看去可能可见的形状部分进行采样。 </p>",
+ "shapeif-u51": "<p>第一个 <a href=\"#Shape\"><tt>Shape</tt></a> 采样方法按照相对于形状表面积的概率密度生成形状上的点；与它不同，第二个方法使用的是相对于参考点处立体角的密度。这一区别源于面光源采样例程会将直接光照积分写成参考点处方向上的积分，因此用相对于该点处立体角的密度来表达采样分布更为方便。 </p>",
+ "shapeif-u52": "<p><tt>ShapeSampleContext</tt> 结构体提供参考点及其几何法线和着色法线的信息。参考点位置由 <a href=\"../Utilities/Mathematical_Infrastructure.html#Point3fi\"><tt>Point3fi</tt></a> 类指定，该类可表示使用浮点运算计算出的光线交点所具有的数值不确定性。相关主题见第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:fp-error\">6.8</a> 节。对于不关联表面的参与介质中的点，法线和着色法线保留其默认值 {0}。 </p>",
+ "shapeif-u53": "<p><tt>ShapeSampleContext</tt> 提供了多种便捷构造函数，既可以直接指定成员变量的值，也可以从各种类型的 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 构造。 </p>",
+ "shapeif-u54": "<p>对于无需考虑交点数值误差的代码，有一个方法会将其作为普通的 <a href=\"../Geometry_and_Transformations/Points.html#Point3\"><tt>Point3</tt></a> 返回。 </p>",
+ "shapeif-u55": "<p>这种采样方式还配有第二个 <tt>PDF()</tt> 方法。它返回形状对光源上的点进行采样的概率，使参考点处的入射方向 {0} 为 <tt>wi</tt>。与对应的采样方法一样，该密度应相对于参考点处的立体角计算。与 <a href=\"#Shape\"><tt>Shape</tt></a> 的另一个 <tt>PDF()</tt> 方法一样，此方法只能用于已知会从参考点与形状相交的方向；因此，实现无需检查这种情形。 </p>",
+ "shapeif-u56": "<p>有些 <tt>PDF()</tt> 方法的实现需要从参考点沿方向 {0} 追踪光线，以判断它是否与形状相交。此时应使用下面 <tt>ShapeSampleContext</tt> 的方法来获取光线原点或光线本身，而不要使用 <a href=\"#ShapeSampleContext::p\"><tt>ShapeSampleContext::p()</tt></a> 返回的点。这同样是处理交点数值误差时一个细微问题所致。这些方法的实现及相关问题的讨论见第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:generating-rays\">6.8.6</a> 节。 </p>"
+}

@@ -1,0 +1,22 @@
+{
+ "rounding-u161": "<h4>参数求值：三角形</h4>",
+ "rounding-u162": "<p>利用形状的参数表示，也能准确地算出紧贴其表面的交点。例如，第&nbsp;<a href=\"../Shapes/Triangle_Meshes.html#sec:ray-triangle\">6.5.3</a> 节的三角形求交算法计算三个边函数值 {0}、{1} 和 {2}。当三者同号时，算法报告相交。用这三个值可求出重心坐标。</p>",
+ "rounding-u163": "<p>可以用下式在整个三角形内插值顶点属性 {0}，包括顶点位置。</p>",
+ "rounding-u164": "<p>可以证明，按这种方法插值顶点位置，所得点非常接近三角形表面。首先考虑预先计算&nbsp;{0} 之和的倒数。</p>",
+ "rounding-u165": "<p>由于相交时所有 {0} 都同号，可以合并 {1} 各项，并为 {2} 求出保守界限。</p>",
+ "rounding-u166": "<p>现在，对边函数值所对应的三角形内位置的 {0} 坐标进行插值，有</p>",
+ "rounding-u167": "<p>利用 {0} 的取值界限，可得</p>",
+ "rounding-u168": "<p>因此，算出的 {0} 值的绝对误差位于下列区间。</p>",
+ "rounding-u169": "<p>其界限为</p>",
+ "rounding-u170": "<p>（{0} 项的因子也可以用 {1} 代替 {2}。二者差异很小，这里选用更简单的最终表达式。）{3} 和 {4} 也有等价的误差界。</p>",
+ "rounding-u171": "<p>利用式&nbsp;(<a href=\"#eq:tri-error\">6.29</a>)，可以为 <a href=\"../Shapes/Triangle_Meshes.html#Triangle::Intersect\"><tt>Triangle::Intersect()</tt></a> 中算出的插值点确定误差界限。</p>",
+ "rounding-u172": "<p>三角形上采样点的误差界可用类似方法求得。</p>",
+ "rounding-u173": "<h4>参数求值：双线性曲面片</h4>",
+ "rounding-u174": "<p>对式&nbsp;(<a href=\"../Shapes/Bilinear_Patches.html#eq:blp-definition\">6.11</a>) 的双线性函数求值，即可算出光线与双线性曲面片的交点。具体计算为</p>",
+ "rounding-u175": "<p>只考虑 {0} 坐标时，可以求出误差界。</p>",
+ "rounding-u176": "<p>由于 {0} 和 {1} 都在&nbsp;0 与&nbsp;1 之间，这里采用以下形式的误差界。它的范围较宽，但计算效率更高。</p>",
+ "rounding-u177": "<p>同样的误差界也适用于 <a href=\"../Shapes/Bilinear_Patches.html#BilinearPatch::Sample\"><tt>BilinearPatch::Sample()</tt></a> 方法算出的采样点。</p>",
+ "rounding-u178": "<h4>参数求值：曲线</h4>",
+ "rounding-u179": "<p><a href=\"../Shapes/Curves.html#Curve\"><tt>Curve</tt></a> 形状会转动以朝向入射光线。离开曲线的光线必须偏移一个曲线宽度，以免曲线转而朝向新光线时与之错误地再次相交。对于较宽的曲线，这一误差界较大，可能导致图像出现可见错误。这种情况下，可以考虑用一个或多个双线性曲面片替换 <a href=\"../Shapes/Curves.html#Curve\"><tt>Curve</tt></a> 形状。</p>",
+ "rounding-u180": "<h4>变换的影响</h4>"
+}

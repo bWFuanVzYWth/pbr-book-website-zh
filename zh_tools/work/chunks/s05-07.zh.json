@@ -1,0 +1,21 @@
+{
+ "triangle-u115": "<p>其中，BRDF {0} 被常数 {1} 取代，这对应于漫反射表面。如果假设入射辐射亮度只来自一个发出均匀漫射辐射亮度 {2} 的三角形光源，则可将此积分改写为 </p>",
+ "triangle-u116": "<p>其中 {0} 是可见性函数：若从 {1} 沿方向 {2} 发出的光线击中光源，则其值为 1；若未击中或被其他物体遮挡，则为 0。如果在参考点张成的立体角内对三角形进行均匀采样，就得到估计量 </p>",
+ "triangle-u117": "<p>其中 {0} 是三角形张成的立体角。常数已移出积分，只剩括号内两个随 {1} 变化的因子。它们是该积分估计值产生方差的唯一来源。 </p>",
+ "triangle-u118": "<p>作为另一种方法，考虑对该函数进行蒙特卡洛估计，其中在三角形表面上均匀采样点 {0}。如果三角形面积为 {1}，则 PDF 为 {2}。应用标准蒙特卡洛估计量，并定义一个用于表示两点之间可见性的函数 {3}，可得 </p>",
+ "triangle-u119": "<p>其中，最后一个因子考虑了变量替换；{0} 是光源表面法线与两点间向量的夹角。该估计量括号内四个因子的取值都取决于 {1} 的选择。 </p>",
+ "triangle-u120": "<p>面积采样会因 {0} 因子引入一些额外方差，不过该因子处于&nbsp;0 到&nbsp;1 之间，因此方差不算太大。然而，{1} 在三角形表面上的变化可能没有上界；由于采样 {2} 的方法完全未考虑这一因素，估计量可能出现很高方差。三角形越大、参考点离它越近，这种方差就越大。图&nbsp;<a href=\"#fig:solid-angle-triangle-sampling-win\">6.16</a> 展示了立体角采样显著降低误差的场景。 </p>",
+ "triangle-u121": "<figcaption class=\"caption\">图 6.16：从三角形进行立体角采样有益的场景。<span class=\"legend\">使用均匀面积采样在三角形上取点时，发光体附近的地面点处误差很大。如果按三角形张成的立体角均匀采样，那么估计量中其余非恒定因子的取值都在 0 到 1 之间，从而大幅降低误差。对于此场景，均方误差（MSE）降低了 {0} 倍。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em></span> </figcaption>",
+ "triangle-u122": "<p>因此，接收参考点的 <tt>Triangle::Sample()</tt> 方法会按立体角采样。 </p>",
+ "triangle-u123": "<p>对于张成极小立体角的三角形，以及几乎覆盖整个半球的三角形，以下立体角采样方法可能遇到浮点精度问题。在这些情况下，采样方法会退回均匀面积采样，实际效果不会因此变差：对于极小三角形，各种额外因子在其表面上的变化往往不大。此外，<tt>pbrt</tt> 在直接光照计算中也会对 BSDF 采样，这对大三角形是有效策略，因此此时采用均匀面积采样也没有问题。 </p>",
+ "triangle-u124": "<p><tt>pbrt</tt> 的三角形采样算法还近似考虑了 {0} 因子的作用，因此可见性和该近似中的误差成为仅有的方差来源。我们将在介绍完均匀立体角采样算法后，再讨论处理该项的代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Applywarpproductsamplingforcosinefactoratreferencepoint-0\">Apply warp product sampling for cosine factor at reference point</a></span>&gt;&gt;。这里先指出，该代码片段会影响最终采样 PDF；最终 PDF 是三角形均匀立体角采样的 PDF 与一个校正因子的乘积。 </p>",
+ "triangle-u125": "<p>对三角形张成的立体角进行均匀采样，等价于对其在单位球面上的投影所形成的球面三角形进行均匀采样（回顾第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-polygons\">3.8.2</a> 节）。球面三角形采样由单独的函数 <a href=\"#SampleSphericalTriangle\"><tt>SampleSphericalTriangle()</tt></a> 实现，该函数稍后介绍，并返回采样点的重心坐标。 </p>",
+ "triangle-u126": "<p>给定重心坐标后，计算采样点很简单。再加上复用另一种三角形采样方法中的代码片段算出的表面法线，就有了返回 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeSample\"><tt>ShapeSample</tt></a> 所需的全部信息。 </p>",
+ "triangle-u127": "<figcaption class=\"caption\">图 6.17：球面三角形的几何关系。<span class=\"legend\">给定顶点 {0}、{1} 和 {2}，它们各自的对边分别标为 {3}、{4} 和 {5}，内角则用希腊字母 {6}、{7} 和 {8} 标出。</span> </figcaption>",
+ "triangle-u128": "<p>球面三角形采样函数接收三角形的三个顶点 <tt>v</tt>、参考点 <tt>p</tt> 和均匀样本 <tt>u</tt>。如果 <tt>pdf</tt> 非 <tt>nullptr</tt>，则会通过它可选地返回采样点处的 PDF 值。图&nbsp;<a href=\"#fig:spherical-triangle-setting\">6.17</a> 展示了相关几何关系。 </p>",
+ "triangle-u129": "<p>给定参考点后，很容易将顶点投影到单位球面上，得到球面三角形顶点 {0}、{1} 和 {2}。 </p>",
+ "triangle-u130": "<p>由于包含一条边的平面也经过原点，可以根据 {0} 和 {1} 求出该边的平面法线： </p>",
+ "triangle-u131": "<p>其他边也可用类似方法处理。如果这些法线中有任何一个退化，则三角形面积为零。 </p>",
+ "triangle-u132": "<p>给定各对平面法线后，<a href=\"../Geometry_and_Transformations/Vectors.html#AngleBetween\"><tt>AngleBetween()</tt></a> 可求出它们之间的夹角。计算这些夹角时，可以利用这样一个事实：顶点 {0} 与 {1} 之间边的平面法线，等于从 {2} 到 {3} 的边的平面法线的相反向量。 </p>",
+ "triangle-u133": "<p>球面三角形采样算法分为两个阶段。第一步利用第一个样本，均匀采样一个新三角形，其面积 {0} 介于&nbsp;0 与原球面三角形面积 {1} 之间：{2}。具体方法是在 {4} 与 {5} 之间的弧上寻找新顶点 {3}，使所得三角形 {6} 的面积为 {7}（见图&nbsp;<a href=\"#fig:spherical-triangle-sampling\">6.18</a>(a)）。 </p>"
+}

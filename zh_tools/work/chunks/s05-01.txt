@@ -1,0 +1,97 @@
+== Page: Shapes/Triangle_Meshes.html
+== Chunk s05-01: 19 units, ~855 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[triangle-u1] <h2>6.5 Triangle Meshes</h2>
+
+[triangle-u2] <p>The triangle is one of the most commonly used shapes in computer graphics; complex scenes may be modeled using millions of triangles to achieve great detail. (Figure&nbsp;<a href="#fig:trimesh-ganesha">6.11</a> shows an image of a complex triangle mesh of over four million triangles.) </p>
+
+[triangle-u3] <figcaption class="caption">Figure 6.11: Ganesha Model. <span class="legend"> This triangle mesh contains over four million individual triangles. It was created from a real statue using a 3D scanner that uses structured light to determine shapes of objects.</span> </figcaption>
+
+[triangle-u4] <p>While a natural representation would be to have a <tt>Triangle</tt> shape implementation where each triangle stored the positions of its three vertices, a more memory-efficient representation is to separately store entire triangle meshes with an array of vertex positions where each individual triangle just stores three offsets into this array for its three vertices. To see why this is the case, consider the celebrated Euler&ndash;Poincar&eacute; formula, which relates the number of vertices {0}, edges {1}, and faces {2} on closed discrete meshes as </p>
+      {0}: math: upper V
+      {1}: math: upper E
+      {2}: math: upper F
+
+[triangle-u5] <p> where {0} is the <em>genus</em> of the mesh. The genus is usually a small number and can be interpreted as the number of &ldquo;handles&rdquo; in the mesh (analogous to a handle of a teacup). On a triangle mesh, the number of edges and vertices is furthermore related by the identity </p>
+      {0}: math: g in bold upper N Superscript
+
+[triangle-u6] <p> This can be seen by dividing each edge into two parts associated with the two adjacent triangles. There are {0} such half-edges, and all colocated pairs constitute the {1} mesh edges. For large closed triangle meshes, the overall effect of the genus usually becomes negligible and we can combine the previous two equations (with {2}) to obtain </p>
+      {0}: math: 3 upper F
+      {1}: math: upper E
+      {2}: math: g equals 0
+
+[triangle-u7] <p> In other words, there are approximately twice as many faces as vertices. Since each face references three vertices, every vertex is (on average) referenced a total of six times. Thus, when vertices are shared, the total amortized storage required per triangle will be 12 bytes of memory for the offsets (at 4 bytes for three 32-bit integer offsets) plus half of the storage for one vertex&mdash;6 bytes, assuming three 4-byte floats are used to store the vertex position&mdash;for a total of 18 bytes per triangle. This is much better than the 36 bytes per triangle that storing the three positions directly would require. The relative storage savings are even better when there are per-vertex surface normals or texture coordinates in a mesh. </p>
+
+[triangle-u8] <h3>6.5.1 Mesh Representation and Storage</h3>
+
+[triangle-u9] <p><tt>pbrt</tt> uses the <a href="#TriangleMesh"><tt>TriangleMesh</tt></a> class to store the shared information about a triangle mesh. It is defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mesh.h"><tt>util/mesh.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mesh.cpp"><tt>util/mesh.cpp</tt></a>. </p>
+
+[triangle-u10] <p>In addition to the mesh vertex positions and vertex indices, per-vertex normals <tt>n</tt>, tangent vectors <tt>s</tt>, and texture coordinates <tt>uv</tt> may be provided. The corresponding vectors should be empty if there are no such values or should be the same size as <tt>p</tt> otherwise. </p>
+
+[triangle-u11] <p>The mesh data is made available via public member variables; as with things like coordinates of points or rays&rsquo; directions, there would be little benefit and some bother from information hiding in this case. </p>
+
+[triangle-u12] <p>Although its constructor takes <tt>std::vector</tt> parameters, <tt>TriangleMesh</tt> stores plain pointers to its data arrays. The <tt>vertexIndices</tt> pointer points to <tt>3 * nTriangles</tt> values, and the per-vertex pointers, if not <tt>nullptr</tt>, point to <tt>nVertices</tt> values. </p>
+
+[triangle-u13] <p> We chose this design so that different <tt>TriangleMesh</tt>es could potentially point to the same arrays in memory in the case that they were both given the same values for some or all of their parameters. Although <tt>pbrt</tt> offers capabilities for object instancing, where multiple copies of the same geometry can be placed in the scene with different transformation matrices (e.g., via the <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> that is described in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:prim-instance-animated">7.1.2</a>), the scenes provided to it do not always make full use of this capability. For example, with the landscape scene in Figures&nbsp;<a href="../Cameras_and_Film/Projective_Camera_Models.html#fig:ecosys-dof">5.11</a> and&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#fig:ecosys-instancing">7.2</a>, over 400&nbsp;MB is saved from detecting such redundant arrays. </p>
+
+[triangle-u14] <p>The <a href="#BufferCache"><tt>BufferCache</tt></a> class handles the details of storing a single unique copy of each buffer provided to it. Its <tt>LookupOrAdd()</tt> method, to be defined shortly, takes a <tt>std::vector</tt> of the type it manages and returns a pointer to memory that stores the same values. </p>
+
+[triangle-u15] <p>The <tt>BufferCache</tt>s are made available through global variables in the <tt>pbrt</tt> namespace. Additional ones, not included here, handle normals, tangent vectors, and texture coordinates. </p>
+
+[triangle-u16] <p>The <tt>BufferCache</tt> class is templated based on the array element type that it stores. </p>
+
+[triangle-u17] <p><tt>BufferCache</tt> allows concurrent use by multiple threads so that multiple meshes can be added to the scene in parallel; the scene construction code in Appendix&nbsp;<a href="../Processing_the_Scene_Description.html#chap:API">C</a> takes advantage of this capability. While a single mutex could be used to manage access to it, contention over that mutex by multiple threads can inhibit concurrency, reducing the benefits of multi-threading. Therefore, the cache is broken into 64 independent <em>shards</em>, each holding a subset of the entries. Each shard has its own mutex, allowing different threads to concurrently access different shards. </p>
+
+[triangle-u18] <p><tt>Buffer</tt> is a small helper class that wraps an allocation managed by the <tt>BufferCache</tt>. </p>
+
+[triangle-u19] <p>The <tt>Buffer</tt> constructor computes the buffer&rsquo;s hash, which is stored in a member variable. </p>

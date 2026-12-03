@@ -1,0 +1,22 @@
+{
+ "rounding-u101": "<p>该结果位于区间 {0} 内，因此绝对误差的上界为 {1}。 </p>",
+ "rounding-u102": "<p>若 {0} 和 {1} 的符号相同，则绝对误差的上界为 {2}，相对误差约为计算值附近的 {3} 个 ulp。 </p>",
+ "rounding-u103": "<p>然而，若 {0} 和 {1} 的符号不同（等价地说，符号相同但执行的是减法），相对误差就可能很大。考虑 {2} 的情形，其相对误差为： </p>",
+ "rounding-u104": "<p>分子的大小与原始值 {0} 成正比，却要除以一个很小的数，因此相对误差很大。这种相对误差的大幅增长称为<em>灾难性消去</em>。换言之，也可以这样理解：绝对误差与 {1} 的大小相关，但它对应的却是一个远小于 {2} 的值。 </p>",
+ "rounding-u105": "<h4>运行时误差分析</h4>",
+ "rounding-u106": "<p>除了用代数方法推导误差界，我们也可以在执行计算时让计算机为我们完成这项工作。这种方法称为<em>运行时误差分析</em>。其思路很简单：每次执行浮点运算时，都根据式&nbsp;(<a href=\"#eq:fp-add-error-bounds\">6.20</a>) 计算界定其真实值的区间。 </p>",
+ "rounding-u107": "<p><a href=\"../Utilities/Mathematical_Infrastructure.html#Interval\"><tt>Interval</tt></a> 类在第&nbsp;<a href=\"../Utilities/Mathematical_Infrastructure.html#sec:interval-arithmetic\">B.2.15</a> 节定义，可提供这一功能。<tt>Interval</tt> 类还会跟踪浮点算术中的舍入误差；即使初始值都不是区间，使用它也很有帮助。与使用可直接给出误差界的推导表达式相比，这种方式计算误差界的运行时开销更大，但在推导过程变得繁琐时更方便。 </p>",
+ "rounding-u108": "<h3>6.8.2 保守求交：光线与包围盒</h3>",
+ "rounding-u109": "<p>浮点舍入误差可能导致光线与包围盒的求交测试漏掉实际与盒体相交的情形。偶尔出现假阳性可以接受，但我们希望绝不漏掉交点。要确保第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh\">7.3</a> 节中的 <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 加速数据结构正确工作，不漏掉有效的光线与形状相交，这一点至关重要。第&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect\">6.1.2</a> 节介绍的光线与包围盒测试，会计算一系列光线与平行平面夹层的交点，以确定光线进入包围盒时沿光线的参数值 {0}，以及离开时的参数值 {1}。若 {2}，光线就穿过盒体；否则便未穿过。浮点算术会使计算出的 {3} 值带有误差；如果纯粹因为舍入误差而导致计算出的 {4} 大于 {5}，求交测试就会错误地返回假。 </p>",
+ "rounding-u110": "<p>回想一下，计算光线与垂直于 {1} 轴、经过点 {2} 的平面交点 {0} 值的公式为 {3}。将其写成浮点运算并应用式&nbsp;(<a href=\"#eq:ieee-arith-op-rounding\">6.19</a>)，可得： </p>",
+ "rounding-u111": "<p>因此： </p>",
+ "rounding-u112": "<p>计算结果 {0} 与精确结果之间的差，其上界为 {1}。 </p>",
+ "rounding-u113": "<p>考虑围绕计算得到的 {0} 值、用于界定真实值 {1} 的区间后，我们关心的是这些区间重叠的情形；若区间不重叠，比较计算值就会得到正确结果（图&nbsp;<a href=\"#fig:ray-bbox-error-offset\">6.41</a>）。若区间重叠，就无法确定 {2} 值的真实顺序。在这种情况下，比较之前将 {3} 增加两倍误差界 {4}，即可确保保守地返回真。 </p>",
+ "rounding-u114": "<figcaption class=\"caption\">图 6.41：<span class=\"legend\">若计算所得 {0} 和 {1} 的误差界重叠，比较 {2} 未必能判断光线是否与包围盒相交。此时保守地返回真，比漏掉交点更好。将 {3} 扩大两倍误差界，即可确保比较是保守的。</span> </figcaption>",
+ "rounding-u115": "<p>现在可以定义第&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect\">6.1.2</a> 节中光线与包围盒测试所用的代码片段，并加入这一调整。 </p>",
+ "rounding-u116": "<p><tt>Bounds3::IntersectP()</tt> 方法的代码片段 &lt;&lt;<span class=\"fragmentname\">更新 <tt>tMax</tt> 和 <tt>tyMax</tt>，确保稳健地求交包围盒</span>&gt;&gt; 和 &lt;&lt;<span class=\"fragmentname\">更新 <tt>tzMax</tt>，确保稳健地求交包围盒</span>&gt;&gt; 与此类似，因此这里不再列出。 </p>",
+ "rounding-u117": "<h3>6.8.3 精确的二次方程判别式</h3>",
+ "rounding-u118": "<p>回顾第&nbsp;<a href=\"../Shapes/Spheres.html#sec:sphere-intersection\">6.2.2</a> 节和第&nbsp;<a href=\"../Shapes/Cylinders.html#sec:cylinder-intersection\">6.3.2</a> 节，与球体或圆柱体求光线交点，需要求解二次方程的零点，这又需要计算判别式 {0}。若按通常形式计算判别式，当球体远离光线原点时，{1}，从而发生灾难性消去。问题会进一步加剧，因为判别式两个项的大小都与球体和光线原点之间距离的<em>平方</em>相关。即使光线根本不可能击中球体，计算出的判别式也可能恰好为零，导致求交代码报告无效交点。图&nbsp;<a href=\"#fig:ray-sphere-discriminant-error\">6.42</a> 显示，这种误差在实际中可能相当显著。 </p>",
+ "rounding-u119": "<figcaption class=\"caption\">图 6.42：减少光线与球体求交中判别式计算误差的效果。<span class=\"legend\">从距相机 400 个单位的位置以正交投影观察单位球体。(a)&nbsp;若按通常方式计算二次方程判别式，数值误差会导致边缘处的交点漏失。已找到的交点也不准确，纹理线条呈现波动。(b)&nbsp;使用本节介绍的精度更高的公式后，球体能够正确渲染。（采用改进的判别式后，球体平移到距正交相机约 7500 个单位处仍能准确渲染。）</span> </figcaption>",
+ "rounding-u120": "<p>通过代数变换重写判别式的计算，可以提高其精度。首先，将二次方程的判别式改写为： </p>"
+}

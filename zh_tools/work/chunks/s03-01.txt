@@ -1,0 +1,95 @@
+== Page: Shapes/Cylinders.html
+== Chunk s03-01: 15 units, ~472 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[cylinder-u1] <h2>6.3 Cylinders</h2>
+
+[cylinder-u2] <p>Another useful quadric is the cylinder; <tt>pbrt</tt> provides a cylinder <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> that is centered around the {0} axis. The user can supply a minimum and maximum {1} value for the cylinder, as well as a radius and maximum {2} sweep value (Figure&nbsp;<a href="#fig:cylinder-setting">6.7</a>). </p>
+      {0}: math: z
+      {1}: math: z
+      {2}: math: phi
+
+[cylinder-u3] <figcaption class="caption">Figure 6.7: Basic Setting for the Cylinder Shape. <span class="legend"> The cylinder has a radius of&nbsp;{0} and covers a range along the {1} axis. A&nbsp;partial cylinder may be swept by specifying a maximum {2} value.</span> </figcaption>
+      {0}: math: r
+      {1}: math: z
+      {2}: math: phi
+
+[cylinder-u4] <p>In parametric form, a cylinder is described by the following equations: </p>
+
+[cylinder-u5] <p> Figure&nbsp;<a href="#fig:cylinder-rendered">6.8</a> shows a rendered image of two cylinders. Like the sphere image, the right cylinder is a complete cylinder, while the left one is a partial cylinder because it has a {0} value less than&nbsp;{1}. </p>
+      {0}: math: phi Subscript m a x
+      {1}: math: 2 pi
+
+[cylinder-u6] <figcaption class="caption">Figure 6.8: Two Cylinders. <span class="legend"> A partial cylinder is on the left, and a complete cylinder is on the right. </span> </figcaption>
+
+[cylinder-u7] <p>Similar to the <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a> constructor, the <a href="#Cylinder"><tt>Cylinder</tt></a> constructor takes transformations that define its object space and the parameters that define the cylinder itself. Its constructor just initializes the corresponding member variables, so we will not include it here. </p>
+
+[cylinder-u8] <h3>6.3.1 Area and Bounding</h3>
+
+[cylinder-u9] <p>A cylinder is a rolled-up rectangle. If you unroll the rectangle, its height is {0}, and its width is {1}: </p>
+      {0}: math: z Subscript m a x Baseline minus z Subscript m i n
+      {1}: math: r phi Subscript m a x
+
+[cylinder-u10] <p>As was done with the sphere, the cylinder&rsquo;s spatial bounding method computes a conservative bounding box using the {0} range but does not take into account the maximum {1}. </p>
+      {0}: math: z
+      {1}: math: phi
+
+[cylinder-u11] <p>Its surface normal bounding function is conservative in two ways: not only does it not account for {0}, but the actual set of normals of a cylinder can be described by a circle on the sphere of all directions. However, <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone"><tt>DirectionCone</tt></a>&rsquo;s representation is not able to bound such a distribution more tightly than with the entire sphere of directions, and so that is the bound that is returned. </p>
+      {0}: math: phi Subscript m a x Baseline less-than 2 pi
+
+[cylinder-u12] <h3>6.3.2 Intersection Tests</h3>
+
+[cylinder-u13] <p>Also similar to the sphere (and for similar reasons), <tt>Cylinder</tt> provides a <tt>BasicIntersect()</tt> method that returns a <a href="../Shapes/Spheres.html#QuadricIntersection"><tt>QuadricIntersection</tt></a> as well as an <tt>InteractionFromIntersection()</tt> method that converts that to a full <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>. Given these, the <tt>Intersect()</tt> method is again a simple composition of them. (If <tt>pbrt</tt> used virtual functions, a design alternative would be to have a <tt>QuadricShape</tt> class that provided a default <tt>Intersect()</tt> method and left <tt>BasicIntersect()</tt> and <tt>InteractionFromIntersection()</tt> as pure virtual functions for subclasses to implement.) </p>
+
+[cylinder-u14] <p>The form of the <tt>BasicIntersect()</tt> method also parallels the sphere&rsquo;s, computing appropriate quadratic coefficients, solving the quadratic equation, and then handling the various cases for partial cylinders. A number of fragments can be reused from the <a href="../Shapes/Spheres.html#Sphere"><tt>Sphere</tt></a>&rsquo;s implementation. </p>
+
+[cylinder-u15] <p>As before, the fragment that computes the quadratic discriminant, &lt;&lt;<span class="fragmentname"><a href="Managing_Rounding_Error.html#fragment-Computecylinderquadraticdiscriminantmonodiscrim-0">Compute cylinder quadratic discriminant <tt>discrim</tt></a></span>&gt;&gt;, is defined in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:accurate-quadratic-discriminants">6.8.3</a> after topics related to floating-point accuracy have been discussed. </p>

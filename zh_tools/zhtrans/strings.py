@@ -13,6 +13,8 @@ a changed source string fails loudly (as "untranslated") instead of silently
 reusing a stale translation.
 """
 
+from . import marking
+
 CHROME = {
     # site chrome
     "Search": "搜索",
@@ -191,8 +193,46 @@ CHROME = {
     "(a) Normal rendering": "(a) 常规渲染",
     "(b) With clamping": "(b) 对样本值截断",
 
-    # links into chapters that are not translated yet
+    # chapter 6
     "Shapes": "形状",
+    "Basic Shape Interface": "基本形状接口",
+    "Spheres": "球面",
+    "Cylinders": "圆柱面",
+    "Disks": "圆盘",
+    "Triangle Meshes": "三角网格",
+    "Bilinear Patches": "双线性曲面片",
+    "Curves": "曲线",
+    "Managing Rounding Error": "处理舍入误差",
+    "Shapes / Basic Shape Interface": "形状 / 基本形状接口",
+    "Shapes / Spheres": "形状 / 球面",
+    "Shapes / Cylinders": "形状 / 圆柱面",
+    "Shapes / Disks": "形状 / 圆盘",
+    "Shapes / Triangle Meshes": "形状 / 三角网格",
+    "Shapes / Bilinear Patches": "形状 / 双线性曲面片",
+    "Shapes / Curves": "形状 / 曲线",
+    "Shapes / Managing Rounding Error": "形状 / 处理舍入误差",
+    "Shapes / Further Reading": "形状 / 延伸阅读",
+    "Shapes / Exercises": "形状 / 习题",
+    "(Previous: Shapes)": "（上一页：形状）",
+    "(Previous: Basic Shape Interface)": "（上一页：基本形状接口）",
+    "(Previous: Spheres)": "（上一页：球面）",
+    "(Previous: Cylinders)": "（上一页：圆柱面）",
+    "(Previous: Disks)": "（上一页：圆盘）",
+    "(Previous: Triangle Meshes)": "（上一页：三角网格）",
+    "(Previous: Bilinear Patches)": "（上一页：双线性曲面片）",
+    "(Previous: Curves)": "（上一页：曲线）",
+    "(Previous: Managing Rounding Error)": "（上一页：处理舍入误差）",
+    "This section contains advanced content and may be skipped on a first reading.":
+        "本节包含进阶内容，初读时可以跳过。",
+    "(a)_Uniform_Sampling15": "曲面片采样方式对比",
+    "(a) Uniform Sampling": "(a) 均匀采样",
+    "(b) Importance Sampling": "(b) 重要性采样",
+    "(a)_Traditional_discriminant17": "判别式计算方法对比",
+    "(a) Traditional discriminant": "(a) 常规判别式",
+    "(b) More accurate discriminant": "(b) 更精确的判别式",
+
+    # links into chapters that are not translated yet
+    "Primitives and Intersection Acceleration": "图元与求交加速",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -215,6 +255,96 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "This assumes\nthat the architecture being used supports IEEE floating-point arithmetic,\n"
+    "which is universal on modern systems.  The relevant\n"
+    "properties of IEEE floating-point arithmetic are that for all\n"
+    "<i>v</i> &gt; 0, <i>v</i>/0 = &infin; and for all <i>w</i> &lt; 0,\n"
+    "<i>w</i>/0 = -&infin;, where &infin;is a special\n"
+    "value such that any positive number multiplied by &infin; gives &infin;\n"
+    "and any negative number multiplied by &infin; gives -&infin; and so on. See\n"
+    "Section&nbsp;6.8.1 for more information about floating-point\narithmetic.":
+        "这里假定所用体系结构支持现代系统通用的 IEEE 浮点运算。"
+        "本节用到的性质是：对于任意 <i>v</i> &gt; 0，有 <i>v</i>/0 = &infin;。"
+        "对于任意 <i>w</i> &lt; 0，有 <i>w</i>/0 = -&infin;。"
+        "&infin; 是一个特殊值，正数乘以 &infin; 得 &infin;，负数乘以 &infin; 得 -&infin;，依此类推。"
+        "浮点运算详见第&nbsp;6.8.1 节。",
+    "Some ray tracers require that the direction\nvector of a ray be normalized, meaning <i>a</i>=1.\n"
+    "This can lead to subtle errors, however, if the caller forgets to\n"
+    "normalize the ray direction.  Of course, these errors can be avoided by\n"
+    "normalizing the direction in the ray constructor, but this wastes effort when\n"
+    "the provided direction is <em>already</em> normalized.  To avoid this\n"
+    "needless complexity, <tt>pbrt</tt> never insists on vector normalization in\n"
+    "intersection routines.  This is particularly helpful since it reduces the\n"
+    "amount of computation needed to transform rays to object space, because no\n"
+    "normalization is necessary there.":
+        "一些光线追踪器要求光线方向向量归一化，也就是 <i>a</i>=1。若调用方忘记归一化，"
+        "就可能产生不易察觉的错误。可以在光线构造函数中统一归一化，不过当传入的方向<em>已经</em>"
+        "归一化时，这会白做一次运算。为避免这种复杂性，<tt>pbrt</tt> 的求交例程从不要求方向向量"
+        "归一化。这样，变换光线到物体空间时也可以省去归一化运算。",
+    "This computation implicitly assumes a counterclockwise\nvertex ordering.":
+        "这个计算隐含假定顶点按逆时针顺序排列。",
+    "Note the abuse of terminology:\nwhile a curve is a 1D mathematical entity, a <tt>Curve</tt> shape represents\n"
+    "a 2D surface.  In the following, we will generally refer to the <tt>Shape</tt>\n"
+    "as a curve.  The 1D entity will be distinguished by the name &ldquo;B&eacute;zier\n"
+    "curve&rdquo; when the distinction would not otherwise be clear.":
+        "注意这里对术语的宽泛用法。数学意义上的曲线是一维对象，而 <tt>Curve</tt> 形状表示二维表面。"
+        "下文通常把这种 <tt>Shape</tt> 称为曲线。在容易混淆时，用「B&eacute;zier 曲线」特指一维对象。",
+    "The word <em>mantissa</em> is often used in\nplace of <em>significand,</em> though floating-point purists note that\n"
+    "<em>mantissa</em> has a different meaning in the context of logarithms and thus prefer\n"
+    "<em>significand</em>.  We follow this usage here.":
+        "<em>mantissa</em> 一词常被用来表示<em>有效数（significand）</em>。"
+        "注重浮点术语的读者指出，<em>mantissa</em> 在对数中另有含义，因此倾向于用<em>significand</em>。"
+        "本书采用后一种叫法。",
+    "Denormalized numbers are\nalso known as <em>subnormal numbers</em>.":
+        "非规格化数也称为<em>次正规数</em>。",
+    "This is\none of a few places where compilers must not perform seemingly obvious and\n"
+    "safe algebraic simplifications with expressions that include floating-point\n"
+    "values&mdash;this particular comparison must not be simplified to <tt>false</tt>.  Enabling\n"
+    "compiler &ldquo;fast math&rdquo; or &ldquo;perform unsafe math optimizations&rdquo; flags may\n"
+    "allow these optimizations to be performed.  In turn, buggy behavior may be\nintroduced in <tt>pbrt</tt>.":
+        "这是一个少见的例子，编译器不能对包含浮点值的表达式执行貌似显然且安全的代数化简。"
+        "这个比较绝不能简化为 <tt>false</tt>。如果启用「快速数学」或「执行不安全数学优化」等编译选项，"
+        "<tt>pbrt</tt> 可能因这类优化而出现错误。",
+    "IEEE float\n  allows the user to select one of a number of rounding modes, but we will\n"
+    "  assume the default&mdash;round to nearest even&mdash;here.":
+        "IEEE 浮点标准允许用户选择多种舍入模式。本文采用默认模式，即舍入到最近值，"
+        "遇到中点时舍入到末位为偶数的值。",
+    "The C and C++ standards define the machine epsilon as\n"
+    "the magnitude of one ulp above the number 1.  For a 32-bit float, this\n"
+    "value is 2<sup>-23</sup>, which is twice as large as the machine epsilon as the\n"
+    "term is generally used in numerical analysis.":
+        "C 和 C++ 标准把机器精度定义为从 1 向上一个 ulp 的距离。"
+        "对 32 位浮点数，该值为 2<sup>-23</sup>，是数值分析领域常用的机器精度定义的两倍。",
+    "This bound assumes that there is no overflow or\n"
+    "underflow in the computation; these possibilities can be easily handled\n"
+    "(Higham 2002, p.&nbsp;56) but are not generally important for our application here.":
+        "这一界限假定计算中没有上溢或下溢。这两种情况很容易处理（Higham 2002，第&nbsp;56 页），"
+        "在这里的应用中通常也无关紧要。",
+    "These functions\nare equivalent to <tt>std::nextafter(v, Infinity)</tt> and\n"
+    "<tt>std::nextafter(v, -Infinity)</tt>, but are more efficient since they\n"
+    "do not try to handle NaN values or deal with signaling floating-point\nexceptions.":
+        "这些函数分别等价于 <tt>std::nextafter(v, Infinity)</tt> 和 "
+        "<tt>std::nextafter(v, -Infinity)</tt>。由于省略了对 NaN 值和浮点异常信号的处理，它们效率更高。",
+    "Some numerical analysts use a rule of thumb\n"
+    "that the number of ulps of error in practice is often close to the square\n"
+    "root of the bound&rsquo;s number of ulps, thanks to the cancellation of error\nin intermediate results.":
+        "一些数值分析人员使用如下经验法则。由于中间结果的误差会相互抵消，实测误差的 ulp 数往往接近"
+        "误差界的 ulp 数的平方根。",
+    "Although rounding error is\nintroduced when transforming triangle vertices to rendering space (for\n"
+    "example), this error does not add error that needs to be handled in\n"
+    "computing intersection points.  In other words, the transformed vertices\n"
+    "may represent a perturbed representation of the scene, but they are the\n"
+    "most accurate representation available given the transformation.":
+        "例如，把三角形顶点变换到渲染空间时会引入舍入误差，但计算交点时无须另外处理这一误差。"
+        "变换后的顶点可能表示一个略受扰动的场景，但在给定变换下，它们已经是能得到的最准确的表示。",
+    "The observant reader may now wonder about the effect of\n"
+    "rounding error when computing the error bounds that are passed into this\n"
+    "function. Indeed, these bounds should also be computed with rounding toward\n"
+    "positive infinity. We ignore that issue under the expectation that the\n"
+    "additional offset of one ulp here will be enough to cover that error.":
+        "细心的读者可能会问，计算传给该函数的误差界时，舍入误差会产生什么影响。"
+        "原则上，这些界限也应使用朝正无穷大的舍入方式。这里假定额外加上的一个 ulp 偏移足以覆盖该误差，"
+        "因此省略了这一处理。",
     "&ldquo;Camera-world space&rdquo; and &ldquo;rendering space&rdquo; are\n"
     "non-standard names, though we are unaware of generally accepted names for\n"
     "those coordinate spaces.":
@@ -433,12 +563,22 @@ FOOTNOTES = {
 }
 
 
+MARKED_FOOTNOTES = {
+    "Note that these are coefficients to the equation {0} and not {1}, {2}, and {3} plane coefficients.":
+        "这些是方程 {0} 的系数，与平面系数 {1}、{2} 和 {3} 含义不同。",
+}
+
+
 def lookup(text):
     """Chinese for an extracted string, or None if unknown."""
     if text in CHROME:
         return CHROME[text]
     if text in FOOTNOTES:
         return FOOTNOTES[text]
+    if "<svg" in text:
+        marked, tags = marking.mark(text)
+        if marked in MARKED_FOOTNOTES:
+            return marking.decode(MARKED_FOOTNOTES[marked], tags)
     return None
 
 

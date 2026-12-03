@@ -1,0 +1,109 @@
+== Page: Shapes/Managing_Rounding_Error.html
+== Chunk s08-03: 20 units, ~471 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Shape terminology:
+  shape 形状    geometric primitive 几何图元    parametric surface 参数曲面
+  object space 物体空间    rendering space 渲染空间    world space 世界空间
+  ray intersection 光线求交    intersection point 交点    bounds 包围盒
+  slab 平行平面夹层    ray origin 光线原点    ray parameter 光线参数
+  quadratic equation 二次方程    discriminant 判别式    quadric 二次曲面
+  clipping 裁剪    partial sphere 球面片    radius 半径
+  triangle mesh 三角网格    barycentric coordinates 重心坐标
+  vertex ordering 顶点顺序    watertight 水密    edge function 边函数
+  bilinear patch 双线性曲面片    Bezier curve Bézier 曲线
+  surface interaction 表面交互    geometric normal 几何法线    shading normal 着色法线
+  rounding error 舍入误差    floating-point 浮点    interval arithmetic 区间算术
+  error bound 误差界    machine epsilon 机器精度    ulp 末位单位
+  significand 有效数    exponent 指数    subnormal 次正规数
+  overflow 上溢    underflow 下溢    robust 稳健
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[rounding-u41] <p>For 32-bit floats, we can bound the floating-point spacing at {0} from above using Equation&nbsp;(<a href="#eq:fp-spacing">6.18</a>) (i.e., an ulp at that value) by {1}, so half the spacing is bounded from above by {2} and so {3}. This bound is the <em>machine epsilon</em>.{4} For 32-bit floats, {5}. </p>
+      {0}: math: a plus b
+      {1}: math: ( a plus b ) 2 Superscript negative 23
+      {2}: math: ( a plus b ) 2 Superscript negative 24
+      {3}: math: StartAbsoluteValue epsilon EndAbsoluteValue <= 2 Superscript negative 24
+      {4}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {5}: math: epsilon Subscript m Baseline equals 2 Superscript negative 24 Baseline ~= 5.960464 ellipsi
+
+[rounding-u42] <p>Thus, we have </p>
+
+[rounding-u43] <p>Analogous relations hold for the other arithmetic operators and the square root operator.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[rounding-u44] <p>A number of useful properties follow directly from Equation&nbsp;(<a href="#eq:ieee-arith-op-rounding">6.19</a>). For a floating-point number {0}, </p>
+      {0}: math: x
+
+[rounding-u45] <li> {0}.
+      {0}: math: 1 circled-times x equals x
+
+[rounding-u46] <li> {0}.
+      {0}: math: x circled-division-slash x equals 1
+
+[rounding-u47] <li> {0}.
+      {0}: math: x circled-plus 0 equals x
+
+[rounding-u48] <li> {0}.
+      {0}: math: x minus x equals 0
+
+[rounding-u49] <li> {0} and {1} are exact; no rounding is performed to compute the final result. More generally, any multiplication by or division by a power of two gives an exact result (assuming there is no overflow or underflow).
+      {0}: math: 2 circled-times x
+      {1}: math: x circled-division-slash 2
+
+[rounding-u50] <li> {0} for all integer {1}, assuming {2} does not overflow. </ul>
+      {0}: math: x circled-division-slash 2 Superscript i Baseline equals x circled-times 2 Superscript neg
+      {1}: math: i
+      {2}: math: 2 Superscript i
+
+[rounding-u51] <p>All of these properties follow from the principle that the result must be the nearest floating-point value to the actual result; when the result can be represented exactly, the exact result must be computed. </p>
+
+[rounding-u52] <h4>Utility Routines</h4>
+
+[rounding-u53] <p>A few basic utility routines will be useful in the following. First, we define our own <tt>IsNaN()</tt> function to check for NaN values. It comes with the baggage of a use of C++&rsquo;s <tt>enable_if</tt> construct to declare its return type in a way that requires that this function only be called with floating-point types. </p>
+
+[rounding-u54] <p>We also define <tt>IsNaN()</tt> for integer-based types; it trivially returns <tt>false</tt>, since NaN is not representable in those types. One might wonder why we have bothered with <tt>enable_if</tt> and this second definition that tells us something that we already know. One motivation is the templated <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple2"><tt>Tuple2</tt></a> and <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3"><tt>Tuple3</tt></a> classes from Section&nbsp;<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#sec:ntuple">3.2</a>, which are used with both <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> and <tt>int</tt> for their element types. Given these two functions, they can freely have assertions that their elements do not store NaN values without worrying about which particular type their elements are. </p>
+
+[rounding-u55] <p>For similar motivations, we define a pair of <tt>IsInf()</tt> functions that test for infinity. </p>
+
+[rounding-u56] <p>Once again, because infinity is not representable with integer types, the integer variant of this function returns <tt>false</tt>. </p>
+
+[rounding-u57] <p>A pair of <tt>IsFinite()</tt> functions check whether a number is neither infinite or NaN. </p>
+
+[rounding-u58] <p>Although fused multiply add is available through the standard library, we also provide our own <tt>FMA()</tt> function. </p>
+
+[rounding-u59] <p>A separate version for integer types allows calling <tt>FMA()</tt> from code regardless of the numeric type being used. </p>
+
+[rounding-u60] <p>For certain low-level operations, it can be useful to be able to interpret a floating-point value in terms of its constituent bits and to convert the bits representing a floating-point value to an actual <tt>float</tt> or <tt>double</tt>. A natural approach to this would be to take a pointer to a value to be converted and cast it to a pointer to the other type: </p>
