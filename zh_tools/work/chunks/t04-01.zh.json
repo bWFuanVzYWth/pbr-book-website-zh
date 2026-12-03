@@ -1,0 +1,22 @@
+{
+  "imagetex-u1": "<h2>10.4 图像纹理</h2>",
+  "imagetex-u2": "<p>图像纹理存储纹理函数的二维点采样值数组，并利用这些样本重建连续图像函数，从而可在任意 {0} 位置求值。{1} 这些样本值通常称为<em>纹素</em>，因为它们类似图像中的像素，但用于纹理语境。图像纹理是计算机图形学中最广泛使用的纹理类型；数码照片、扫描的艺术作品、图像编辑软件创作的图像以及渲染器生成的图像，都是这种纹理表示方式非常有用的数据来源（图&nbsp;<a href=\"#fig:image-texture-example\">10.14</a>）。 </p>",
+  "imagetex-u3": "<figcaption class=\"caption\">图 10.14：图像纹理示例。<span class=\"legend\"><em>Watercolor</em> 场景中使用图像纹理来表示随空间变化的表面外观属性。(a)&nbsp;使用图像纹理渲染的场景。(b)&nbsp;每张图像纹理都替换为其平均值。注意，画面的视觉丰富度损失了多少。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+  "imagetex-u4": "<p>与大多数其他纹理类型一样，<tt>pbrt</tt> 同时提供 <tt>Float</tt> 和光谱版本。两种实现都继承自 <a href=\"#ImageTextureBase\"><tt>ImageTextureBase</tt></a>，后者提供一些通用功能。 </p>",
+  "imagetex-u5": "<p>下面将介绍 <tt>SpectrumImageTexture</tt> 的实现；<tt>FloatImageTexture</tt><span class=\"anchor\" id=\"FloatImageTexture\"></span> 与之类似，没有新增功能。 </p>",
+  "imagetex-u6": "<h3>10.4.1 纹理内存管理</h3>",
+  "imagetex-u7": "<p>调用者在构造 <tt>SpectrumImageTexture</tt> 时会提供纹理映射函数、图像文件名、控制图像映射滤波的各种参数、边界条件的处理方式，以及颜色转换为光谱样本的方式。所需的初始化工作都由 <a href=\"#ImageTextureBase\"><tt>ImageTextureBase</tt></a> 处理。 </p>",
+  "imagetex-u8": "<p>如第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-to-spectrum\">4.6.6</a> 节所述，RGB 颜色是否表示反射率，会影响其转换为光谱的方式。<tt>spectrumType</tt> 记录纹理中 RGB 的类型。 </p>",
+  "imagetex-u9": "<p>图像文件的内容用于创建 <a href=\"#MIPMap\"><tt>MIPMap</tt></a> 类的实例。该类在内存中存储纹素，并处理重建和滤波的细节以减少混叠。 </p>",
+  "imagetex-u10": "<p>每种纹理都可以指定一个浮点缩放值；该值会应用于 <tt>Evaluate()</tt> 方法返回的结果。此外，若 <tt>invert</tt> 参数为 <tt>true</tt>，则返回纹理值前会先用 1 减去它。使用缩放纹理和混合纹理也能实现同样功能，但直接在此处提供这一功能很方便。这样做可提高 GPU 上纹理求值的效率，第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter\">15.3.9</a> 节将进一步讨论这一点。 </p>",
+  "imagetex-u11": "<p>每个 MIP 贴图都可能占用相当多的内存，复杂场景中可能有数千张图像纹理。由于场景中的多种纹理可能重复使用同一磁盘图像，<tt>pbrt</tt> 会维护一个已加载 MIP 贴图的表，以确保即使它们被多个图像纹理使用，也只加载到内存中一次。 </p>",
+  "imagetex-u12": "<p>场景描述解析完成后，<tt>pbrt</tt> 会并行加载纹理，从而缩短渲染开始前的启动时间。因此，此处使用互斥锁，确保同一时刻只有一个线程访问纹理缓存。注意，如果缓存中没有找到 <tt>MIPMap</tt>，读取该贴图之前会先释放锁，让其他线程在此期间访问缓存。 </p>",
+  "imagetex-u13": "<p>纹理缓存本身由 <tt>std::map</tt> 管理。 </p>",
+  "imagetex-u14": "<p><a href=\"#TexInfo\"><tt>TexInfo</tt></a> 是一个简单结构，作为纹理缓存 <tt>std::map</tt> 的键。它保存了在其他图像纹理中复用 <a href=\"#MIPMap\"><tt>MIPMap</tt></a> 时必须匹配的所有具体信息。 </p>",
+  "imagetex-u15": "<p>此处未列出的 <tt>TexInfo</tt> 构造函数会根据提供的值设置其成员变量。它唯一的其他方法是比较运算符，这是 <tt>std::map</tt> 所必需的。 </p>",
+  "imagetex-u16": "<p>如果纹理尚未加载，调用 <tt>CreateFromFile()</tt> 会为其创建 <a href=\"#MIPMap\"><tt>MIPMap</tt></a>。如果找不到文件或读取时发生错误，<tt>pbrt</tt> 会输出错误信息并退出，因此这里无需处理返回的 <tt>nullptr</tt>。 </p>",
+  "imagetex-u17": "<h3>10.4.2 图像纹理求值</h3>",
+  "imagetex-u18": "<p>在介绍 <a href=\"#MIPMap\"><tt>MIPMap</tt></a> 的实现之前，我们先讨论 <a href=\"#SpectrumImageTexture\"><tt>SpectrumImageTexture</tt></a> 的 <tt>Evaluate()</tt> 方法。 </p>",
+  "imagetex-u19": "<p>使用 <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureMapping2D\"><tt>TextureMapping2D</tt></a> 的 <tt>Map()</tt> 方法，很容易计算用于滤波的 {0} 纹理坐标及其导数。不过，必须翻转 {1} 坐标，因为 <tt>pbrt</tt> 的 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 类（以及基于它的 <a href=\"#MIPMap\"><tt>MIPMap</tt></a>）将图像的 {2} 定义在左上角，而图像纹理则将 {3} 定义在左下角。（这是计算机图形学中索引这些实体时常用的约定。） </p>",
+  "imagetex-u20": "<p><a href=\"#MIPMap\"><tt>MIPMap</tt></a> 的 <tt>Filter()</tt> 方法返回图像纹理在指定区域内滤波后的值；可轻松地对该值应用指定的缩放或取反操作。此处调用 <tt>ClampZero()</tt>，可确保取反后不会返回负值。 </p>"
+}

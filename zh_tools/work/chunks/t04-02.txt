@@ -1,0 +1,93 @@
+== Page: Textures_and_Materials/Image_Texture.html
+== Chunk t04-02: 20 units, ~1263 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[imagetex-u21] <p>As discussed in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb">4.6.2</a>, an RGB color space is necessary in order to interpret the meaning of an <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB"><tt>RGB</tt></a> color value. Normally, the code that reads image file formats from disk returns an <tt>RGBCcolorSpace</tt> with the read image. Most RGB image formats default to sRGB, and some allow specifying an alternative color space. (For example, OpenEXR allows specifying the primaries of an arbitrary RGB color space in the image file&rsquo;s metadata.) A color space and the value of <tt>spectrumType</tt> make it possible to create the appropriate type RGB spectrum, and in turn, its <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::Sample"><tt>Spectrum::Sample()</tt></a> can be called to get the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> that will be returned. </p>
+
+[imagetex-u22] <p>If the <a href="#MIPMap"><tt>MIPMap</tt></a> has no associated color space, the image is assumed to have the same value in all channels and a constant value is returned for all the spectrum samples. This assumption is verified by a <a href="../Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> call in non-optimized builds. </p>
+
+[imagetex-u23] <h3>10.4.3 MIP Maps</h3>
+
+[imagetex-u24] <p>As always, if the image texture function has higher frequency detail than can be represented by the texture sampling rate, aliasing will be present in the final image. Any frequencies higher than the Nyquist limit must be removed by prefiltering before the function is evaluated. Figure&nbsp;<a href="#fig:tex-filter-large-area">10.15</a> shows the basic problem we face: an image texture has texels that are samples of some image function at a fixed frequency. The filter region for the lookup is given by its {0} center point and offsets to the estimated texture coordinate locations for the adjacent image samples. Because these offsets are estimates of the texture sampling rate, we must remove any frequencies higher than twice the distance to the adjacent samples in order to satisfy the Nyquist criterion. </p>
+      {0}: math: ( s , t )
+
+[imagetex-u25] <figcaption class="caption">Figure 10.15: <span class="legend"> Given a point at which to perform an image map lookup (denoted by the solid point in the center) and estimates of the texture-space sampling rate (denoted by adjacent solid points), it may be necessary to filter the contributions of a large number of texels in the image map (denoted by open points).</span> </figcaption>
+
+[imagetex-u26] <p>The texture sampling and reconstruction process has a few key differences from the image sampling process discussed in Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>. These differences make it possible to address the antialiasing problem with more effective and less computationally expensive techniques. For example, here it is inexpensive to get the value of a sample&mdash;only an array lookup is necessary (as opposed to having to trace a number of rays to compute radiance). Further, because the texture image function is fully defined by the set of samples and there is no mystery about what its highest frequency could be, there is no uncertainty related to the function&rsquo;s behavior between samples. These differences make it possible to remove detail from the texture before sampling, thus eliminating aliasing. </p>
+
+[imagetex-u27] <p>However, the texture sampling rate will typically change from pixel to pixel. The sampling rate is determined by scene geometry and its orientation, the texture coordinate mapping function, and the camera projection and image sampling rate. Because the texture sampling rate is not fixed, texture filtering algorithms need to be able to filter over arbitrary regions of texture samples efficiently. </p>
+
+[imagetex-u28] <p>The <a href="#MIPMap"><tt>MIPMap</tt></a> class implements a number of methods for texture filtering with spatially varying filter widths. It can be found in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mipmap.h"><tt>util/mipmap.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mipmap.cpp"><tt>util/mipmap.cpp</tt></a>. The filtering algorithms it offers range from simple point sampling to bilinear interpolation and trilinear interpolation, which is fast and easy to implement and was widely used for texture filtering in early graphics hardware, to elliptically weighted averaging, which is more complex but returns extremely high-quality results. Figure&nbsp;<a href="#fig:texfilt-ewa-trilerp">10.16</a> compares the result of texture filtering using trilinear interpolation and the EWA algorithm. </p>
+
+[imagetex-u29] <figcaption class="caption">Figure 10.16: <span class="legend"> Filtering the image map properly substantially improves the image. Trilinear interpolation is used for the sphere on the left and the EWA algorithm is used for the sphere on the right. Both of these approaches give a much better result than the unfiltered image map on the sphere on the left in Figure&nbsp;<a href="../Textures_and_Materials.html#fig:texture-aliasing-example">10.1</a>. Trilinear interpolation is not as effective as EWA at handling strongly anisotropic filter footprints, which is why the lines on the left sphere are blurrier. In regions with highly anisotropic filter footprints such as the pole of the sphere and toward the edges, EWA resolves much more detail.</span> </figcaption>
+
+[imagetex-u30] <p>If an RGB image is provided to the <tt>MIPMap</tt> constructor, its channels should be stored in R, G, B order in memory; for efficiency, the following code assumes that this is the case. All the code that currently uses <tt>MIPMaps</tt> in <tt>pbrt</tt> ensures that this is so. </p>
+
+[imagetex-u31] <p>To limit the potential number of texels that need to be accessed, these filtering methods use an <em>image pyramid</em> of increasingly lower resolution prefiltered versions of the original image to accelerate their operation.{0} The original image texels are at the bottom level of the pyramid, and the image at each level is half the resolution of the previous level, up to the top level, which has a single texel representing the average of all the texels in the original image. This collection of images needs at most {1} more memory than storing the most detailed level alone and can be used to quickly find filtered values over large regions of the original image. The basic idea behind the pyramid is that if a large area of texels needs to be filtered, a reasonable approximation is to use a higher level of the pyramid and do the filtering over the same area there, accessing many fewer texels. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {1}: math: 1 slash 3
+
+[imagetex-u32] <p>The <tt>MIPMap</tt>&rsquo;s image pyramid is represented by a vector of <a href="../Utilities/Images.html#Image"><tt>Image</tt></a>s. See Section&nbsp;<a href="../Utilities/Images.html#sec:image-class">B.5</a> for the implementation of <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> and Section&nbsp;<a href="../Utilities/Images.html#sec:image-pyramids">B.5.5</a> for its <tt>GeneratePyramid()</tt> method, which generates image pyramids. </p>
+
+[imagetex-u33] <p>The choice of filtering algorithm and a parameter used by the <tt>EWA</tt> method are represented by <tt>MIPMapFilterOptions</tt>. </p>
+
+[imagetex-u34] <p>A few simple utility methods return information about the image pyramid and the <tt>MIPMap</tt>&rsquo;s color space. </p>
+
+[imagetex-u35] <p>Given the image pyramid, we will define some utility <a href="#MIPMap"><tt>MIPMap</tt></a> methods that retrieve the texel value at a specified pyramid level and discrete integer pixel coordinates. For the <tt>RGB</tt> variant, there is an implicit assumption that the image channels are laid out in R, G, B (and maybe A) order. </p>
+
+[imagetex-u36] <p>The <tt>Float</tt> specialization of <tt>Texel()</tt>, not included here, is analogous. </p>
+
+[imagetex-u37] <h3>10.4.4 Image Map Filtering</h3>
+
+[imagetex-u38] <p>The <tt>MIPMap</tt> <tt>Filter()</tt> method returns a filtered image function value at the provided {0} coordinates. It takes two derivatives that give the change in {1} with respect to image pixel samples. </p>
+      {0}: math: ( s , t )
+      {1}: math: ( s , t )
+
+[imagetex-u39] <p>The <tt>EWA</tt> filtering technique to be described shortly uses both derivatives of {0} to compute an <em>anisotropic filter</em>&mdash;one that filters by different amounts in the different dimensions. The other three use an <em>isotropic filter</em> that filters both equally. The isotropic filters are more computationally efficient than the anisotropic filter, though they do not give results that are as good. For them, only a single value is needed to specify the width of the filter. The width here is conservatively chosen to avoid aliasing in both the {1} and {2} directions, though this choice means that textures viewed at an oblique angle will appear blurry, since the required sampling rate in one direction will be very different from the sampling rate along the other in this case. </p>
+      {0}: math: ( s , t )
+      {1}: math: s
+      {2}: math: t
+
+[imagetex-u40] <p>Because filtering over many texels for wide filter widths would be inefficient, this method chooses a MIP map level from the pyramid such that the filter region at that level would cover four texels at that level. Figure&nbsp;<a href="#fig:mipmap-trilerp">10.17</a> illustrates this idea. </p>

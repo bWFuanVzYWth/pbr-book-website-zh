@@ -1,0 +1,124 @@
+== Page: Textures_and_Materials/Texture_Sampling_and_Antialiasing.html
+== Chunk t01-03: 20 units, ~904 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texsample-u41] <p>We now have both the partial derivatives {0} and {1} as well as, one way or another, {2} and {3}. From them, we would now like to compute {4}, {5}, {6}, and {7}. Using the chain rule, we can find that </p>
+      {0}: math: partial-differential p slash partial-differential u
+      {1}: math: partial-differential p slash partial-differential v
+      {2}: math: partial-differential p slash partial-differential x
+      {3}: math: partial-differential p slash partial-differential y
+      {4}: math: partial-differential u slash partial-differential x
+      {5}: math: partial-differential u slash partial-differential y
+      {6}: math: partial-differential v slash partial-differential x
+      {7}: math: partial-differential v slash partial-differential y
+
+[texsample-u42] <p> ({0} has a similar expression with {1} replaced by {2} and {3} replaced by {4}.) </p>
+      {0}: math: partial-differential p slash partial-differential y
+      {1}: math: partial-differential u slash partial-differential x
+      {2}: math: partial-differential u slash partial-differential y
+      {3}: math: partial-differential v slash partial-differential x
+      {4}: math: partial-differential v slash partial-differential y
+
+[texsample-u43] <p>Equation&nbsp;(<a href="#eq:dpdx-from-uv">10.1</a>) can be written as a matrix equation where the two following matrices that include {0} have three rows, one for each of {1}&rsquo;s {2}, {3}, and {4} components: </p>
+      {0}: math: partial-differential p Subscript
+      {1}: math:  p Subscript
+      {2}: math: x
+      {3}: math: y
+      {4}: math: z
+
+[texsample-u44] <p> This is an overdetermined linear system since there are three equations but only two unknowns, {0} and {1}. An effective solution approach in this case is to apply linear least squares, which says that for a linear system of the form {2} with {3} and {4} known, the least-squares solution for {5} is given by </p>
+      {0}: math: partial-differential u slash partial-differential x
+      {1}: math: partial-differential v slash partial-differential x
+      {2}: math: bold upper A bold x equals bold b
+      {3}: math: bold upper A
+      {4}: math: bold b
+      {5}: math: bold x
+
+[texsample-u45] <p> In this case, {0}, {1}, and {2}. </p>
+      {0}: math: bold upper A equals Start 1 By 2 Matrix 1st Row 1st Column partial-differential p slash pa
+      {1}: math: bold b equals Start 1 By 1 Matrix 1st Row partial-differential p slash partial-differentia
+      {2}: math: bold x equals Start 1 By 2 Matrix 1st Row 1st Column partial-differential u slash partial-
+
+[texsample-u46] <p>{0} is a {1} matrix with elements given by dot products of partial derivatives of position: </p>
+      {0}: math: bold upper A Superscript upper T Baseline bold upper A
+      {1}: math: 2 times 2
+
+[texsample-u47] <p> Its inverse is </p>
+
+[texsample-u48] <p> Note that in both matrices the two off-diagonal entries are equal. Thus, the fragment that computes the entries of {0} only needs to compute three values. The inverse of the matrix determinant is computed here as well. If its value is infinite, the linear system cannot be solved; setting <tt>invDet</tt> to&nbsp;0 causes the subsequently computed derivatives to be&nbsp;0, which leads to point-sampled textures, the best remaining option in that case. </p>
+      {0}: math: bold upper A Superscript upper T Baseline bold upper A
+
+[texsample-u49] <p>The {0} portion of the solution is easily computed. For the derivatives with respect to screen-space {1}, we have the two-element matrix </p>
+      {0}: math: bold upper A Superscript upper T Baseline bold b
+      {1}: math: x
+
+[texsample-u50] <p> The solution for screen-space {0} is analogous. </p>
+      {0}: math: y
+
+[texsample-u51] <p>The solution to Equation&nbsp;(<a href="#eq:least-squares-uv-derivs">10.2</a>) for each partial derivative can be found by taking the product of Equations&nbsp;(<a href="#eq:ata-matrix-inverse">10.3</a>) and&nbsp;(<a href="#eq:atb-product">10.4</a>). We will gloss past the algebra; its result can be directly expressed in terms of the values computed so far. </p>
+
+[texsample-u52] <p>In certain tricky cases (e.g., with highly distorted {0} parameterizations or at object silhouette edges), the estimated partial derivatives may be infinite or have very large magnitudes. It is worth clamping them to reasonable values in that case to prevent overflow and not-a-number values in subsequent computations that are based on them. </p>
+      {0}: math: ( u , v )
+
+[texsample-u53] <h3>10.1.2 Ray Differentials at Medium Transitions</h3>
+
+[texsample-u54] <p>Now is a good time to take care of another detail related to ray differentials: recall from Section&nbsp;<a href="../Reflection_Models/BSDF_Representation.html#sec:bsdf">9.1.5</a> that materials may return an unset <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> to indicate an interface between two scattering media that does not itself scatter light. In this case, it is necessary to spawn a new ray in the same direction, but past the intersection on the surface. In this case we would like the effect of the ray differentials to be the same as if no scattering had occurred. This can be achieved by setting the differential origins to the points given by evaluating the ray equation at the intersection {0} (see Figure&nbsp;<a href="#fig:ray-differentials-at-medium-boundary">10.6</a>). </p>
+      {0}: math: t
+
+[texsample-u55] <figcaption class="caption">Figure 10.6: <span class="legend"> When a ray intersects a surface that delineates the boundary between two media, a new ray is spawned on the other side of the boundary. If the origins of this ray&rsquo;s differentials are set by evaluating the ray equation for the original differentials at the intersection {0}, then the new ray will represent the same footprint as the original one when it subsequently intersects a surface.</span> </figcaption>
+      {0}: math: t
+
+[texsample-u56] <h3>10.1.3 Ray Differentials for Specular Reflection and Transmission{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[texsample-u57] <p>Given the effectiveness of ray differentials for finding filter regions for texture antialiasing for camera rays, it is useful to extend the method to make it possible to determine texture-space sampling rates for objects that are seen indirectly via specular reflection or refraction; objects seen in mirrors, for example, should not have texture aliasing, identical to the case for directly visible objects. Igehy (<a href="Further_Reading.html#cite:Igehy99">1999</a>) developed an elegant solution to the problem of how to find the appropriate differential rays for specular reflection and refraction, which is the approach used in <tt>pbrt</tt>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[texsample-u58] <p>Figure&nbsp;<a href="#fig:ray-differentials-spheres">10.7</a> illustrates the difference that proper texture filtering for specular reflection and transmission can make: it shows a glass ball and a mirrored ball on a plane with a texture map containing high-frequency components. Ray differentials ensure that the images of the texture seen via reflection and refraction from the balls are free of aliasing artifacts. Here, ray differentials eliminate aliasing without excessively blurring the texture. </p>
+
+[texsample-u59] <figcaption class="caption">Figure 10.7: <span class="legend"> (a)&nbsp;Tracking ray differentials for reflected and refracted rays ensures that the image map texture seen in the balls is filtered to avoid aliasing. The left ball is glass, exhibiting reflection and refraction, and the right ball is a mirror, just showing reflection. Note that the texture is well filtered over both of the balls. (b)&nbsp;shows the aliasing artifacts that are present if ray differentials are not used.</span> </figcaption>
+
+[texsample-u60] <figcaption class="caption">Figure 10.8: <span class="legend"> The specular reflection formula gives the direction of the reflected ray at a point on a surface. An offset ray for a ray differential {0} (dashed line) will generally intersect the surface at a different point and be reflected in a different direction. The new direction is affected by the different surface normal at the point as well as by the offset ray&rsquo;s different incident direction. The computation to find the reflected direction for the offset ray in <tt>pbrt</tt> estimates the change in reflected direction as a function of image-space position and approximates the ray differential&rsquo;s direction with the main ray&rsquo;s direction added to the estimated change in direction.</span> </figcaption>
+      {0}: math: r prime

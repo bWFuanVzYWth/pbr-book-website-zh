@@ -1,0 +1,57 @@
+== Page: Textures_and_Materials/Exercises.html
+== Chunk t07: 6 units, ~347 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texex-u1] <h2>Exercises</h2>
+
+[texex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> Read the papers by Manson and Schaefer (<a href="Further_Reading.html#cite:Manson2013">2013</a>, <a href="Further_Reading.html#cite:Manson2014">2014</a>) on approximating high-quality filters with MIP maps and a small number of bilinear samples. Add an option to use their method for texture filtering in place of the EWA implementation currently in <tt>pbrt</tt>. Compare image quality for a number of scenes that use textures. How does running time compare? You may also find it beneficial to use a profiler to compare the amount of time it takes to run texture filtering code for each of the two approaches.
+
+[texex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> An additional advantage of properly antialiased image map lookups is that they improve cache performance. Consider, for example, the situation of undersampling a high-resolution image map: nearby samples on the screen will access widely separated parts of the image map, such that there is low probability that texels fetched from main memory for one texture lookup will already be in the cache for texture lookups at adjacent pixel samples. Modify <tt>pbrt</tt> so that it always does image texture lookups from the finest level of the <tt>MIPMap</tt>, being careful to ensure that the same number of texels are still being accessed. How does performance change? What do cache-profiling tools report about the overall change in effectiveness of the CPU cache?
+
+[texex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> Read Worley&rsquo;s paper that describes a noise function with substantially different visual characteristics than Perlin noise (<a href="Further_Reading.html#cite:Worley96">Worley 1996</a>). Implement this cellular noise function, and add <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a>s to <tt>pbrt</tt> that are based on it.
+
+[texex-u5] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read some of the papers on filtering bump maps referenced in the &ldquo;Further Reading&rdquo; section of this chapter, choose one of the techniques described there, and implement it in <tt>pbrt</tt>. Show the visual artifacts from bump map aliasing without the technique you implement, as well as examples of how well your implementation addresses them.
+
+[texex-u6] <li class="exercise"><span class="exerciseicon">&#9314;</span> Modify <tt>pbrt</tt> to support a shading language to allow user-written programs to compute texture values. Unless you are also interested in writing your own compiler, <em>OSL</em> (Gritz et&nbsp;al.&nbsp;<a href="Further_Reading.html#cite:Gritz2010">2010</a>) is a good choice. </ol>

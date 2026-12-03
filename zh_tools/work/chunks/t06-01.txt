@@ -1,0 +1,83 @@
+== Page: Textures_and_Materials/Further_Reading.html
+== Chunk t06-01: 19 units, ~1322 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texread-u1] <h2>Further Reading</h2>
+
+[texread-u2] <h4>Ray Footprints</h4>
+
+[texread-u3] <p>The cone-tracing method of Amanatides (<a href="#cite:Amanatides84">1984</a>) was one of the first techniques for automatically estimating filter footprints for ray tracing. The beam-tracing algorithm of Heckbert and Hanrahan (<a href="#cite:Heckbert84bt">1984</a>) was another early extension of ray tracing to incorporate an area associated with each image sample rather than just an infinitesimal ray. The pencil-tracing method of Shinya et al. (<a href="#cite:Shinya87">1987</a>) is another approach to this problem. Other related work on the topic of associating areas or footprints with rays includes Mitchell and Hanrahan&rsquo;s paper (<a href="#cite:Mitchell92b">1992</a>) on rendering caustics and Turkowski&rsquo;s technical report (<a href="#cite:Turkowski93">1993</a>). </p>
+
+[texread-u4] <p>Collins (<a href="#cite:Collins94">1994</a>) estimated the ray footprint by keeping a tree of all rays traced from a given camera ray, examining corresponding rays at the same level and position. The ray differentials used in <tt>pbrt</tt> are based on Igehy&rsquo;s (<a href="#cite:Igehy99">1999</a>) formulation, which was extended by Suykens and Willems (<a href="#cite:Suykens01">2001</a>) to handle glossy reflection in addition to perfect specular reflection. Belcour et&nbsp;al. (<a href="#cite:Belcour2017">2017</a>) applied Fourier analysis to the light transport equation in order to accurately and efficiently track ray footprints after scattering. </p>
+
+[texread-u5] <p>Twelve floating-point values are required to store ray differentials, and Belcour et&nbsp;al.&rsquo;s approach has similar storage requirements. This poses no challenge in a CPU ray tracer that only operates on one or a few rays at a time, but can add up to a considerable amount of storage (and consequently, bandwidth consumption) on the GPU. To address this issue, Akenine-M&ouml;ller et&nbsp;al. (<a href="#cite:AkenineMoller2019">2019</a>) developed a number of more space-efficient alternatives and showed their effectiveness for antialiasing that was further improved in subsequent work (<a href="#cite:AkenineMoller2021">Akenine-M&ouml;ller et al. 2021</a>; <a href="#cite:Boksansky2021">Boksansky et al. 2021</a>). The approach we have implemented in <a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#CameraBase::Approximate_dp_dxy"><tt>CameraBase::Approximate_dp_dxy()</tt></a> was described by Li (<a href="#cite:Li2018:mip">2018</a>). </p>
+
+[texread-u6] <p>Worley&rsquo;s chapter in <em>Texturing and Modeling</em> (Ebert et al.&nbsp;<a href="#cite:Ebert03">2003</a>) on computing differentials for filter regions presents an approach similar to ours. See Elek et&nbsp;al. (<a href="#cite:Elek2014">2014</a>) for an extension of ray differentials to include wavelength, which can improve results with spectral rendering. </p>
+
+[texread-u7] <h4>Image Texture Maps</h4>
+
+[texread-u8] <p>Two-dimensional texture mapping with images was first introduced to graphics by Blinn and Newell (<a href="#cite:Blinn76">1976</a>). Ever since Crow (<a href="#cite:Crow77">1977</a>) identified aliasing as the source of many errors in images in graphics, much work has been done to find efficient and effective ways of antialiasing image maps. Dungan, Stenger, and Sutty (<a href="#cite:Dungan78">1978</a>) were the first to suggest creating a pyramid of prefiltered texture images; they used the nearest texture sample at the appropriate level when looking up texture values, using supersampling in screen space to antialias the result. Feibush, Levoy, and Cook (<a href="#cite:Feibush80">1980</a>) investigated a spatially varying filter function, rather than a simple box filter. (Blinn and Newell were aware of Crow&rsquo;s results and used a box filter for their textures.) </p>
+
+[texread-u9] <p>Williams (<a href="#cite:Williams83">1983</a>) used a MIP map image pyramid for texture filtering with trilinear interpolation. Shortly thereafter, Crow (<a href="#cite:Crow84">1984</a>) introduced summed area tables, which make it possible to efficiently filter over axis-aligned rectangular regions of texture space. Summed area tables handle anisotropy better than Williams&rsquo;s method, although only for primarily axis-aligned filter regions. Heckbert (<a href="#cite:Heckbert86">1986</a>) wrote a good survey of early texture mapping algorithms. </p>
+
+[texread-u10] <p>Greene and Heckbert (<a href="#cite:Heckbert86">1986</a>) originally developed the elliptically weighted average technique, and Heckbert&rsquo;s master&rsquo;s thesis (<a href="#cite:Heckbert89">1989b</a>) put the method on a solid theoretical footing. Fournier and Fiume (<a href="#cite:Fournier88">1988</a>) developed an even higher-quality texture filtering method that focuses on using a bounded amount of computation per lookup. Nonetheless, their method appears to be less efficient than EWA overall. Lansdale&rsquo;s master&rsquo;s thesis (<a href="#cite:Lansdale91">1991</a>) has an extensive description of EWA and Fournier and Fiume&rsquo;s method, including implementation details. </p>
+
+[texread-u11] <p> A number of researchers have investigated generalizing Williams&rsquo;s original method using a series of trilinear MIP map samples in an effort to increase quality without having to pay the price for the general EWA algorithm. By taking multiple samples from the MIP map, anisotropy is handled well while preserving the computational efficiency. Examples include Barkans&rsquo;s (<a href="#cite:Barkans:1997:HRU">1997</a>) description of texture filtering in the Talisman architecture, McCormack et al.&rsquo;s (<a href="#cite:McCormack99">1999</a>) Feline method, and Cant and Shrubsole&rsquo;s (<a href="#cite:Cant00">2000</a>) technique. Manson and Schaefer (<a href="#cite:Manson2013">2013</a>, <a href="#cite:Manson2014">2014</a>) have shown how to accurately approximate a variety of filter functions with a fixed small number of bilinearly interpolated sample values. An algorithm to convert an arbitrary filter into a set of bilinear lookups over multiple passes subject to a specified performance target was given by Schuster et&nbsp;al. (<a href="#cite:Schuster2020">2020</a>). These sorts of approaches are particularly useful on GPUs, where hardware-accelerated bilinear interpolation is available. </p>
+
+[texread-u12] <p>For scenes with many image textures where reading them all into memory simultaneously has a prohibitive memory cost, an effective approach can be to allocate a fixed amount of memory for image maps (a <em>texture cache</em>), load textures into that memory on demand, and discard the image maps that have not been accessed recently when the memory fills up (<a href="#cite:Peachey90">Peachey 1990</a>). To enable good performance with small texture caches, image maps should be stored in a <em>tiled</em> format that makes it possible to load in small square regions of the texture independently of each other. Tiling techniques like these are used in graphics hardware to improve the performance of their texture memory caches (<a href="#cite:Hakura97">Hakura and Gupta 1997</a>; Igehy et&nbsp;al.&nbsp;<a href="#cite:Igehy98">1998</a>, <a href="#cite:Igehy99tex">1999</a>). High-performance texture caching with parallel execution can be challenging because the cache contents may be frequently updated; it is desirable to minimize mutual exclusion in the cache implementation so that threads do not stall while others are updating the cache. For an effective approach to this problem, see Pharr (<a href="#cite:Pharr2017">2017</a>), who applied the <em>read-copy update</em> technique (<a href="#cite:McKenney1998">McKenney and Slingwine 1998</a>) to accomplish&nbsp;this. </p>
+
+[texread-u13] <p>Smith&rsquo;s (<a href="#cite:SmithResampling">2002</a>) website and document on audio resampling gives a good overview of resampling signals in one dimension. Heckbert&rsquo;s (<a href="#cite:HeckbertZoom">1989a</a>) <tt>zoom</tt> source code is the canonical reference for image resampling. His implementation carefully avoids feedback without using auxiliary storage. </p>
+
+[texread-u14] <p>A variety of <em>texture synthesis</em> algorithms have been developed that take an example texture image and then synthesize larger texture images that appear similar to the original texture while not being exactly the same. Survey articles by Wei et&nbsp;al. (<a href="#cite:Wei09">2009</a>) and Barnes and Zhang (<a href="#cite:Barnes2017">2017</a>) summarize work in this area. Convolutional neural networks have been applied to this task (<a href="#cite:Gatys2015">Gatys et&nbsp;al. 2015</a>; <a href="#cite:Sendik2017">Sendik and Cohen-Or 2017</a>), giving impressive results, and Fr&uuml;hst&uuml;ck et&nbsp;al. (<a href="#cite:Fruhstuck2019">2019</a>) have showed the effectiveness of generative adversarial networks for this problem. </p>
+
+[texread-u15] <h4>Solid Texturing and Noise Functions</h4>
+
+[texread-u16] <p>Three-dimensional solid texturing was originally developed by Gardner (<a href="#cite:Gardner84">1984</a>, <a href="#cite:Gardner:1985:VSO">1985</a>), Perlin (<a href="#cite:Perlin85">1985a</a>), and Peachey (<a href="#cite:Peachey85">1985</a>). Norton, Rockwood, and Skolmoski (<a href="#cite:Norton82">1982</a>) developed the <em>clamping</em> method that is widely used for antialiasing textures based on solid texturing. The general idea of procedural texturing, where texture is generated via computation rather than via looking up values from images, was introduced by Cook (<a href="#cite:Cook84st">1984</a>), Perlin (<a href="#cite:Perlin85">1985a</a>), and Peachey (<a href="#cite:Peachey85">1985</a>). </p>
+
+[texread-u17] <p><em>Noise functions</em>, which randomly vary while still having limited frequency content, have been a key ingredient for many procedural texturing techniques. Perlin (<a href="#cite:Perlin85">1985a</a>) introduced the first such noise function, and later revised it to correct a number of subtle shortcomings (<a href="#cite:Perlin02">Perlin 2002</a>). (See also Kensler et&nbsp;al. (<a href="#cite:KenslerNoise">2008</a>) for further improvements.) Many more noise functions have been developed; see Lagae et&nbsp;al. (<a href="#cite:Lagae2010">2010</a>) for a survey of work up to that year. Tricard et&nbsp;al. (<a href="#cite:Tricard2019">2019</a>) recently introduced a noise function (&ldquo;phasor noise&rdquo;) that can be filtered anisotropically and allows control of the orientation, frequency, and contrast of the noise function. Their paper also includes citations to other recent work on this topic. </p>
+
+[texread-u18] <p>In recent years, the <em>Shadertoy</em> website, <a href="http://shadertoy.com">shadertoy.com</a>, has become a hub of creative application of procedural modeling and texturing, all of it running interactively in web browsers. <em>Shadertoy</em> was developed by Quilez and Jeremias (<a href="#cite:Quilez2021">2021</a>). </p>
+
+[texread-u19] <h4>Shading Languages</h4>

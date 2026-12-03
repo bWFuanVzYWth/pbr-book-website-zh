@@ -1,0 +1,22 @@
+{
+ "texif-u1": "<h2>10.3 纹理接口与基本纹理</h2>",
+ "texif-u2": "<p>有了多种生成二维和三维纹理坐标的方法，现在可以定义纹理函数的通用接口。如前所述，<tt>pbrt</tt> 支持两种 <tt>Texture</tt><span class=\"anchor\" id=\"Texture\"></span>：值为 <tt>Float</tt> 的标量纹理，以及值为光谱的纹理。 </p>",
+ "texif-u3": "<p>第一种对应 <tt>FloatTexture</tt>，定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a> 中。目前 <tt>pbrt</tt> 中有 14 个此接口的实现，导致 <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\"><tt>TaggedPointer</tt></a> 模板类的类型列表很长。因此，我们将它们集中到片段 &lt;&lt;<span class=\"fragmentname\">FloatTextures</span>&gt;&gt; 中，这里省略该片段。 </p>",
+ "texif-u4": "<p><tt>FloatTexture</tt> 接受一个 <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\"><tt>TextureEvalContext</tt></a>，返回一个 <tt>Float</tt> 值。 </p>",
+ "texif-u5": "<p><tt>SpectrumTexture</tt> 对光谱纹理起着同样的作用。它的实现也很多，所以正文中省略了实现列表。它也定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a> 中。 </p>",
+ "texif-u6": "<p>出于第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a>&nbsp;节讨论过的原因，<tt>SpectrumTexture</tt> 的求值函数不会返回完整的光谱分布，例如第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle\">4.5.1</a>&nbsp;节的 <tt>Spectrum</tt> 接口的实现。它接受一组所需的波长，只返回纹理在这些波长上的值。 </p>",
+ "texif-u7": "<h3>10.3.1 常量纹理</h3>",
+ "texif-u8": "<p>无论在何处求值，常量纹理都返回同一个值。由于它们表示常函数，任何采样率都能准确重建，所以无须抗锯齿。两种常量纹理的实现虽然简单，却很实用。借助这些类，任何 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 的任何参数都可以表示为 <tt>Texture</tt>，无论该参数是否随空间位置变化。例如，红色漫反射物体可用始终返回红色的 <a href=\"#SpectrumConstantTexture\"><tt>SpectrumConstantTexture</tt></a> 表示材质的漫反射颜色。材质系统总是通过对纹理求值来得到某点的表面属性，无须分别提供有纹理和无纹理的材质版本。随着材质参数增加，维护两套版本会越来越麻烦。 </p>",
+ "texif-u9": "<p>与后面的所有纹理实现一样，<tt>FloatConstantTexture</tt> 定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.h\"><tt>texture.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.cpp\"><tt>texture.cpp</tt></a> 中。 </p>",
+ "texif-u10": "<p>光谱常量纹理 <tt>SpectrumConstantTexture</tt><span class=\"anchor\" id=\"SpectrumConstantTexture\"></span> 同样简单。下面是它的 <tt>Evaluate()</tt> 方法，其余结构与 <a href=\"#FloatConstantTexture\"><tt>FloatConstantTexture</tt></a> 相同，故在此省略。 </p>",
+ "texif-u11": "<h3>10.3.2 缩放纹理</h3>",
+ "texif-u12": "<p>纹理接口的设计便于用一个纹理函数的输出计算另一个纹理函数的值。这样就可以基于任何其他纹理类型定义通用的纹理操作。<a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> 接受两个 <tt>Float</tt> 值纹理，返回两者的值的乘积。 </p>",
+ "texif-u13": "<p><a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> 由两个子纹理各自处理抗锯齿，并不对它们的乘积作抗锯齿处理。虽然不难证明两个带限函数的乘积也是带限的，但乘积中的最高频率可能超过任一因子各自的最高频率。因此，即使缩放因子纹理和值纹理都已充分抗锯齿，其乘积也未必如此。好在这种纹理最常用来按常数缩放另一纹理，此时只要处理另一纹理的抗锯齿就够了。 </p>",
+ "texif-u14": "<p><tt>Evaluate()</tt> 方法的实现有一点值得留意：如果缩放纹理返回&nbsp;0，就跳过对 <tt>tex</tt> 纹理的求值，省下不必要的计算。 </p>",
+ "texif-u15": "<figcaption class=\"caption\">图 10.11 <em>Watercolor</em> 场景中的 <a href=\"#SpectrumScaledTexture\"><tt>SpectrumScaledTexture</tt></a>。 <span class=\"legend\">（a）带颜料笔触的纹理与（b）表示斑块的掩码相乘，得到（c）彩色斑块。（d）应用到桌面后，呈现出逼真的颜料泼洒效果。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+ "texif-u16": "<figcaption class=\"caption\">图 10.12 <em>Kroken</em> 场景中的混合纹理。 <span class=\"legend\">（a）用 <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> 确定最下面两个杯子上各点的颜色。（b）用这张图像纹理调节两种固定 RGB 颜色的混合比例。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+ "texif-u17": "<p><span class=\"anchor\" id=\"SpectrumScaledTexture\"></span><tt>SpectrumScaledTexture</tt> 是直接推广得到的变体，因此这里略去其实现。图&nbsp;<a href=\"#fig:scale-texture-paint\">10.11</a> 展示了一个使用示例。 </p>",
+ "texif-u18": "<h3>10.3.3 混合纹理</h3>",
+ "texif-u19": "<p>混合纹理是缩放纹理的更一般变体，根据标量混合因子混合两个同类型的纹理。可以用常量纹理提供混合因子以均匀混合，也可以用更复杂的 <tt>Texture</tt>，使混合比例随空间位置变化。图&nbsp;<a href=\"#fig:mix-texture-cup\">10.12</a> 展示了 <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> 的用法，其中用一张图像混合两种恒定的 RGB 颜色。 </p>",
+ "texif-u20": "<p>求混合值时，对三个纹理求值，并以浮点值为权重，在另外两个纹理值之间做线性插值。混合量 <tt>amt</tt> 为零时返回第一个纹理值，为一时返回第二个纹理值。若混合量表明只需要其中一个值，<tt>Evaluate()</tt> 就会省去另一个纹理的求值。第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model\">15.1.1</a>&nbsp;节详细解释了为什么采用这里的逻辑，以及为何没有使用各自直接返回相应值的多层 <tt>if</tt> 判断。通常假设 <tt>amt</tt> 在零和一之间，但代码不会强制限制，因此也可以外推。 </p>"
+}

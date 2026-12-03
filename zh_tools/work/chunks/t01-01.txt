@@ -1,0 +1,136 @@
+== Page: Textures_and_Materials/Texture_Sampling_and_Antialiasing.html
+== Chunk t01-01: 20 units, ~1214 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texsample-u1] <h2>10.1 Texture Sampling and Antialiasing</h2>
+
+[texsample-u2] <p>The sampling task from Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> was a frustrating one since the aliasing problem was known to be unsolvable from the start. The infinite frequency content of geometric edges and hard shadows guarantees aliasing in the final images, no matter how high the image sampling rate. (Our only consolation is that the visual impact of this remaining aliasing can be reduced to unobjectionable levels with a sufficient number of well-placed samples.) </p>
+
+[texsample-u3] <p>Fortunately, things are not this difficult from the start for textures: either there is often a convenient analytic form of the texture function available, which makes it possible to remove excessively high frequencies before sampling it, or it is possible to be careful when evaluating the function so as not to introduce high frequencies in the first place. When this problem is carefully addressed in texture implementations, as is done through the rest of this chapter, there is usually no need for more than one sample per pixel in order to render an image without texture aliasing. (Of course, sufficiently reducing Monte Carlo noise from lighting calculations may be another matter.) </p>
+
+[texsample-u4] <p>Two problems must be addressed in order to remove aliasing from texture functions: </p>
+
+[texsample-u5] <li> The sampling rate in texture space must be computed. The screen-space sampling rate is known from the image resolution and pixel sampling rate, but here we need to determine the resulting sampling rate on a surface in the scene in order to find the rate at which the texture function is being sampled.
+
+[texsample-u6] <li> Given the texture sampling rate, sampling theory must be applied to guide the computation of a texture value that does not have higher frequency variation than can be represented by the sampling rate (e.g., by removing excess frequencies beyond the Nyquist limit from the texture function). </ol>
+
+[texsample-u7] <p> These two issues will be addressed in turn throughout the rest of this section. </p>
+
+[texsample-u8] <h3>10.1.1 Finding the Texture Sampling Rate</h3>
+
+[texsample-u9] <p>Consider an arbitrary texture function that is a function of position, {0}, defined on a surface in the scene. If we ignore the complications introduced by visibility&mdash;the possibility that another object may occlude the surface at nearby image samples or that the surface may have a limited extent on the image plane&mdash;this texture function can also be expressed as a function over points {1} on the image plane, {2}, where {3} is the function that maps image points to points on the surface. Thus, {4} gives the value of the texture function as seen at image position {5}. </p>
+      {0}: math: upper T ( p Subscript Baseline )
+      {1}: math: ( x , y )
+      {2}: math: upper T ( f ( x , y ) )
+      {3}: math: f ( x , y )
+      {4}: math: upper T ( f ( x , y ) )
+      {5}: math: ( x , y )
+
+[texsample-u10] <p>As a simple example of this idea, consider a 2D texture function {0} applied to a quadrilateral that is perpendicular to the {1} axis and has corners at the world-space points {2}, {3}, {4}, and {5}. If an orthographic camera is placed looking down the {6} axis such that the quadrilateral precisely fills the image plane and if points {7} on the quadrilateral are mapped to 2D {8} texture coordinates by </p>
+      {0}: math: upper T ( s , t )
+      {1}: math: z
+      {2}: math: ( 0 , 0 , 0 )
+      {3}: math: ( 1 , 0 , 0 )
+      {4}: math: ( 1 , 1 , 0 )
+      {5}: math: ( 0 , 1 , 0 )
+      {6}: math: z
+      {7}: math:  p Subscript
+      {8}: math: ( s , t )
+
+[texsample-u11] <p> then the relationship between {0} and screen {1} pixels is straightforward: </p>
+      {0}: math: ( s , t )
+      {1}: math: ( x , y )
+
+[texsample-u12] <p> where the overall image resolution is {0} (Figure&nbsp;<a href="#fig:ortho-quad-view">10.2</a>). Thus, given a sample spacing of one pixel in the image plane, the sample spacing in {1} texture parameter space is {2}, and the texture function must remove any detail at a higher frequency than can be represented at that sampling rate. </p>
+      {0}: math: ( x Subscript r Baseline , y Subscript r Baseline )
+      {1}: math: ( s , t )
+      {2}: math: ( 1 slash x Subscript r Baseline , 1 slash y Subscript r Baseline )
+
+[texsample-u13] <figcaption class="caption">Figure 10.2: <span class="legend"> If a quadrilateral is viewed with an orthographic perspective such that the quadrilateral precisely fills the image plane, it is easy to compute the relationship between the sampling rate in {0} pixel coordinates and the texture sampling rate.</span> </figcaption>
+      {0}: math: ( x , y )
+
+[texsample-u14] <p>This relationship between pixel coordinates and texture coordinates, and thus the relationship between their sampling rates, is the key bit of information that determines the maximum frequency content allowable in the texture function. As a slightly more complex example, given a triangle with {0} texture coordinates at its vertices and viewed with a perspective projection, it is possible to analytically find the differences in&nbsp;{1} and&nbsp;{2} across the sample points on the image plane. This approach was the basis of texture antialiasing in graphics processors before they became programmable. </p>
+      {0}: math: ( u , v )
+      {1}: math: u
+      {2}: math: v
+
+[texsample-u15] <p>For more complex scene geometry, camera projections, and mappings to texture coordinates, it is much more difficult to precisely determine the relationship between image positions and texture parameter values. Fortunately, for texture antialiasing, we do not need to be able to evaluate {0} for arbitrary {1} but just need to find the relationship between changes in pixel sample position and the resulting change in texture sample position at a particular point on the image. This relationship is given by the partial derivatives of this function, {2} and {3}. For example, these can be used to find a first-order approximation to the value of {4}, </p>
+      {0}: math: f ( x , y )
+      {1}: math: ( x , y )
+      {2}: math: partial-differential f slash partial-differential x
+      {3}: math: partial-differential f slash partial-differential y
+      {4}: math: f
+
+[texsample-u16] <p> If these partial derivatives are changing slowly with respect to the distances {0} and {1}, this is a reasonable approximation. More importantly, the values of these partial derivatives give an approximation to the change in texture sample position for a shift of one pixel in the {2} and {3} directions, respectively, and thus directly yield the texture sampling rate. For example, in the previous quadrilateral example, {4}, {5}, {6}, and {7}. </p>
+      {0}: math: x prime minus x
+      {1}: math: y prime minus y
+      {2}: math: x
+      {3}: math: y
+      {4}: math: partial-differential s slash partial-differential x equals 1 slash x Subscript r
+      {5}: math: partial-differential s slash partial-differential y equals 0
+      {6}: math: partial-differential t slash partial-differential x equals 0
+      {7}: math: partial-differential t slash partial-differential y equals 1 slash y Subscript r
+
+[texsample-u17] <p>The key to finding the values of these derivatives in the general case lies in values from the <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a> structure, which was defined in Section&nbsp;<a href="../Geometry_and_Transformations/Rays.html#sec:ray-differentials">3.6.1</a>. This structure is initialized for each camera ray by the <a href="../Cameras_and_Film/Camera_Interface.html#Camera::GenerateRayDifferential"><tt>Camera::GenerateRayDifferential()</tt></a> method; it contains not only the ray being traced through the scene but also two additional rays, one offset horizontally one pixel sample from the camera ray and the other offset vertically by one pixel sample. All the geometric ray intersection routines use only the main camera ray for their computations; the auxiliary rays are ignored (this is easy to do because <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a> is a subclass of <a href="../Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a>). </p>
+
+[texsample-u18] <p>We can use the offset rays to estimate the partial derivatives of the mapping p{0} from image position to world-space position and the partial derivatives of the mappings {1} and {2} from {3} to {4} parametric coordinates, giving the partial derivatives of rendering-space positions {5} and {6} and the derivatives of {7} parametric coordinates {8}, {9}, {10}, and {11}. In Section&nbsp;<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#sec:texgen">10.2</a>, we will see how these can be used to compute the screen-space derivatives of arbitrary quantities based on {12} or {13} and consequently the sampling rates of these quantities. The values of these derivatives at the intersection point are stored in the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> structure. </p>
+      {0}: math: ( x , y )
+      {1}: math: u ( x , y )
+      {2}: math: v ( x , y )
+      {3}: math: ( x , y )
+      {4}: math: ( u , v )
+      {5}: math: partial-differential p slash partial-differential x
+      {6}: math: partial-differential p slash partial-differential y
+      {7}: math: ( u , v )
+      {8}: math: partial-differential u slash partial-differential x
+      {9}: math: partial-differential v slash partial-differential x
+      {10}: math: partial-differential u slash partial-differential y
+      {11}: math: partial-differential v slash partial-differential y
+      {12}: math:  p Subscript
+      {13}: math: ( u , v )
+
+[texsample-u19] <p>The <a href="#SurfaceInteraction::ComputeDifferentials"><tt>SurfaceInteraction::ComputeDifferentials()</tt></a> method computes these values. It is called by <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#SurfaceInteraction::GetBSDF"><tt>SurfaceInteraction::GetBSDF()</tt></a> before the <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>&rsquo;s <tt>GetBxDF()</tt> method is called so that these values will be available for any texture evaluation routines that are called by the material. </p>
+
+[texsample-u20] <p>Ray differentials are not available for all rays traced by the system&mdash;for example, rays starting from light sources traced for photon mapping or bidirectional path tracing. Further, although we will see how to compute ray differentials after rays undergo specular reflection and transmission in Section&nbsp;<a href="#sec:raydiff-reflect-transmit">10.1.3</a>, how to compute ray differentials after diffuse reflection is less clear. In cases like those as well as the corner case where one of the differentials&rsquo; directions is perpendicular to the surface normal, which leads to undefined numerical values in the following, an alternative approach based on approximating the ray differentials of a ray from the camera to the intersection point is used. </p>

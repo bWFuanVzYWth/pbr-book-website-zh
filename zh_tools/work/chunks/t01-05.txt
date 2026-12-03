@@ -1,0 +1,83 @@
+== Page: Textures_and_Materials/Texture_Sampling_and_Antialiasing.html
+== Chunk t01-05: 13 units, ~745 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texsample-u81] <p>If a ray undergoes many specular bounces, ray differentials sometimes drift off to have very large magnitudes, which can leave a trail of infinite and not-a-number values in their wake when they are used for texture filtering calculations. Therefore, the final fragment in this <tt>SpawnRay()</tt> method computes the squared length of all the differentials. If any is greater than {0}, the ray differentials are discarded and the <tt>RayDifferential</tt> <tt>hasDifferentials</tt> value is set to <tt>false</tt>. The fragment that handles this, &lt;&lt;<span class="fragmentname">Squash potentially troublesome differentials</span>&gt;&gt;, is simple and thus not included here. </p>
+      {0}: math: 10 Superscript 16
+
+[texsample-u82] <h3>10.1.4 Filtering Texture Functions</h3>
+
+[texsample-u83] <p>To eliminate texture aliasing, it is necessary to remove frequencies in texture functions that are past the Nyquist limit for the texture sampling rate. The goal is to compute, with as few approximations as possible, the result of the <em>ideal texture resampling</em> process, which says that in order to evaluate a texture function {0} at a point {1} on the image without aliasing, we must first band-limit it, removing frequencies beyond the Nyquist limit by convolving it with the sinc filter: </p>
+      {0}: math: upper T
+      {1}: math: ( x , y )
+
+[texsample-u84] <p> where, as in Section&nbsp;<a href="#sec:finding-tex-sampling-rate">10.1.1</a>, {0} maps pixel locations to points in the texture function&rsquo;s domain. The band-limited function {1} in turn should then be convolved with the pixel filter {2} centered at the {3} point on the screen at which we want to evaluate the texture function: </p>
+      {0}: math: f ( x , y )
+      {1}: math: upper T Subscript b
+      {2}: math: g ( x , y )
+      {3}: math: ( x , y )
+
+[texsample-u85] <p> This gives the theoretically perfect value for the texture as projected onto the screen.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[texsample-u86] <p>In practice, there are many simplifications that can be made to this process. For example, a box filter may be used for the band-limiting step, and the second step is usually ignored completely, effectively acting as if the pixel filter were a box filter, which makes it possible to do the antialiasing work completely in texture space. (The EWA filtering algorithm in Section&nbsp;<a href="../Textures_and_Materials/Image_Texture.html#sec:image-map-filtering">10.4.4</a> is a notable exception in that it assumes a Gaussian pixel filter.) </p>
+
+[texsample-u87] <p>Assuming box filters then if, for example, the texture function is defined over parametric {0} coordinates, the filtering task is to average it over a region in {1}: </p>
+      {0}: math: ( u , v )
+      {1}: math: ( u , v )
+
+[texsample-u88] <p> The extent of the filter region can be determined using the derivatives from the previous sections&mdash;for example, setting </p>
+
+[texsample-u89] <p> and similarly for {0} and {1} to conservatively specify the box&rsquo;s extent. </p>
+      {0}: math: v 0
+      {1}: math: v 1
+
+[texsample-u90] <p>The box filter is easy to use, since it can be applied analytically by computing the average of the texture function over the appropriate region. Intuitively, this is a reasonable approach to the texture filtering problem, and it can be computed directly for many texture functions. Indeed, through the rest of this chapter, we will often use a box filter to average texture function values between samples and informally use the term <em>filter region</em> to describe the area being averaged over. This is the most common approach when filtering texture functions. </p>
+
+[texsample-u91] <p>Even the box filter, with all of its shortcomings, gives acceptable results for texture filtering in many cases. One factor that helps is the fact that a number of samples are usually taken in each pixel. Thus, even if the filtered texture values used in each one are suboptimal, once they are filtered by the pixel reconstruction filter, the end result generally does not suffer too much. </p>
+
+[texsample-u92] <p>An alternative to using the box filter to filter texture functions is to use the observation that the effect of the ideal sinc filter is to let frequency components below the Nyquist limit pass through unchanged but to remove frequencies past it. Therefore, if we know the frequency content of the texture function (e.g., if it is a sum of terms, each one with known frequency content), then if we replace the high-frequency terms with their average values, we are effectively doing the work of the sinc prefilter. </p>
+
+[texsample-u93] <p>Finally, for texture functions where none of these techniques is easily applied, a final option is <em>supersampling</em>&mdash;the function is evaluated and filtered at multiple locations near the main evaluation point, thus increasing the sampling rate in texture space. If a box filter is used to filter these sample values, this is equivalent to averaging the value of the function. This approach can be expensive if the texture function is complex to evaluate, and as with image sampling, a very large number of samples may be needed to remove aliasing. Although this is a brute-force solution, it is still more efficient than increasing the image sampling rate, since it does not incur the cost of tracing more rays through the scene. </p>

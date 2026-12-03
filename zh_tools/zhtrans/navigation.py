@@ -107,11 +107,18 @@ SECTION_TITLES = {
     "Reflection_Models/Scattering_from_Hair.html": "9.9 毛发散射",
     "Reflection_Models/Further_Reading.html": "延伸阅读",
     "Reflection_Models/Exercises.html": "习题",
+    "Textures_and_Materials.html": "10 纹理与材质",
+    "Textures_and_Materials/Texture_Sampling_and_Antialiasing.html": "10.1 纹理采样与抗锯齿",
+    "Textures_and_Materials/Texture_Coordinate_Generation.html": "10.2 生成纹理坐标",
+    "Textures_and_Materials/Texture_Interface_and_Basic_Textures.html": "10.3 纹理接口与基本纹理",
+    "Textures_and_Materials/Image_Texture.html": "10.4 图像纹理",
+    "Textures_and_Materials/Material_Interface_and_Implementations.html": "10.5 材质接口与实现",
+    "Textures_and_Materials/Further_Reading.html": "延伸阅读",
+    "Textures_and_Materials/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Textures_and_Materials.html", "10 Textures and Materials"),
     ("/4ed/Volume_Scattering.html", "11 Volume Scattering"),
     ("/4ed/Light_Sources.html", "12 Light Sources"),
     ("/4ed/Light_Transport_I_Surface_Reflection.html",

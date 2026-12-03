@@ -1,0 +1,118 @@
+== Page: Textures_and_Materials/Texture_Sampling_and_Antialiasing.html
+== Chunk t01-04: 20 units, ~603 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texsample-u61] <p>To compute the reflected or transmitted ray differentials at a surface intersection point, we need an approximation to the rays that would have been traced at the intersection points for the two offset rays in the ray differential that hit the surface (Figure&nbsp;<a href="#fig:reflected-ray-differentials">10.8</a>). The new ray for the main ray is found by sampling the BSDF, so here we only need to compute the outgoing rays for the {0} and {1} differentials. This task is handled by another <tt>SurfaceInteraction::SpawnRay()</tt> variant that takes an incident ray differential as well as information about the BSDF and the type of scattering that occurred. </p>
+      {0}: math: r Subscript x
+      {1}: math: r Subscript y
+
+[texsample-u62] <p>It is not well defined what the ray differentials should be in the case of non-specular scattering. Therefore, this method handles the two types of specular scattering only; for all other types of rays, approximate differentials will be computed at their subsequent intersection points with <a href="#Camera::Approximate_dp_dxy"><tt>Camera::Approximate_dp_dxy()</tt></a>. </p>
+
+[texsample-u63] <p>A few variables will be used for both types of scattering, including the partial derivatives of the surface normal with respect to {0} and {1} on the image and {2} and {3}, which are computed using the chain rule. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: partial-differential bold n Subscript slash partial-differential x
+      {3}: math: partial-differential bold n Subscript slash partial-differential y
+
+[texsample-u64] <p>For both reflection and transmission, the origin of each differential ray can be found using the already-computed approximations of how much the surface position changes with respect to {0} position on the image plane {1} and {2}. </p>
+      {0}: math: ( x , y )
+      {1}: math: partial-differential p slash partial-differential x
+      {2}: math: partial-differential p slash partial-differential y
+
+[texsample-u65] <p>Finding the directions of these rays is slightly trickier. If we know how much the reflected direction {0} changes with respect to a shift of a pixel sample in the {1} and {2} directions on the image plane, we can use this information to approximate the direction of the offset rays. For example, the direction for the ray offset in {3} is </p>
+      {0}: math: omega Subscript i
+      {1}: math: x
+      {2}: math: y
+      {3}: math: x
+
+[texsample-u66] <p> Recall from Equation (<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:specular-reflection-direction">9.1</a>) that for a normal {0} and outgoing direction {1} the direction for perfect specular reflection&nbsp;is </p>
+      {0}: math: bold n Subscript
+      {1}: math: omega Subscript o
+
+[texsample-u67] <p> The partial derivatives of this expression are easily computed: </p>
+
+[texsample-u68] <p> Using the properties of the dot product, it can further be shown that </p>
+
+[texsample-u69] <p> The value of {0} has already been computed from the difference between the direction of the ray differential&rsquo;s main ray and the direction of the {1} offset ray, and all the other necessary quantities are readily available from the <tt>SurfaceInteraction</tt>. </p>
+      {0}: math: partial-differential omega Subscript o slash partial-differential x
+      {1}: math: r Subscript x
+
+[texsample-u70] <p>A similar process of differentiating the equation for the direction of a specularly transmitted ray, Equation&nbsp;(<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:refracted-direction">9.4</a>), gives the equation to find the differential change in the transmitted direction. <tt>pbrt</tt> computes refracted rays as </p>
+
+[texsample-u71] <p> where {0} is flipped if necessary to lie in the same hemisphere as {1}, and where {2} is the relative index of refraction from {3}&rsquo;s medium to {4}&rsquo;s medium. </p>
+      {0}: math: bold n Subscript
+      {1}: math: omega Subscript o
+      {2}: math: eta
+      {3}: math: omega Subscript o
+      {4}: math: omega Subscript i
+
+[texsample-u72] <p>If we denote the term in brackets by {0}, then we have {1}. Taking the partial derivative in {2}, we have </p>
+      {0}: math: mu
+      {1}: math: omega Subscript i Baseline equals minus ( 1 slash eta ) omega Subscript o Baseline plus mu
+      {2}: math: x
+
+[texsample-u73] <p>Using some of the values found from computing specularly reflected ray differentials, we can find that we already know how to compute all of these values except for {0}. </p>
+      {0}: math: partial-differential mu slash partial-differential x
+
+[texsample-u74] <p>Before we get to the computation of {0}&rsquo;s partial derivatives, we will start by reorienting the surface normal if necessary so that it lies on the same side of the surface as {1}. This matches <tt>pbrt</tt>&rsquo;s computation of refracted ray directions. </p>
+      {0}: math: mu
+      {1}: math: omega Subscript o
+
+[texsample-u75] <p>Returning to {0} and considering {1}, we have </p>
+      {0}: math: mu
+      {1}: math: partial-differential mu slash partial-differential x
+
+[texsample-u76] <p> Its first term can be evaluated with already known values. For the second term, we will start with Snell&rsquo;s law, which gives </p>
+
+[texsample-u77] <p> If we square both sides of the equation and take the partial derivative {0}, we find </p>
+      {0}: math: partial-differential slash partial-differential x
+
+[texsample-u78] <p>We now can solve for {0}: </p>
+      {0}: math: partial-differential cosine theta Subscript i slash partial-differential x
+
+[texsample-u79] <p> Putting it all together and simplifying, we have </p>
+
+[texsample-u80] <p> The partial derivative in {0} is analogous and the implementation follows. </p>
+      {0}: math: y

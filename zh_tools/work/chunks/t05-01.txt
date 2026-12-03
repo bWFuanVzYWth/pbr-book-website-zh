@@ -1,0 +1,85 @@
+== Page: Textures_and_Materials/Material_Interface_and_Implementations.html
+== Chunk t05-01: 20 units, ~1064 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[material-u1] <h2>10.5 Material Interface and Implementations</h2>
+
+[material-u2] <p>With a variety of textures available, we will turn to materials, first introducing the material interface and then a few material implementations. <tt>pbrt</tt>&rsquo;s materials all follow a similar form, evaluating textures to get parameter values that are used to initialize their particular BSDF model. Therefore, we will only include a few of their implementations in the text here. </p>
+
+[material-u3] <p>The <tt>Material</tt> interface is defined by the <tt>Material</tt> class, which can be found in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/material.h"><tt>base/material.h</tt></a>. <tt>pbrt</tt> includes the implementations of 11 materials; these are enough that we have collected all of their type names in a fragment that is not included in the text. </p>
+
+[material-u4] <p>One of the most important methods that <a href="#Material"><tt>Material</tt></a> implementations must provide is <tt>GetBxDF()</tt><span class="anchor" id="Material::GetBxDF"></span>. It has the following signature: </p>
+
+[material-u5] <p>There are a few things to notice in its declaration. First, it is templated based on a type <tt>TextureEvaluator</tt>. This class is used by materials to, unsurprisingly, evaluate their textures. We will discuss it further in a page or two, as well as <a href="#MaterialEvalContext"><tt>MaterialEvalContext</tt></a>, which serves a similar role to <a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext"><tt>TextureEvalContext</tt></a>. </p>
+
+[material-u6] <p>Most importantly, note the return type, <tt>ConcreteBxDF</tt>. This type is specific to each <tt>Material</tt> and should be replaced with the actual <a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a> type that the material uses. (For example, the <a href="#DiffuseMaterial"><tt>DiffuseMaterial</tt></a> returns a <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF"><tt>DiffuseBxDF</tt></a>.) Different materials thus have different signatures for their <tt>GetBxDF()</tt> methods. This is unusual for an interface method in C++ and is not usually allowed with regular C++ virtual functions, though we will see shortly how <tt>pbrt</tt> handles the variety of them. </p>
+
+[material-u7] <p>Each <tt>Material</tt> is also responsible for defining the type of <tt>BxDF</tt> that it returns from its <tt>GetBxDF()</tt> method with a local type definition for the type <tt>BxDF</tt>. For example, <a href="#DiffuseMaterial"><tt>DiffuseMaterial</tt></a> has </p>
+
+[material-u8] <p> in the body of its definition. </p>
+
+[material-u9] <p>The value of defining the interface in this way is that doing so makes it possible to write generic BSDF evaluation code that is templated on the type of material. Such code can then allocate storage for the <tt>BxDF</tt> on the stack, for whatever type of <tt>BxDF</tt> the material uses. <tt>pbrt</tt>&rsquo;s wavefront renderer, which is described in Chapter&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>, takes advantage of this opportunity. (Further details and discussion of its use there are in Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a>.) A disadvantage of this design is that materials cannot return different <tt>BxDF</tt> types depending on their parameter values; they are limited to the one that they declare. </p>
+
+[material-u10] <p>The <a href="#Material"><tt>Material</tt></a> class provides a <tt>GetBSDF()</tt> method that handles the variety of material <tt>BxDF</tt> return types. It requires some C++ arcana, though it centralizes the complexity of handling the diversity of types returned from the <tt>GetBxDF()</tt> methods. </p>
+
+[material-u11] <p><tt>Material::GetBSDF()</tt> has the same general form of most of the dynamic dispatch method implementations in <tt>pbrt</tt>. (We have elided almost all of them from the text since most of them are boilerplate code.) Here we define a lambda function, <tt>getBSDF</tt>, and call the <tt>Dispatch()</tt> method that <a href="#Material"><tt>Material</tt></a> inherits from <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>. Recall that <tt>Dispatch()</tt> uses type information encoded in a 64-bit pointer to determine which concrete material type the <a href="#Material"><tt>Material</tt></a> points to before casting the pointer to that type and passing it to the lambda. </p>
+
+[material-u12] <p><tt>getBSDF</tt> is a C++ <em>generic lambda</em>: when it is called, the <tt>auto mtl</tt> parameter will have a concrete type, that of a reference to a pointer to one of the materials enumerated in the &lt;&lt;<span class="fragmentname">Material Types</span>&gt;&gt; fragment. Given <tt>mtl</tt>, then, we can find the concrete type of its material and thence the type of its <tt>BxDF</tt>. If a material does not return a <tt>BxDF</tt>, it should use <tt>void</tt> for its <tt>BxDF</tt> type definition. In that case, an unset <tt>BSDF</tt> is returned. (The <a href="#MixMaterial"><tt>MixMaterial</tt></a> is the only such <tt>Material</tt> in <tt>pbrt</tt>.) </p>
+
+[material-u13] <p>The provided <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> is used to allocate enough memory to store the material&rsquo;s <tt>BxDF</tt>; using it is much more efficient than using C++&rsquo;s <tt>new</tt> and <tt>delete</tt> operators here. That memory is then initialized with the value returned by the material&rsquo;s <tt>GetBxDF()</tt> method before the complete <tt>BSDF</tt> is returned to the caller. </p>
+
+[material-u14] <p>Materials that incorporate subsurface scattering must define a <tt>GetBSSRDF()</tt> method that follows a similar form. They must also include a <tt>using</tt> declaration in their class definition that defines a concrete <tt>BSSRDF</tt> type. (The code for rendering BSSRDFs is included only in the online edition.) </p>
+
+[material-u15] <p>The <a href="#Material"><tt>Material</tt></a> class provides a corresponding <tt>GetBSSRDF()</tt> method that uses the provided <tt>ScratchBuffer</tt> to allocate storage for the material-specific <tt>BSSRDF</tt>. </p>
+
+[material-u16] <p>The <a href="#MaterialEvalContext"><tt>MaterialEvalContext</tt></a> that <tt>GetBxDF()</tt> and <tt>GetBSSRDF()</tt> take plays a similar role to other <tt>*EvalContext</tt> classes: it encapsulates only the values that are necessary for material evaluation. They are a superset of those that are used for texture evaluation, so it inherits from <a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext"><tt>TextureEvalContext</tt></a>. Doing so has the added advantage that <tt>MaterialEvalContext</tt>s can be passed directly to the texture evaluation methods. </p>
+
+[material-u17] <p>As before, there is not only a constructor that initializes a <tt>MaterialEvalContext</tt> from a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> but also a constructor that takes the values for the members individually (not included here). </p>
+
+[material-u18] <p>A <tt>TextureEvaluator</tt><span class="anchor" id="TextureEvaluator"></span> is a class that is able to evaluate some or all of <tt>pbrt</tt>&rsquo;s texture types. One of its methods takes a set of textures and reports whether it is capable of evaluating them, while others actually evaluate textures. On the face of it, there is no obvious need for such a class: why not allow <a href="#Material"><tt>Material</tt></a>s to call the <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> <tt>Evaluate()</tt> methods directly? This additional layer of abstraction aids performance with the wavefront integrator; it makes it possible to separate materials into those that have lightweight textures and those with heavyweight textures and to process them separately. Doing so is beneficial to performance on the GPU; see Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-surface-scatter">15.3.9</a> for further discussion. </p>
+
+[material-u19] <p>For now we will only define the <a href="#UniversalTextureEvaluator"><tt>UniversalTextureEvaluator</tt></a>, which can evaluate all textures. In practice, the indirection it adds is optimized away by the compiler such that it introduces no runtime overhead. It is used with all of <tt>pbrt</tt>&rsquo;s integrators other than the one defined in Chapter&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>. </p>
+
+[material-u20] <p><tt>TextureEvaluator</tt>s must provide a <tt>CanEvaluate()</tt><span class="anchor" id="TextureEvaluator::CanEvaluate"></span> method that takes lists of <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture"><tt>FloatTexture</tt></a>s and <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a>s. They can then examine the types of the provided textures to determine if they are able to evaluate them. For the universal texture evaluator, the answer is always the same. </p>

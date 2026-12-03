@@ -1,0 +1,22 @@
+{
+  "material-u21": "<p><tt>TextureEvaluator</tt> 还必须提供 <tt>operator()</tt><span class=\"anchor\" id=\"TextureEvaluator::operator\"></span> 方法实现，用于评估给定纹理。因此，给定纹理评估器 <tt>texEval</tt> 后，材质代码应使用表达式 <tt>texEval(tex, ctx)</tt>，而不是 <tt>tex.Evaluate(ctx)</tt>。通用评估器的该方法实现同样很简单。（光谱纹理对应的方法基本相同，此处不列出。） </p>",
+  "material-u22": "<p>回到 <a href=\"#Material\"><tt>Material</tt></a> 接口，所有材质都必须提供 <tt>CanEvaluateTextures()</tt> 方法，并接收一个纹理评估器。该方法应返回对它调用 <tt>CanEvaluate()</tt>、并传入该材质所有纹理后的结果。使用 <a href=\"#Material\"><tt>Material</tt></a> 的代码有责任确保：只有当纹理评估器能够评估该材质的纹理时，才调用该<a href=\"#Material\"><tt>Material</tt></a> 的 <tt>GetBxDF()</tt> 或 <tt>GetBSSRDF()</tt> 方法。 </p>",
+  "material-u23": "<p>材质还可以修改其所绑定对象的着色法线，通常是为了营造几何细节比实际更丰富的外观。<a href=\"#Material\"><tt>Material</tt></a> 接口提供了两种修改方式：法线贴图和凹凸贴图。 </p>",
+  "material-u24": "<p><tt>pbrt</tt> 的法线贴图代码将在第&nbsp;<a href=\"#sec:normal-mapping\">10.5.3</a> 节介绍，它读取指定着色法线的图像。如果材质没有法线贴图，该接口方法应返回 <tt>nullptr</tt>。 </p>",
+  "material-u25": "<p>另一种指定着色法线的方法是凹凸贴图，它使用一个 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture\"><tt>FloatTexture</tt></a> 位移函数来指定表面细节。如果没有指定此类位移函数，则应返回 <tt>nullptr</tt>。 </p>",
+  "material-u26": "<p><tt>HasSubsurfaceScattering()</tt> 方法实现应返回什么显而易见；该方法用于确定场景中哪些材质需要额外处理，以模拟次表面散射效应。 </p>",
+  "material-u27": "<h3>10.5.1 材质实现</h3>",
+  "material-u28": "<p>完成上述准备工作后，接下来介绍几种材质实现。<tt>pbrt</tt> 中所有 <a href=\"#Material\"><tt>Material</tt></a> 都是 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture\"><tt>Texture</tt></a> 与 <tt>BxDF</tt> 之间相当简单的桥接层，因此这里将聚焦于其基本形式以及其中一种材质的一些独特细节。 </p>",
+  "material-u29": "<h4>漫反射材质</h4>",
+  "material-u30": "<p><a href=\"#DiffuseMaterial\"><tt>DiffuseMaterial</tt></a> 是最简单的材质实现，也是理解材质要求的良好起点。 </p>",
+  "material-u31": "<p>以下是 <a href=\"#DiffuseMaterial\"><tt>DiffuseMaterial</tt></a> 的 <tt>BxDF</tt> 和 <tt>BSSRDF</tt> 类型定义。由于该材质不包含次表面散射，<tt>BSSRDF</tt> 可以设为 <tt>void</tt>。 </p>",
+  "material-u32": "<p>构造函数使用所提供的值初始化以下成员变量，因此此处不再列出。 </p>",
+  "material-u33": "<p><tt>CanEvaluateTextures()</tt> 方法很容易实现：将用于 BSDF 评估的各种纹理传给给定的 <a href=\"#TextureEvaluator\"><tt>TextureEvaluator</tt></a>。注意，这里不包括位移纹理；如果存在，它由凹凸贴图代码单独处理。 </p>",
+  "material-u34": "<p><tt>GetBxDF()</tt> 的实现也很简单：评估反射率纹理，将结果限制在有效反射率范围内，再传给 <a href=\"../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF\"><tt>DiffuseBxDF</tt></a> 构造函数，并返回一个 <a href=\"../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF\"><tt>DiffuseBxDF</tt></a>。 </p>",
+  "material-u35": "<p><tt>GetNormalMap()</tt><span class=\"anchor\" id=\"DiffuseMaterial::GetNormalMap\"></span> 和 <tt>GetDisplacement()</tt><span class=\"anchor\" id=\"DiffuseMaterial::GetDisplacement\"></span> 返回对应的成员变量，其余方法都很简单；详情请见源代码。 </p>",
+  "material-u36": "<h4>电介质材质</h4>",
+  "material-u37": "<p><tt>DielectricMaterial</tt> 表示电介质界面。 </p>",
+  "material-u38": "<p>它返回一个 <a href=\"../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF\"><tt>DielectricBxDF</tt></a>，且不包含次表面散射。 </p>",
+  "material-u39": "<p><tt>DielectricMaterial</tt> 比 <tt>DiffuseMaterial</tt> 多几个参数。折射率由 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture\"><tt>SpectrumTexture</tt></a> 指定，因此可以随波长变化。还要注意，它存储了两个粗糙度值，从而能够指定各向异性微表面分布。如果分布是各向同性的，这会造成少量存储开销，以及稍后纹理评估时的少量低效，因为无论如何都会评估这两个值。 </p>",
+  "material-u40": "<p><tt>GetBxDF()</tt> 的结构与 <tt>DiffuseMaterial</tt> 类似：它评估各种纹理，并用结果初始化要返回的 <a href=\"../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF\"><tt>DielectricBxDF</tt></a>。 </p>"
+}

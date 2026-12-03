@@ -1,0 +1,22 @@
+{
+  "texsample-u1": "<h2>10.1 纹理采样与抗锯齿</h2>",
+  "texsample-u2": "<p>第&nbsp;<a href=\"../Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a> 章讨论的采样任务令人沮丧，因为从一开始就知道混叠问题无法彻底解决。几何边缘和硬阴影包含无限频率成分，因此无论图像采样率多高，最终图像中都会出现混叠。（唯一令人欣慰的是，只要合理布置足够多的样本，就能将剩余混叠的视觉影响降至不碍眼的程度。）</p>",
+  "texsample-u3": "<p>幸运的是，纹理一开始就没这么棘手：纹理函数往往有方便的解析形式，因此可以在采样前去除过高频率；或者也可以谨慎地求值函数，从源头上避免引入高频成分。本章后续将介绍如何在纹理实现中妥善处理这个问题。通常，只需每像素一个样本，就能渲染出没有纹理混叠的图像。（当然，照明计算中的蒙特卡洛噪声是否能充分降低，则是另一个问题。）</p>",
+  "texsample-u4": "<p>要消除纹理函数中的混叠，必须解决两个问题：</p>",
+  "texsample-u5": "<li>必须计算纹理空间中的采样率。屏幕空间的采样率由图像分辨率和像素采样率决定；但这里需要确定场景表面上的采样率，从而得知纹理函数被采样的频率。",
+  "texsample-u6": "<li>已知纹理采样率后，必须应用采样理论来指导纹理值的计算，确保其变化频率不高于该采样率所能表示的上限（例如，从纹理函数中去除超过奈奎斯特极限的频率）。</ol>",
+  "texsample-u7": "<p>本节余下部分将依次讨论这两个问题。</p>",
+  "texsample-u8": "<h3>10.1.1 确定纹理采样率</h3>",
+  "texsample-u9": "<p>考虑一个定义在场景表面上的任意纹理函数，它是位置 {0} 的函数。暂且忽略可见性带来的复杂情况——例如，另一个物体可能遮挡附近图像样本所对应的表面，或者该表面在图像平面上的范围有限——这个纹理函数也可以表示为图像平面上点 {1} 的函数，即 {2}；其中 {3} 是将图像点映射到表面点的函数。因此，{4} 给出了图像位置 {5} 处所看到的纹理值。</p>",
+  "texsample-u10": "<p>作为简单示例，考虑将二维纹理函数 {0} 应用于一个与 {1} 轴垂直的四边形，其世界空间顶点为 {2}、{3}、{4} 和 {5}。假设正交相机沿 {6} 轴方向观察，使四边形恰好铺满图像平面，并且四边形上的点 {7} 映射到二维 {8} 纹理坐标，映射关系如下：</p>",
+  "texsample-u11": "<p>那么，{0} 与屏幕上的 {1} 像素之间的关系就很直接：</p>",
+  "texsample-u12": "<p>其中，图像总分辨率为 {0}（见图&nbsp;<a href=\"#fig:ortho-quad-view\">10.2</a>）。因此，若图像平面上的样本间距为一个像素，则 {1} 纹理参数空间中的样本间距为 {2}，纹理函数必须去除采样率无法表示的更高频细节。</p>",
+  "texsample-u13": "<figcaption class=\"caption\">图 10.2：<span class=\"legend\">若以正交投影观察四边形，使其恰好铺满图像平面，就很容易计算 {0} 像素坐标中的采样率与纹理采样率之间的关系。</span> </figcaption>",
+  "texsample-u14": "<p>像素坐标与纹理坐标之间的关系，也就是它们采样率之间的关系，是决定纹理函数允许包含的最高频率的关键信息。稍复杂一点的例子是：给定一个顶点带有 {0} 纹理坐标、并通过透视投影观察的三角形，我们可以解析地求出图像平面样本点之间 {1} 和 {2} 的变化。这种方法曾是图形处理器可编程化之前纹理抗锯齿的基础。</p>",
+  "texsample-u15": "<p>对于更复杂的场景几何、相机投影和纹理坐标映射，要精确确定图像位置与纹理参数值之间的关系就困难得多。幸运的是，纹理抗锯齿并不要求我们对任意 {1} 都能求出 {0}；只需找出图像上某一点处，像素样本位置的变化与纹理样本位置变化之间的关系即可。这一关系由该函数的偏导数 {2} 和 {3} 给出。例如，我们可用它们对 {4} 的值作一阶近似：</p>",
+  "texsample-u16": "<p>如果这些偏导数相对于距离 {0} 和 {1} 变化缓慢，这种近似就是合理的。更重要的是，这些偏导数的值近似表示像素分别沿 {2} 和 {3} 方向移动一个单位时纹理样本位置的变化，因此可直接给出纹理采样率。例如，在前面的四边形示例中，{4}、{5}、{6} 和 {7}。</p>",
+  "texsample-u17": "<p>一般情形下，确定这些导数的关键在于 <a href=\"../Geometry_and_Transformations/Rays.html#RayDifferential\"><tt>RayDifferential</tt></a> 结构中的数值，该结构在第&nbsp;<a href=\"../Geometry_and_Transformations/Rays.html#sec:ray-differentials\">3.6.1</a> 节定义。<a href=\"../Cameras_and_Film/Camera_Interface.html#Camera::GenerateRayDifferential\"><tt>Camera::GenerateRayDifferential()</tt></a> 方法会为每条相机光线初始化此结构；其中不仅包含穿过场景的主光线，还包含另外两条光线，一条相对主光线水平偏移一个像素样本，另一条垂直偏移一个像素样本。所有几何求交例程都只用主相机光线进行计算，忽略辅助光线（这很容易实现，因为 <a href=\"../Geometry_and_Transformations/Rays.html#RayDifferential\"><tt>RayDifferential</tt></a> 是 <a href=\"../Geometry_and_Transformations/Rays.html#Ray\"><tt>Ray</tt></a> 的子类）。</p>",
+  "texsample-u18": "<p>我们可以利用偏移光线估计映射 p{0}（从图像位置到世界空间位置）的偏导数，以及映射 {1} 和 {2}（从 {3} 到 {4} 参数坐标）的偏导数，由此得到渲染空间位置 {5} 和 {6} 的偏导数，以及 {7} 参数坐标的导数 {8}、{9}、{10} 和 {11}。第&nbsp;<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#sec:texgen\">10.2</a> 节将介绍如何用它们计算任意基于 {12} 或 {13} 的量在屏幕空间中的导数，进而得到这些量的采样率。交点处的这些导数值存储在 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 结构中。</p>",
+  "texsample-u19": "<p><a href=\"#SurfaceInteraction::ComputeDifferentials\"><tt>SurfaceInteraction::ComputeDifferentials()</tt></a> 方法会计算这些值。它由 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#SurfaceInteraction::GetBSDF\"><tt>SurfaceInteraction::GetBSDF()</tt></a> 调用，早于 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 的 <tt>GetBxDF()</tt> 方法，因此材质调用的任何纹理求值例程都能使用这些值。</p>",
+  "texsample-u20": "<p>系统追踪的光线并非都有光线微分，例如，为光子映射或双向路径追踪而从光源发出的光线就没有。此外，虽然我们将在第&nbsp;<a href=\"#sec:raydiff-reflect-transmit\">10.1.3</a> 节介绍光线发生镜面反射和透射后如何计算光线微分，但漫反射后的光线微分则较难确定。在这类情形下，以及某个微分方向垂直于表面法线、导致下文中的数值未定义这一边界情形下，会改用另一种方法：近似从相机到交点的光线微分。</p>"
+}

@@ -1,0 +1,22 @@
+{
+  "material-u41": "<p>如果所有波长的折射率相同，那么光线发生折射时，所有波长都会沿同一条路径传播。否则，它们会朝不同方向传播——这就是色散。在这种情况下，<tt>pbrt</tt>只沿着<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\"><tt>SampledWavelengths</tt></a>中的第一个波长对应的单条光线路径传播，而不会追踪多条光线来分别跟踪各个波长，因此必须调用<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary\"><tt>SampledWavelengths::TerminateSecondary()</tt></a>。（更多信息见第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a>节。） </p>",
+  "material-u42": "<p>因此，除非已知折射率为常数，否则<a href=\"#DielectricMaterial\"><tt>DielectricMaterial</tt></a>会调用<tt>TerminateSecondary()</tt>。它通过检查<tt>eta</tt>的<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum\"><tt>Spectrum</tt></a>类型是否为<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum\"><tt>ConstantSpectrum</tt></a>来判断。此检查无法发现所有采样光谱值都相同的情况，但在实践中能捕捉大多数情况；不必要地终止次级波长会影响性能，却不影响正确性。这里实现的一个更大缺陷是：光线在表面反射而不发生折射时，不会产生色散。在这种情况下，本来仍可跟踪所有波长。然而，在程序执行到这一处时，尚无法知道表面处将如何采样光线路径。 </p>",
+  "material-u43": "<p>指定微表面分布的粗糙度时，使用{0}中的标量参数可能更方便；接近零的值对应近乎完美的镜面反射，而不用直接指定{1}值。<tt>RoughnessToAlpha()</tt>方法执行一种映射，使表面外观的控制方式较为直观。 </p>",
+  "material-u44": "<p>随后，<tt>GetBxDF()</tt>方法会计算粗糙度纹理，并在需要时重新映射返回值。 </p>",
+  "material-u45": "<p>给定折射率和微表面分布后，就可以将各部分组合起来，返回最终的<tt>BxDF</tt>。 </p>",
+  "material-u46": "<h4>混合材质</h4>",
+  "material-u47": "<p>本文将介绍的最后一种材质实现是<tt>MixMaterial</tt>。它存储另外两种材质，并使用取值为<tt>Float</tt>的纹理在二者之间进行混合。 </p>",
+  "material-u48": "<p><tt>MixMaterial</tt>并不能很好地契合<tt>pbrt</tt>的<tt>Material</tt>抽象。例如，它无法定义一个将要返回的单一<tt>BxDF</tt>类型，因为它的两个组成材质可能具有不同的<tt>BxDF</tt>，而且它们本身也可能是<tt>MixMaterial</tt>。因此，使用材质的代码必须对<tt>MixMaterial</tt>进行特殊处理。（例如，在第&nbsp;<a href=\"#sec:finding-bsdf-surface\">10.5.2</a>节所述的<a href=\"#SurfaceInteraction::GetBSDF\"><tt>SurfaceInteraction::GetBSDF()</tt></a>方法中，就有针对<tt>MixMaterial</tt>的特殊分支。） </p>",
+  "material-u49": "<p>这并不理想：从软件设计的一般原则来看，最好能通过抽象来提供此功能，而无需调用代码进行特殊处理。然而，我们未能找到一种简洁的方式，既能做到这一点，又能静态推断材质将返回的<tt>BxDF</tt>类型；<tt>Material</tt>接口的这一特性带来的性能收益足够大，因此我们不想改变它。 </p>",
+  "material-u50": "<p>因此，遇到<tt>MixMaterial</tt>时，会根据浮点型<tt>amount</tt>纹理给出的概率，随机选取一种组成材质。也就是说，两种材质各占50%的混合，并不是用它们各自的BSDF的平均值等来表示，而是每种材质各有一半的机会被求值。这相当于材质版本的随机 alpha 测试，相关内容见第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:gprim\">7.1.1</a>节。<tt>ChooseMaterial()</tt>方法实现了这一逻辑。 </p>",
+  "material-u51": "<figcaption class=\"caption\">图 10.20：<a href=\"#MixMaterial\"><tt>MixMaterial</tt></a>的采样率影响。<span class=\"legend\">在此场景中，<a href=\"#MixMaterial\"><tt>MixMaterial</tt></a>用于混合龙模型的蓝色和红色漫反射材质，二者权重相等。(a)&nbsp;每像素采样一次时，相应像素会出现明显噪声，因为每个像素只包含两种组成材质中的一种。(b)&nbsp;样本数足够时（此处为128），随机选择材质不会造成视觉上的损害。实际中，为消除模拟光传输所产生的其他误差而需要的像素采样率，几乎总是足以消除材质随机采样带来的影响。 </span> </figcaption>",
+  "material-u52": "<p>低采样率下，随机选择材质可能会在图像中引入噪声，见图&nbsp;<a href=\"#fig:mix-material-stochastic\">10.20</a>。不过，通常几十个样本就足以消除任何可见误差。此外，这种方法也有其优点：对最终<a href=\"../Reflection_Models/BSDF_Representation.html#BSDF\"><tt>BSDF</tt></a>进行采样和求值，比将其表示为各组成材质<a href=\"../Reflection_Models/BSDF_Representation.html#BSDF\"><tt>BSDF</tt></a>的加权和更高效。 </p>",
+  "material-u53": "<p><tt>MixMaterial</tt>提供了一个访问器，可以遍历场景中的所有材质，包括嵌套在<tt>MixMaterial</tt>内部的材质，从而能够执行诸如确定场景中包含或不包含哪些类型材质的操作。 </p>",
+  "material-u54": "<p>如果调用<tt>GetBxDF()</tt>方法，就会触发致命错误。调用<tt>GetBSSRDF()</tt><span class=\"anchor\" id=\"MixMaterial::GetBSSRDF\"></span>也会以类似方式处理，相关代码未在此处列出。 </p>",
+  "material-u55": "<h3>10.5.2 求取表面处的 BSDF</h3>",
+  "material-u56": "<p>由于<tt>pbrt</tt>的<a href=\"../Introduction/pbrt_System_Overview.html#Integrator\"><tt>Integrator</tt></a>使用<a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>类来收集与每个交点相关的必要信息，我们将在此类中添加<tt>GetBSDF()</tt>方法，以处理计算该点处 BSDF 的所有细节。 </p>",
+  "material-u57": "<p>此方法首先调用<tt>SurfaceInteraction</tt>的<tt>ComputeDifferentials()</tt>方法，计算交点周围表面区域在图像平面上的投影尺寸信息，以供纹理抗锯齿使用。 </p>",
+  "material-u58": "<p>如第&nbsp;<a href=\"#sec:mix-material\">10.5.1</a>节所述，如果交点处存在<a href=\"#MixMaterial\"><tt>MixMaterial</tt></a>，就必须将它解析为常规材质。这里使用<tt>while</tt>循环，确保能正确处理嵌套的<tt>MixMaterial</tt>。 </p>",
+  "material-u59": "<p>如果最终材质为<tt>nullptr</tt>，它表示两种参与介质之间不存在散射的界面。此时会返回一个默认且未初始化的<tt>BSDF</tt>。 </p>",
+  "material-u60": "<p>否则，在创建<a href=\"../Reflection_Models/BSDF_Representation.html#BSDF\"><tt>BSDF</tt></a>之前，会执行法线贴图或凹凸贴图。 </p>"
+}

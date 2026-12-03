@@ -331,7 +331,7 @@
 
 
 </p>
-<p>为了利用第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章定义的纹理函数更好地执行抗锯齿，<tt>pbrt</tt> 使用 <a href="#RayDifferential"><tt>RayDifferential</tt></a> 类。它是 <a href="#Ray"><tt>Ray</tt></a> 的子类，包含两条辅助光线的额外信息。这两条光线表示胶片平面上相对于主光线沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>为了利用第&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a> 章定义的纹理函数更好地执行抗锯齿，<tt>pbrt</tt> 使用 <a href="#RayDifferential"><tt>RayDifferential</tt></a> 类。它是 <a href="#Ray"><tt>Ray</tt></a> 的子类，包含两条辅助光线的额外信息。这两条光线表示胶片平面上相对于主光线沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">x</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
@@ -347,7 +347,7 @@
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg> 方向偏移一个样本的相机光线。通过确定这三条光线投影到着色物体上的区域，<a href="/4ed/Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 可以估算合适的平均区域，以正确进行抗锯齿（第&nbsp;<a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#sec:texture-anti-aliasing">10.1</a> 节）。</p>
+</svg> 方向偏移一个样本的相机光线。通过确定这三条光线投影到着色物体上的区域，<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 可以估算合适的平均区域，以正确进行抗锯齿（第&nbsp;<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#sec:texture-anti-aliasing">10.1</a> 节）。</p>
 <p>由于 <a href="#RayDifferential"><tt>RayDifferential</tt></a> 继承自 <a href="#Ray"><tt>Ray</tt></a>，系统中的几何接口可以将参数声明为 <tt>const Ray &amp;</tt>，因此既能传入 <tt>Ray</tt>，也能传入 <tt>RayDifferential</tt>。只有需要处理抗锯齿和纹理的例程才需要接收 <tt>RayDifferential</tt> 参数。</p>
 <p></p>
 <span class="anchor" id="fragment-RayDifferentialDefinition-0"></span><div class="fragmentname">&lt;&lt;RayDifferential Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RayDifferential"></span>RayDifferential : public <a href="#Ray" class="code">Ray</a> {

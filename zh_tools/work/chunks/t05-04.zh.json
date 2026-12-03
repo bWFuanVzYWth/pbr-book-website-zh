@@ -1,0 +1,22 @@
+{
+  "material-u61": "<p>根据要采用的技术，调用相应的法线映射或凹凸贴图实用函数。 </p>",
+  "material-u62": "<p>纹理滤波和着色几何体所需的微分量现在都已处理完毕，可以调用 <a href=\"#Material::GetBSDF\"><tt>Material::GetBSDF()</tt></a> 方法。注意，此处和该方法前面都使用通用纹理求值器，因为系统这一部分无需区分不同复杂度的纹理。 </p>",
+  "material-u63": "<p><tt>pbrt</tt> 提供一个选项，可将场景中所有材质替换为对应的漫反射 BSDF；这对某些调试问题很有帮助。此时使用半球-方向反射率来初始化 <a href=\"../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF\"><tt>DiffuseBxDF</tt></a>。 </p>",
+  "material-u64": "<p>此处未列出的 <tt>SurfaceInteraction::GetBSSRDF()</tt><span class=\"anchor\" id=\"SurfaceInteraction::GetBSSRDF\"></span> 方法会遵循类似流程，然后调用 <a href=\"#Material::GetBSSRDF\"><tt>Material::GetBSSRDF()</tt></a>。 </p>",
+  "material-u65": "<h3>10.5.3 法线贴图</h3>",
+  "material-u66": "<p>法线贴图是一种将图像中存储的表格化表面法线映射到表面上的技术；它利用这些法线指定着色法线，从而营造精细几何细节的外观。 </p>",
+  "material-u67": "<p>使用法线贴图时，必须为所存储的法线选择坐标系。虽然可以选择任意坐标系，但一种很有用的选择是表面上每个点的局部着色坐标系，其中 {0} 轴与表面法线对齐，切线向量则沿 {1} 和 {2} 方向。（这与第&nbsp;<a href=\"../Reflection_Models/BSDF_Representation.html#sec:bsdf-geom-and-conventions\">9.1.1</a> 节所述的反射坐标系相同。）使用该坐标系时，这种方法称为<em>切线空间法线贴图</em>。切线空间法线贴图使同一张法线贴图可应用于多种形状；而若选择物体空间等坐标系，法线贴图的编码就会与特定几何物体紧密耦合。 </p>",
+  "material-u68": "<figcaption class=\"caption\">图 10.21：<span class=\"legend\">(a)&nbsp;用于枕头模型、表现褶皱的法线贴图。(b)&nbsp;未使用法线贴图的枕头几何体。(c)&nbsp;将法线贴图应用到枕头后，能逼真地近似实际几何体中并不存在的更多细节。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+  "material-u69": "<p>传统上，法线贴图使用 RGB 图像编码，其中红、绿、蓝通道分别存储表面法线的 {0}、{1} 和 {2} 分量。使用切线空间法线贴图时，法线贴图图像通常以蓝色为主，因为除非法线受到显著扰动，否则表面法线的 {3} 分量幅度最大。（见图&nbsp;<a href=\"#fig:normal-map\">10.21</a>。） </p>",
+  "material-u70": "<p>这种 RGB 编码使本版 <tt>pbrt</tt> 采用光谱渲染后不得不舍弃一项功能：过去 <tt>pbrt</tt> 的 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture\"><tt>SpectrumTexture</tt></a> 返回 RGB 颜色，而现在返回点采样的光谱值。如果光谱纹理使用 RGB 图像映射，就无法精确重建原始 RGB 颜色；为求出 RGB，不可避免地会在蒙特卡洛估计量中引入误差。表面法线的朝向出现噪声是不可接受的，因为这会导致渲染图像产生系统性偏差。设想一个凹凸不平的闪亮物体：表面法线的误差会导致散射光线与本不会在正确法线下相交的物体相交，从而可能产生任意大的误差。 </p>",
+  "material-u71": "<p>我们可以扩展 <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture\"><tt>SpectrumTexture</tt></a> 接口，加入一个返回 RGB 颜色的方法；也可以引入独立的 <tt>RGBTexture</tt> 接口及纹理实现，或新增直接返回法线的 <tt>NormalTexture</tt>。这些方案都能干净地支持法线贴图，但都需要大量额外代码。 </p>",
+  "material-u72": "<p>由于只有法线贴图需要直接查找 RGB 值，<tt>NormalMap()</tt> 函数因此接收一个 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 来指定法线贴图。它假设图像的前三个通道表示红、绿、蓝。采用这种方法，我们失去了缩放和混合纹理的能力，也无法应用各种映射函数来计算纹理坐标。虽然这有些遗憾，但与其他纹理类型相比，法线贴图较少使用这些功能，因此我们不希望仅为了法线贴图而增加 <tt>Texture</tt> 接口的复杂度。 </p>",
+  "material-u73": "<p><a href=\"#NormalMap\"><tt>NormalMap()</tt></a> 和 <a href=\"#BumpMap\"><tt>BumpMap()</tt></a> 都接收一个 <tt>NormalBumpEvalContext</tt>，用于指定计算着色几何体处的局部几何信息。 </p>",
+  "material-u74": "<p>与往常一样，它具有一个此处未列出的构造函数，该函数根据 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 执行初始化。 </p>",
+  "material-u75": "<p>它还提供一个到 <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\"><tt>TextureEvalContext</tt></a> 的转换运算符；后者只需要 <tt>NormalBumpEvalContext</tt> 中存储值的一个子集。 </p>",
+  "material-u76": "<p>法线贴图计算的第一步是从图像映射中读取切线空间法线向量。这里将图像环绕模式硬编码为 <tt>Repeat</tt>，因为几乎总是需要这种模式，不过也很容易通过参数设置环绕模式。还要注意，这里会反转 {0} 坐标，同样遵循第&nbsp;<a href=\"../Textures_and_Materials/Image_Texture.html#sec:image-texture-eval\">10.4.2</a> 节所述的图像纹理坐标约定。 </p>",
+  "material-u77": "<p>传统上，法线贴图使用定点图像格式编码，像素值范围为&nbsp;0 到&nbsp;1。这样既能使用紧凑的 8 位像素表示，也能使用 GPU 支持的压缩图像格式。因此，必须将从图像中读取的值重新映射到 {0} 范围，以重建相应的法线向量。还必须重新归一化该法线向量，因为图像像素格式中的量化和双线性插值都可能使其长度不再为 1。 </p>",
+  "material-u78": "<p>为了将法线变换到渲染空间，可以使用 <a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Frame\"><tt>Frame</tt></a> 指定一个坐标系，使原始着色法线与 {0} 轴对齐。将切线空间法线变换到这个坐标系，就得到渲染空间中的法线。 </p>",
+  "material-u79": "<p>该函数返回考虑着色法线影响的表面偏导数，而不是着色法线本身。合适的偏导数可分两步求得。首先，以原始 {0} 和新的着色法线 {1} 调用 <a href=\"../Geometry_and_Transformations/Vectors.html#GramSchmidt\"><tt>GramSchmidt()</tt></a>，得到最接近 {2} 且垂直于 {3} 的向量。随后取 {5} 与新的 {6} 的叉积，得到 {4}，从而构成一个正交坐标系。这两个向量分别缩放，使其长度与原始向量 {7} 和 {8} 相同。 </p>",
+  "material-u80": "<h3>10.5.4 凹凸贴图</h3>"
+}

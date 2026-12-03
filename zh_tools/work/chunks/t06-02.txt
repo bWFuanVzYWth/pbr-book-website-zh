@@ -1,0 +1,84 @@
+== Page: Textures_and_Materials/Further_Reading.html
+== Chunk t06-02: 19 units, ~1306 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texread-u20] <p>The first languages and systems that supported the idea of user-supplied procedural shaders were developed by Cook (<a href="#cite:Cook84st">1984</a>) and Perlin (<a href="#cite:Perlin85">1985a</a>). (The texture composition model in this chapter is similar to Cook&rsquo;s shade trees.) The <em>RenderMan</em> shading language, described in a paper by Hanrahan and Lawson (<a href="#cite:Hanrahan90">1990</a>), remains the classic shading language in graphics, though a more modern shading language is available in <em>Open Shading Language</em> (OSL) (Gritz et&nbsp;al.&nbsp;<a href="#cite:Gritz2010">2010</a>), which is open source and increasingly used for production rendering. It follows <tt>pbrt</tt>&rsquo;s model of the shader returning a representation of the material rather than a final color value. See also Karrenberg et&nbsp;al. (<a href="#cite:Karrenberg2010">2010</a>), who introduced the <em>AnySL</em> shading language, which was designed for high performance as well as portability across multiple rendering systems (including <tt>pbrt</tt>). </p>
+
+[texread-u21] <p>See Ebert et al. (<a href="#cite:Ebert03">2003</a>) and Apodaca and Gritz (<a href="#cite:Apodaca00">2000</a>) for techniques for writing procedural shaders; both of those have excellent discussions of issues related to antialiasing in procedural shaders. </p>
+
+[texread-u22] <h4>Normal Mapping, Bump Mapping, and Shading Normals</h4>
+
+[texread-u23] <p>Blinn (<a href="#cite:Blinn78">1978</a>) invented the bump-mapping technique. Kajiya (<a href="#cite:Kajiya85">1985</a>) generalized the idea of bump mapping the normal to <em>frame mapping</em>, which also perturbs the surface&rsquo;s primary tangent vector and is useful for controlling the appearance of anisotropic reflection models. Normal mapping was introduced by Cohen et al. (<a href="#cite:Cohen1998">1998</a>). </p>
+
+[texread-u24] <p>Mikkelsen&rsquo;s thesis (<a href="#cite:Mikkelsen08">2008</a>) carefully investigates a number of the assumptions underlying bump mapping and normal mapping, proposes generalizations, and addresses a number of subtleties with respect to its application to real-time rendering. </p>
+
+[texread-u25] <p>One visual shortcoming of normal and bump mapping is that those techniques do not naturally account for self-shadowing, where bumps cast shadows on the surface and prevent light from reaching nearby points. These shadows can have a significant impact on the appearance of rough surfaces. Max (<a href="#cite:Max:1988:HMS">1988</a>) developed the <em>horizon mapping</em> technique, which efficiently accounts for this effect through precomputed information about each bump map. More recently, Conty Estevez et&nbsp;al. and Chiang et&nbsp;al. have introduced techniques based on microfacet shadowing functions to improve the visual fidelity of bump-mapped surfaces at shadow terminators (<a href="#cite:ContyEstevez2019">Conty Estevez et al. 2019</a>, <a href="#cite:Chiang2019">Chiang et&nbsp;al. 2019</a>). </p>
+
+[texread-u26] <p>Another challenging issue is that antialiasing bump and normal maps that have higher-frequency detail than can be represented in the image is quite difficult. In particular, it is not enough to remove high-frequency detail from the underlying function, but in general the BSDF needs to be modified to account for this detail. Fournier (<a href="#cite:Fournier92">1992</a>) applied normal distribution functions to this problem, where the surface normal was generalized to represent a distribution of normal directions. Becker and Max (<a href="#cite:Becker:1993:STB">1993</a>) developed algorithms for blending between bump maps and BRDFs that represented higher-frequency details. Schilling (<a href="#cite:Schilling:1997:TRP">1997</a>, <a href="#cite:Schilling01">2001</a>) investigated this issue particularly for application to graphics hardware. </p>
+
+[texread-u27] <p>Effective approaches to filtering bump maps were developed by Han et&nbsp;al. (<a href="#cite:Han07">2007</a>) and Olano and Baker (<a href="#cite:Olano2010">2010</a>). Both Dupuy et&nbsp;al. (<a href="#cite:Dupuy2013">2013</a>) and Hery et&nbsp;al. (<a href="#cite:Hery2014">2014</a>) developed techniques that convert displacements into anisotropic distributions of Beckmann microfacets. Further improvements to these approaches were introduced by Kaplanyan et&nbsp;al. (<a href="#cite:Kaplanyan2016">2016</a>), Tokuyoshi and Kaplanyan (<a href="#cite:Tokuyoshi2019:aa">2019</a>), and Wu et&nbsp;al. (<a href="#cite:Wu2019">2019</a>). </p>
+
+[texread-u28] <p>A number of researchers have looked at the issue of antialiasing surface reflection functions. Early work in this area was done by Amanatides, who developed an algorithm to detect specular aliasing for a specific BRDF model (<a href="#cite:Amanatides92">Amanatides 1992</a>). Van Horn and Turk (<a href="#cite:VanHorn08">2008</a>) developed an approach to automatically generate MIP maps of reflection functions that represent the characteristics of shaders over finite areas in order to antialias them. Bruneton and Neyret (<a href="#cite:Bruneton2012">2012</a>) surveyed the state of the art in this area, and Jarabo et&nbsp;al. (<a href="#cite:Jarabo2014b">2014b</a>) also considered perceptual issues related to filtering inputs to these functions. See also Heitz et&nbsp;al. (<a href="#cite:Heitz2014b">2014</a>) for further work on this topic. </p>
+
+[texread-u29] <h4>Displacement Mapping</h4>
+
+[texread-u30] <p>An alternative to bump mapping is displacement mapping, where the bump function is used to actually modify the surface geometry, rather than just perturbing the normal (<a href="#cite:Cook84st">Cook 1984</a>; <a href="#cite:Cook87">Cook et&nbsp;al. 1987</a>). Advantages of displacement mapping include geometric detail on object silhouettes and the possibility of accounting for self-shadowing. Patterson and collaborators described an innovative algorithm for displacement mapping with ray tracing where the geometry is unperturbed, but the ray&rsquo;s direction is modified such that the intersections that are found are the same as would be found with the displaced geometry (<a href="#cite:Patterson91">Patterson et&nbsp;al. 1991</a>; <a href="#cite:Logie94">Logie and Patterson 1994</a>). Heidrich and Seidel (<a href="#cite:Heidrich98">1998</a>) developed a technique for computing direct intersections with procedurally defined displacement functions. </p>
+
+[texread-u31] <p>One approach for displacement mapping has been to use an implicit function to define the displaced surface and to then take steps along rays until a zero crossing with the implicit function is found&mdash;this point is an intersection. This approach was first introduced by Hart (<a href="#cite:Hart96">1996</a>); see Donnelly (<a href="#cite:Donnelly2005">2005</a>) for information about using this approach for displacement mapping on the GPU. (This approach was more recently popularized by Quilez (<a href="#cite:Quilez2015">2015</a>) on the <em>Shadertoy</em> website.) </p>
+
+[texread-u32] <p>Another option is to finely tessellate the scene geometry and displace its vertices to define high-resolution meshes. Pharr and Hanrahan (<a href="#cite:Pharr96">1996</a>) described an approach to this problem based on geometry caching, and Wang et al. (<a href="#cite:Wang00">2000</a>) described an adaptive tessellation algorithm that reduces memory requirements. Smits, Shirley, and Stark (<a href="#cite:Smits00">2000</a>) lazily tessellate individual triangles, saving a substantial amount of memory. </p>
+
+[texread-u33] <p>Measuring fine-scale surface geometry of real surfaces to acquire bump or displacement maps can be challenging. Johnson et&nbsp;al. (<a href="#cite:Johnson2011">2011</a>) developed a novel handheld system that can measure detail down to a few microns, which more than suffices for these uses. </p>
+
+[texread-u34] <h4>Material Models</h4>
+
+[texread-u35] <p>Burley&rsquo;s (<a href="#cite:Burley2012">2012</a>) course notes describe a material model developed at Disney for feature films. This write-up includes extensive discussion of features of real-world reflection functions that can be observed in Matusik et&nbsp;al.&rsquo;s (<a href="#cite:Matusik03b">2003b</a>) measurements of one hundred BRDFs and analyzes the ways that existing BRDF models do and do not fit these features well. These insights are then used to develop an &ldquo;artist-friendly&rdquo; material model that can express a wide range of surface appearances. The model describes reflection with a single color and ten scalar parameters, all of which are in the range {0} and have fairly predictable effects on the appearance of the resulting material. An earlier material model designed to have intuitive parameters for artistic control was developed by Strauss (<a href="#cite:Strauss1990">1990</a>). </p>
+      {0}: math: [ 0 , 1 ]
+
+[texread-u36] <p>The <em>bidirectional texture function</em> (BTF) is a generalization of the BRDF that was introduced by Dana et&nbsp;al. (<a href="#cite:Dana99">1999</a>). (BTFs are also referred to as spatially varying BRDFs (SVBRDFs).) It is a six-dimensional reflectance function that adds two dimensions to account for spatial variation to the BSDF. <tt>pbrt</tt>&rsquo;s material model can thus be seen as imposing a particular factorization of the BTF where variation due to the spatial dimension is incorporated into textures that in turn provide values for a parametric BSDF that defines the directional distribution. The BTF representation is especially useful for material acquisition, as it does not impose a particular representation or specific factorization of the six dimensions. The survey articles on BTF acquisition and representation by M&uuml;ller et&nbsp;al. (<a href="#cite:Muller05">2005</a>) and Filip and Haindl (<a href="#cite:Filip2009">2009</a>) have good coverage of earlier work in this area. </p>
+
+[texread-u37] <p>Rainer et&nbsp;al. (<a href="#cite:Rainer2019">2019</a>) recently trained a neural network to represent a given BTF; network evaluation took the position and lighting directions as parameters and returned the corresponding BTF value. This work was subsequently generalized with a technique based on training a single network that provides a parameterization to which given BTFs can easily be mapped (<a href="#cite:Rainer2020">Rainer et al. 2020</a>). Kuznetsov et al. (<a href="#cite:Kuznetsov2021">2021</a>) also used a neural approach, developing a compact representation that allowed 7D queries of position, two directions, and a filter size. </p>
+
+[texread-u38] <h3>References</h3>

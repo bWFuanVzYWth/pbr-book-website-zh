@@ -1,0 +1,1189 @@
+{
+ "page": "Textures_and_Materials/Texture_Interface_and_Basic_Textures.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S2@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Textures_and_Materials.html\">@@S3@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S2@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html\">@@S4@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:texture-interface\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>10.3 Texture Interface and Basic Textures</h2>",
+     "en": "<h2>10.3 Texture Interface and Basic Textures</h2>",
+     "zh": "<h2>10.3 纹理接口与基本纹理</h2>",
+     "tags": [],
+     "id": "texif-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given a variety of ways to generate 2D and 3D texture coordinates, we will now define the general interfaces for texture functions. As mentioned earlier, <tt>pbrt</tt> supports two types of <tt>Texture</tt>s<span class=\"anchor\" id=\"Texture\"></span>: scalar <tt>Float</tt>-valued, and spectral-valued. </p>",
+     "en": "<p>Given a variety of ways to generate 2D and 3D texture coordinates, we will now define the general interfaces for texture functions. As mentioned earlier, <tt>pbrt</tt> supports two types of <tt>Texture</tt>s<span class=\"anchor\" id=\"Texture\"></span>: scalar <tt>Float</tt>-valued, and spectral-valued. </p>",
+     "zh": "<p>有了多种生成二维和三维纹理坐标的方法，现在可以定义纹理函数的通用接口。如前所述，<tt>pbrt</tt> 支持两种 <tt>Texture</tt><span class=\"anchor\" id=\"Texture\"></span>：值为 <tt>Float</tt> 的标量纹理，以及值为光谱的纹理。 </p>",
+     "tags": [],
+     "id": "texif-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>For the first, there is <tt>FloatTexture</tt>, which is defined in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a>. There are currently 14 implementations of this interface in <tt>pbrt</tt>, which leads to a lengthy list of types for the <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\"><tt>TaggedPointer</tt></a> template class. Therefore, we have gathered them into a fragment, &lt;&lt;<span class=\"fragmentname\">FloatTextures</span>&gt;&gt;, that is not included here. </p>",
+     "en": "<p>For the first, there is <tt>FloatTexture</tt>, which is defined in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a>. There are currently 14 implementations of this interface in <tt>pbrt</tt>, which leads to a lengthy list of types for the <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\"><tt>TaggedPointer</tt></a> template class. Therefore, we have gathered them into a fragment, &lt;&lt;<span class=\"fragmentname\">FloatTextures</span>&gt;&gt;, that is not included here. </p>",
+     "zh": "<p>第一种对应 <tt>FloatTexture</tt>，定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a> 中。目前 <tt>pbrt</tt> 中有 14 个此接口的实现，导致 <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\"><tt>TaggedPointer</tt></a> 模板类的类型列表很长。因此，我们将它们集中到片段 &lt;&lt;<span class=\"fragmentname\">FloatTextures</span>&gt;&gt; 中，这里省略该片段。 </p>",
+     "tags": [],
+     "id": "texif-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"FloatTexture\"></span>FloatTexture : public <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>&lt;&lt;&lt;<span class=\"fragmentname\">FloatTextures</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1474\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1474\"><i></i></a><div id=\"fragbit-1474\" class=\"collapse\"><div class=\"fragmentcode\">        FloatImageTexture, GPUFloatImageTexture, FloatMixTexture, FloatDirectionMixTexture,\n                                   FloatScaledTexture, FloatConstantTexture, FloatBilerpTexture,\n                                   FloatCheckerboardTexture, FloatDotsTexture, FBmTexture,\n                                   FloatPtexTexture, GPUFloatPtexTexture, WindyTexture, WrinkledTexture</div></div>&gt; {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-FloatTextureInterface-0\">FloatTexture Interface</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1475\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1475\"><i></i></a><div id=\"fragbit-1475\" class=\"collapse\"><div class=\"fragmentcode\">       using <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>::<a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>;\n       \n       static <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> Create(const std::string &amp;name,\n                                        const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> &amp;renderFromTexture,\n                                        const TextureParameterDictionary &amp;parameters,\n                                        const FileLoc *loc, Allocator alloc, bool gpu);\n       \n       \n       std::string ToString() const;\n       Float Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A <tt>FloatTexture</tt> takes a <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\"><tt>TextureEvalContext</tt></a> and returns a <tt>Float</tt> value. </p>",
+     "en": "<p>A <tt>FloatTexture</tt> takes a <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\"><tt>TextureEvalContext</tt></a> and returns a <tt>Float</tt> value. </p>",
+     "zh": "<p><tt>FloatTexture</tt> 接受一个 <a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\"><tt>TextureEvalContext</tt></a>，返回一个 <tt>Float</tt> 值。 </p>",
+     "tags": [],
+     "id": "texif-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatTextureInterface-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatTexture Interface&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float <span class=\"anchor\" id=\"FloatTexture::Evaluate\"></span>Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>SpectrumTexture</tt> plays an equivalent role for spectral textures. It also has so many implementations that we have elided their enumeration from the text. It, too, is defined in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a>. </p>",
+     "en": "<p><tt>SpectrumTexture</tt> plays an equivalent role for spectral textures. It also has so many implementations that we have elided their enumeration from the text. It, too, is defined in <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a>. </p>",
+     "zh": "<p><tt>SpectrumTexture</tt> 对光谱纹理起着同样的作用。它的实现也很多，所以正文中省略了实现列表。它也定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a> 中。 </p>",
+     "tags": [],
+     "id": "texif-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"SpectrumTexture\"></span>SpectrumTexture : public <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>&lt;&lt;&lt;<span class=\"fragmentname\">SpectrumTextures</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1476\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1476\"><i></i></a><div id=\"fragbit-1476\" class=\"collapse\"><div class=\"fragmentcode\">        SpectrumImageTexture, GPUSpectrumImageTexture,\n        SpectrumMixTexture, SpectrumDirectionMixTexture, SpectrumScaledTexture,\n        SpectrumConstantTexture, SpectrumBilerpTexture,\n        SpectrumCheckerboardTexture, MarbleTexture,\n        SpectrumDotsTexture, SpectrumPtexTexture, GPUSpectrumPtexTexture</div></div>&gt; {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SpectrumTextureInterface-0\">SpectrumTexture Interface</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1477\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1477\"><i></i></a><div id=\"fragbit-1477\" class=\"collapse\"><div class=\"fragmentcode\">       using <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>::<a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>;\n       \n       static <a href=\"#SpectrumTexture\" class=\"code\">SpectrumTexture</a> Create(const std::string &amp;name,\n                                           const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> &amp;renderFromTexture,\n                                           const TextureParameterDictionary &amp;parameters,\n                                           SpectrumType spectrumType, const FileLoc *loc, Allocator alloc, bool gpu);\n       \n       std::string ToString() const;\n       <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx,\n                                <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\" class=\"code\">SampledWavelengths</a> lambda) const;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>For the reasons that were discussed in Section&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a>, the <tt>SpectrumTexture</tt> evaluation routine does not return a full spectral distribution (e.g., an implementation of the <tt>Spectrum</tt> interface from Section&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle\">4.5.1</a>). Rather, it takes a set of wavelengths of interest and returns the texture&rsquo;s value at just those wavelengths. </p>",
+     "en": "<p>For the reasons that were discussed in Section&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a>, the <tt>SpectrumTexture</tt> evaluation routine does not return a full spectral distribution (e.g., an implementation of the <tt>Spectrum</tt> interface from Section&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle\">4.5.1</a>). Rather, it takes a set of wavelengths of interest and returns the texture&rsquo;s value at just those wavelengths. </p>",
+     "zh": "<p>出于第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions\">4.5.4</a>&nbsp;节讨论过的原因，<tt>SpectrumTexture</tt> 的求值函数不会返回完整的光谱分布，例如第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle\">4.5.1</a>&nbsp;节的 <tt>Spectrum</tt> 接口的实现。它接受一组所需的波长，只返回纹理在这些波长上的值。 </p>",
+     "tags": [],
+     "id": "texif-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumTextureInterface-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumTexture Interface&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> <span class=\"anchor\" id=\"SpectrumTexture::Evaluate\"></span>Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx,\n                         <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\" class=\"code\">SampledWavelengths</a> lambda) const;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#ConstantTexture\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"ConstantTexture\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>10.3.1 Constant Texture</h3>",
+     "en": "<h3>10.3.1 Constant Texture</h3>",
+     "zh": "<h3>10.3.1 常量纹理</h3>",
+     "tags": [],
+     "id": "texif-u7"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The constant textures return the same value no matter where they are evaluated. Because they represent constant functions, they can be accurately reconstructed with any sampling rate and therefore need no antialiasing. Although these two textures are trivial, they are actually quite useful. By providing these classes, all parameters to all <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a>s can be represented as <tt>Texture</tt>s, whether they are spatially varying or not. For example, a red diffuse object will have a <a href=\"#SpectrumConstantTexture\"><tt>SpectrumConstantTexture</tt></a> that always returns red as the diffuse color of the material. This way, the material system always evaluates a texture to get the surface properties at a point, avoiding the need for separate textured and nontextured versions of materials. Such an approach would grow increasingly unwieldy as the number of material parameters increased. </p>",
+     "en": "<p>The constant textures return the same value no matter where they are evaluated. Because they represent constant functions, they can be accurately reconstructed with any sampling rate and therefore need no antialiasing. Although these two textures are trivial, they are actually quite useful. By providing these classes, all parameters to all <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a>s can be represented as <tt>Texture</tt>s, whether they are spatially varying or not. For example, a red diffuse object will have a <a href=\"#SpectrumConstantTexture\"><tt>SpectrumConstantTexture</tt></a> that always returns red as the diffuse color of the material. This way, the material system always evaluates a texture to get the surface properties at a point, avoiding the need for separate textured and nontextured versions of materials. Such an approach would grow increasingly unwieldy as the number of material parameters increased. </p>",
+     "zh": "<p>无论在何处求值，常量纹理都返回同一个值。由于它们表示常函数，任何采样率都能准确重建，所以无须抗锯齿。两种常量纹理的实现虽然简单，却很实用。借助这些类，任何 <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a> 的任何参数都可以表示为 <tt>Texture</tt>，无论该参数是否随空间位置变化。例如，红色漫反射物体可用始终返回红色的 <a href=\"#SpectrumConstantTexture\"><tt>SpectrumConstantTexture</tt></a> 表示材质的漫反射颜色。材质系统总是通过对纹理求值来得到某点的表面属性，无须分别提供有纹理和无纹理的材质版本。随着材质参数增加，维护两套版本会越来越麻烦。 </p>",
+     "tags": [],
+     "id": "texif-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>FloatConstantTexture</tt>, like all the following texture implementations, is defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.h\"><tt>texture.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.cpp\"><tt>texture.cpp</tt></a>. </p>",
+     "en": "<p><tt>FloatConstantTexture</tt>, like all the following texture implementations, is defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.h\"><tt>texture.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.cpp\"><tt>texture.cpp</tt></a>. </p>",
+     "zh": "<p>与后面的所有纹理实现一样，<tt>FloatConstantTexture</tt> 定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.h\"><tt>texture.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.cpp\"><tt>texture.cpp</tt></a> 中。 </p>",
+     "tags": [],
+     "id": "texif-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatConstantTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatConstantTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"FloatConstantTexture\"></span>FloatConstantTexture {\n  public:\n    FloatConstantTexture(Float <a href=\"#FloatConstantTexture::value\" class=\"code\">value</a>) : <a href=\"#FloatConstantTexture::value\" class=\"code\">value</a>(<a href=\"#FloatConstantTexture::value\" class=\"code\">value</a>) {}\n    Float <span class=\"anchor\" id=\"FloatConstantTexture::Evaluate\"></span>Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const { return <a href=\"#FloatConstantTexture::value\" class=\"code\">value</a>; }\n  private:\n    Float <span class=\"anchor\" id=\"FloatConstantTexture::value\"></span><a href=\"#FloatConstantTexture::value\" class=\"code\">value</a>;\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The spectrum constant texture, <tt>SpectrumConstantTexture</tt><span class=\"anchor\" id=\"SpectrumConstantTexture\"></span>, is similarly simple. Here is its <tt>Evaluate()</tt> method; the rest of its structure parallels <a href=\"#FloatConstantTexture\"><tt>FloatConstantTexture</tt></a> and so is not included here. </p>",
+     "en": "<p>The spectrum constant texture, <tt>SpectrumConstantTexture</tt><span class=\"anchor\" id=\"SpectrumConstantTexture\"></span>, is similarly simple. Here is its <tt>Evaluate()</tt> method; the rest of its structure parallels <a href=\"#FloatConstantTexture\"><tt>FloatConstantTexture</tt></a> and so is not included here. </p>",
+     "zh": "<p>光谱常量纹理 <tt>SpectrumConstantTexture</tt><span class=\"anchor\" id=\"SpectrumConstantTexture\"></span> 同样简单。下面是它的 <tt>Evaluate()</tt> 方法，其余结构与 <a href=\"#FloatConstantTexture\"><tt>FloatConstantTexture</tt></a> 相同，故在此省略。 </p>",
+     "tags": [],
+     "id": "texif-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumConstantTexturePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumConstantTexture Public Methods&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> Evaluate(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx,\n                         <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\" class=\"code\">SampledWavelengths</a> lambda) const {\n    return value.<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::Sample\" class=\"code\">Sample</a>(lambda);\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#ScaleTexture\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span id=\"ScaleTexture\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>10.3.2 Scale Texture</h3>",
+     "en": "<h3>10.3.2 Scale Texture</h3>",
+     "zh": "<h3>10.3.2 缩放纹理</h3>",
+     "tags": [],
+     "id": "texif-u11"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We have defined the texture interface in a way that makes it easy to use the output of one texture function when computing another. This is useful since it lets us define generic texture operations using any of the other texture types. The <a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> takes two <tt>Float</tt>-valued textures and returns the product of their values. </p>",
+     "en": "<p>We have defined the texture interface in a way that makes it easy to use the output of one texture function when computing another. This is useful since it lets us define generic texture operations using any of the other texture types. The <a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> takes two <tt>Float</tt>-valued textures and returns the product of their values. </p>",
+     "zh": "<p>纹理接口的设计便于用一个纹理函数的输出计算另一个纹理函数的值。这样就可以基于任何其他纹理类型定义通用的纹理操作。<a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> 接受两个 <tt>Float</tt> 值纹理，返回两者的值的乘积。 </p>",
+     "tags": [],
+     "id": "texif-u12"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatScaledTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatScaledTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"FloatScaledTexture\"></span>FloatScaledTexture {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-FloatScaledTexturePublicMethods-0\">FloatScaledTexture Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1478\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1478\"><i></i></a><div id=\"fragbit-1478\" class=\"collapse\"><div class=\"fragmentcode\">       FloatScaledTexture(<a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <a href=\"#FloatScaledTexture::tex\" class=\"code\">tex</a>, <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <a href=\"#FloatScaledTexture::scale\" class=\"code\">scale</a>)\n           : <a href=\"#FloatScaledTexture::tex\" class=\"code\">tex</a>(<a href=\"#FloatScaledTexture::tex\" class=\"code\">tex</a>), <a href=\"#FloatScaledTexture::scale\" class=\"code\">scale</a>(<a href=\"#FloatScaledTexture::scale\" class=\"code\">scale</a>) {}\n       \n       static <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> Create(const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> &amp;renderFromTexture,\n                                        const TextureParameterDictionary &amp;parameters,\n                                        const FileLoc *loc, Allocator alloc);\n       Float <a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const {\n           Float sc = <a href=\"#FloatScaledTexture::scale\" class=\"code\">scale</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n           if (sc == 0) return 0;\n           return <a href=\"#FloatScaledTexture::tex\" class=\"code\">tex</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx) * sc;\n       }\n       std::string ToString() const;</div></div>\n  private:\n    <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <span class=\"anchor\" id=\"FloatScaledTexture::tex\"></span>tex, <span class=\"anchor\" id=\"FloatScaledTexture::scale\"></span>scale;\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> ignores antialiasing, leaving it to its two subtextures to antialias themselves but not making an effort to antialias their product. While it is easy to show that the product of two band-limited functions is also band limited, the maximum frequency present in the product may be greater than that of either of the two terms individually. Thus, even if the scale and value textures are perfectly antialiased, the result might not be. Fortunately, the most common use of this texture is to scale another texture by a constant, in which case the other texture&rsquo;s antialiasing is sufficient. </p>",
+     "en": "<p><a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> ignores antialiasing, leaving it to its two subtextures to antialias themselves but not making an effort to antialias their product. While it is easy to show that the product of two band-limited functions is also band limited, the maximum frequency present in the product may be greater than that of either of the two terms individually. Thus, even if the scale and value textures are perfectly antialiased, the result might not be. Fortunately, the most common use of this texture is to scale another texture by a constant, in which case the other texture&rsquo;s antialiasing is sufficient. </p>",
+     "zh": "<p><a href=\"#FloatScaledTexture\"><tt>FloatScaledTexture</tt></a> 由两个子纹理各自处理抗锯齿，并不对它们的乘积作抗锯齿处理。虽然不难证明两个带限函数的乘积也是带限的，但乘积中的最高频率可能超过任一因子各自的最高频率。因此，即使缩放因子纹理和值纹理都已充分抗锯齿，其乘积也未必如此。好在这种纹理最常用来按常数缩放另一纹理，此时只要处理另一纹理的抗锯齿就够了。 </p>",
+     "tags": [],
+     "id": "texif-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>One thing to note in the implementation of its <tt>Evaluate()</tt> method is that it skips evaluating the <tt>tex</tt> texture if the scale texture returns&nbsp;0. It is worthwhile to avoid incurring the cost of this computation if it is unnecessary. </p>",
+     "en": "<p>One thing to note in the implementation of its <tt>Evaluate()</tt> method is that it skips evaluating the <tt>tex</tt> texture if the scale texture returns&nbsp;0. It is worthwhile to avoid incurring the cost of this computation if it is unnecessary. </p>",
+     "zh": "<p><tt>Evaluate()</tt> 方法的实现有一点值得留意：如果缩放纹理返回&nbsp;0，就跳过对 <tt>tex</tt> 纹理的求值，省下不必要的计算。 </p>",
+     "tags": [],
+     "id": "texif-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatScaledTexturePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatScaledTexture Public Methods&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float <span class=\"anchor\" id=\"FloatScaledTexture::Evaluate\"></span><a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const {\n    Float sc = <a href=\"#FloatScaledTexture::scale\" class=\"code\">scale</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n    if (sc == 0) return 0;\n    return <a href=\"#FloatScaledTexture::tex\" class=\"code\">tex</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx) * sc;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>  </p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:scale-texture-paint\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"pha10f11.svg\" title=\"\"><img src=\"pha10f11.svg\" width=994 height=747 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 10.11: Use of the <a href=\"#SpectrumScaledTexture\"><tt>SpectrumScaledTexture</tt></a> in the <em>Watercolor</em> Scene. <span class=\"legend\"> The product of (a)&nbsp;a texture of paint strokes and (b)&nbsp;a mask representing splotches gives (c)&nbsp;colorful splotches. (d)&nbsp;When applied to the surface of a table, a convincing paint spill results. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 10.11: Use of the <a href=\"#SpectrumScaledTexture\"><tt>SpectrumScaledTexture</tt></a> in the <em>Watercolor</em> Scene. <span class=\"legend\"> The product of (a)&nbsp;a texture of paint strokes and (b)&nbsp;a mask representing splotches gives (c)&nbsp;colorful splotches. (d)&nbsp;When applied to the surface of a table, a convincing paint spill results. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 10.11 <em>Watercolor</em> 场景中的 <a href=\"#SpectrumScaledTexture\"><tt>SpectrumScaledTexture</tt></a>。 <span class=\"legend\">（a）带颜料笔触的纹理与（b）表示斑块的掩码相乘，得到（c）彩色斑块。（d）应用到桌面后，呈现出逼真的颜料泼洒效果。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+     "tags": [],
+     "id": "texif-u15"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p> </p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:mix-texture-cup\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"pha10f12.svg\" title=\"\"><img src=\"pha10f12.svg\" width=742 height=388 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 10.12: Use of the Mix Texture in the <em>Kroken</em> Scene. <span class=\"legend\"> (a)&nbsp;The <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> is used to find the color at each point on the bottom two cups. (b)&nbsp;Two fixed RGB colors are modulated using this image texture. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 10.12: Use of the Mix Texture in the <em>Kroken</em> Scene. <span class=\"legend\"> (a)&nbsp;The <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> is used to find the color at each point on the bottom two cups. (b)&nbsp;Two fixed RGB colors are modulated using this image texture. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 10.12 <em>Kroken</em> 场景中的混合纹理。 <span class=\"legend\">（a）用 <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> 确定最下面两个杯子上各点的颜色。（b）用这张图像纹理调节两种固定 RGB 颜色的混合比例。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+     "tags": [],
+     "id": "texif-u16"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><span class=\"anchor\" id=\"SpectrumScaledTexture\"></span><tt>SpectrumScaledTexture</tt> is the straightforward variant and is therefore not included here. An example of its use is shown in Figure&nbsp;<a href=\"#fig:scale-texture-paint\">10.11</a>. </p>",
+     "en": "<p><span class=\"anchor\" id=\"SpectrumScaledTexture\"></span><tt>SpectrumScaledTexture</tt> is the straightforward variant and is therefore not included here. An example of its use is shown in Figure&nbsp;<a href=\"#fig:scale-texture-paint\">10.11</a>. </p>",
+     "zh": "<p><span class=\"anchor\" id=\"SpectrumScaledTexture\"></span><tt>SpectrumScaledTexture</tt> 是直接推广得到的变体，因此这里略去其实现。图&nbsp;<a href=\"#fig:scale-texture-paint\">10.11</a> 展示了一个使用示例。 </p>",
+     "tags": [],
+     "id": "texif-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#MixTextures\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:mix-textures\"></span><span id=\"MixTextures\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>10.3.3 Mix Textures</h3>",
+     "en": "<h3>10.3.3 Mix Textures</h3>",
+     "zh": "<h3>10.3.3 混合纹理</h3>",
+     "tags": [],
+     "id": "texif-u18"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The mix textures are more general variations of the scale textures. They blend between two textures of the same type based on a scalar blending factor. Note that a constant texture could be used for the blending factor to achieve a uniform blend, or a more complex <tt>Texture</tt> could be used to blend in a spatially nonuniform way. Figure&nbsp;<a href=\"#fig:mix-texture-cup\">10.12</a> shows the use of the <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> where an image is used to blend between two constant RGB colors. </p>",
+     "en": "<p>The mix textures are more general variations of the scale textures. They blend between two textures of the same type based on a scalar blending factor. Note that a constant texture could be used for the blending factor to achieve a uniform blend, or a more complex <tt>Texture</tt> could be used to blend in a spatially nonuniform way. Figure&nbsp;<a href=\"#fig:mix-texture-cup\">10.12</a> shows the use of the <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> where an image is used to blend between two constant RGB colors. </p>",
+     "zh": "<p>混合纹理是缩放纹理的更一般变体，根据标量混合因子混合两个同类型的纹理。可以用常量纹理提供混合因子以均匀混合，也可以用更复杂的 <tt>Texture</tt>，使混合比例随空间位置变化。图&nbsp;<a href=\"#fig:mix-texture-cup\">10.12</a> 展示了 <a href=\"#SpectrumMixTexture\"><tt>SpectrumMixTexture</tt></a> 的用法，其中用一张图像混合两种恒定的 RGB 颜色。 </p>",
+     "tags": [],
+     "id": "texif-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatMixTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatMixTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"FloatMixTexture\"></span>FloatMixTexture {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-FloatMixTexturePublicMethods-0\">FloatMixTexture Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1479\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1479\"><i></i></a><div id=\"fragbit-1479\" class=\"collapse\"><div class=\"fragmentcode\">       FloatMixTexture(<a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <a href=\"#FloatMixTexture::tex1\" class=\"code\">tex1</a>, <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <a href=\"#FloatMixTexture::tex2\" class=\"code\">tex2</a>,\n                       <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <a href=\"#FloatMixTexture::amount\" class=\"code\">amount</a>)\n           : <a href=\"#FloatMixTexture::tex1\" class=\"code\">tex1</a>(<a href=\"#FloatMixTexture::tex1\" class=\"code\">tex1</a>), <a href=\"#FloatMixTexture::tex2\" class=\"code\">tex2</a>(<a href=\"#FloatMixTexture::tex2\" class=\"code\">tex2</a>), <a href=\"#FloatMixTexture::amount\" class=\"code\">amount</a>(<a href=\"#FloatMixTexture::amount\" class=\"code\">amount</a>) {}\n       Float <a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const {\n           Float amt = <a href=\"#FloatMixTexture::amount\" class=\"code\">amount</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n           Float t1 = 0, t2 = 0;\n           if (amt != 1) t1 = <a href=\"#FloatMixTexture::tex1\" class=\"code\">tex1</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n           if (amt != 0) t2 = <a href=\"#FloatMixTexture::tex2\" class=\"code\">tex2</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n           return (1 - amt) * t1 + amt * t2;\n       }\n       static FloatMixTexture *Create(const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> &amp;renderFromTexture,\n                                      const TextureParameterDictionary &amp;parameters,\n                                      const FileLoc *loc, Allocator alloc);\n       \n       std::string ToString() const;</div></div>\n  private:\n    <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <span class=\"anchor\" id=\"FloatMixTexture::tex1\"></span>tex1, <span class=\"anchor\" id=\"FloatMixTexture::tex2\"></span>tex2;\n    <a href=\"#FloatTexture\" class=\"code\">FloatTexture</a> <span class=\"anchor\" id=\"FloatMixTexture::amount\"></span>amount;\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>To evaluate the mixture, the three textures are evaluated and the floating-point value is used to linearly interpolate between the two. When the blend amount <tt>amt</tt> is zero, the first texture&rsquo;s value is returned, and when it is one the second one&rsquo;s value is returned. The <tt>Evaluate()</tt> method here makes sure not to evaluate textures unnecessarily if the blending amount implies that only one of their values is necessary. (Section&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model\">15.1.1</a> has further discussion about why the logic for that is written just as it is here, rather than with, for example, cascaded <tt>if</tt> tests that each directly return the appropriate value.) We will generally assume that <tt>amt</tt> will be between zero and one, but this behavior is not enforced, so extrapolation is possible as well. </p>",
+     "en": "<p>To evaluate the mixture, the three textures are evaluated and the floating-point value is used to linearly interpolate between the two. When the blend amount <tt>amt</tt> is zero, the first texture&rsquo;s value is returned, and when it is one the second one&rsquo;s value is returned. The <tt>Evaluate()</tt> method here makes sure not to evaluate textures unnecessarily if the blending amount implies that only one of their values is necessary. (Section&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model\">15.1.1</a> has further discussion about why the logic for that is written just as it is here, rather than with, for example, cascaded <tt>if</tt> tests that each directly return the appropriate value.) We will generally assume that <tt>amt</tt> will be between zero and one, but this behavior is not enforced, so extrapolation is possible as well. </p>",
+     "zh": "<p>求混合值时，对三个纹理求值，并以浮点值为权重，在另外两个纹理值之间做线性插值。混合量 <tt>amt</tt> 为零时返回第一个纹理值，为一时返回第二个纹理值。若混合量表明只需要其中一个值，<tt>Evaluate()</tt> 就会省去另一个纹理的求值。第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model\">15.1.1</a>&nbsp;节详细解释了为什么采用这里的逻辑，以及为何没有使用各自直接返回相应值的多层 <tt>if</tt> 判断。通常假设 <tt>amt</tt> 在零和一之间，但代码不会强制限制，因此也可以外推。 </p>",
+     "tags": [],
+     "id": "texif-u20"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>As with the scale textures, antialiasing is ignored, so the introduction of aliasing here is a possibility. </p>",
+     "en": "<p>As with the scale textures, antialiasing is ignored, so the introduction of aliasing here is a possibility. </p>",
+     "zh": "<p>与缩放纹理一样，这里忽略抗锯齿，因此有可能引入混叠。</p>",
+     "tags": [],
+     "id": "texif-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-FloatMixTexturePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;FloatMixTexture Public Methods&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float <span class=\"anchor\" id=\"FloatMixTexture::Evaluate\"></span><a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx) const {\n    Float amt = <a href=\"#FloatMixTexture::amount\" class=\"code\">amount</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n    Float t1 = 0, t2 = 0;\n    if (amt != 1) t1 = <a href=\"#FloatMixTexture::tex1\" class=\"code\">tex1</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n    if (amt != 0) t2 = <a href=\"#FloatMixTexture::tex2\" class=\"code\">tex2</a>.<a href=\"#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx);\n    return (1 - amt) * t1 + amt * t2;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We will not include the implementation of <tt>SpectrumMixTexture</tt><span class=\"anchor\" id=\"SpectrumMixTexture\"></span> here, as it parallels that of <tt>FloatMixTexture</tt>. </p>",
+     "en": "<p>We will not include the implementation of <tt>SpectrumMixTexture</tt><span class=\"anchor\" id=\"SpectrumMixTexture\"></span> here, as it parallels that of <tt>FloatMixTexture</tt>. </p>",
+     "zh": "<p>此处不列出 <tt>SpectrumMixTexture</tt><span class=\"anchor\" id=\"SpectrumMixTexture\"></span> 的实现，因为它与 <tt>FloatMixTexture</tt> 的实现类似。</p>",
+     "tags": [],
+     "id": "texif-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>It can also be useful to blend between two textures based on the surface&rsquo;s orientation. The <tt>FloatDirectionMixTexture</tt><span class=\"anchor\" id=\"FloatDirectionMixTexture\"></span> and <tt>SpectrumDirectionMixTexture</tt> use the dot product of the surface normal with a specified direction to compute such a weight. As they are very similar, we will only discuss <tt>SpectrumDirectionMixTexture</tt> here. </p>",
+     "en": "<p>It can also be useful to blend between two textures based on the surface&rsquo;s orientation. The <tt>FloatDirectionMixTexture</tt><span class=\"anchor\" id=\"FloatDirectionMixTexture\"></span> and <tt>SpectrumDirectionMixTexture</tt> use the dot product of the surface normal with a specified direction to compute such a weight. As they are very similar, we will only discuss <tt>SpectrumDirectionMixTexture</tt> here. </p>",
+     "zh": "<p>根据表面朝向在两种纹理之间混合有时也很有用。<tt>FloatDirectionMixTexture</tt><span class=\"anchor\" id=\"FloatDirectionMixTexture\"></span> 和 <tt>SpectrumDirectionMixTexture</tt> 使用表面法线与指定方向的点积来计算此类权重。由于两者非常相似，这里只讨论 <tt>SpectrumDirectionMixTexture</tt>。</p>",
+     "tags": [],
+     "id": "texif-u23"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumDirectionMixTextureDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumDirectionMixTexture Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"SpectrumDirectionMixTexture\"></span>SpectrumDirectionMixTexture {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SpectrumDirectionMixTexturePublicMethods-0\">SpectrumDirectionMixTexture Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1480\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1480\"><i></i></a><div id=\"fragbit-1480\" class=\"collapse\"><div class=\"fragmentcode\">       SpectrumDirectionMixTexture(<a href=\"#SpectrumTexture\" class=\"code\">SpectrumTexture</a> <a href=\"#SpectrumDirectionMixTexture::tex1\" class=\"code\">tex1</a>, <a href=\"#SpectrumTexture\" class=\"code\">SpectrumTexture</a> <a href=\"#SpectrumDirectionMixTexture::tex2\" class=\"code\">tex2</a>,\n                                   <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\" class=\"code\">Vector3f</a> <a href=\"#SpectrumDirectionMixTexture::dir\" class=\"code\">dir</a>)\n           : <a href=\"#SpectrumDirectionMixTexture::tex1\" class=\"code\">tex1</a>(<a href=\"#SpectrumDirectionMixTexture::tex1\" class=\"code\">tex1</a>), <a href=\"#SpectrumDirectionMixTexture::tex2\" class=\"code\">tex2</a>(<a href=\"#SpectrumDirectionMixTexture::tex2\" class=\"code\">tex2</a>), <a href=\"#SpectrumDirectionMixTexture::dir\" class=\"code\">dir</a>(<a href=\"#SpectrumDirectionMixTexture::dir\" class=\"code\">dir</a>) {}\n       <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> <a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx,\n                                <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\" class=\"code\">SampledWavelengths</a> lambda) const {\n           Float amt = <a href=\"../Geometry_and_Transformations/Vectors.html#AbsDot\" class=\"code\">AbsDot</a>(ctx.<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::n\" class=\"code\">n</a>, <a href=\"#SpectrumDirectionMixTexture::dir\" class=\"code\">dir</a>);\n           <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> t1, t2;\n           if (amt != 0) t1 = <a href=\"#SpectrumDirectionMixTexture::tex1\" class=\"code\">tex1</a>.<a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx, lambda);\n           if (amt != 1) t2 = <a href=\"#SpectrumDirectionMixTexture::tex2\" class=\"code\">tex2</a>.<a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx, lambda);\n           return amt * t1 + (1 - amt) * t2;\n       }\n       static SpectrumDirectionMixTexture *Create(const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> &amp;renderFromTexture,\n                                         const TextureParameterDictionary &amp;parameters,\n                                         SpectrumType spectrumType, const FileLoc *loc,\n                                         Allocator alloc);\n       \n       std::string ToString() const;</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SpectrumDirectionMixTexturePrivateMembers-0\">SpectrumDirectionMixTexture Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1481\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1481\"><i></i></a><div id=\"fragbit-1481\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"#SpectrumTexture\" class=\"code\">SpectrumTexture</a> tex1, tex2;\n       <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\" class=\"code\">Vector3f</a> dir;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumDirectionMixTexturePrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumDirectionMixTexture Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"#SpectrumTexture\" class=\"code\">SpectrumTexture</a> <span class=\"anchor\" id=\"SpectrumDirectionMixTexture::tex1\"></span>tex1, <span class=\"anchor\" id=\"SpectrumDirectionMixTexture::tex2\"></span>tex2;\n<a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\" class=\"code\">Vector3f</a> <span class=\"anchor\" id=\"SpectrumDirectionMixTexture::dir\"></span>dir;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:direction-mix-book\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"pha10f13.svg\" title=\"\"><img src=\"pha10f13.svg\" width=728 height=530 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 10.13: Use of the <a href=\"#SpectrumDirectionMixTexture\"><tt>SpectrumDirectionMixTexture</tt></a> in the <em>Kroken</em> Scene. <span class=\"legend\"> The texture is used to select between one image texture that uses a planar projection to specify the cover image of the magazine and another that uses a different planar projection for its spine. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 10.13: Use of the <a href=\"#SpectrumDirectionMixTexture\"><tt>SpectrumDirectionMixTexture</tt></a> in the <em>Kroken</em> Scene. <span class=\"legend\"> The texture is used to select between one image texture that uses a planar projection to specify the cover image of the magazine and another that uses a different planar projection for its spine. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 10.13：在 <em>Kroken</em> 场景中使用 <a href=\"#SpectrumDirectionMixTexture\"><tt>SpectrumDirectionMixTexture</tt></a>。<span class=\"legend\">该纹理用于在两种图像纹理之间进行选择：一种使用平面投影指定杂志封面图像，另一种使用不同的平面投影指定书脊。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+     "tags": [],
+     "id": "texif-u24"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If the normal is coincident with the specified direction, <tt>tex1</tt> is returned; if it is perpendicular, then <tt>tex2</tt> is. Otherwise, the two textures are blended. Figure&nbsp;<a href=\"#fig:direction-mix-book\">10.13</a> shows an example of the use of this texture. </p>",
+     "en": "<p>If the normal is coincident with the specified direction, <tt>tex1</tt> is returned; if it is perpendicular, then <tt>tex2</tt> is. Otherwise, the two textures are blended. Figure&nbsp;<a href=\"#fig:direction-mix-book\">10.13</a> shows an example of the use of this texture. </p>",
+     "zh": "<p>如果法线与指定方向重合，就返回 <tt>tex1</tt>；如果两者垂直，则返回 <tt>tex2</tt>。否则就混合两种纹理。图&nbsp;<a href=\"#fig:direction-mix-book\">10.13</a> 展示了这种纹理的使用示例。</p>",
+     "tags": [],
+     "id": "texif-u25"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SpectrumDirectionMixTexturePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SpectrumDirectionMixTexture Public Methods&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> <span class=\"anchor\" id=\"SpectrumDirectionMixTexture::Evaluate\"></span><a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext\" class=\"code\">TextureEvalContext</a> ctx,\n                         <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\" class=\"code\">SampledWavelengths</a> lambda) const {\n    Float amt = <a href=\"../Geometry_and_Transformations/Vectors.html#AbsDot\" class=\"code\">AbsDot</a>(ctx.<a href=\"../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::n\" class=\"code\">n</a>, <a href=\"#SpectrumDirectionMixTexture::dir\" class=\"code\">dir</a>);\n    <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\" class=\"code\">SampledSpectrum</a> t1, t2;\n    if (amt != 0) t1 = <a href=\"#SpectrumDirectionMixTexture::tex1\" class=\"code\">tex1</a>.<a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx, lambda);\n    if (amt != 1) t2 = <a href=\"#SpectrumDirectionMixTexture::tex2\" class=\"code\">tex2</a>.<a href=\"#SpectrumTexture::Evaluate\" class=\"code\">Evaluate</a>(ctx, lambda);\n    return amt * t1 + (1 - amt) * t2;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S5@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S6@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S7@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S8@@ <a href=\"../Textures_and_Materials/Image_Texture.html\">@@S9@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "Texture Interface and Basic Textures",
+  "S3": "Textures and Materials",
+  "S4": "(Previous: Texture Coordinate Generation)",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S7": "Purchase a printed copy:",
+  "S8": "Next:",
+  "S9": "Textures and Materials / Image Texture"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "纹理接口与基本纹理",
+  "S3": "纹理与材质",
+  "S4": "（上一页：生成纹理坐标）",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S7": "购买纸质版：",
+  "S8": "下一页：",
+  "S9": "纹理与材质 / 图像纹理"
+ }
+}

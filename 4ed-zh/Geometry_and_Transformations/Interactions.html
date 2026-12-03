@@ -86,7 +86,7 @@
 
 
 </p>
-<p>本章最后介绍的两个抽象是 <tt>SurfaceInteraction</tt> 和 <tt>MediumInteraction</tt>，分别表示表面上一点与参与介质中一点的局部信息。例如，第&nbsp;<a href="../Shapes.html#chap:shapes">6</a> 章的光线与形状求交例程用 <tt>SurfaceInteraction</tt> 返回交点处的局部微分几何信息。第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章的纹理代码则用 <tt>SurfaceInteraction</tt> 中的值计算材质属性。与其密切相关的 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 类表示光与烟雾、云等参与介质发生交互的位置。这些类在 <tt>interaction.h</tt><span class="anchor" id="interaction.h"></span> 和 <tt>interaction.cpp</tt><span class="anchor" id="interaction.cpp"></span> 中实现。</p>
+<p>本章最后介绍的两个抽象是 <tt>SurfaceInteraction</tt> 和 <tt>MediumInteraction</tt>，分别表示表面上一点与参与介质中一点的局部信息。例如，第&nbsp;<a href="../Shapes.html#chap:shapes">6</a> 章的光线与形状求交例程用 <tt>SurfaceInteraction</tt> 返回交点处的局部微分几何信息。第&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a> 章的纹理代码则用 <tt>SurfaceInteraction</tt> 中的值计算材质属性。与其密切相关的 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 类表示光与烟雾、云等参与介质发生交互的位置。这些类在 <tt>interaction.h</tt><span class="anchor" id="interaction.h"></span> 和 <tt>interaction.cpp</tt><span class="anchor" id="interaction.cpp"></span> 中实现。</p>
 <p><tt>SurfaceInteraction</tt> 和 <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> 都继承自通用的 <tt>Interaction</tt> 类，该基类提供共有的成员变量和方法。系统中无需区分表面交互和介质交互的部分，因此可以只用 <tt>Interaction</tt> 实现。</p>
 <p></p>
 <span class="anchor" id="fragment-InteractionDefinition-0"></span><div class="fragmentname">&lt;&lt;Interaction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Interaction"></span>Interaction {
@@ -374,7 +374,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
 </div></div>
        }
        std::string ToString() const;
-       void SetIntersectionProperties(<a href="/4ed/Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> mtl, <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> area,
+       void SetIntersectionProperties(<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> mtl, <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> area,
                const <a href="/4ed/Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> *primMediumInterface, <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> rayMedium) {
            material = mtl;
            areaLight = area;
@@ -407,7 +407,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
            <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndu, dndv;
        } shading;
        int faceIndex = 0;
-       <a href="/4ed/Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> material;
+       <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material" class="code">Material</a> material;
        <a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> areaLight;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdx, dpdy;
        Float dudx = 0, dvdx = 0, dudy = 0, dvdy = 0;</div></div>
@@ -687,7 +687,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="3850" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="4335" y="0"></use>
 </g>
-</svg>。并非所有形状都满足这个条件，但 <tt>pbrt</tt> 支持的形状至少都能局部参数化。参数化在系统其他部分也有用，例如第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章的纹理抗锯齿，因此这里沿用这种表示。</p>
+</svg>。并非所有形状都满足这个条件，但 <tt>pbrt</tt> 支持的形状至少都能局部参数化。参数化在系统其他部分也有用，例如第&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a> 章的纹理抗锯齿，因此这里沿用这种表示。</p>
 <p><a href="#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 的构造函数接受用于设置上述各值的参数，并根据偏导数的叉积计算法线。</p>
 <p>
 

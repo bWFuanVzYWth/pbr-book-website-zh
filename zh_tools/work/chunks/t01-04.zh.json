@@ -1,0 +1,22 @@
+{
+  "texsample-u61": "<p>要计算表面交点处反射光或透射光的光线微分，需要近似求出光线微分中两条偏移光线与表面相交时对应的光线（图&nbsp;<a href=\"#fig:reflected-ray-differentials\">10.8</a>）。主光线的新方向通过采样 BSDF 得到，因此这里只需计算 {0} 和 {1} 微分对应的出射光线。另一个 <tt>SurfaceInteraction::SpawnRay()</tt> 变体负责这一任务；它接收入射光线微分，以及 BSDF 和已发生散射类型的相关信息。</p>",
+  "texsample-u62": "<p>非镜面散射情况下，光线微分没有明确的定义。因此，该方法只处理两种镜面散射；对于其他类型的光线，会在其后续交点处通过 <a href=\"#Camera::Approximate_dp_dxy\"><tt>Camera::Approximate_dp_dxy()</tt></a> 计算近似微分。</p>",
+  "texsample-u63": "<p>两种散射都会用到一些变量，包括表面法线相对于图像位置 {0} 和 {1} 的偏导数 {2} 和 {3}，它们通过链式法则计算得到。</p>",
+  "texsample-u64": "<p>对于反射和透射，都可以利用已计算出的近似值，得知表面位置相对于图像平面上位置 {0} {1} 和 {2} 的变化，据此求出每条微分光线的原点。</p>",
+  "texsample-u65": "<p>求这些光线的方向稍微复杂一些。如果知道反射方向 {0} 在图像平面上沿 {1} 和 {2} 方向移动一个像素样本时的变化量，就可以用它近似偏移光线的方向。例如，沿 {3} 方向偏移的光线，其方向为：</p>",
+  "texsample-u66": "<p>回顾式 (<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:specular-reflection-direction\">9.1</a>)，对于法线 {0} 和出射方向 {1}，理想镜面反射方向为：</p>",
+  "texsample-u67": "<p>这个表达式的偏导数很容易计算：</p>",
+  "texsample-u68": "<p>进一步利用点积的性质可以证明：</p>",
+  "texsample-u69": "<p>{0} 的值已通过光线微分中主光线方向与 {1} 偏移光线方向之差计算得到，其余所需量都可以直接从 <tt>SurfaceInteraction</tt> 中获取。</p>",
+  "texsample-u70": "<p>对镜面透射光线方向的方程（式&nbsp;(<a href=\"../Reflection_Models/Specular_Reflection_and_Transmission.html#eq:refracted-direction\">9.4</a>)）进行类似的微分，就能得到透射方向变化量的计算方程。<tt>pbrt</tt> 按如下方式计算折射光线：</p>",
+  "texsample-u71": "<p>其中，必要时会翻转 {0}，使其与 {1} 位于同一半球；{2} 则表示从 {3} 所在介质到 {4} 所在介质的相对折射率。</p>",
+  "texsample-u72": "<p>若将方括号内的项记为 {0}，则有 {1}。对 {2} 求偏导可得：</p>",
+  "texsample-u73": "<p>利用计算镜面反射光线微分时得到的一些值，可以看出这些量中除了 {0} 以外都已知。</p>",
+  "texsample-u74": "<p>在计算 {0} 的偏导数之前，我们先视情况重新调整表面法线，使其与 {1} 位于表面的同一侧。这与 <tt>pbrt</tt> 计算折射光线方向时的做法一致。</p>",
+  "texsample-u75": "<p>回到 {0} 并考虑 {1}，可得：</p>",
+  "texsample-u76": "<p>第一项可由已知值求得。对于第二项，我们从 Snell 定律出发，可得：</p>",
+  "texsample-u77": "<p>如果将方程两边平方后再对 {0} 求偏导，就有：</p>",
+  "texsample-u78": "<p>现在可以解出 {0}：</p>",
+  "texsample-u79": "<p>综合并化简后，可得：</p>",
+  "texsample-u80": "<p>对 {0} 的偏导数可以类似求得，实现如下。</p>"
+}

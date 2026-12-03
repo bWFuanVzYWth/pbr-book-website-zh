@@ -1,0 +1,107 @@
+== Page: Textures_and_Materials/Texture_Coordinate_Generation.html
+== Chunk t02-02: 20 units, ~461 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texcoord-u21] <p>The <tt>Map()</tt> function starts by computing the texture-space point <tt>pt</tt>. </p>
+
+[texcoord-u22] <p>For a mapping function based on a 3D point {0}, the generalization of Equation&nbsp;(<a href="#eq:st-texture-derivatives">10.6</a>) is </p>
+      {0}: math:  p Subscript
+
+[texcoord-u23] <p>Taking the partial derivatives of the mapping function, Equation&nbsp;(<a href="#eq:spherical-texture-mapping">10.8</a>), we can find </p>
+
+[texcoord-u24] <p> These quantities are computed using the texture-space position <tt>pt</tt>. </p>
+
+[texcoord-u25] <p>The final differentials are then found using the four dot products from Equation&nbsp;(<a href="#eq:st-pt-texture-derivatives">10.9</a>). </p>
+
+[texcoord-u26] <p>Finally, previously defined spherical geometry utility functions compute the mapping of Equation&nbsp;(<a href="#eq:spherical-texture-mapping">10.8</a>). </p>
+
+[texcoord-u27] <h3>10.2.3 Cylindrical Mapping</h3>
+
+[texcoord-u28] <figcaption class="caption">Figure 10.10: Use of the Cylindrical Texture Mapping. <span class="legend"> (a)&nbsp;Visualization of the {0} mapping from the <a href="#CylindricalMapping"><tt>CylindricalMapping</tt></a>. (b)&nbsp;Kettle with texture maps applied. (c)&nbsp;Scratch texture that is applied using the cylindrical texture mapping. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+      {0}: math: ( u , v )
+
+[texcoord-u29] <p>The cylindrical mapping effectively wraps a cylinder around the object and then uses the cylinder&rsquo;s parameterization. </p>
+
+[texcoord-u30] <p> See Figure&nbsp;<a href="#fig:cylindrical-texture-mapping">10.10</a> for an example of its use. </p>
+
+[texcoord-u31] <p>Note that the {0} texture coordinate it returns is not necessarily between&nbsp;0 and&nbsp;1; the mapping should either be scaled in {1} so that the object being textured has {2} or the texture being used should return results for coordinates outside that range that match the desired result. </p>
+      {0}: math: t
+      {1}: math: z
+      {2}: math: t in [ 0 , 1 ]
+
+[texcoord-u32] <p><tt>CylindricalMapping</tt> also supports a transformation to orient the mapping cylinder. </p>
+
+[texcoord-u33] <p>Because the {0} texture coordinate is computed in the same way as it is with the spherical mapping, the cylindrical mapping&rsquo;s {1} matches the sphere&rsquo;s in Equation&nbsp;(<a href="#eq:sphere-mapping-partials">10.10</a>). The partial derivative in {2} can easily be seen to be {3}. Since the cylindrical mapping function and derivative computation are only slight variations on the spherical mapping&rsquo;s, we will not include the implementation of its <tt>Map()</tt><span class="anchor" id="CylindricalMapping::Map"></span> function here. </p>
+      {0}: math: s
+      {1}: math: partial-differential s slash partial-differential p Subscript
+      {2}: math: t
+      {3}: math: partial-differential t slash partial-differential p Subscript Baseline equals ( 0 , 0 , 1
+
+[texcoord-u34] <h3>10.2.4 Planar Mapping</h3>
+
+[texcoord-u35] <p>Another classic mapping method is planar mapping. The point is effectively projected onto a plane; a 2D parameterization of the plane then gives texture coordinates for the point. For example, a point {0} might be projected onto the {1} plane to yield texture coordinates given by {2} and {3}. </p>
+      {0}: math:  p Subscript
+      {1}: math: z equals 0
+      {2}: math: s equals p Subscript Baseline Subscript x
+      {3}: math: t equals p Subscript Baseline Subscript y
+
+[texcoord-u36] <p>One way to define such a parameterized plane is with two nonparallel vectors {0} and {1} and offsets {2} and {3}. The texture coordinates are given by the coordinates of the point with respect to the plane&rsquo;s coordinate system, which are computed by taking the dot product of the vector from the point to the origin with each vector {4} and {5} and then adding the corresponding offset: </p>
+      {0}: math: bold v Subscript s
+      {1}: math: bold v Subscript t
+      {2}: math: d Subscript s
+      {3}: math: d Subscript t
+      {4}: math: bold v Subscript s
+      {5}: math: bold v Subscript t
+
+[texcoord-u37] <p>A straightforward constructor, not included here, initializes the following member variables. </p>
+
+[texcoord-u38] <p>The planar mapping differentials can be computed directly using the partial derivatives of the mapping function, which are easily found. For example, the partial derivative of the {0} texture coordinate with respect to screen-space {1} is just {2}. </p>
+      {0}: math: s
+      {1}: math: x
+      {2}: math: partial-differential s slash partial-differential x equals ( bold v Subscript s Baseline d
+
+[texcoord-u39] <h3>10.2.5 3D Mapping</h3>
+
+[texcoord-u40] <p>We will also define a <a href="#TextureMapping3D"><tt>TextureMapping3D</tt></a> class that defines the interface for generating 3D texture coordinates. </p>

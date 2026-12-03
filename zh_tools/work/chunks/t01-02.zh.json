@@ -1,0 +1,22 @@
+{
+  "texsample-u21": "<p>估计导数的关键假设是：相对于着色点处的采样率，表面局部平坦。实践中这是合理的近似，而且很难做得更好。由于光线追踪是一种点采样技术，我们对已追踪光线之间的场景没有额外信息。对于高度弯曲的表面或轮廓边缘，这种近似可能失效，不过这很少会导致明显误差。</p>",
+  "texsample-u22": "<p>为了进行这种近似，需要穿过主光线交点 {0} 且与表面相切的平面。该平面的隐式方程为：</p>",
+  "texsample-u23": "<p>其中 {0}、{1}、{2} 和 {3}。随后，我们可以计算辅助光线 {6} 和 {7} 与该平面的交点 {4} 和 {5}（见图&nbsp;<a href=\"#fig:rays-tangent-plane\">10.3</a>）。这些新点可通过前向差分近似表面上位置的偏导数 {8} 和 {9}：</p>",
+  "texsample-u24": "<figcaption class=\"caption\">图 10.3：<span class=\"legend\">用穿过交点 {0} 的切平面近似局部表面几何后，可以求出辅助光线 {1} 和 {2} 与该表面的近似交点，即它们与切平面 {3} 和 {4} 的交点。</span> </figcaption>",
+  "texsample-u25": "<p>由于微分光线在各个方向上都偏移了一个像素样本，因此无需将这些差值除以 {0} 值，因为 {1}。</p>",
+  "texsample-u26": "<p>第&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:ray-bounds-intersect\">6.1.2</a> 节介绍的光线与平面求交算法，会给出光线与平面的交点参数 {0}。光线由原点 {1} 和方向 {2} 表示，平面由 {3} 表示：</p>",
+  "texsample-u27": "<p>要为两条辅助光线计算这个值，首先计算平面的 {0} 系数。无需计算 {1}、{2} 和 {3} 系数，因为它们已包含在 <tt>n</tt> 中。然后直接应用公式即可。</p>",
+  "texsample-u28": "<p>对于没有光线微分的情形，我们将在 <tt>Camera</tt> 接口中添加一个方法，在场景表面的某点返回 {0} 和 {1} 的近似值。这些值应能合理近似在该点与表面相交的相机光线的微分。即使对无法实际生成光线的视锥体外部点，相机的该方法实现也必须返回合理结果。</p>",
+  "texsample-u29": "<p><a href=\"../Cameras_and_Film/Camera_Interface.html#CameraBase\"><tt>CameraBase</tt></a> 提供了一种近似这些微分的实现方法，该方法基于整幅图像中相机光线微分的最小值。由于 <tt>pbrt</tt> 当前的所有相机实现都继承自 <a href=\"../Cameras_and_Film/Camera_Interface.html#CameraBase\"><tt>CameraBase</tt></a>，以下方法便可处理所有相机。</p>",
+  "texsample-u30": "<p>该方法首先调整相机的朝向，使相机空间的 {0} 轴与从相机位置指向交点的向量对齐。随后，它利用相机提供的光线在图像范围内扩散程度的下界，求得近似的微分光线，再让这些光线与交点处的切平面相交。（见图&nbsp;<a href=\"#fig:camera-approximate-dp-dxy\">10.4</a>。）</p>",
+  "texsample-u31": "<figcaption class=\"caption\">图 10.4：<span class=\"legend\"><a href=\"#CameraBase::Approximate_dp_dxy\"><tt>CameraBase::Approximate_dp_dxy()</tt></a> 实际上会重新调整相机朝向，使其指向给定交点。在相机空间中，指向交点的光线原点为 {0}，方向为 {1}。随后可根据交点处表面法线所定义的切平面，求出光线微分的范围。</span> </figcaption>",
+  "texsample-u32": "<figcaption class=\"caption\">图 10.5：以常规光线微分估计的滤波器面积与以 <tt>CameraBase::Approximate_dp_dxy()</tt> 估计的面积之比的可视化。<span class=\"legend\">我们用乘积 {0} 表示滤波器面积，并将两种方法计算的面积之比以 2 为底的对数可视化。对数比值大于 0 表示基于相机的近似估计出更大的滤波器面积。</span> </figcaption>",
+  "texsample-u33": "<p>这种近似有若干误差来源。除了它没有考虑多次反弹光线路径中光线在中间表面的散射之外，它还基于相机所有光线的微分最小值。一般而言，它会尽量低估这些导数，而不是高估，因为这里我们宁愿出现混叠，也不愿模糊。前一种误差至少可以通过增加像素样本来处理。为了展示其中一些近似的影响，图&nbsp;<a href=\"#fig:filter-area-visualizations\">10.5</a> 将交点处由这些导数估计的局部面积，与使用相机实际生成的光线微分计算的面积进行了比较。</p>",
+  "texsample-u34": "<p>算法的第一步是：我们有一个位于渲染空间中的交点 <tt>p</tt>，希望将其变换到这样一个坐标系中：相机位于原点，交点位于 {0} 轴上。先变换到相机空间，再额外旋转，使从原点指向交点的向量与 {1} 对齐，即可完成转换。随后，通过计算变换后点与表面法线的点积，可得到平面方程的 {2} 系数。由于变换后点的 {3} 和 {4} 分量均为 0，点积可优化为一次乘法。</p>",
+  "texsample-u35": "<p>继承自 <tt>CameraBase</tt> 并使用此方法的相机实现，必须初始化以下成员变量；这些值分别是图像所有像素上的位置微分和方向微分的下界。</p>",
+  "texsample-u36": "<p>在该坐标系中，主光线的原点为 {0}，方向为 {1}。将位置和方向微分向量分别加到这两者上，就得到每条微分光线的原点和方向。由此，沿用前面的计算，就能求出微分光线与平面交点的 {2} 值，进而得到交点位置。</p>",
+  "texsample-u37": "<p>对于正交相机，可以直接计算这些微分。方向向量不发生变化，且各像素处的位置微分都相同。这些值已在 <a href=\"../Cameras_and_Film/Projective_Camera_Models.html#OrthographicCamera\"><tt>OrthographicCamera</tt></a> 构造函数中计算，因此可直接用于初始化基类成员变量。</p>",
+  "texsample-u38": "<p>其他相机都会调用 <tt>FindMinimumDifferentials()</tt><span class=\"anchor\" id=\"CameraBase::FindMinimumDifferentials\"></span>，在图像对角线上许多位置采样，估计这些值，并存储遇到的所有微分中的最小值。该函数没有太多值得讨论的内容，因此此处不列出。</p>",
+  "texsample-u39": "<p>已知交点 <tt>px</tt> 和 <tt>py</tt> 后，现在可以通过它们与主交点之差来估计 {0} 和 {1}。要得到偏导数的最终估计值，必须将这些向量变换回渲染空间，并按实际像素采样率缩放。与片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"../Introduction/pbrt_System_Overview.html#fragment-Scalecameraraydifferentialsbasedonimagesamplingrate-0\">Scale camera ray differentials based on image sampling rate</a></span>&gt;&gt; 中最初生成的光线微分类似，这里也要按像素采样率进行缩放。</p>",
+  "texsample-u40": "<p>调用此方法即可在 <tt>ComputeDifferentials()</tt> 方法中计算 {0} 和 {1} 微分。</p>"
+}

@@ -1,0 +1,22 @@
+{
+ "texcoord-u1": "<h2>10.2 生成纹理坐标</h2>",
+ "texcoord-u2": "<p>本章几乎所有纹理都是输入二维或三维坐标、返回纹理值的函数。有时纹理坐标的选取很自然。对于参数曲面，如第&nbsp;<a href=\"../Shapes.html#chap:shapes\">6</a>&nbsp;章的二次曲面，表面本身就有二维 {0} 参数化；对于任何类型的表面，着色点 {1} 都是三维纹理坐标的一种自然选择。 </p>",
+ "texcoord-u3": "<p>在其他情形下，表面可能没有自然的参数化，或已有的参数化并不合适。例如，球体两极附近的 {0} 值会严重失真。因此，本节将介绍用于生成此类参数化的多种技术的接口及若干实现。 </p>",
+ "texcoord-u4": "<p>后面介绍的 <tt>Texture</tt> 实现根据需要保存一个指向二维或三维映射函数的带标签指针，并用该函数计算每个求值点的纹理坐标。这样就能轻松添加新的映射，无须修改所有 <tt>Texture</tt> 实现，而且同一表面上的不同纹理可以使用不同映射。<tt>pbrt</tt> 约定用 {0} 表示二维纹理坐标，以区分表面自身的 {1} 参数化与贴纹理时使用的坐标值，因为两者可能不同。 </p>",
+ "texcoord-u5": "<p><a href=\"#TextureMapping2D\"><tt>TextureMapping2D</tt></a> 定义了生成二维纹理坐标的接口，位于文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h\"><tt>base/texture.h</tt></a> 中。各纹理映射类的实现在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.h\"><tt>textures.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.cpp\"><tt>textures.cpp</tt></a> 中。 </p>",
+ "texcoord-u6": "<p><tt>TextureMapping2D</tt> 接口只有一个方法 <tt>Map()</tt>。它接受一个保存着色点相关几何信息的 <a href=\"#TextureEvalContext\"><tt>TextureEvalContext</tt></a>，返回一个小型结构体 <tt>TexCoord2D</tt>。后者存储纹理坐标 {0}，以及 {1} 相对于像素 {2} 和 {3} 坐标的变化量估计，使使用该映射的纹理能确定 {4} 的采样率并据此滤波。 </p>",
+ "texcoord-u7": "<p>在旧版本的 <tt>pbrt</tt> 中，<tt>Map()</tt> 接口接受完整的 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>，当时还没有 <tt>TextureEvalContext</tt> 结构体。这一版收紧了接口，使其只接受生成纹理坐标所需的具体值。这项更改主要是为了 GPU 渲染路径。使用 CPU 渲染器时，调用 <tt>Map()</tt> 的函数已经拿到了所有相关信息，<a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 很可能已在 CPU 缓存中。而在 GPU 上，必须从片外内存读取所需的值。<a href=\"#TextureEvalContext\"><tt>TextureEvalContext</tt></a> 让 GPU 渲染器可以只从内存读取必需的值，带来可测量的性能提升。 </p>",
+ "texcoord-u8": "<p><tt>TextureEvalContext</tt> 提供三个构造函数，这里省略。其中两个分别用 <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction\"><tt>Interaction</tt></a> 或 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 的相应值初始化各字段，第三个允许直接指定字段值。 </p>",
+ "texcoord-u9": "<h3>10.2.1 {0} 映射</h3>",
+ "texcoord-u10": "<p><tt>UVMapping</tt> 用 <a href=\"#TextureEvalContext\"><tt>TextureEvalContext</tt></a> 中的 {0} 坐标计算纹理坐标，还可选择在每个维度上做缩放和偏移。 </p>",
+ "texcoord-u11": "<p>求取 {0} 坐标的缩放和平移计算很简单： </p>",
+ "texcoord-u12": "<p>对于一般的二维映射函数 {0}，由链式法则可得 {1} 和 {2} 在屏幕空间中的导数： </p>",
+ "texcoord-u13": "<p> 注意，<a href=\"#TextureEvalContext\"><tt>TextureEvalContext</tt></a> 提供了 {0} 的值。 </p>",
+ "texcoord-u14": "<p>在这里，{0}，故 </p>",
+ "texcoord-u15": "<p> 这里略过直接实现式&nbsp;(<a href=\"#eq:st-uv-tex-derivs\">10.7</a>) 的片段。它用来初始化 <tt>dsdx</tt>、<tt>dsdy</tt>、<tt>dtdx</tt> 和 <tt>dtdy</tt>。 </p>",
+ "texcoord-u16": "<h3>10.2.2 球面映射</h3>",
+ "texcoord-u17": "<figcaption class=\"caption\">图 10.9 <em>Kroken</em> 场景中的 <tt>SphericalMapping</tt>。 <span class=\"legend\">（a）所得 {0} 参数化的可视化。（b）用 <tt>SphericalMapping</tt> 贴纹理的效果。注意，该形状虽是球形，但以三角网格建模，<tt>SphericalMapping</tt> 应用于这个网格。<em>（场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+ "texcoord-u18": "<p>另一种常用映射相当于在物体外包一个球。沿球心指向各点的方向，把这些点投影到球面上。由于该映射基于球坐标，可以应用式&nbsp;(<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#eq:spherical-coordinates-from-xyz\">3.8</a>)，把它返回的角度重新映射到 {0}： </p>",
+ "texcoord-u19": "<p> 图&nbsp;<a href=\"#fig:spherical-mapping\">10.9</a> 展示了在 <em>Kroken</em> 场景中的一个物体上使用此映射的效果。 </p>",
+ "texcoord-u20": "<p><a href=\"#SphericalMapping\"><tt>SphericalMapping</tt></a> 还保存一个在映射前应用于各点的变换，使映射球相对于物体的位置和朝向可以任意设置。 </p>"
+}

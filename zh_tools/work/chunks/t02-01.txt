@@ -1,0 +1,105 @@
+== Page: Textures_and_Materials/Texture_Coordinate_Generation.html
+== Chunk t02-01: 20 units, ~733 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texcoord-u1] <h2>10.2 Texture Coordinate Generation</h2>
+
+[texcoord-u2] <p>Almost all the textures in this chapter are functions that take a 2D or 3D coordinate and return a texture value. Sometimes there are obvious ways to choose these texture coordinates; for parametric surfaces, such as the quadrics in Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a>, there is a natural 2D {0} parameterization of the surface, and for all types of surfaces the shading point {1} is a natural choice for a 3D coordinate. </p>
+      {0}: math: ( u , v )
+      {1}: math:  p Subscript
+
+[texcoord-u3] <p>In other cases, there is no natural parameterization, or the natural parameterization may be undesirable. For instance, the {0} values near the poles of spheres are severely distorted. Therefore, this section introduces classes that provide an interface to different techniques for generating these parameterizations as well as a number of implementations of them. </p>
+      {0}: math: ( u , v )
+
+[texcoord-u4] <p>The <tt>Texture</tt> implementations later in this chapter store a tagged pointer to a 2D or 3D mapping function as appropriate and use it to compute the texture coordinates at each point at which they are evaluated. Thus, it is easy to add new mappings to the system without having to modify all the <tt>Texture</tt> implementations, and different mappings can be used for different textures associated with the same surface. In <tt>pbrt</tt>, we will use the convention that 2D texture coordinates are denoted by {0}; this helps make clear the distinction between the intrinsic {1} parameterization of the underlying surface and the possibly different coordinate values used for texturing. </p>
+      {0}: math: ( s , t )
+      {1}: math: ( u , v )
+
+[texcoord-u5] <p><a href="#TextureMapping2D"><tt>TextureMapping2D</tt></a> defines the interface for 2D texture coordinate generation. It is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h"><tt>base/texture.h</tt></a>. The implementations of the texture mapping classes are in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.h"><tt>textures.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.cpp"><tt>textures.cpp</tt></a>. </p>
+
+[texcoord-u6] <p>The <tt>TextureMapping2D</tt> interface consists of a single method, <tt>Map()</tt>. It is given a <a href="#TextureEvalContext"><tt>TextureEvalContext</tt></a> that stores relevant geometric information at the shading point and returns a small structure, <tt>TexCoord2D</tt>, that stores the {0} texture coordinates and estimates for the change in {1} with respect to pixel {2} and {3} coordinates so that textures that use the mapping can determine the {4} sampling rate and filter accordingly. </p>
+      {0}: math: ( s , t )
+      {1}: math: ( s , t )
+      {2}: math: x
+      {3}: math: y
+      {4}: math: ( s , t )
+
+[texcoord-u7] <p>In previous versions of <tt>pbrt</tt>, the <tt>Map()</tt> interface was defined to take a complete <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>; the <tt>TextureEvalContext</tt> structure did not exist. For this version, we have tightened up the interface to only include specific values that are useful for texture coordinate generation. This change was largely motivated by the GPU rendering path: with the CPU renderer, all the relevant information is already at hand in the functions that call the <tt>Map()</tt> methods; most likely the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> is already in the CPU cache. On the GPU, the necessary values have to be read from off-chip memory. <a href="#TextureEvalContext"><tt>TextureEvalContext</tt></a> makes it possible for the GPU renderer to only read the necessary values from memory, which in turn has measurable performance benefits. </p>
+
+[texcoord-u8] <p><tt>TextureEvalContext</tt> provides three constructors, not included here. Two initialize the various fields using corresponding values from either an <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> or a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> and the third allows specifying them directly. </p>
+
+[texcoord-u9] <h3>10.2.1 {0} Mapping</h3>
+      {0}: math: ( u , v )
+
+[texcoord-u10] <p><tt>UVMapping</tt> uses the {0} coordinates in the <a href="#TextureEvalContext"><tt>TextureEvalContext</tt></a> to compute the texture coordinates, optionally scaling and offsetting their values in each dimension. </p>
+      {0}: math: ( u , v )
+
+[texcoord-u11] <p>The scale-and-shift computation to compute {0} coordinates is straightforward: </p>
+      {0}: math: ( s , t )
+
+[texcoord-u12] <p>For a general 2D mapping function {0}, the screen-space derivatives of {1} and {2} are given by the chain rule: </p>
+      {0}: math: f ( u , v ) right-arrow ( s , t )
+      {1}: math: s
+      {2}: math: t
+
+[texcoord-u13] <p> Note that the <a href="#TextureEvalContext"><tt>TextureEvalContext</tt></a> provides the values {0}. </p>
+      {0}: math: partial-differential ( u , v ) slash partial-differential ( x , y )
+
+[texcoord-u14] <p>In this case, {0} and so </p>
+      {0}: math: f ( u , v ) equals ( s Subscript u Baseline u plus d Subscript u Baseline , s Subscript v
+
+[texcoord-u15] <p> We will skip past the straightforward fragment that implements Equation&nbsp;(<a href="#eq:st-uv-tex-derivs">10.7</a>) to initialize <tt>dsdx</tt>, <tt>dsdy</tt>, <tt>dtdx</tt>, and <tt>dtdy</tt>. </p>
+
+[texcoord-u16] <h3>10.2.2 Spherical Mapping</h3>
+
+[texcoord-u17] <figcaption class="caption">Figure 10.9: Use of the <tt>SphericalMapping</tt> in the <em>Kroken</em> Scene. <span class="legend"> (a)&nbsp;Visualization of the resulting {0} parameterization. (b)&nbsp;Effect of using the <tt>SphericalMapping</tt> to apply a texture. Note that although the shape is spherical, it is modeled with a triangle mesh, to which the <tt>SphericalMapping</tt> is applied. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+      {0}: math: ( u , v )
+
+[texcoord-u18] <p>Another useful mapping effectively wraps a sphere around the object. Each point is projected along the vector from the sphere&rsquo;s center through the point on to the sphere&rsquo;s surface. Since this mapping is based on spherical coordinates, Equation&nbsp;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#eq:spherical-coordinates-from-xyz">3.8</a>) can be applied, with the angles it returns remapped to {0}: </p>
+      {0}: math: [ 0 , 1 ]
+
+[texcoord-u19] <p> Figure&nbsp;<a href="#fig:spherical-mapping">10.9</a> shows the use of this mapping with an object in the <em>Kroken</em> scene. </p>
+
+[texcoord-u20] <p>The <a href="#SphericalMapping"><tt>SphericalMapping</tt></a> further stores a transformation that is applied to points before this mapping is performed; this effectively allows the mapping sphere to be arbitrarily positioned and oriented with respect to the object. </p>

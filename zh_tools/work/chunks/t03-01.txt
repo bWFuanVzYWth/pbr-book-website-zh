@@ -1,0 +1,85 @@
+== Page: Textures_and_Materials/Texture_Interface_and_Basic_Textures.html
+== Chunk t03-01: 20 units, ~901 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[texif-u1] <h2>10.3 Texture Interface and Basic Textures</h2>
+
+[texif-u2] <p>Given a variety of ways to generate 2D and 3D texture coordinates, we will now define the general interfaces for texture functions. As mentioned earlier, <tt>pbrt</tt> supports two types of <tt>Texture</tt>s<span class="anchor" id="Texture"></span>: scalar <tt>Float</tt>-valued, and spectral-valued. </p>
+
+[texif-u3] <p>For the first, there is <tt>FloatTexture</tt>, which is defined in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h"><tt>base/texture.h</tt></a>. There are currently 14 implementations of this interface in <tt>pbrt</tt>, which leads to a lengthy list of types for the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> template class. Therefore, we have gathered them into a fragment, &lt;&lt;<span class="fragmentname">FloatTextures</span>&gt;&gt;, that is not included here. </p>
+
+[texif-u4] <p>A <tt>FloatTexture</tt> takes a <a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext"><tt>TextureEvalContext</tt></a> and returns a <tt>Float</tt> value. </p>
+
+[texif-u5] <p><tt>SpectrumTexture</tt> plays an equivalent role for spectral textures. It also has so many implementations that we have elided their enumeration from the text. It, too, is defined in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h"><tt>base/texture.h</tt></a>. </p>
+
+[texif-u6] <p>For the reasons that were discussed in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:sampled-spectral-distributions">4.5.4</a>, the <tt>SpectrumTexture</tt> evaluation routine does not return a full spectral distribution (e.g., an implementation of the <tt>Spectrum</tt> interface from Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle">4.5.1</a>). Rather, it takes a set of wavelengths of interest and returns the texture&rsquo;s value at just those wavelengths. </p>
+
+[texif-u7] <h3>10.3.1 Constant Texture</h3>
+
+[texif-u8] <p>The constant textures return the same value no matter where they are evaluated. Because they represent constant functions, they can be accurately reconstructed with any sampling rate and therefore need no antialiasing. Although these two textures are trivial, they are actually quite useful. By providing these classes, all parameters to all <a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a>s can be represented as <tt>Texture</tt>s, whether they are spatially varying or not. For example, a red diffuse object will have a <a href="#SpectrumConstantTexture"><tt>SpectrumConstantTexture</tt></a> that always returns red as the diffuse color of the material. This way, the material system always evaluates a texture to get the surface properties at a point, avoiding the need for separate textured and nontextured versions of materials. Such an approach would grow increasingly unwieldy as the number of material parameters increased. </p>
+
+[texif-u9] <p><tt>FloatConstantTexture</tt>, like all the following texture implementations, is defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.h"><tt>texture.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/texture.cpp"><tt>texture.cpp</tt></a>. </p>
+
+[texif-u10] <p>The spectrum constant texture, <tt>SpectrumConstantTexture</tt><span class="anchor" id="SpectrumConstantTexture"></span>, is similarly simple. Here is its <tt>Evaluate()</tt> method; the rest of its structure parallels <a href="#FloatConstantTexture"><tt>FloatConstantTexture</tt></a> and so is not included here. </p>
+
+[texif-u11] <h3>10.3.2 Scale Texture</h3>
+
+[texif-u12] <p>We have defined the texture interface in a way that makes it easy to use the output of one texture function when computing another. This is useful since it lets us define generic texture operations using any of the other texture types. The <a href="#FloatScaledTexture"><tt>FloatScaledTexture</tt></a> takes two <tt>Float</tt>-valued textures and returns the product of their values. </p>
+
+[texif-u13] <p><a href="#FloatScaledTexture"><tt>FloatScaledTexture</tt></a> ignores antialiasing, leaving it to its two subtextures to antialias themselves but not making an effort to antialias their product. While it is easy to show that the product of two band-limited functions is also band limited, the maximum frequency present in the product may be greater than that of either of the two terms individually. Thus, even if the scale and value textures are perfectly antialiased, the result might not be. Fortunately, the most common use of this texture is to scale another texture by a constant, in which case the other texture&rsquo;s antialiasing is sufficient. </p>
+
+[texif-u14] <p>One thing to note in the implementation of its <tt>Evaluate()</tt> method is that it skips evaluating the <tt>tex</tt> texture if the scale texture returns&nbsp;0. It is worthwhile to avoid incurring the cost of this computation if it is unnecessary. </p>
+
+[texif-u15] <figcaption class="caption">Figure 10.11: Use of the <a href="#SpectrumScaledTexture"><tt>SpectrumScaledTexture</tt></a> in the <em>Watercolor</em> Scene. <span class="legend"> The product of (a)&nbsp;a texture of paint strokes and (b)&nbsp;a mask representing splotches gives (c)&nbsp;colorful splotches. (d)&nbsp;When applied to the surface of a table, a convincing paint spill results. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[texif-u16] <figcaption class="caption">Figure 10.12: Use of the Mix Texture in the <em>Kroken</em> Scene. <span class="legend"> (a)&nbsp;The <a href="#SpectrumMixTexture"><tt>SpectrumMixTexture</tt></a> is used to find the color at each point on the bottom two cups. (b)&nbsp;Two fixed RGB colors are modulated using this image texture. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[texif-u17] <p><span class="anchor" id="SpectrumScaledTexture"></span><tt>SpectrumScaledTexture</tt> is the straightforward variant and is therefore not included here. An example of its use is shown in Figure&nbsp;<a href="#fig:scale-texture-paint">10.11</a>. </p>
+
+[texif-u18] <h3>10.3.3 Mix Textures</h3>
+
+[texif-u19] <p>The mix textures are more general variations of the scale textures. They blend between two textures of the same type based on a scalar blending factor. Note that a constant texture could be used for the blending factor to achieve a uniform blend, or a more complex <tt>Texture</tt> could be used to blend in a spatially nonuniform way. Figure&nbsp;<a href="#fig:mix-texture-cup">10.12</a> shows the use of the <a href="#SpectrumMixTexture"><tt>SpectrumMixTexture</tt></a> where an image is used to blend between two constant RGB colors. </p>
+
+[texif-u20] <p>To evaluate the mixture, the three textures are evaluated and the floating-point value is used to linearly interpolate between the two. When the blend amount <tt>amt</tt> is zero, the first texture&rsquo;s value is returned, and when it is one the second one&rsquo;s value is returned. The <tt>Evaluate()</tt> method here makes sure not to evaluate textures unnecessarily if the blending amount implies that only one of their values is necessary. (Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:basic-gpu-model">15.1.1</a> has further discussion about why the logic for that is written just as it is here, rather than with, for example, cascaded <tt>if</tt> tests that each directly return the appropriate value.) We will generally assume that <tt>amt</tt> will be between zero and one, but this behavior is not enforced, so extrapolation is possible as well. </p>

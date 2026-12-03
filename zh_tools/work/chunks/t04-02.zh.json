@@ -1,0 +1,22 @@
+{
+  "imagetex-u21": "<p>如第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb\">4.6.2</a> 节所述，要解释 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGB\"><tt>RGB</tt></a> 颜色值的含义，必须知道 RGB 颜色空间。通常，从磁盘读取图像文件格式的代码会随图像返回一个 <tt>RGBCcolorSpace</tt>。大多数 RGB 图像格式默认使用 sRGB，有些格式允许在图像文件的元数据中指定其他颜色空间。（例如，OpenEXR 允许指定任意 RGB 颜色空间的原色。）颜色空间和 <tt>spectrumType</tt> 的值共同决定要创建的 RGB 光谱类型，继而可以调用其 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::Sample\"><tt>Spectrum::Sample()</tt></a>，得到将要返回的 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>。 </p>",
+  "imagetex-u22": "<p>如果 <a href=\"#MIPMap\"><tt>MIPMap</tt></a> 没有关联的颜色空间，就假设图像所有通道的值相同，并为所有光谱样本返回一个常数值。在非优化构建中，会通过调用 <a href=\"../Utilities/User_Interaction.html#DCHECK\"><tt>DCHECK()</tt></a> 验证这一假设。 </p>",
+  "imagetex-u23": "<h3>10.4.3 MIP 贴图</h3>",
+  "imagetex-u24": "<p>一如既往，如果图像纹理函数包含比纹理采样率所能表示的更高频细节，最终图像中就会出现混叠。在对函数求值之前，必须通过预滤波去除高于奈奎斯特极限的频率。图&nbsp;<a href=\"#fig:tex-filter-large-area\">10.15</a> 展示了面临的基本问题：图像纹理中的纹素，是以固定频率对某个图像函数采样所得的值。查找时的滤波区域由其中心点 {0} 以及相邻图像样本对应的估计纹理坐标位置偏移量确定。由于这些偏移量估计了纹理采样率，为满足奈奎斯特准则，必须去除频率高于相邻样本间距两倍的所有成分。 </p>",
+  "imagetex-u25": "<figcaption class=\"caption\">图 10.15：<span class=\"legend\">给定图像映射查找位置（中心的实心点）以及纹理空间采样率的估计值（相邻的实心点），可能需要对图像映射中的大量纹素（空心点）进行滤波。</span> </figcaption>",
+  "imagetex-u26": "<p>纹理采样和重建过程与第&nbsp;<a href=\"../Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a> 章讨论的图像采样过程有几个关键区别。这些区别使我们能够用更有效且计算开销更低的技术解决抗混叠问题。例如，获取一个样本值的成本很低，只需查询数组即可（与之相对，计算辐亮度需要追踪多条光线）。此外，由于纹理图像函数完全由样本集合确定，其最高频率也没有未知之处，因此样本之间函数行为的不确定性不存在。这些区别使我们可以在采样纹理之前去除细节，从而消除混叠。 </p>",
+  "imagetex-u27": "<p>不过，纹理采样率通常会随像素而改变。采样率由场景几何及其朝向、纹理坐标映射函数、相机投影和图像采样率共同决定。由于纹理采样率不是固定的，纹理滤波算法必须能高效地对任意区域内的纹理样本进行滤波。 </p>",
+  "imagetex-u28": "<p><a href=\"#MIPMap\"><tt>MIPMap</tt></a> 类实现了多种滤波宽度随空间变化的纹理滤波方法。其代码位于 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mipmap.h\"><tt>util/mipmap.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/mipmap.cpp\"><tt>util/mipmap.cpp</tt></a> 文件中。提供的滤波算法包括简单的点采样、双线性插值和三线性插值（速度快、易于实现，早期图形硬件广泛使用），以及更复杂但能得到极高质量结果的椭圆加权平均（EWA）。图&nbsp;<a href=\"#fig:texfilt-ewa-trilerp\">10.16</a> 对比了三线性插值和 EWA 算法的纹理滤波结果。 </p>",
+  "imagetex-u29": "<figcaption class=\"caption\">图 10.16：<span class=\"legend\">正确滤波图像映射能显著改善图像。左侧球体使用三线性插值，右侧球体使用 EWA 算法。与图&nbsp;<a href=\"../Textures_and_Materials.html#fig:texture-aliasing-example\">10.1</a> 左侧球体上未经滤波的图像映射相比，这两种方法的效果都好得多。三线性插值处理各向异性很强的滤波覆盖区域时不如 EWA 有效，因此左侧球体上的线条更模糊。在球体极点和边缘附近等滤波覆盖区域高度各向异性的地方，EWA 能解析出更多细节。</span> </figcaption>",
+  "imagetex-u30": "<p>如果向 <tt>MIPMap</tt> 构造函数提供 RGB 图像，其通道在内存中应按 R、G、B 顺序存储；出于效率考虑，下面的代码假设如此。<tt>pbrt</tt> 中目前所有使用 <tt>MIPMaps</tt> 的代码都确保了这一点。 </p>",
+  "imagetex-u31": "<p>为限制需要访问的纹素数量，这些滤波方法会使用<em>图像金字塔</em>，其中包含原图经过预滤波、分辨率逐级降低的版本，以加速处理。{0} 原始图像纹素位于金字塔底层，每一层的分辨率都是上一层的一半，直到顶层；顶层只有一个纹素，表示原图所有纹素的平均值。这个图像集合比只存储细节最多的那一层至多多占用 {1} 内存，可用于快速计算原图大区域上的滤波值。图像金字塔的基本思想是：若需要对较大区域的纹素进行滤波，可以在金字塔较高层上对同一区域滤波，以访问少得多的纹素，得到合理的近似结果。 </p>",
+  "imagetex-u32": "<p><tt>MIPMap</tt> 的图像金字塔以 <a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 向量表示。<a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a> 的实现见第&nbsp;<a href=\"../Utilities/Images.html#sec:image-class\">B.5</a> 节；其生成图像金字塔的方法 <tt>GeneratePyramid()</tt> 见第&nbsp;<a href=\"../Utilities/Images.html#sec:image-pyramids\">B.5.5</a> 节。 </p>",
+  "imagetex-u33": "<p>滤波算法的选择以及 <tt>EWA</tt> 方法使用的一个参数，由 <tt>MIPMapFilterOptions</tt> 表示。 </p>",
+  "imagetex-u34": "<p>还有一些简单的实用方法，用于返回图像金字塔和 <tt>MIPMap</tt> 颜色空间的相关信息。 </p>",
+  "imagetex-u35": "<p>有了图像金字塔后，我们定义一些实用的 <a href=\"#MIPMap\"><tt>MIPMap</tt></a> 方法，用于获取指定金字塔层级和离散整数像素坐标处的纹素值。对于 <tt>RGB</tt> 版本，隐含假设图像通道按 R、G、B（也可能还有 A）的顺序排列。 </p>",
+  "imagetex-u36": "<p>此处未列出的 <tt>Texel()</tt> 的 <tt>Float</tt> 特化版本与之类似。 </p>",
+  "imagetex-u37": "<h3>10.4.4 图像映射滤波</h3>",
+  "imagetex-u38": "<p><tt>MIPMap</tt> 的 <tt>Filter()</tt> 方法会返回给定 {0} 坐标处经滤波的图像函数值。它接收两个导数，表示相对于图像像素样本的 {1} 变化量。 </p>",
+  "imagetex-u39": "<p>稍后将介绍的 <tt>EWA</tt> 滤波技术会利用 {0} 的两个导数计算<em>各向异性滤波器</em>，也就是在不同维度上采用不同滤波量的滤波器。其余三种方法使用<em>各向同性滤波器</em>，在两个方向上采用相同滤波量。各向同性滤波器的计算效率高于各向异性滤波器，但结果质量较低。对各向同性滤波器，只需一个值来指定滤波宽度。此处保守地选择滤波宽度，以避免在 {1} 和 {2} 方向上产生混叠；不过，这样一来，斜角观察的纹理会显得模糊，因为此时一个方向所需的采样率与另一个方向会相差很大。 </p>",
+  "imagetex-u40": "<p>由于在较宽滤波范围内对许多纹素进行滤波效率很低，该方法会从金字塔中选择一个 MIP 贴图层级，使该层级上的滤波区域覆盖 4 个纹素。图&nbsp;<a href=\"#fig:mipmap-trilerp\">10.17</a> 展示了这一思路。 </p>"
+}

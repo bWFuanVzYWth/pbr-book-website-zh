@@ -1,0 +1,9 @@
+{
+ "texturech-u1": "<h1>10 纹理与材质</h1>",
+ "texturech-u2": "<p>上一章介绍的 BRDF 和 BTDF 只解决了描述表面如何散射光的部分问题。它们描述了光在表面某个点上如何散射，但渲染器还需要确定该点使用<em>哪些</em> BRDF 和 BTDF，以及它们的参数值。本章介绍解决这个问题的程序化着色机制。 </p>",
+ "texturech-u3": "<p><tt>pbrt</tt> 的做法分为两部分。纹理描述某个标量值或光谱值在表面上的空间变化，材质则在表面各点上求取纹理值，以确定所关联的 BSDF 的参数。纹理负责生成图样，材质负责调用反射模型的实现。把两者分开，便于任意组合它们，从而生成各种各样的表面外观。 </p>",
+ "texturech-u4": "<p>在 <tt>pbrt</tt> 中，<em>纹理</em>是一个相当宽泛的概念。它是一个函数，将某个域中的点（例如表面的 {0} 参数空间或 {1} 物体空间中的点）映射到另一个域中的值（例如光谱或实数）。系统提供了多种纹理类实现。例如，为了表示参数在各点都相同的表面，<tt>pbrt</tt> 提供返回常量的零维纹理函数。图像贴图纹理是二维函数，使用二维像素值数组计算特定点处的纹理值，见第&nbsp;<a href=\"Textures_and_Materials/Image_Texture.html#sec:texture-mapping\">10.4</a>&nbsp;节。还有一些纹理函数根据其他纹理函数的结果来计算。 </p>",
+ "texturech-u5": "<p>纹理可能会给最终图像带来高频变化。图&nbsp;<a href=\"#fig:texture-aliasing-example\">10.1</a> 展示了一张因纹理而出现严重混叠的图像。虽然第&nbsp;<a href=\"Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a>&nbsp;章的非均匀采样技术能减轻混叠的视觉影响，但更好的办法是让纹理函数根据自身的采样率调节其频率成分。对于许多纹理函数，求取合理的频率成分近似并按这种方式进行抗锯齿并不难，而且比提高图像采样率来减少混叠高效得多。 </p>",
+ "texturech-u6": "<figcaption class=\"caption\">图 10.1 纹理混叠。 <span class=\"legend\"> 两个球都使用同样的网格纹理，每个像素都仅在其中心采样。左边的球未作抗锯齿处理。纹理中有频率高于像素采样率的成分，因而产生了严重混叠。右边的纹理函数根据图像采样率对自身做了预滤波，去除高频细节，所以即使每个像素只有一个样本也能得到抗锯齿效果。</span> </figcaption>",
+ "texturech-u7": "<p>本章第一节讨论纹理混叠问题及其一般解决办法。随后会介绍基本的纹理接口，并以多种纹理函数为例说明其用法。定义这些纹理以后，最后一节（<a href=\"Textures_and_Materials/Material_Interface_and_Implementations.html#sec:material-interface\">10.5</a>）将介绍 <tt>Material</tt> 接口及其若干实现。 </p>"
+}

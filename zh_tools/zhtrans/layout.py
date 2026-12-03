@@ -109,6 +109,15 @@ PAGE_KEYS = {
     "Reflection_Models/Scattering_from_Hair.html": "hair",
     "Reflection_Models/Further_Reading.html": "reflectread",
     "Reflection_Models/Exercises.html": "reflectex",
+    # Textures and Materials
+    "Textures_and_Materials.html": "texturech",
+    "Textures_and_Materials/Texture_Sampling_and_Antialiasing.html": "texsample",
+    "Textures_and_Materials/Texture_Coordinate_Generation.html": "texcoord",
+    "Textures_and_Materials/Texture_Interface_and_Basic_Textures.html": "texif",
+    "Textures_and_Materials/Image_Texture.html": "imagetex",
+    "Textures_and_Materials/Material_Interface_and_Implementations.html": "material",
+    "Textures_and_Materials/Further_Reading.html": "texread",
+    "Textures_and_Materials/Exercises.html": "texex",
 }
 
 # The mapping preserves the source book order.

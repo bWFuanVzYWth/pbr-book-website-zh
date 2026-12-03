@@ -172,6 +172,16 @@ SPLITS = {
         ("n10-04", (48, 62)), ("n10-bib", (62, None)),
     ],
     "Reflection_Models/Exercises.html": [("n11", None)],
+    "Textures_and_Materials.html": [("t00", None)],
+    "Textures_and_Materials/Texture_Sampling_and_Antialiasing.html": _fixed_spans("t01", 93),
+    "Textures_and_Materials/Texture_Coordinate_Generation.html": _fixed_spans("t02", 44),
+    "Textures_and_Materials/Texture_Interface_and_Basic_Textures.html": _fixed_spans("t03", 25),
+    "Textures_and_Materials/Image_Texture.html": _fixed_spans("t04", 64),
+    "Textures_and_Materials/Material_Interface_and_Implementations.html": _fixed_spans("t05", 96),
+    "Textures_and_Materials/Further_Reading.html": [
+        ("t06-01", (0, 19)), ("t06-02", (19, 38)), ("t06-bib", (38, None)),
+    ],
+    "Textures_and_Materials/Exercises.html": [("t07", None)],
 }
 
 GLOSSARY = """\
@@ -337,6 +347,18 @@ Reflection Models terminology:
 """
 
 
+TEXTURE_GLOSSARY = """\
+Textures and Materials terminology:
+  texel 纹素                                texture coordinates 纹理坐标
+  ray differential 光线微分                  noise function 噪声函数
+  image pyramid 图像金字塔                    MIP map MIP 贴图
+  elliptical weighted average 椭圆加权平均     wrap mode 环绕模式
+  anisotropic filtering 各向异性滤波           bilinear interpolation 双线性插值
+  bump mapping 凹凸贴图                       normal mapping 法线贴图
+  displacement mapping 置换贴图                coated diffuse 覆层漫反射
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -394,6 +416,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + SAMPLING_GLOSSARY
     elif page.startswith("Reflection_Models"):
         glossary += "\n" + REFLECTION_GLOSSARY
+    elif page.startswith("Textures_and_Materials"):
+        glossary += "\n" + TEXTURE_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

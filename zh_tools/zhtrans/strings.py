@@ -293,6 +293,24 @@ CHROME = {
     "Measured BSDFs": "实测 BSDF",
     "Scattering from Hair": "毛发散射",
     "Textures and Materials": "纹理与材质",
+    "Texture Sampling and Antialiasing": "纹理采样与抗锯齿",
+    "Texture Coordinate Generation": "生成纹理坐标",
+    "Texture Interface and Basic Textures": "纹理接口与基本纹理",
+    "Image Texture": "图像纹理",
+    "Material Interface and Implementations": "材质接口与实现",
+    "Volume Scattering": "体积散射",
+    "(a)_With_ray_differentials35": "光线微分对纹理抗锯齿的影响",
+    "(a) With ray differentials": "（a）使用光线微分",
+    "(b) Without ray differentials": "（b）未使用光线微分",
+    "(a)_With_textures36": "有无图像纹理对比",
+    "(a) With textures": "（a）有纹理",
+    "(b) Without textures": "（b）无纹理",
+    "(a)_1_sample_per_pixel37": "混合材质的采样数对比",
+    "(a) 1 sample per pixel": "（a）每像素 1 个样本",
+    "(b) 128 samples per pixel": "（b）每像素 128 个样本",
+    "(a)_Without_bump_mapping38": "凹凸贴图效果对比",
+    "(a) Without bump mapping": "（a）未使用凹凸贴图",
+    "(b) With bump mapping": "（b）使用凹凸贴图",
     "(a)_Uniform_hemisphere25": "Lambert BSDF 半球采样方法对比",
     "(a) Uniform hemisphere": "（a）均匀半球采样",
     "(b) Cosine hemisphere": "（b）余弦加权半球采样",
@@ -347,6 +365,38 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "Igehy&rsquo;s formulation is slightly different from the one here&mdash;he effectively tracked the "
+    "differences between the main ray and the offset rays, while we store the offset rays explicitly. "
+    "The mathematics all work out to be the same in the end; we chose this alternative because we "
+    "believe that it makes the algorithm&rsquo;s operation for camera rays easier to understand.":
+        "Igehy 的表示方式与这里略有不同。他实际上追踪的是主光线与偏移光线的差，而我们直接存储偏移光线。"
+        "两种表示的数学结果相同。我们选用这里的表示，是因为它能让算法对相机光线的处理更容易理解。",
+    "One simplification that is present in this ideal filtering process is the implicit assumption "
+    "that the texture function makes a linear contribution to frequency content in the image, so "
+    "that filtering out its high frequencies removes high frequencies from the image. This is true "
+    "for many uses of textures&mdash;for example, if an image map is used to modulate the diffuse "
+    "term of a <tt>DiffuseMaterial</tt>. However, if a texture is used to determine the roughness of "
+    "a glossy specular object, for example, this linearity assumption is incorrect, since a linear "
+    "change in the roughness value has a nonlinear effect on the reflected radiance from the "
+    "microfacet BRDF. We will ignore this issue here, since it is not easily solved in general. "
+    "The &ldquo;Further Reading&rdquo; section has more discussion of this topic.":
+        "这个理想的滤波过程作了一项简化，隐含地假定纹理函数对图像频率成分的贡献是线性的，"
+        "因此滤掉纹理中的高频成分也会去掉图像中的相应高频成分。纹理的许多用途满足这一假设，"
+        "例如用图像贴图调节 <tt>DiffuseMaterial</tt> 的漫反射项。"
+        "但如果用纹理来决定有光泽的镜面物体的粗糙度，这个线性假设就不成立，"
+        "因为粗糙度值的线性变化会以非线性的方式影响微表面 BRDF 给出的反射辐亮度。"
+        "这个问题在一般情况下难以解决，这里暂且略过。「延伸阅读」有进一步讨论。",
+    "The term <em>texture map</em> is often used to refer to this type of texture, although this usage "
+    "blurs the distinction between the mapping that computes texture coordinates and the texture function itself.":
+        "人们常用<em>纹理贴图</em>指代这类纹理，不过这种用法会模糊计算纹理坐标的映射和纹理函数本身之间的区别。",
+    "The name &ldquo;MIP map&rdquo; comes from the Latin <em>multum in parvo</em>, which means "
+    "&ldquo;much in little,&rdquo; a nod to the image pyramid.":
+        "「MIP 贴图」得名于拉丁文 <em>multum in parvo</em>，意为「小中见多」，暗指图像金字塔。",
+    "Heckbert&rsquo;s thesis has the original derivation (Heckbert 1989b, p.&nbsp;80): A and C have "
+    "an extra term of 1 added to them so the ellipse is a minimum of one texel separation wide. "
+    "This ensures that the ellipse will not fall between the texels when magnifying at the most detailed level.":
+        "最初的推导见 Heckbert 的学位论文（Heckbert 1989b，第&nbsp;80 页）。A 和 C 都额外加了 1，"
+        "使椭圆的宽度至少为一个纹素间距，以确保在最高分辨率级进行放大时，椭圆不会完全落在纹素之间。",
     "It could be argued that a shortcoming of the <tt>BxDF</tt> sampling interface is that "
     "there are not entry points to sample from the 4D distribution of <i>f</i>(&omega;, &omega;'). "
     "This is a reasonably esoteric case for the applications envisioned for <tt>pbrt</tt>, however.":
