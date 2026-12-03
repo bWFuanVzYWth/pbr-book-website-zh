@@ -1,0 +1,90 @@
+== Page: Primitives_and_Intersection_Acceleration/Further_Reading.html
+== Chunk i04-02: 16 units, ~1487 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primread-u17] <p>A number of researchers have developed techniques for improving the quality of BVHs after construction. Yoon et&nbsp;al. (<a href="#cite:Yoon2007">2007</a>) and Kensler (<a href="#cite:Kensler08">2008</a>) presented algorithms that make local adjustments to the BVH. See also Bittner et&nbsp;al. (<a href="#cite:Bittner2013">2013</a>, <a href="#cite:Bittner2014">2014</a>), Karras and Aila (<a href="#cite:Karras2013">2013</a>), and Meister and Bittner (<a href="#cite:Meister2018a">2018a</a>) for further work in this area. An interesting approach was described by Gu et&nbsp;al. (<a href="#cite:Gu2015">2015</a>), who constructed a BVH, traced a relatively small number of representative rays, and gathered statistics about how frequently each bounding box was intersected, and then tuned the BVH to be more efficient for rays with similar statistics. </p>
+
+[primread-u18] <p>Most current methods for building BVHs are based on top-down construction of the tree, first creating the root node and then partitioning the primitives into children and continuing recursively. An alternative approach was demonstrated by Walter et&nbsp;al. (<a href="#cite:Walter08">2008</a>), who showed that bottom-up construction, where the leaves are created first and then agglomerated into parent nodes, is a viable option. Gu et&nbsp;al. (<a href="#cite:Gu2013b">2013b</a>) developed a much more efficient implementation of this approach and showed its suitability for parallel implementation, and Meister and Bittner (<a href="#cite:Meister2018b">2018b</a>) described a bottom-up approach that is suitable for GPU implementation. </p>
+
+[primread-u19] <p>One shortcoming of BVHs is that even a small number of relatively large primitives that have overlapping bounding boxes can substantially reduce the efficiency of the BVH: many of the nodes of the tree will be overlapping, solely due to the overlapping bounding boxes of geometry down at the leaves. Ernst and Greiner (<a href="#cite:Ernst2007">2007</a>) proposed &ldquo;split clipping&rdquo; as a solution; the restriction that each primitive only appears once in the tree is lifted, and the bounding boxes of large input primitives are subdivided into a set of tighter subbounds that are then used for tree construction. </p>
+
+[primread-u20] <p>Dammertz and Keller (<a href="#cite:Dammertz2008a">2008a</a>) observed that the problematic primitives are the ones with a large amount of empty space in their bounding box relative to their surface area, so they subdivided the most egregious triangles and reported substantial performance improvements. Stich et al. (<a href="#cite:Stich2009">2009</a>) developed an approach that splits primitives during BVH construction, making it possible to only split primitives when an SAH cost reduction was found. See also Popov et al.&rsquo;s paper (<a href="#cite:Popov2009">2009</a>) on a theoretically optimal BVH partitioning algorithm and its relationship to previous approaches, and Karras and Aila (<a href="#cite:Karras2013">2013</a>) for improved criteria for deciding when to split triangles. Woop et&nbsp;al. (<a href="#cite:Woop2014">2014</a>) developed an approach to building BVHs for long, thin geometry like hair and fur; because this sort of geometry is quite thin with respect to the volume of its bounding boxes, it normally has poor performance with most acceleration structures. Ganestam and Doggett (<a href="#cite:Ganestam2016">2016</a>) have proposed a splitting approach that has benefits to both BVH construction and traversal efficiency. </p>
+
+[primread-u21] <p>The memory requirements for BVHs can be significant. In our implementation, each node is 32 bytes. With up to 2 BVH nodes needed per primitive in the scene, the total overhead may be as high as 64 bytes per primitive. Cline et&nbsp;al. (<a href="#cite:Cline2006">2006</a>) suggested a more compact representation for BVH nodes, at some expense of efficiency. First, they quantized the bounding box stored in each node using 8 or 16 bytes to encode its position with respect to the node&rsquo;s parent&rsquo;s bounding box. Second, they used <em>implicit indexing</em>, where the node {0}&rsquo;s children are at positions {1} and {2} in the node array (assuming a {3} branching factor). They showed substantial memory savings, with moderate performance impact. Bauszat et&nbsp;al. (<a href="#cite:Bauszat2010">2010</a>) developed another space-efficient BVH representation. See also Segovia and Ernst (<a href="#cite:Segovia2010">2010</a>), who developed compact representations of both BVH nodes and triangle meshes. A BVH specialized for space-efficient storage of parametric surfaces was described by Selgrad et&nbsp;al. (<a href="#cite:Selgrad2017">2017</a>) and an adoption of this approach for displaced subdivision surfaces was presented by Lier et&nbsp;al. (<a href="#cite:Lier2018">2018a</a>). </p>
+      {0}: math: i
+      {1}: math: 2 i
+      {2}: math: 2 i plus 1
+      {3}: math: 2 times
+
+[primread-u22] <p>Other work in the area of space-efficient BVHs includes that of Vaidyanathan et&nbsp;al. (<a href="#cite:Vaidyanathan2016">2016</a>), who introduced a reduced-precision representation of the BVH that still guarantees conservative intersection tests with respect to the original BVH. Liktor and Vaidyanathan (<a href="#cite:Liktor2016">2016</a>) introduced a BVH node representation based on clustering nodes that improves cache performance and reduces storage requirements for child node pointers. Ylitie et al. (<a href="#cite:Ylitie2017">2017</a>) showed how to optimally convert binary BVHs into wider BVHs with more children at each node, from which they derived a compressed BVH representation that shows a substantial bandwidth reduction with incoherent rays. Vaidyanathan et&nbsp;al. (<a href="#cite:Vaidyanathan2019">2019</a>) developed an algorithm for efficiently traversing such wide BVHs using a small stack. Benthin et&nbsp;al. (<a href="#cite:Benthin2018">2018</a>) focused on compressing sets of adjacent leaf nodes of BVHs under the principle that most of the memory is used at the leaves, and Lin et&nbsp;al. (<a href="#cite:Lin2019">2019</a>) described an approach that saves both computation and storage by taking advantage of shared planes among the bounds of the children of a BVH node. </p>
+
+[primread-u23] <p>Yoon and Manocha (<a href="#cite:Yoon06b">2006</a>) described algorithms for cache-efficient layout of BVHs and kd-trees and demonstrated performance improvements from using them. See also Ericson&rsquo;s book (<a href="#cite:Ericson04">2004</a>) for extensive discussion of this topic. </p>
+
+[primread-u24] <p>The linear BVH was introduced by Lauterbach et&nbsp;al. (<a href="#cite:Lauterbach09">2009</a>); Morton codes were first described in a report by Morton (<a href="#cite:Morton1966">1966</a>). Pantaleoni and Luebke (<a href="#cite:Pantaleoni2010a">2010</a>) developed the HLBVH generalization, using the SAH at the upper levels of the tree. They also noted that the upper bits of the Morton-coded values can be used to efficiently find clusters of primitives&mdash;both of these ideas are used in our HLBVH implementation. Garanzha et&nbsp;al. (<a href="#cite:Garanzha2011">2011</a>) introduced further improvements to the HLBVH, most of them targeting GPU implementations. Vinkler et&nbsp;al. (<a href="#cite:Vinkler2017">2017</a>) described improved techniques for mapping values to the Morton index coordinates that lead to higher-quality BVHs, especially for scenes with a range of primitive sizes. </p>
+
+[primread-u25] <p>Wald (<a href="#cite:Wald2012">2012</a>) described an approach for high-performance parallel BVH construction on CPUs that uses the SAH throughout. More recently, Benthin et&nbsp;al. (<a href="#cite:Benthin2017">2017</a>) have described a two-level BVH construction technique based on building high-quality second-level BVHs for collections of objects in a scene, collecting them into a single BVH, and then iteratively refining the overall tree, including moving subtrees from one of the initial BVHs to another. Hendrich et&nbsp;al. (<a href="#cite:Hendrich2017">2017</a>) described a related technique, quickly building an initial LBVH and then progressively building a higher-quality BVH based on it. </p>
+
+[primread-u26] <p>A comprehensive survey of work in bounding volume hierarchies, spanning construction, representation, traversal, and hardware acceleration, was recently published by Meister et al. (<a href="#cite:Meister2021">2021</a>). </p>
+
+[primread-u27] <h4>kd-trees</h4>
+
+[primread-u28] <p>Glassner (<a href="#cite:Glassner84">1984</a>) introduced the use of octrees for ray intersection acceleration. Use of the kd-tree for ray tracing was first described by Kaplan (<a href="#cite:Kaplan85">1985</a>). Kaplan&rsquo;s tree construction algorithm always split nodes down their middle; MacDonald and Booth (<a href="#cite:MacDonald90">1990</a>) introduced the SAH approach, estimating ray&ndash;node traversal probabilities using relative surface areas. Naylor (<a href="#cite:Naylor93">1993</a>) has also written on general issues of constructing good kd-trees. Havran and Bittner (<a href="#cite:Havran02">2002</a>) revisited many of these issues and introduced useful improvements. Adding a bonus factor to the SAH for tree nodes that are completely empty was suggested by Hurley et&nbsp;al. (<a href="#cite:Hurley02">2002</a>). See Havran&rsquo;s Ph.D. thesis (<a href="#cite:Havran2000">2000</a>) for an excellent overview of high-performance kd-construction and traversal algorithms. </p>
+
+[primread-u29] <p>Jansen (<a href="#cite:Jansen86">1986</a>) first developed the efficient ray-traversal algorithm for kd-trees. Arvo (<a href="#cite:Arvo88">1988</a>) also investigated this problem and discussed it in a note in <em>Ray Tracing News</em>. Sung and Shirley (<a href="#cite:Sung92">1992</a>) described a ray-traversal algorithm&rsquo;s implementation for a BSP-tree accelerator; our <a href="../Primitives_and_Intersection_Acceleration/Aggregates.html#KdTreeAggregate"><tt>KdTreeAggregate</tt></a> traversal code (included in the online edition) is loosely based on theirs. </p>
+
+[primread-u30] <p>The asymptotic complexity of the kd-tree construction algorithm in <tt>pbrt</tt> is {0}. Wald and Havran (<a href="#cite:Wald06">2006</a>) showed that it is possible to build kd-trees in {1} time with some additional implementation complexity; they reported a {2} to {3} speedup in construction time for typical scenes. </p>
+      {0}: math: upper O ( n log squared n )
+      {1}: math: upper O ( n log n )
+      {2}: math: 2
+      {3}: math: 3 times
+
+[primread-u31] <p>The best kd-trees for ray tracing are built using &ldquo;perfect splits,&rdquo; where the primitive being inserted into the tree is clipped to the bounds of the current node at each step. This eliminates the issue that, for example, an object&rsquo;s bounding box may intersect a node&rsquo;s bounding box and thus be stored in it, even though the object itself does not intersect the node&rsquo;s bounding box. This approach was introduced by Havran and Bittner (<a href="#cite:Havran02">2002</a>) and discussed further by Hurley et&nbsp;al. (<a href="#cite:Hurley02">2002</a>), Wald and Havran (<a href="#cite:Wald06">2006</a>), and Soupikov et&nbsp;al. (<a href="#cite:Soupikov08">2008</a>). Even with perfect splits, large primitives may still be stored in many kd-tree leaves; Choi et&nbsp;al. (<a href="#cite:Choi2013">2013</a>) suggested storing some primitives in interior nodes to address this issue. </p>
+
+[primread-u32] <p>kd-tree construction tends to be much slower than BVH construction (especially if &ldquo;perfect splits&rdquo; are used), so parallel construction algorithms are of particular interest. Work in this area includes that of Shevtsov et&nbsp;al. (<a href="#cite:Shevtsov07b">2007b</a>) and Choi et&nbsp;al. (<a href="#cite:Choi2010">2010</a>), who presented efficient parallel kd-tree construction algorithms with good scalability to multiple processors. </p>

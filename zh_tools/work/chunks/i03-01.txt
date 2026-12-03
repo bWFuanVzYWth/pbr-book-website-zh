@@ -1,0 +1,90 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-01: 17 units, ~1092 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u1] <h2>7.3 Bounding Volume Hierarchies</h2>
+
+[bvh-u2] <p>Bounding volume hierarchies (BVHs) are an approach for ray intersection acceleration based on primitive subdivision, where the primitives are partitioned into a hierarchy of disjoint sets. (In contrast, spatial subdivision generally partitions space into a hierarchy of disjoint sets.) Figure&nbsp;<a href="#fig:bvh-concept">7.3</a> shows a bounding volume hierarchy for a simple scene. Primitives are stored in the leaves, and each node stores a bounding box of the primitives in the nodes beneath it. Thus, as a ray traverses through the tree, any time it does not intersect a node&rsquo;s bounds, the subtree beneath that node can be skipped. </p>
+
+[bvh-u3] <figcaption class="caption">Figure 7.3: Bounding Volume Hierarchy for a Simple Scene. <span class="legend"> (a)&nbsp;A small collection of primitives, with bounding boxes shown by dashed lines. The primitives are aggregated based on proximity; here, the sphere and the equilateral triangle are bounded by another bounding box before being bounded by a bounding box that encompasses the entire scene (both shown in solid lines). (b)&nbsp;The corresponding bounding volume hierarchy. The root node holds the bounds of the entire scene. Here, it has two children, one storing a bounding box that encompasses the sphere and equilateral triangle (that in turn has those primitives as its children) and the other storing the bounding box that holds the skinny triangle. </span> </figcaption>
+
+[bvh-u4] <p>One property of primitive subdivision is that each primitive appears in the hierarchy only once. In contrast, a primitive may overlap multiple spatial regions with spatial subdivision and thus may be tested for intersection multiple times as the ray passes through them.{0} Another implication of this property is that the amount of memory needed to represent the primitive subdivision hierarchy is bounded. For a binary BVH that stores a single primitive in each leaf, the total number of nodes is {1}, where {2} is the number of primitives. (There are {3} leaf nodes and {4} interior nodes.) If leaves store multiple primitives, fewer nodes are needed. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {1}: math: 2 n minus 1
+      {2}: math: n
+      {3}: math: n
+      {4}: math: n minus 1
+
+[bvh-u5] <p>BVHs are more efficient to build than kd-trees, and are generally more numerically robust and less prone to missed intersections due to round-off errors than kd-trees are. The BVH aggregate, <tt>BVHAggregate</tt>, is therefore the default acceleration structure in <tt>pbrt</tt>. </p>
+
+[bvh-u6] <p>Its constructor takes an enumerator value that describes which of four algorithms to use when partitioning primitives to build the tree. The default, <tt>SAH</tt>, indicates that an algorithm based on the &ldquo;surface area heuristic,&rdquo; discussed in Section&nbsp;<a href="#sec:sah">7.3.2</a>, should be used. An alternative, <tt>HLBVH</tt>, which is discussed in Section&nbsp;<a href="#sec:hlbvh">7.3.3</a>, can be constructed more efficiently (and more easily parallelized), but it does not build trees that are as effective as <tt>SAH</tt>. The remaining two approaches use even less computation but create fairly low-quality trees. They are mostly useful for illuminating the superiority of the first two approaches. </p>
+
+[bvh-u7] <p>In addition to the enumerator, the constructor takes the primitives themselves and the maximum number of primitives that can be in any leaf node. </p>
+
+[bvh-u8] <h3>7.3.1 BVH Construction</h3>
+
+[bvh-u9] <p>There are three stages to BVH construction in the implementation here. First, bounding information about each primitive is computed and stored in an array that will be used during tree construction. Next, the tree is built using the algorithm choice encoded in <tt>splitMethod</tt>. The result is a binary tree where each interior node holds pointers to its children and each leaf node holds references to one or more primitives. Finally, this tree is converted to a more compact (and thus more efficient) pointerless representation for use during rendering. (The implementation is easier with this approach, versus computing the pointerless representation directly during tree construction, which is also possible.) </p>
+
+[bvh-u10] <p>For each primitive to be stored in the BVH, an instance of the <tt>BVHPrimitive</tt> structure stores its complete bounding box and its index in the <tt>primitives</tt> array. </p>
+
+[bvh-u11] <p>A simple method makes the centroid of the bounding box available. </p>
+
+[bvh-u12] <p>Hierarchy construction can now begin. In addition to initializing the pointer to the root node of the BVH, <tt>root</tt>, an important side effect of the tree construction process is that a new array of <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a>s is stored in <tt>orderedPrims</tt>; this array stores the primitives ordered so that the primitives in each leaf node occupy a contiguous range in the array. It is swapped with the original <tt>primitives</tt> array after tree construction. </p>
+
+[bvh-u13] <p>Memory for the initial BVH is allocated using the following <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a>s. Note that all are based on the C++ standard library&rsquo;s <tt>pmr::monotonic_buffer_resource</tt>, which efficiently allocates memory from larger buffers. This approach is not only more computationally efficient than using a general-purpose allocator, but also uses less memory in total due to keeping less bookkeeping information with each allocation. We have found that using the default memory allocation algorithms in the place of these uses approximately 10% more memory and takes approximately 10% longer for complex scenes. </p>
+
+[bvh-u14] <p>Because the <tt>pmr::monotonic_buffer_resource</tt> class cannot be used concurrently by multiple threads without mutual exclusion, in the parts of BVH construction that execute in parallel each thread uses per-thread allocation of them with help from the <a href="../Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> class. Non-parallel code can use <tt>alloc</tt> directly. </p>
+
+[bvh-u15] <p>If the HLBVH construction algorithm has been selected, <tt>buildHLBVH()</tt> is called to build the tree. The other three construction algorithms are all handled by <tt>buildRecursive()</tt>. The initial calls to these functions are passed all the primitives to be stored. Each returns a pointer to the root of a BVH for the primitives they are given, which is represented with the <a href="#BVHBuildNode"><tt>BVHBuildNode</tt></a> structure and the total number of nodes created, which is stored in <tt>totalNodes</tt>. This value is represented by a <tt>std::atomic</tt> variable so that it can be modified correctly by multiple threads executing in parallel. </p>
+
+[bvh-u16] <p>Each <a href="#BVHBuildNode"><tt>BVHBuildNode</tt></a> represents a node of the BVH. All nodes store a <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> that represents the bounds of all the children beneath the node. Each interior node stores pointers to its two children in <tt>children</tt>. Interior nodes also record the coordinate axis along which primitives were partitioned for distribution to their two children; this information is used to improve the performance of the traversal algorithm. Leaf nodes record which primitive or primitives are stored in them; the elements of the <a href="#BVHAggregate::primitives"><tt>BVHAggregate::primitives</tt></a> array from the offset <tt>firstPrimOffset</tt> up to but not including {0} are the primitives in the leaf. (This is why the primitives array needs to be reordered&mdash;so that this representation can be used, rather than, for example, storing a variable-sized array of primitive indices at each leaf node.) </p>
+      {0}: math: monospace f monospace i monospace r monospace s monospace t monospace upper P monospace r
+
+[bvh-u17] <p>We will distinguish between leaf and interior nodes by whether their child pointers have the value <tt>nullptr</tt> or not, respectively. </p>

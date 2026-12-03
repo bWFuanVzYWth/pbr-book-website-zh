@@ -1,0 +1,9 @@
+{
+ "aggregate-u1": "<h2>7.2 聚合体</h2>",
+ "aggregate-u2": "<p>光线求交加速结构是光线追踪器的核心部件之一。如果没有减少不必要求交测试的算法，追踪单条光线所需的时间将与场景中的图元数成正比，因为必须逐个检查图元才能找到最近的交点。然而，在大多数场景中，这么做非常浪费，光线甚至不会经过绝大部分图元的附近。加速结构的目标是快速成组地剔除图元，并安排搜索顺序，让较近的交点有机会先被找到，从而跳过较远的交点。</p>",
+ "aggregate-u3": "<p>光线与物体的求交可能占据光线追踪器的大部分运行时间，因此已有大量研究致力于加速求交。本章末尾的「延伸阅读」为感兴趣的读者汇集了相关资料。</p>",
+ "aggregate-u4": "<p>大体上有两种主要方法，即空间划分和物体划分。空间划分算法将三维空间分成若干区域，例如在场景上叠加由轴对齐盒组成的网格，再记录各图元与哪些区域重叠。有些算法还会根据与区域重叠的图元数量，自适应地继续划分区域。需要求交时，算法先求出光线穿过的区域序列，只对这些区域里的图元进行测试。</p>",
+ "aggregate-u5": "<p>物体划分则把场景物体按空间邻近关系，逐步分成更小的组。例如，房间模型可以分成四堵墙、天花板和椅子。若光线不与房间的包围体相交，就能一次剔除其中的所有图元。否则，逐项继续测试。比如，若光线击中椅子的包围体，可以继续测试椅腿、椅面和椅背，若未击中则剔除椅子。</p>",
+ "aggregate-u6": "<p>这两种方法都大大减轻了光线求交的计算开销。选哪一种取决于具体情况。<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\"><tt>BVHAggregate</tt></a> 基于物体划分，在线版介绍的 <a href=\"#KdTreeAggregate\"><tt>KdTreeAggregate</tt></a> <span class=\"anchor\" id=\"KdTreeAggregate\"></span> 基于空间划分。两者都在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/aggregates.h\"><tt>cpu/aggregates.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/aggregates.cpp\"><tt>cpu/aggregates.cpp</tt></a> 中定义。</p>",
+ "aggregate-u7": "<p>与 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 和 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> 一样，聚合体的求交方法无需设置交点的材质、面光源和介质信息。实际被击中的图元负责设置这些信息，聚合体应原样转交。</p>"
+}

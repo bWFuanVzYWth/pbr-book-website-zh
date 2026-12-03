@@ -1,0 +1,72 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-08: 11 units, ~875 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u120] <p>Given a built BVH, the implementation of the <tt>Bounds()</tt> method is easy: by definition, the root node&rsquo;s bounds are the bounds of all the primitives in the tree, so those can be returned directly. </p>
+
+[bvh-u121] <p>The BVH traversal code is quite simple&mdash;there are no recursive function calls and a small amount of data to maintain about the current state of the traversal. The <tt>Intersect()</tt> method starts by precomputing a few values related to the ray that will be used repeatedly. </p>
+
+[bvh-u122] <p>Each time the following <tt>while</tt> loop starts an iteration, <tt>currentNodeIndex</tt> holds the offset into the <tt>nodes</tt> array of the node to be visited. It starts with a value of&nbsp;0, representing the root of the tree. The nodes that still need to be visited are stored in the <tt>nodesToVisit[]</tt> array, which acts as a stack; <tt>toVisitOffset</tt> holds the offset to the next free element in the stack. With the following traversal algorithm, the number of nodes in the stack is never more than the maximum tree depth. A statically allocated stack of 64 entries is sufficient in practice. </p>
+
+[bvh-u123] <figcaption class="caption">Figure 7.12: Visualization of BVH Performance with the <em>Kroken</em> Scene. <span class="legend"> (a)&nbsp;Number of BVH nodes visited when tracing the camera ray at each pixel for the scene shown in Figure&nbsp;<a href="../Introduction.html#fig:pbrt-kroken-view">1.1</a>. Not only are more nodes visited in geometrically complex regions of the scene such as the rug, but objects that are not accurately bounded by axis-aligned bounding boxes such as the support under the bottom shelf lead to many nodes being visited. (b)&nbsp;Number of ray&ndash;triangle intersection tests performed for the camera ray at each pixel. The BVH is effective at limiting the number of intersection tests even in highly complex regions of the scene like the rug. However, objects that are poorly fit by axis-aligned bounding boxes lead to many intersection tests for rays in their vicinity. <em>(Kroken scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[bvh-u124] <figcaption class="caption">Figure 7.13: Visualization of BVH Performance with the <em>Moana Island</em> Scene. <span class="legend"> (a)&nbsp;Number of BVH nodes visited when tracing the camera ray at each pixel for the scene shown in Figure&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:moana-island-view">1.4</a>. As with the <em>Kroken</em> scene, silhouette edges and regions where the ray passes by many objects before finding an intersection see the most nodes visited. (b)&nbsp;Number of ray&ndash;triangle intersection tests performed for the camera ray at each pixel. The most geometrically complex trees and the detailed ground cover on the beach require the most intersection tests. <em>(Scene courtesy of Walt Disney Animation Studios.)</em> </span> </figcaption>
+
+[bvh-u125] <p>At each node, the first step is to check if the ray intersects the node&rsquo;s bounding box (or starts inside of it). The node is visited if so, with its primitives tested for intersection if it is a leaf node or its children are visited if it is an interior node. If no intersection is found, then the offset of the next node to be visited is retrieved from <tt>nodesToVisit[]</tt> (or traversal is complete if the stack is empty). See Figures&nbsp;<a href="#fig:bvh-number-of-nodes-visited">7.12</a> and&nbsp;<a href="#fig:moana-bvh-number-of-nodes-visited">7.13</a> for visualizations of how many nodes are visited and how many intersection tests are performed at each pixel for two complex scenes. </p>
+
+[bvh-u126] <p>If the current node is a leaf, then the ray must be tested for intersection with the primitives inside it. The next node to visit is then found from the <tt>nodesToVisit</tt> stack; even if an intersection is found in the current node, the remaining nodes must be visited in case one of them yields a closer intersection. </p>
+
+[bvh-u127] <p>If an intersection is found, the <tt>tMax</tt> value can be updated to the intersection&rsquo;s parametric distance along the ray; this makes it possible to efficiently discard any remaining nodes that are farther away than the intersection. </p>
+
+[bvh-u128] <p>For an interior node that the ray hits, it is necessary to visit both of its children. As described above, it is desirable to visit the first child that the ray passes through before visiting the second one in case the ray intersects a primitive in the first one. If so, the ray&rsquo;s <tt>tMax</tt> value can be updated, thus reducing the ray&rsquo;s extent and thus the number of node bounding boxes it intersects. </p>
+
+[bvh-u129] <p>An efficient way to perform a front-to-back traversal without incurring the expense of intersecting the ray with both child nodes and comparing the distances is to use the sign of the ray&rsquo;s direction vector for the coordinate axis along which primitives were partitioned for the current node: if the sign is negative, we should visit the second child before the first child, since the primitives that went into the second child&rsquo;s subtree were on the upper side of the partition point. (And conversely for a positive-signed direction.) Doing this is straightforward: the offset for the node to be visited first is copied to <tt>currentNodeIndex</tt>, and the offset for the other node is added to the <tt>nodesToVisit</tt> stack. (Recall that the first child is immediately after the current node due to the depth-first layout of nodes in memory.) </p>
+
+[bvh-u130] <p>The <span class="anchor" id="BVHAggregate::IntersectP"></span> <tt>BVHAggregate::IntersectP()</tt> method is essentially the same as the regular intersection method, with the two differences that <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a>&rsquo;s <tt>IntersectP()</tt> methods are called rather than <tt>Intersect()</tt>, and traversal stops immediately when any intersection is found. It is thus not included here. </p>

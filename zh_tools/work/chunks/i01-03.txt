@@ -1,0 +1,75 @@
+== Page: Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html
+== Chunk i01-03: 12 units, ~562 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primif-u29] <p>Recall that the <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a>s of Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a> themselves had rendering from object space transformations applied to them to place them in the scene. If a shape is held by a <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>, then the shape&rsquo;s notion of rendering space is not the actual scene rendering space&mdash;only after the <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>&rsquo;s transformation is also applied is the shape actually in rendering space. For this application here, it makes sense for the shape to not be at all aware of the additional transformation being applied. For instanced primitives, letting <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a>s know all the instance transforms is of limited utility: we would not want the <a href="../Shapes/Triangle_Meshes.html#TriangleMesh"><tt>TriangleMesh</tt></a> to make a copy of its vertex positions for each instance transformation and transform them all the way to rendering space, since this would negate the memory savings of object instancing. </p>
+
+[primif-u30] <p>The <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> constructor takes a <a href="#Primitive"><tt>Primitive</tt></a> that represents the model and the transformation that places it in the scene. If the instanced geometry is described by multiple <a href="#Primitive"><tt>Primitive</tt></a>s, the calling code is responsible for placing them in an aggregate so that only a single <a href="#Primitive"><tt>Primitive</tt></a> needs to be stored here. </p>
+
+[primif-u31] <p>The key task of <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> is to bridge between the <tt>Primitive</tt> interface that it implements and the <a href="#Primitive"><tt>Primitive</tt></a> that it holds, accounting for the effects of the rendering from primitive space transformation. If the <tt>primitive</tt> member has its own transformation, that should be interpreted as the transformation from object space to the <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>&rsquo;s coordinate system. The complete transformation to rendering space requires both of these transformations together. </p>
+
+[primif-u32] <p>The <tt>Intersect()</tt> method also must account for the transformation, both for the ray passed to the held primitive and for any intersection information it returns. </p>
+
+[primif-u33] <p>The method first transforms the given ray to the primitive&rsquo;s coordinate system and passes the transformed ray to its <tt>Intersect()</tt> routine. </p>
+
+[primif-u34] <p>Given an intersection, the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> needs to be transformed to rendering space; the <tt>primitive</tt>&rsquo;s intersection method will already have transformed the <tt>SurfaceInteraction</tt> to its notion of rendering space, so here we only need to apply the effect of the additional transformation held by <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>. </p>
+
+[primif-u35] <p>Note that any returned <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit"><tt>ShapeIntersection::tHit</tt></a> value from the primitive can be returned to the caller as is; recall the discussion of intersection coordinate spaces and ray {0} values in Section&nbsp;<a href="../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces">6.1.4</a>. </p>
+      {0}: math: t
+
+[primif-u36] <p>The <tt>IntersectP()</tt><span class="anchor" id="TransformedPrimitive::IntersectP"></span> method is similar and is therefore elided. </p>
+
+[primif-u37] <p>The <a href="#AnimatedPrimitive"><tt>AnimatedPrimitive</tt></a> class uses an <tt>AnimatedTransform</tt> in place of the <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> stored by <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>s. It thus enables rigid-body animation of primitives in the scene. See Figure&nbsp;fig:spinning-spheres for an image that exhibits motion blur due to animated transformations. </p>
+
+[primif-u38] <p>The <tt>AnimatedTransform</tt> class uses substantially more memory than <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a>. On the system used to develop <tt>pbrt</tt>, the former uses 696 bytes of memory, while the latter uses 128. Thus, just as was the case with <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> and <a href="#SimplePrimitive"><tt>SimplePrimitive</tt></a>, it is worthwhile to only use <a href="#AnimatedPrimitive"><tt>AnimatedPrimitive</tt></a> for shapes that actually are animated. Making this distinction is the task of the code that constructs the scene specification used for rendering. </p>
+
+[primif-u39] <p>A bounding box of the primitive over the frame&rsquo;s time range is found via the <tt>AnimatedTransform::MotionBounds()</tt> method. </p>
+
+[primif-u40] <p>We will also skip past the rest of the implementations of the <a href="#AnimatedPrimitive"><tt>AnimatedPrimitive</tt></a> intersection methods; they parallel those of <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a>, just using an <tt>AnimatedTransform</tt>. </p>

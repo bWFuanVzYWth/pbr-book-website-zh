@@ -1,0 +1,13 @@
+{
+ "bvh-u120": "<p>BVH 构建完成后，<tt>Bounds()</tt> 方法很容易实现：根据定义，根节点的范围就是树中所有图元的范围，因此可直接返回。 </p>",
+ "bvh-u121": "<p>BVH 遍历代码相当简单：没有递归函数调用，只需维护少量表示当前遍历状态的数据。<tt>Intersect()</tt> 方法首先预计算若干与光线有关、后续会反复使用的值。 </p>",
+ "bvh-u122": "<p>每次下面的 <tt>while</tt> 循环开始一轮迭代时，<tt>currentNodeIndex</tt> 保存待访问节点在 <tt>nodes</tt> 数组中的偏移量。初始值为&nbsp;0，表示树根。仍待访问的节点存储在 <tt>nodesToVisit[]</tt> 数组中，该数组充当栈；<tt>toVisitOffset</tt> 保存栈中下一个空闲元素的偏移量。按照下面的遍历算法，栈中的节点数绝不会超过树的最大深度。实践中，静态分配一个含 64 个条目的栈就足够了。 </p>",
+ "bvh-u123": "<figcaption class=\"caption\">图 7.12：用 <em>Kroken</em> 场景可视化 BVH 性能。<span class=\"legend\">(a)&nbsp;对图&nbsp;<a href=\"../Introduction.html#fig:pbrt-kroken-view\">1.1</a> 所示场景的每个像素追踪相机光线时访问的 BVH 节点数。场景几何复杂的区域（如地毯）会访问更多节点；此外，像架子底部支撑这类无法用轴对齐包围盒准确包围的物体，也会导致访问大量节点。(b)&nbsp;对每个像素的相机光线执行的光线与三角形相交测试次数。即使在地毯这样高度复杂的区域，BVH 也能有效限制相交测试次数。不过，轴对齐包围盒包围效果不佳的物体，会使附近光线需要执行大量相交测试。<em>（Kroken 场景由 Angelo Ferretti 提供。）</em> </span> </figcaption>",
+ "bvh-u124": "<figcaption class=\"caption\">图 7.13：用 <em>Moana Island</em> 场景可视化 BVH 性能。<span class=\"legend\">(a)&nbsp;对图&nbsp;<a href=\"../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:moana-island-view\">1.4</a> 所示场景的每个像素追踪相机光线时访问的 BVH 节点数。与 <em>Kroken</em> 场景一样，轮廓边缘处，以及光线在找到交点前经过许多物体的区域，访问的节点最多。(b)&nbsp;对每个像素的相机光线执行的光线与三角形相交测试次数。几何结构最复杂的树木，以及海滩上细致的地表覆盖物，需要最多的相交测试。<em>（场景由 Walt Disney Animation Studios 提供。）</em> </span> </figcaption>",
+ "bvh-u125": "<p>在每个节点处，首先检查光线是否与该节点的包围盒相交（或起点是否位于盒内）。若是，则访问该节点：如果它是叶节点，就测试其中图元是否相交；如果是内部节点，则访问其子节点。若没有找到交点，就从 <tt>nodesToVisit[]</tt> 中取出下一个待访问节点的偏移量（若栈为空，则遍历结束）。图&nbsp;<a href=\"#fig:bvh-number-of-nodes-visited\">7.12</a> 和图&nbsp;<a href=\"#fig:moana-bvh-number-of-nodes-visited\">7.13</a> 可视化了两个复杂场景中每个像素访问的节点数和执行的相交测试次数。 </p>",
+ "bvh-u126": "<p>如果当前节点是叶节点，就必须测试光线与其中图元是否相交。随后从 <tt>nodesToVisit</tt> 栈中取出下一个待访问节点；即使当前节点中已找到交点，也仍须访问剩余节点，以防其中某个节点包含更近的交点。 </p>",
+ "bvh-u127": "<p>若找到交点，可以将 <tt>tMax</tt> 更新为该交点沿光线的参数距离；这样便能高效舍弃所有比该交点更远的剩余节点。 </p>",
+ "bvh-u128": "<p>若光线击中内部节点，就必须访问它的两个子节点。如上所述，最好先访问光线经过的第一个子节点，再访问第二个子节点，以便优先查找第一个子节点中的图元交点。如果找到交点，就可以更新光线的 <tt>tMax</tt> 值，缩短光线范围，从而减少它与节点包围盒的相交次数。 </p>",
+ "bvh-u129": "<p>无需付出光线与两个子节点分别求交并比较距离的代价，也能高效地从近到远遍历：使用当前节点按其分区坐标轴上的光线方向分量符号即可。如果该分量为负，就应先访问第二个子节点，因为划入其子树的图元位于分割位置的上侧。（方向分量为正时则相反。）实现很直接：将优先访问节点的偏移量复制到 <tt>currentNodeIndex</tt>，并将另一节点的偏移量压入 <tt>nodesToVisit</tt> 栈。（回顾一下，由于节点在内存中按深度优先布局，第一个子节点就在当前节点之后。） </p>",
+ "bvh-u130": "<p><span class=\"anchor\" id=\"BVHAggregate::IntersectP\"></span><tt>BVHAggregate::IntersectP()</tt> 方法与常规相交方法基本相同，只有两点不同：它调用 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive\"><tt>Primitive</tt></a> 的 <tt>IntersectP()</tt> 方法而非 <tt>Intersect()</tt>，并且找到任意一个交点后就立即停止遍历。因此此处不再列出。 </p>"
+}

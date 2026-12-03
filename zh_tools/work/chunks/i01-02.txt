@@ -1,0 +1,79 @@
+== Page: Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html
+== Chunk i01-02: 14 units, ~921 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primif-u15] <p>A <em>stochastic alpha test</em> addresses these issues. With it, intersections with the shape are randomly reported with probability proportional to the value of the alpha texture. This approach is easy to implement, gives the expected results for an alpha of&nbsp;0 or&nbsp;1, and with a sufficient number of samples gives a better result than using a fixed threshold. Figure&nbsp;<a href="#fig:fixed-vs-stochastic-alpha">7.1</a> compares the approaches. </p>
+
+[primif-u16] <figcaption class="caption">Figure 7.1: Comparison of Stochastic Alpha Testing to Using a Fixed Threshold. <span class="legend"> (a)&nbsp;Example scene: the two fir branches are modeled using a single quadrilateral with an alpha texture. (b)&nbsp;If a fixed threshold is used for the alpha test, the shape is not faithfully reproduced. Here a threshold of&nbsp;1 was used, leading to shrinkage and jagged edges. (c)&nbsp;If a stochastic alpha test is used, the result is a smoother and more realistic transition.</span> </figcaption>
+
+[primif-u17] <p> One challenge in performing the stochastic alpha test is generating a uniform random number to apply it. For a given ray and shape, we would like this number to be the same across multiple runs of the system; doing so is a part of making the set of computations performed by <tt>pbrt</tt> be deterministic, which is a great help for debugging. If a different random number was used on different runs of the system, then we might hit a runtime error on some runs but not others. However, it is important that different random numbers be used for different rays; otherwise, the approach could devolve into the same as using a fixed threshold. </p>
+
+[primif-u18] <p>The <a href="../Utilities/Mathematical_Infrastructure.html#HashFloat"><tt>HashFloat()</tt></a> utility function provides a solution to this problem. Here it is used to compute a random floating-point value between&nbsp;0 and&nbsp;1 for the alpha test; this value is determined by the ray&rsquo;s origin and direction. </p>
+
+[primif-u19] <p>If the alpha test indicates that the intersection should be ignored, then another intersection test is performed with the current <tt>GeometricPrimitive</tt>, with a recursive call to <tt>Intersect()</tt>. This additional test is important for shapes like spheres, where we may reject the closest intersection but then intersect the shape again further along the ray. This recursive call requires adjustment of the <tt>tMax</tt> value passed to it to account for the distance along the ray to the initial alpha tested intersection point. Then, if it reports an intersection, the reported <tt>tHit</tt> value should account for that segment as well. </p>
+
+[primif-u20] <p>Given a valid intersection, the <tt>GeometricPrimitive</tt> can go ahead and finalize the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>&rsquo;s representation of the intersection. </p>
+
+[primif-u21] <p>The <tt>IntersectP()</tt> method must also handle the case of the <tt>GeometricPrimitive</tt> having an alpha texture associated with it. In that case, it may be necessary to consider all the intersections of the ray with the shape in order to determine if there is a valid intersection. Because <tt>IntersectP()</tt> implementations in shapes return early when they find any intersection and because they do not return the geometric information associated with an intersection, a full intersection test is performed in this case. In the more common case of no alpha texture, <a href="../Shapes/Basic_Shape_Interface.html#Shape::IntersectP"><tt>Shape::IntersectP()</tt></a> can be called directly. </p>
+
+[primif-u22] <p>Most objects in a scene are neither emissive nor have alpha textures. Further, only a few of them typically represent the boundary between two different types of participating media. It is wasteful to store <tt>nullptr</tt> values for the corresponding member variables of <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> in that common case. Therefore, <tt>pbrt</tt> also provides <tt>SimplePrimitive</tt>, which also implements the <tt>Primitive</tt> interface but does not store those values. The code that converts the parsed scene representation into the scene for rendering uses a <a href="#SimplePrimitive"><tt>SimplePrimitive</tt></a> in place of a <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> when it is possible to do so. </p>
+
+[primif-u23] <p>Because <tt>SimplePrimitive</tt> only stores a shape and a material, it saves 32 bytes of memory. For scenes with millions of primitives, the overall savings can be meaningful. </p>
+
+[primif-u24] <p>We will not include the remainder of the <a href="#SimplePrimitive"><tt>SimplePrimitive</tt></a> implementation here; it is effectively a simplified subset of <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a>&rsquo;s. </p>
+
+[primif-u25] <h3>7.1.2 Object Instancing and Primitives in Motion</h3>
+
+[primif-u26] <figcaption class="caption">Figure 7.2: <span class="legend"> This outdoor scene makes heavy use of instancing as a mechanism for compressing the scene&rsquo;s description. There are only 24 million unique triangles in the scene, although, thanks to object reuse through instancing, the total geometric complexity is 3.1 billion triangles. <em>(Scene courtesy of Laubwerk.)</em></span> </figcaption>
+
+[primif-u27] <p>Object instancing is a classic technique in rendering that reuses transformed copies of a single collection of geometry at multiple positions in a scene. For example, in a model of a concert hall with thousands of identical seats, the scene description can be compressed substantially if all the seats refer to a shared geometric representation of a single seat. The ecosystem scene in Figure&nbsp;<a href="#fig:ecosys-instancing">7.2</a> has 23,241 individual plants of various types, although only 31 unique plant models. Because each plant model is instanced multiple times with a different transformation for each instance, the complete scene has a total of 3.1 billion triangles. However, only 24 million triangles are stored in memory thanks to primitive reuse through object instancing. <tt>pbrt</tt> uses just over 4&nbsp;GB of memory when rendering this scene with object instancing (1.7&nbsp;GB for BVHs, 707&nbsp;MB for <tt>Primitive</tt>s, 877&nbsp;MB for triangle meshes, and 846&nbsp;MB for texture images), but would need upward of 516&nbsp;GB to render it without instancing.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[primif-u28] <p>The <a href="#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> implementation of the <tt>Primitive</tt> interface makes object instancing possible in <tt>pbrt</tt>. Rather than holding a shape, it stores a single <a href="#Primitive"><tt>Primitive</tt></a> as well as a <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> that is injected in between the underlying primitive and its representation in the scene. This extra transformation enables object instancing. </p>

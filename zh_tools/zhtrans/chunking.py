@@ -131,6 +131,18 @@ SPLITS = {
         ("s09-01", (0, 14)), ("s09-02", (14, 31)), ("s09-bib", (31, None)),
     ],
     "Shapes/Exercises.html": _fixed_spans("s10", 26, size=9),
+    "Primitives_and_Intersection_Acceleration.html": [("i00", None)],
+    "Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html":
+        _fixed_spans("i01", 40, size=14),
+    "Primitives_and_Intersection_Acceleration/Aggregates.html": [("i02", None)],
+    "Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html":
+        _fixed_spans("i03", 130, size=17),
+    "Primitives_and_Intersection_Acceleration/Further_Reading.html": [
+        ("i04-01", (0, 16)), ("i04-02", (16, 32)), ("i04-03", (32, 49)),
+        ("i04-bib", (49, None)),
+    ],
+    "Primitives_and_Intersection_Acceleration/Exercises.html":
+        _fixed_spans("i05", 14, size=7),
 }
 
 GLOSSARY = """\
@@ -236,6 +248,22 @@ Shape terminology:
   overflow 上溢    underflow 下溢    robust 稳健
 """
 
+ACCELERATION_GLOSSARY = """\
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+"""
+
 # Placeholder payload hints, so a translator knows what {0} stands for.
 _SVG_SUBSTITUTIONS = (
     ("left-parenthesis", "("), ("right-parenthesis", ")"),
@@ -299,6 +327,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + CAMERA_GLOSSARY
     elif page.startswith("Shapes"):
         glossary += "\n" + SHAPE_GLOSSARY
+    elif page.startswith("Primitives_and_Intersection_Acceleration"):
+        glossary += "\n" + ACCELERATION_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

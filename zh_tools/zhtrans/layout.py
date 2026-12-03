@@ -78,6 +78,13 @@ PAGES = [
     "Shapes/Managing_Rounding_Error.html",
     "Shapes/Further_Reading.html",
     "Shapes/Exercises.html",
+    # chapter 7
+    "Primitives_and_Intersection_Acceleration.html",
+    "Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html",
+    "Primitives_and_Intersection_Acceleration/Aggregates.html",
+    "Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html",
+    "Primitives_and_Intersection_Acceleration/Further_Reading.html",
+    "Primitives_and_Intersection_Acceleration/Exercises.html",
 ]
 
 # Short stable prefix for the unit ids of each page ("basics-u12").
@@ -141,6 +148,12 @@ PAGE_KEYS = {
     "Shapes/Managing_Rounding_Error.html": "rounding",
     "Shapes/Further_Reading.html": "shaperead",
     "Shapes/Exercises.html": "shapeex",
+    "Primitives_and_Intersection_Acceleration.html": "primch",
+    "Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html": "primif",
+    "Primitives_and_Intersection_Acceleration/Aggregates.html": "aggregate",
+    "Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html": "bvh",
+    "Primitives_and_Intersection_Acceleration/Further_Reading.html": "primread",
+    "Primitives_and_Intersection_Acceleration/Exercises.html": "primex",
 }
 
 

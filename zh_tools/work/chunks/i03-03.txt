@@ -1,0 +1,121 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-03: 17 units, ~1153 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u35] <p>When <tt>splitMethod</tt> is <tt>SplitMethod::EqualCounts</tt>, the &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesintoequallysizedsubsets-0">Partition primitives into equally sized subsets</a></span>&gt;&gt; fragment runs. It partitions the primitives into two equal-sized subsets such that the first half of the {0} of them are the {1} with smallest centroid coordinate values along the chosen axis, and the second half are the ones with the largest centroid coordinate values. While this approach can sometimes work well, the case in Figure&nbsp;<a href="#fig:bvh-split-middle">7.5</a>(b) is one where this method also fares poorly. </p>
+      {0}: math: n
+      {1}: math: n slash 2
+
+[bvh-u36] <figcaption class="caption">Figure 7.5: Splitting Primitives Based on the Midpoint of Centroids on an Axis. <span class="legend"> (a)&nbsp;For some distributions of primitives, such as the one shown here, splitting based on the midpoint of the centroids along the chosen axis (thick vertical line) works well. (The bounding boxes of the two resulting primitive groups are shown with dashed lines.) (b)&nbsp;For distributions like this one, the midpoint is a suboptimal choice; the two resulting bounding boxes overlap substantially. (c)&nbsp;If the same group of primitives from (b) is instead split along the line shown here, the resulting bounding boxes are smaller and do not overlap at all, leading to better performance when rendering. </span> </figcaption>
+
+[bvh-u37] <p>This scheme is also easily implemented with a standard library call, <tt>std::nth_element()</tt>. It takes a start, middle, and ending iterator as well as a comparison function. It orders the array so that the element at the middle iterator is the one that would be there if the array was fully sorted, and such that all the elements before the middle one compare to less than the middle element and all the elements after it compare to greater than it. This ordering can be done in {0} time, with {1} the number of elements, which is more efficient than the {2} cost of completely sorting the array. </p>
+      {0}: math: upper O ( n )
+      {1}: math: n
+      {2}: math: upper O ( n log n )
+
+[bvh-u38] <h3>7.3.2 The Surface Area Heuristic</h3>
+
+[bvh-u39] <p>The two primitive partitioning approaches described so far can work well for some distributions of primitives, but they often choose partitions that perform poorly in practice, leading to more nodes of the tree being visited by rays and hence unnecessarily inefficient ray&ndash;primitive intersection computations at rendering time. Most of the best current algorithms for building acceleration structures for ray tracing are based on the &ldquo;surface area heuristic&rdquo; (SAH), which provides a well-grounded cost model for answering questions like &ldquo;which of a number of partitions of primitives will lead to a better BVH for ray&ndash;primitive intersection tests?&rdquo; or &ldquo;which of a number of possible positions to split space in a spatial subdivision scheme will lead to a better acceleration structure?&rdquo; </p>
+
+[bvh-u40] <p>The SAH model estimates the computational expense of performing ray intersection tests, including the time spent traversing nodes of the tree and the time spent on ray&ndash;primitive intersection tests for a particular partitioning of primitives. Algorithms for building acceleration structures can then follow the goal of minimizing total cost. Typically, a greedy algorithm is used that minimizes the cost for each single node of the hierarchy being built individually. </p>
+
+[bvh-u41] <p>The ideas behind the SAH cost model are straightforward: at any point in building an adaptive acceleration structure (primitive subdivision or spatial subdivision), we could just create a leaf node for the current region and geometry. In that case, any ray that passes through this region will be tested against all the overlapping primitives and will incur a cost of </p>
+
+[bvh-u42] <p> where {0} is the number of primitives and {1} is the time to compute a ray&ndash;object intersection with the {2}th primitive. </p>
+      {0}: math: n
+      {1}: math: t Subscript i s e c t Baseline ( i )
+      {2}: math: i
+
+[bvh-u43] <p> The other option is to split the region. In that case, rays will incur the cost </p>
+
+[bvh-u44] <p> where {0} is the time it takes to traverse the interior node and determine which of the children the ray passes through, {1} and {2} are the probabilities that the ray passes through each of the child nodes (assuming binary subdivision), {3} and {4} are the indices of primitives in the two child nodes, and {5} and {6} are the number of primitives that overlap the regions of the two child nodes, respectively. The choice of how primitives are partitioned affects the values of the two probabilities as well as the set of primitives on each side of the split. </p>
+      {0}: math: t Subscript t r a v
+      {1}: math: p Subscript upper A
+      {2}: math: p Subscript upper B
+      {3}: math: a Subscript i
+      {4}: math: b Subscript i
+      {5}: math: n Subscript upper A
+      {6}: math: n Subscript upper B
+
+[bvh-u45] <p>In <tt>pbrt</tt>, we will make the simplifying assumption that {0} is the same for all the primitives; this assumption is probably not too far from reality, and any error that it introduces does not seem to affect the performance of accelerators very much. Another possibility would be to add a method to <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> that returned an estimate of the number of processing cycles that its intersection test requires. </p>
+      {0}: math: t Subscript i s e c t Baseline ( i )
+
+[bvh-u46] <p>The probabilities {0} and {1} can be computed using ideas from geometric probability. It can be shown that for a convex volume {2} contained in another convex volume {3}, the conditional probability that a uniformly distributed random ray passing through {4} will also pass through {5} is the ratio of their surface areas, {6} and {7}: </p>
+      {0}: math: p Subscript upper A
+      {1}: math: p Subscript upper B
+      {2}: math: upper A
+      {3}: math: upper B
+      {4}: math: upper B
+      {5}: math: upper A
+      {6}: math: s Subscript upper A
+      {7}: math: s Subscript upper B
+
+[bvh-u47] <p> Because we are interested in the cost for rays passing through the node, we can use this result directly. Thus, if we are considering refining a region of space {0} such that there are two new subregions with bounds {1} and {2} (Figure&nbsp;<a href="#fig:bvh-abc-probabilities">7.6</a>), the probability that a ray passing through {3} will also pass through either of the subregions is easily computed. </p>
+      {0}: math: upper A
+      {1}: math: upper B
+      {2}: math: upper C
+      {3}: math: upper A
+
+[bvh-u48] <figcaption class="caption">Figure 7.6: <span class="legend"> If a node of the bounding hierarchy with surface area {0} is split into two children with surface areas {1} and {2}, the probabilities that a ray passing through {3} also passes through {4} and {5} are given by {6} and {7}, respectively.</span> </figcaption>
+      {0}: math: s Subscript upper A
+      {1}: math: s Subscript upper B
+      {2}: math: s Subscript upper C
+      {3}: math: upper A
+      {4}: math: upper B
+      {5}: math: upper C
+      {6}: math: s Subscript upper B Baseline slash s Subscript upper A
+      {7}: math: s Subscript upper C Baseline slash s Subscript upper A
+
+[bvh-u49] <p>When <tt>splitMethod</tt> has the value <tt>SplitMethod::SAH</tt>, the SAH is used for building the BVH; a partition of the primitives along the chosen axis that gives a minimal SAH cost estimate is found by considering a number of candidate partitions. (This is the default <tt>SplitMethod</tt>, and it creates the most efficient hierarchies of the partitioning options.) However, once it has refined down to two primitives, the implementation switches over to directly partitioning them in half. The incremental computational cost for applying the SAH at that point is not beneficial. </p>
+
+[bvh-u50] <p>Rather than exhaustively considering all {0} possible partitions along the axis, computing the SAH for each to select the best, the implementation here instead divides the range along the axis into a small number of buckets of equal extent. It then only considers partitions at bucket boundaries. This approach is more efficient than considering all partitions while usually still producing partitions that are nearly as effective. This idea is illustrated in Figure&nbsp;<a href="#fig:bvh-sah-buckets">7.7</a>. </p>
+      {0}: math: 2 n
+
+[bvh-u51] <figcaption class="caption">Figure 7.7: Choosing a Splitting Plane with the Surface Area Heuristic for BVHs. <span class="legend"> The projected extent of primitive bounds centroids is projected onto the chosen split axis. Each primitive is placed in a bucket along the axis based on the centroid of its bounds. The implementation then estimates the cost for splitting the primitives using the planes at each of the bucket boundaries (solid vertical lines); whichever one gives the minimum cost per the surface area heuristic is selected. </span> </figcaption>

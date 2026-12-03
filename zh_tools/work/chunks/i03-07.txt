@@ -1,0 +1,84 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-07: 17 units, ~901 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u103] <p>After <tt>emitLBVH()</tt> has partitioned the primitives with the final low bit, no more splitting is possible and a leaf node is created. Alternatively, it also stops and makes a leaf node if it is down to a small number of primitives. </p>
+
+[bvh-u104] <p>Recall that <tt>orderedPrimsOffset</tt> is the offset to the next available element in the <tt>orderedPrims</tt> array. Here, the call to <tt>fetch_add()</tt> atomically adds the value of <tt>nPrimitives</tt> to <tt>orderedPrimsOffset</tt> and returns its old value before the addition. Given space in the array, leaf construction is similar to the approach implemented earlier in &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateleafmonoBVHBuildNode-0">Create leaf <tt>BVHBuildNode</tt></a></span>&gt;&gt;. </p>
+
+[bvh-u105] <p>It may be the case that all the primitives lie on the same side of the splitting plane; since the primitives are sorted by their Morton index, this case can be efficiently checked by seeing if the first and last primitive in the range both have the same bit value for this plane. In this case, <tt>emitLBVH()</tt> proceeds to the next bit without unnecessarily creating a node. </p>
+
+[bvh-u106] <p>If there are primitives on both sides of the splitting plane, then a binary search efficiently finds the dividing point where the <tt>bitIndex</tt>th bit goes from&nbsp;0 to&nbsp;1 in the current set of primitives. </p>
+
+[bvh-u107] <p>Given the split offset, the method can now claim a node to use as an interior node and recursively build LBVHs for both partitioned sets of primitives. Note a further efficiency benefit from Morton encoding: entries in the <tt>mortonPrims</tt> array do not need to be copied or reordered for the partition: because they are all sorted by their Morton code value and because it is processing bits from high to low, the two spans of primitives are already on the correct sides of the partition plane. </p>
+
+[bvh-u108] <p>Once all the LBVH treelets have been created, <tt>buildUpperSAH()</tt> creates a BVH of all the treelets. Since there are generally tens or hundreds of them (and in any case, no more than 4096), this step takes very little time. </p>
+
+[bvh-u109] <p>The implementation of <tt>buildUpperSAH()</tt> is not included here, as it follows the same approach as fully SAH-based BVH construction, just over treelet root nodes rather than scene primitives. </p>
+
+[bvh-u110] <h3>7.3.4 Compact BVH for Traversal</h3>
+
+[bvh-u111] <p>Once the BVH is built, the last step is to convert it into a compact representation&mdash;doing so improves cache, memory, and thus overall system performance. The final BVH is stored in a linear array in memory. The nodes of the original tree are laid out in depth-first order, which means that the first child of each interior node is immediately after the node in memory. In this case, only the offset to the second child of each interior node must be stored explicitly. See Figure&nbsp;<a href="#fig:bvh-linear-layout">7.11</a> for an illustration of the relationship between tree topology and node order in memory. </p>
+
+[bvh-u112] <figcaption class="caption">Figure 7.11: Linear Layout of a BVH in Memory. <span class="legend"> The nodes of the BVH (left) are stored in memory in depth-first order (right). Therefore, for any interior node of the tree (A and B in this example), the first child is found immediately after the parent node in memory. The second child is found via an offset pointer, represented here by lines with arrows. Leaf nodes of the tree (D, E, and C) have no children. </span> </figcaption>
+
+[bvh-u113] <p>The <a href="#LinearBVHNode"><tt>LinearBVHNode</tt></a> structure stores the information needed to traverse the BVH. In addition to the bounding box for each node, for leaf nodes it stores the offset and primitive count for the primitives in the node. For interior nodes, it stores the offset to the second child as well as which of the coordinate axes the primitives were partitioned along when the hierarchy was built; this information is used in the traversal routine below to try to visit nodes in front-to-back order along the ray. </p>
+
+[bvh-u114] <p>The structure is declared to require 32-byte alignment in memory. It could otherwise be allocated at an alignment that was sufficient to satisfy the first member variable, which would be 4 bytes for the <tt>Float</tt>-valued <tt>Bounds3f::pMin::x</tt> member variable. Because modern processor caches are organized into cache lines of a size that is a multiple of 32, a more stringent alignment constraint ensures that no <tt>LinearBVHNode</tt> straddles two cache lines. In turn, no more than a single cache miss will be incurred when one is accessed, which improves performance. </p>
+
+[bvh-u115] <p>The built tree is transformed to the <a href="#LinearBVHNode"><tt>LinearBVHNode</tt></a> representation by the <tt>flattenBVH()</tt> method, which performs a depth-first traversal and stores the nodes in memory in linear order. It is helpful to release the memory in the <tt>bvhPrimitives</tt> array before doing so, since that may be a significant amount of storage for complex scenes and is no longer needed at this point. This is handled by the <tt>resize(0)</tt> and <tt>shrink_to_fit()</tt> calls. </p>
+
+[bvh-u116] <p>The pointer to the array of <tt>LinearBVHNode</tt>s is stored as a <a href="#BVHAggregate"><tt>BVHAggregate</tt></a> member variable. </p>
+
+[bvh-u117] <p>Flattening the tree to the linear representation is straightforward; the <tt>*offset</tt> parameter tracks the current offset into the <a href="#BVHAggregate::nodes"><tt>BVHAggregate::nodes</tt></a> array. Note that the current node is added to the array before any recursive calls to process its children. </p>
+
+[bvh-u118] <p>At interior nodes, recursive calls are made to flatten the two subtrees. The first one ends up immediately after the current node in the array, as desired, and the offset of the second one, returned by its recursive <tt>flattenBVH()</tt> call, is stored in this node&rsquo;s <tt>secondChildOffset</tt> member. </p>
+
+[bvh-u119] <h3>7.3.5 Bounding and Intersection Tests</h3>

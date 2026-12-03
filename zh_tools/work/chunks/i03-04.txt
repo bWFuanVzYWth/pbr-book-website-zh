@@ -1,0 +1,99 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-04: 17 units, ~1047 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u52] <p>We have found that 12 buckets usually work well in practice. An improvement may be to increase this value when there are many primitives and to decrease it when there are few. </p>
+
+[bvh-u53] <p>For each primitive, the following fragment determines the bucket that its centroid lies in and updates the bucket&rsquo;s bounds to include the primitive&rsquo;s bounds. </p>
+
+[bvh-u54] <p>For each bucket, we now have a count of the number of primitives and the bounds of all of their respective bounding boxes. We want to use the SAH to estimate the cost of splitting at each of the bucket boundaries. The fragment below loops over all the buckets and initializes the <tt>cost[i]</tt> array to store the estimated SAH cost for splitting after the <tt>i</tt>th bucket. (It does not consider a split after the last bucket, which by definition would not split the primitives.) </p>
+
+[bvh-u55] <p>We arbitrarily set the estimated intersection cost to&nbsp;1, and then set the estimated traversal cost to {0}. (One of the two of them can always be set to&nbsp;1 since it is the relative, rather than absolute, magnitudes of the estimated traversal and intersection costs that determine their effect.) However, not only is the absolute amount of computation necessary for node traversal&mdash;a ray&ndash;bounding box intersection&mdash;much less than the amount of computation needed to intersect a ray with a shape, the full cost of a shape intersection test is even higher. It includes the overhead of at least two instances of dynamic dispatch (one or more via <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a>s and one via a <tt>Shape</tt>), the cost of computing all the geometric information needed to initialize a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> if an intersection is found, and any resulting costs from possibly applying additional transformations and interpolating animated transformations. </p>
+      {0}: math: 1 slash 2
+
+[bvh-u56] <p>We have intentionally underestimated the performance ratio between these two costs because the raw amount of computation each performs does not measure their full expense. With a lower traversal cost, the resulting BVHs would be deeper and require more nodes. For complex scenes, this additional memory use may be undesirable. Even for simpler scenes, visiting more nodes when a ray is traced will generally incur the cost of cache misses, which not only may reduce performance for that ray, but may harm future performance from displacing other useful data from the cache. We have found the {0} ratio that we have used here to make a reasonable trade-off between all of these issues. </p>
+      {0}: math: 2 colon 1
+
+[bvh-u57] <p>In order to be able to choose a split in linear time, the implementation first performs a forward scan over the buckets and then a backward scan over the buckets that incrementally compute each bucket&rsquo;s cost.{0} There is one fewer candidate split than the number of buckets, since all splits are between pairs of buckets. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[bvh-u58] <p>The loop invariant is that <tt>countBelow</tt> stores the number of primitives that are below the corresponding candidate split, and <tt>boundsBelow</tt> stores their bounds. With these values in hand, the value of the first sum in Equation&nbsp;(<a href="#eq:sah">7.1</a>) can be evaluated for each split. </p>
+
+[bvh-u59] <p>A similar backward scan over the buckets finishes initializing the <tt>costs</tt> array. </p>
+
+[bvh-u60] <p>Given all the costs, a linear search over the potential splits finds the partition with minimum cost. </p>
+
+[bvh-u61] <p>To find the best split, we evaluate a simplified version of Equation (<a href="#eq:sah">7.1</a>), neglecting the traversal cost and the division by the surface area of the bounding box of all the primitives to compute the probabilities {0} and {1}; these have no effect on the choice of the best split. That cost is precisely what is stored in <tt>costs</tt>, so the split with minimum cost is easily found. </p>
+      {0}: math: p Subscript upper A
+      {1}: math: p Subscript upper B
+
+[bvh-u62] <p>To compute the final SAH cost for a split, we need to divide by the surface area of the overall bounding box to compute the probabilities {0} and {1} before adding the estimated traversal cost, {2}. Because we set the estimated intersection cost to&nbsp;1 previously, the estimated cost for just creating a leaf node is equal to the number of primitives. </p>
+      {0}: math: p Subscript upper A
+      {1}: math: p Subscript upper B
+      {2}: math: 1 slash 2
+
+[bvh-u63] <p>If the chosen bucket boundary for partitioning has a lower estimated cost than building a node with the existing primitives or if more than the maximum number of primitives allowed in a node is present, the <tt>std::partition()</tt> function is used to do the work of reordering nodes in the <tt>bvhPrimitives</tt> array. Recall from its use earlier that it ensures that all elements of the array that return <tt>true</tt> from the given predicate appear before those that return <tt>false</tt> and that it returns a pointer to the first element where the predicate returns <tt>false</tt>. </p>
+
+[bvh-u64] <h3>7.3.3 Linear Bounding Volume Hierarchies</h3>
+
+[bvh-u65] <p>While building bounding volume hierarchies using the surface area heuristic gives very good results, that approach does have two disadvantages: first, many passes are taken over the scene primitives to compute the SAH costs at all the levels of the tree. Second, top-down BVH construction is difficult to parallelize well: the approach used in <tt>buildRecursive()</tt>&mdash;performing parallel construction of independent subtrees&mdash;suffers from limited independent work until the top few levels of the tree have been built, which in turn inhibits parallel scalability. (This second issue is particularly an issue on GPUs, which perform poorly if massive parallelism is not available.) </p>
+
+[bvh-u66] <p><em>Linear bounding volume hierarchies</em> (LBVHs) were developed to address these issues. With LBVHs, the tree is built with a small number of lightweight passes over the primitives; tree construction time is linear in the number of primitives. Further, the algorithm quickly partitions the primitives into clusters that can be processed independently. This processing can be fairly easily parallelized and is well suited to GPU implementation. </p>
+
+[bvh-u67] <p>The key idea behind LBVHs is to turn BVH construction into a sorting problem. Because there is no single ordering function for sorting multidimensional data, LBVHs are based on <em>Morton codes</em>, which map nearby points in {0} dimensions to nearby points along the 1D line, where there is an obvious ordering function. After the primitives have been sorted, spatially nearby clusters of primitives are in contiguous segments of the sorted array. </p>
+      {0}: math: n
+
+[bvh-u68] <p>Morton codes are based on a simple transformation: given {0}-dimensional integer coordinate values, their Morton-coded representation is found by interleaving the bits of the coordinates in base 2. For example, consider a 2D coordinate {1} where the bits of {2} and {3} are denoted by {4} and {5}. The corresponding Morton-coded value is </p>
+      {0}: math: n
+      {1}: math: ( x , y )
+      {2}: math: x
+      {3}: math: y
+      {4}: math: x Subscript i
+      {5}: math: y Subscript i

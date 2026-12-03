@@ -77,12 +77,17 @@ SECTION_TITLES = {
     "Shapes/Managing_Rounding_Error.html": "6.8 处理舍入误差",
     "Shapes/Further_Reading.html": "延伸阅读",
     "Shapes/Exercises.html": "习题",
+    "Primitives_and_Intersection_Acceleration.html": "7 图元与求交加速",
+    "Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html":
+        "7.1 图元接口与几何图元",
+    "Primitives_and_Intersection_Acceleration/Aggregates.html": "7.2 聚合体",
+    "Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html": "7.3 包围体层次结构",
+    "Primitives_and_Intersection_Acceleration/Further_Reading.html": "延伸阅读",
+    "Primitives_and_Intersection_Acceleration/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Primitives_and_Intersection_Acceleration.html",
-     "7 Primitives and Intersection Acceleration"),
     ("/4ed/Sampling_and_Reconstruction.html", "8 Sampling and Reconstruction"),
     ("/4ed/Reflection_Models.html", "9 Reflection Models"),
     ("/4ed/Textures_and_Materials.html", "10 Textures and Materials"),

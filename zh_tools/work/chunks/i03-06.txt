@@ -1,0 +1,92 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-06: 17 units, ~973 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u86] <p> Each pass sorts <tt>bitsPerPass</tt> bits, starting at <tt>lowBit</tt>. </p>
+
+[bvh-u87] <p>The <tt>in</tt> and <tt>out</tt> references correspond to the vector to be sorted and the vector to store the sorted values in, respectively. Each pass through the loop alternates between the input vector <tt>*v</tt> and the temporary vector for each of them. </p>
+
+[bvh-u88] <p>If we are sorting {0} bits per pass, then there are {1} buckets that each value may land in. We first count how many values will land in each bucket; this will let us determine where to store sorted values in the output array. To compute the bucket index for the current value, the implementation shifts the index so that the bit at index <tt>lowBit</tt> is at bit&nbsp;0 and then masks off the low <tt>bitsPerPass</tt> bits. </p>
+      {0}: math: n
+      {1}: math: 2 Superscript n
+
+[bvh-u89] <p>Given the count of how many values land in each bucket, we can compute the offset in the output array where each bucket&rsquo;s values start; this is just the sum of how many values land in the preceding buckets. </p>
+
+[bvh-u90] <p>Now that we know where to start storing values for each bucket, we can take another pass over the primitives to recompute the bucket that each one lands in and to store their <tt>MortonPrimitive</tt>s in the output array. This completes the sorting pass for the current group of bits. </p>
+
+[bvh-u91] <p>When sorting is done, if an odd number of radix sort passes were performed, then the final sorted values need to be copied from the temporary vector to the output vector that was originally passed to <tt>RadixSort()</tt>. </p>
+
+[bvh-u92] <p>Given the sorted array of primitives, we can now find clusters of primitives with nearby centroids and then create an LBVH over the primitives in each cluster. This step is a good one to parallelize as there are generally many clusters and each cluster can be processed independently. </p>
+
+[bvh-u93] <p>Each primitive cluster is represented by an <tt>LBVHTreelet</tt>. It encodes the index in the <tt>mortonPrims</tt> array of the first primitive in the cluster as well as the number of following primitives. (See Figure&nbsp;<a href="#fig:lbvh-clusters">7.10</a>.) </p>
+
+[bvh-u94] <figcaption class="caption">Figure 7.10: Primitive Clusters for LBVH Treelets. <span class="legend"> Primitive centroids are clustered in a uniform grid over their bounds. An LBVH is created for each cluster of primitives within a cell that are in contiguous sections of the sorted Morton index values.</span> </figcaption>
+
+[bvh-u95] <p>Recall from Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a> that a set of points with Morton codes that match in their high bit values lie in a power-of-two aligned and sized subset of the original volume. Because we have already sorted the <tt>mortonPrims</tt> array by Morton-coded value, primitives with matching high bit values are already together in contiguous sections of the array. </p>
+
+[bvh-u96] <p>Here we will find sets of primitives that have the same values for the high 12 bits of their 30-bit Morton codes. Clusters are found by taking a linear pass through the <tt>mortonPrims</tt> array and finding the offsets where any of the high 12 bits changes. This corresponds to clustering primitives in a regular grid of {0} total grid cells with {1} cells in each dimension. In practice, many of the grid cells will be empty, though we will still expect to find many independent clusters here. </p>
+      {0}: math: 2 Superscript 12 Baseline equals 4096
+      {1}: math: 2 Superscript 4 Baseline equals 16
+
+[bvh-u97] <p>When a cluster of primitives has been found for a treelet, <tt>BVHBuildNode</tt>s are immediately allocated for it. (Recall that the number of nodes in a BVH is bounded by twice the number of leaf nodes, which in turn is bounded by the number of primitives.) It is simpler to preallocate this memory now in a serial phase of execution than during parallel construction of LBVHs. </p>
+
+[bvh-u98] <p>Once the primitives for each treelet have been identified, we can create LBVHs for them in parallel. When construction is finished, the <tt>buildNodes</tt> pointer for each <a href="#LBVHTreelet"><tt>LBVHTreelet</tt></a> will point to the root of the corresponding LBVH. </p>
+
+[bvh-u99] <p>There are two places where the worker threads building LBVHs must coordinate with each other. First, the total number of nodes in all the LBVHs needs to be computed and returned via the <tt>totalNodes</tt> pointer passed to <tt>buildHLBVH()</tt>. Second, when leaf nodes are created for the LBVHs, a contiguous segment of the <tt>orderedPrims</tt> array is needed to record the indices of the primitives in the leaf node. Our implementation uses atomic variables for both. </p>
+
+[bvh-u100] <p>The work of building the treelet is performed by <tt>emitLBVH()</tt>, which takes primitives with centroids in some region of space and successively partitions them with splitting planes that divide the current region of space into two halves along the center of the region along one of the three axes. </p>
+
+[bvh-u101] <p>Note that instead of taking a pointer to the atomic variable <tt>totalNodes</tt> to count the number of nodes created, <tt>emitLBVH()</tt> updates a non-atomic local variable. The fragment here then only updates <tt>totalNodes</tt> once per treelet when each treelet is done. This approach gives measurably better performance than the alternative&mdash;having the worker threads frequently modify <tt>totalNodes</tt> over the course of their execution. (To understand why this is so, see the discussion of the overhead of multi-core memory coherence models in Appendix&nbsp;<a href="../Utilities/Parallelism.html#sec:multi-thread-memory-perf">B.6.3</a>.) </p>
+
+[bvh-u102] <p>Thanks to the Morton encoding, the current region of space does not need to be explicitly represented in <tt>emitLBVH()</tt>: the sorted <tt>MortonPrim</tt>s passed in have some number of matching high bits, which in turn corresponds to a spatial bound. For each of the remaining bits in the Morton codes, this function tries to split the primitives along the plane corresponding to the <tt>bitIndex</tt> bit (recall Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(d)) and then calls itself recursively. The index of the next bit to try splitting with is passed as the last argument to the function: initially it is {0}, since {1} is the index of the {2}th bit with zero-based indexing, and we previously used the high {3} bits of the Morton-coded value to cluster the primitives; thus, we know that those bits must all match for the cluster. </p>
+      {0}: math: 29 minus 12
+      {1}: math: 29
+      {2}: math: 30
+      {3}: math: 12

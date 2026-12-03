@@ -231,8 +231,25 @@ CHROME = {
     "(a) Traditional discriminant": "(a) 常规判别式",
     "(b) More accurate discriminant": "(b) 更精确的判别式",
 
-    # links into chapters that are not translated yet
+    # chapter 7
     "Primitives and Intersection Acceleration": "图元与求交加速",
+    "Primitive Interface and Geometric Primitives": "图元接口与几何图元",
+    "Aggregates": "聚合体",
+    "Bounding Volume Hierarchies": "包围体层次结构",
+    "Primitives and Intersection Acceleration / Primitive Interface and Geometric Primitives":
+        "图元与求交加速 / 图元接口与几何图元",
+    "Primitives and Intersection Acceleration / Aggregates": "图元与求交加速 / 聚合体",
+    "Primitives and Intersection Acceleration / Bounding Volume Hierarchies":
+        "图元与求交加速 / 包围体层次结构",
+    "Primitives and Intersection Acceleration / Further Reading": "图元与求交加速 / 延伸阅读",
+    "Primitives and Intersection Acceleration / Exercises": "图元与求交加速 / 习题",
+    "(Previous: Primitives and Intersection Acceleration)": "（上一页：图元与求交加速）",
+    "(Previous: Primitive Interface and Geometric Primitives)": "（上一页：图元接口与几何图元）",
+    "(Previous: Aggregates)": "（上一页：聚合体）",
+    "(Previous: Bounding Volume Hierarchies)": "（上一页：包围体层次结构）",
+
+    # links into chapters that are not translated yet
+    "Sampling and Reconstruction": "采样与重建",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -255,6 +272,34 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "The previous version of <tt>pbrt</tt> used 7&nbsp;GB of memory\n"
+    "when rendering this scene, with most of that difference due to less\n"
+    "memory-efficient <tt>Primitive</tt> representations, virtual function pointers\n"
+    "stored with each <tt>Shape</tt> and each <tt>Primitive</tt>, and the use of\n"
+    "32-bit floats for image texture pixels even for textures that were\n"
+    "originally stored with 8-bit values.":
+        "上一版 <tt>pbrt</tt> 渲染此场景时使用了 7&nbsp;GB 内存。差异主要来自内存效率较低的 "
+        "<tt>Primitive</tt> 表示、每个 <tt>Shape</tt> 和 <tt>Primitive</tt> 存储的虚函数指针，"
+        "以及所有图像纹理像素都用 32 位浮点数存储，其中也包括原本用 8 位值存储的纹理。",
+    "The\n<em>mailboxing</em> technique can be used to avoid these multiple\n"
+    "intersections for accelerators that use spatial subdivision, though its\n"
+    "implementation can be tricky in the presence of multi-threading.  More\n"
+    "information on mailboxing is available in the &ldquo;Further Reading&rdquo; section.":
+        "在采用空间划分的加速器中，可以用<em>邮箱技术</em>避免重复求交，不过多线程实现会比较棘手。"
+        "更多资料见「延伸阅读」。",
+    "Previous versions of <tt>pbrt</tt> instead computed these values\n"
+    "from scratch for each candidate split, which resulted in <i>O</i>(<i>n</i><sup>2</sup>)\n"
+    "performance.  Even with the small <i>n</i> here, we have found that this\n"
+    "implementation speeds up BVH construction by approximately 2&times;.":
+        "<tt>pbrt</tt> 的早期版本为每个候选划分重新计算这些值，时间复杂度为 <i>O</i>(<i>n</i><sup>2</sup>)。"
+        "即使这里的 <i>n</i> 很小，测试也表明，当前实现仍能使 BVH 构建速度提升至原来的约两倍。",
+    "Many GPUs store texture images in memory using a Morton\n"
+    "layout.  One advantage of doing so is that when performing bilinear\n"
+    "interpolation between four texel values, the values are much more likely to\n"
+    "be close together in memory than if the texture is laid out in scanline\n"
+    "order.  In turn, texture cache performance benefits.":
+        "许多 GPU 在内存中用 Morton 顺序排列纹理图像。对四个纹素值进行双线性插值时，"
+        "相比按扫描线排列，这种布局下的四个值更可能在内存中彼此靠近，有利于提高纹理缓存性能。",
     "This assumes\nthat the architecture being used supports IEEE floating-point arithmetic,\n"
     "which is universal on modern systems.  The relevant\n"
     "properties of IEEE floating-point arithmetic are that for all\n"

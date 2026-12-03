@@ -764,7 +764,7 @@
 
  <li class="exercise"><span class="exerciseicon">&#9314;</span> <em>点采样几何体的光线追踪：</em>一些方法将复杂模型表示为一组点样本来渲染（<a href="Further_Reading.html#cite:Levoy85">Levoy and Whitted 1985</a>、Pfister et&nbsp;al. <a href="Further_Reading.html#cite:Pfister00">2000</a>、<a href="Further_Reading.html#cite:Rusinkiewicz00">Rusinkiewicz and Levoy 2000</a>）。Schaufler 和 Jensen（<a href="Further_Reading.html#cite:Schaufler00">2000</a>）进一步提出了光线与空间中的定向点样本集求交的方法。当光线接近点样本局部密度足够高的位置时，算法按概率判定已发生相交，并根据附近样本的加权平均值计算表面法线。阅读他们的论文，扩展 <tt>pbrt</tt> 以支持点采样几何形状。为支持这类形状，需要扩展或推广 <tt>pbrt</tt> 的哪些基本接口？
 
- <li class="exercise"><span class="exerciseicon">&#9314;</span> <em>形变运动模糊：</em>第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:prim-instance-animated">7.1.2</a> 节的 <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> 通过随时间改变图元的变换来支持动画形状。不过，这种动画无法普遍表示每个顶点在起止时刻各有一个位置的三角网格。（例如，要描述身体各部分以不同方式运动的奔跑角色，就需要这种动画表示。）实现一种更通用的 <tt>Triangle</tt> 或 <tt>BilinearPatch</tt>，允许为顶点分别指定帧开始和结束时的位置，并按传给求交方法的光线时间插值。记得相应更新包围盒例程。若网格运动幅度很大，单个三角形或曲面片扫出的包围盒可能很大，导致大量求交测试都无法击中实际形状，影响性能。如何减轻这一问题？
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> <em>形变运动模糊：</em>第&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章第&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:prim-instance-animated">7.1.2</a> 节的 <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#TransformedPrimitive"><tt>TransformedPrimitive</tt></a> 通过随时间改变图元的变换来支持动画形状。不过，这种动画无法普遍表示每个顶点在起止时刻各有一个位置的三角网格。（例如，要描述身体各部分以不同方式运动的奔跑角色，就需要这种动画表示。）实现一种更通用的 <tt>Triangle</tt> 或 <tt>BilinearPatch</tt>，允许为顶点分别指定帧开始和结束时的位置，并按传给求交方法的光线时间插值。记得相应更新包围盒例程。若网格运动幅度很大，单个三角形或曲面片扫出的包围盒可能很大，导致大量求交测试都无法击中实际形状，影响性能。如何减轻这一问题？
 
  <li class="exercise"><span class="exerciseicon">&#9314;</span> <em>隐式函数：</em>二次曲面的隐式定义是推导光线求交算法的好起点，更复杂的隐式函数也可以用来定义各种形状。尤其是难以建模的有机形态或水滴，可以用隐式曲面很好地表示。Blinn（<a href="Further_Reading.html#cite:Blinn82imp">1982a</a>）提出直接渲染隐式曲面的想法，Wyvill 和 Wyvill（<a href="Further_Reading.html#cite:Wyvill89">1989</a>）给出了一种基函数，相比 Blinn 的基函数有多项优点。实现一种光线与隐式曲面求交的方法，并把它加入 <tt>pbrt</tt>。可阅读 Kalra 和 Barr（<a href="Further_Reading.html#cite:Kalra89">1989</a>）、Hart（<a href="Further_Reading.html#cite:Hart96">1996</a>）及 Sabbadin 和 Droske（<a href="Further_Reading.html#cite:Sabbadin2021">2021</a>）关于隐式曲面光线追踪的论文。Mitchell 提出了使用区间算术稳健地求交的另一种有效算法（<a href="Further_Reading.html#cite:Mitchell90">Mitchell 1990</a>），Knoll et&nbsp;al.（<a href="Further_Reading.html#cite:Knoll09">2009</a>）随后对它做了改进。沿这一思路的方案可能更容易实现。如需了解区间算术，可参考 Moore 的著作（<a href="Further_Reading.html#cite:Moore66">Moore 1966</a>）。
 
@@ -865,7 +865,7 @@
 </div>
   <div class="container">
     <ul class="nav navbar-nav ml-auto">
-      <li class="nav-item">下一页： <a href="/4ed/Primitives_and_Intersection_Acceleration.html">图元与求交加速</a></li>
+      <li class="nav-item">下一页： <a href="../Primitives_and_Intersection_Acceleration.html">图元与求交加速</a></li>
     </ul>
 </div>
 

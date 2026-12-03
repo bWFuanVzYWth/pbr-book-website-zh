@@ -1,0 +1,82 @@
+== Page: Primitives_and_Intersection_Acceleration/Further_Reading.html
+== Chunk i04-01: 16 units, ~1033 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primread-u1] <h2>Further Reading</h2>
+
+[primread-u2] <p>The stochastic alpha test implemented in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#sec:gprim">7.1.1</a> builds on ideas introduced in Enderton et al.&rsquo;s stochastic approach for transparency (<a href="#cite:Enderton2010">2010</a>) and Wyman and McGuire&rsquo;s hashed alpha testing algorithm (<a href="#cite:Wyman2017">2017</a>), both of which were focused on rasterization-based rendering. </p>
+
+[primread-u3] <p>After the introduction of the ray-tracing algorithm, an enormous amount of research was done to try to find effective ways to speed it up, primarily by developing improved ray-tracing acceleration structures. Arvo and Kirk&rsquo;s chapter in <em>An Introduction to Ray Tracing</em> (Glassner&nbsp;<a href="#cite:Glassner:IntroRayTracing">1989a</a>) summarizes the state of the art as of 1989 and still provides an excellent taxonomy for categorizing different approaches to ray intersection acceleration. </p>
+
+[primread-u4] <p>Kirk and Arvo (<a href="#cite:Kirk88">1988</a>) introduced the unifying principle of <em>meta-hierarchies.</em> They showed that by implementing acceleration data structures to conform to the same interface as is used for primitives in the scene, it is easy to mix and match different intersection acceleration schemes. <tt>pbrt</tt> follows this model. </p>
+
+[primread-u5] <h4>Grids</h4>
+
+[primread-u6] <p>Fujimoto, Tanaka, and Iwata (<a href="#cite:Fujimoto86">1986</a>) introduced uniform grids, a spatial subdivision approach where the scene bounds are decomposed into equally sized grid cells. More efficient grid-traversal methods were described by Amanatides and Woo (<a href="#cite:Amanatides87">1987</a>) and Cleary and Wyvill (<a href="#cite:Cleary:1988:AOA">1988</a>). Snyder and Barr (<a href="#cite:Snyder87">1987</a>) described a number of key improvements to this approach and showed the use of grids for rendering extremely complex scenes. Hierarchical grids, where grid cells with many primitives in them are themselves refined into grids, were introduced by Jevans and Wyvill (<a href="#cite:Jevans89">1989</a>). More sophisticated techniques for hierarchical grids were developed by Cazals, Drettakis, and Puech (<a href="#cite:Cazals95">1995</a>) and Klimaszewski and Sederberg (<a href="#cite:Klimaszewski97">1997</a>). </p>
+
+[primread-u7] <p>Ize et&nbsp;al. (<a href="#cite:Ize2006">2006</a>) developed an efficient algorithm for parallel construction of grids. One of their interesting findings was that grid construction performance quickly became limited by memory bandwidth as the number of cores used increased. </p>
+
+[primread-u8] <p>Choosing an optimal grid resolution is important for getting good performance from grids. A good paper on this topic is by Ize et&nbsp;al. (<a href="#cite:Ize07">2007</a>), who provided a solid foundation for automatically selecting the resolution and for deciding when to refine into subgrids when using hierarchical grids. They derived theoretical results using a number of simplifying assumptions and then showed the applicability of the results to rendering real-world scenes. Their paper also includes a good selection of pointers to previous work in this area. </p>
+
+[primread-u9] <p>Lagae and Dutr&eacute; (<a href="#cite:Lagae08a">2008a</a>) described an innovative representation for uniform grids based on hashing that has the desirable properties that not only does each primitive have a single index into a grid cell, but also each cell has only a single primitive index. They showed that this representation has very low memory usage and is still quite efficient. </p>
+
+[primread-u10] <p>Hunt and Mark (<a href="#cite:Hunt08a">2008a</a>) showed that building grids in perspective space, where the center of projection is the camera or a light source, can make tracing rays from the camera or light substantially more efficient. Although this approach requires multiple acceleration structures, the performance benefits from multiple specialized structures for different classes of rays can be substantial. Their approach is also notable in that it is in some ways a middle ground between rasterization and ray tracing. </p>
+
+[primread-u11] <h4>Bounding Volume Hierarchies</h4>
+
+[primread-u12] <p>Clark (<a href="#cite:Clark76">1976</a>) first suggested using bounding volumes to cull collections of objects for standard visible-surface determination algorithms. Building on this work, Rubin and Whitted (<a href="#cite:Rubin80">1980</a>) developed the first hierarchical data structures for scene representation for fast ray tracing, although their method depended on the user to define the hierarchy. Kay and Kajiya (<a href="#cite:Kay86">1986</a>) implemented one of the first practical object subdivision approaches based on bounding objects with collections of slabs. </p>
+
+[primread-u13] <p>Goldsmith and Salmon (<a href="#cite:Goldsmith87">1987</a>) described the first algorithm for automatically computing bounding volume hierarchies. Although their algorithm was based on estimating the probability of a ray intersecting a bounding volume using the volume&rsquo;s surface area, it was much less effective than modern SAH BVH approaches. The first use of the SAH for BVH construction was described by M&uuml;ller and Fellner (<a href="#cite:Muller1999">1999</a>); another early application is due to Mass&oacute; and L&oacute;pez (<a href="#cite:Masso2003">2003</a>). </p>
+
+[primread-u14] <p>The <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> implementation in this chapter is based on the construction algorithm described by Wald (<a href="#cite:Wald07">2007</a>) and G&uuml;nther et&nbsp;al. (<a href="#cite:Gunther2007">2007</a>). The bounding box test is the one introduced by Williams et&nbsp;al. (<a href="#cite:Williams05">2005</a>). An even more efficient bounding box test that does additional precomputation in exchange for higher performance when the same ray is tested for intersection against many bounding boxes was developed by Eisemann et&nbsp;al. (<a href="#cite:Eisemann2007">2007</a>); we leave implementing their method for an exercise. Ize&rsquo;s robust ray&ndash;bounding box intersection algorithm ensures that the BVH is <em>watertight</em> and that valid intersections are not missed due to numeric error&nbsp;(<a href="#cite:Ize2013">Ize 2013</a>). </p>
+
+[primread-u15] <p>The BVH traversal algorithm used in <tt>pbrt</tt> was concurrently developed by a number of researchers; see the notes by Boulos and Haines (<a href="#cite:Boulos2006">2006</a>) for more details and background. Another option for tree traversal is that of Kay and Kajiya (<a href="#cite:Kay86">1986</a>); they maintained a heap of nodes ordered by ray distance. On GPUs, which have relatively limited amounts of on-chip memory, maintaining a stack of to-be-visited nodes for each ray may have a prohibitive memory cost. Foley and Sugerman (<a href="#cite:Foley2005">2005</a>) introduced a &ldquo;stackless&rdquo; kd-tree traversal algorithm that periodically backtracks and searches starting from the tree root to find the next node to visit, rather than storing all nodes to visit explicitly. Laine (<a href="#cite:Laine2010">2010</a>) made a number of improvements to this approach, reducing the frequency of re-traversals from the tree root and applying the approach to BVHs. See also Binder and Keller (<a href="#cite:Binder2016">2016</a>), who applied perfect hashing to finding subsequent nodes to visit with the stackless approach. </p>
+
+[primread-u16] <p>An innovative approach to BVH traversal is described by Hendrich et&nbsp;al. (<a href="#cite:Hendrich2019">2019</a>), who created a spatio-directional 5D data structure that records a set of BVH nodes that are used to seed the traversal stack for sets of rays. Given a particular ray, traversal starts immediately with an appropriate stack, which in turn improves performance by entirely skipping processing of BVH nodes that are either certain to be intersected or certain not to be intersected for rays in a particular set. </p>

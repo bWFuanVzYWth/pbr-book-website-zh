@@ -1,0 +1,16 @@
+{
+ "primif-u1": "<h2>7.1 图元接口与几何图元</h2>",
+ "primif-u2": "<p><a href=\"#Primitive\"><tt>Primitive</tt></a> 类定义了 <tt>Primitive</tt> 接口。本节介绍的 <tt>Primitive</tt> 接口及其实现定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h\"><tt>cpu/primitive.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp\"><tt>cpu/primitive.cpp</tt></a> 中。 </p>",
+ "primif-u3": "<p><tt>Primitive</tt> 接口只有三个方法，每个方法都对应一个 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 方法。第一个方法 <tt>Bounds()</tt> 返回一个包围盒，用于包围渲染空间中的图元几何体。此类包围盒有多种用途，其中最重要的用途之一是将 <a href=\"#Primitive\"><tt>Primitive</tt></a> 放入加速数据结构。 </p>",
+ "primif-u4": "<p>另外两个方法分别提供两种光线相交测试。 </p>",
+ "primif-u5": "<p>找到交点后，<tt>Primitive</tt> 的 <tt>Intersect()</tt> 方法还负责初始化其返回的 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> 中 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 的若干成员变量。前两个成员分别表示形状的材质，以及形状自身作为发光体时的发射属性。为方便起见，<a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 提供了设置这些成员的方法，以降低意外遗漏设置项的风险。后两个成员与介质散射属性有关；用于初始化它们的代码片段将在第&nbsp;<a href=\"../Volume_Scattering/Media.html#sec:media\">11.4</a> 节介绍。 </p>",
+ "primif-u6": "<h3>7.1.1 几何图元</h3>",
+ "primif-u7": "<p><a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 类为 <tt>Primitive</tt> 接口提供了一种基本实现，用于存储可能与形状关联的各种属性。 </p>",
+ "primif-u8": "<p>每个 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 都持有一个 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>，其中描述了形状的外观属性，包括材质、作为光源时的发射属性、其表面两侧的参与介质，以及可选的<em>alpha 纹理</em>；alpha 纹理可用于让形状表面的某些部分消失。 </p>",
+ "primif-u9": "<p><tt>GeometricPrimitive</tt> 构造函数根据传入的参数初始化这些变量。实现很直接，因此此处不再列出。 </p>",
+ "primif-u10": "<p><a href=\"#Primitive\"><tt>Primitive</tt></a> 接口的大多数方法一开始都会调用对应的 <tt>Shape</tt> 方法。例如，它的 <tt>Bounds()</tt> 方法会直接返回 <tt>Shape</tt> 的范围。 </p>",
+ "primif-u11": "<p><a href=\"#GeometricPrimitive::Intersect\"><tt>GeometricPrimitive::Intersect()</tt></a> 调用其 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 的 <tt>Intersect()</tt> 方法执行实际的相交测试，并在有交点时初始化用于描述该交点的 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a>。如果找到交点，还会执行针对 <tt>GeometricPrimitive</tt> 的额外处理。 </p>",
+ "primif-u12": "<p>如果形状关联了 alpha 纹理，那么报告相交成功之前，会根据 alpha 纹理检查交点。（纹理接口的定义及多种实现见第&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a> 章。）可以将 alpha 纹理视为定义在形状表面上的标量函数，用于指示表面在各点是否实际存在。alpha 值为&nbsp;0 表示表面不存在，为&nbsp;1 则表示存在。alpha 纹理适合表示树叶等物体：树叶可以建模为一个三角形或双线性曲面片，再用 alpha 纹理裁去边缘，留下细致的叶片轮廓。 </p>",
+ "primif-u13": "<p>如果交点处 alpha 纹理的值为&nbsp;0 或&nbsp;1，就很容易判断形状报告的交点是否有效。若 alpha 值介于两者之间，正确处理方式就不那么明确了。 </p>",
+ "primif-u14": "<p>一种可能的做法是使用固定阈值，例如只接受 alpha 值为 1 的所有交点，并忽略其他交点。不过，这种方法会在最终边界处产生明显的硬边过渡。另一种选择是由相交方法返回 alpha 值，并让调用代码处理它，实际上将这些点处的表面视为半透明。不过，这种方法不仅会让 <tt>Primitive</tt> 的相交接口变得更复杂，还会给积分器增加新的负担：它们不仅要计算这些交点处的着色，还必须追踪额外的光线，以确定这些点后方可见的内容。 </p>"
+}

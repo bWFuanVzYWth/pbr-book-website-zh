@@ -1,0 +1,78 @@
+== Page: Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html
+== Chunk i01-01: 14 units, ~648 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primif-u1] <h2>7.1 Primitive Interface and Geometric Primitives</h2>
+
+[primif-u2] <p>The <a href="#Primitive"><tt>Primitive</tt></a> class defines the <tt>Primitive</tt> interface. It and the <tt>Primitive</tt> implementations that are described in this section are defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h"><tt>cpu/primitive.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp"><tt>cpu/primitive.cpp</tt></a>. </p>
+
+[primif-u3] <p>The <tt>Primitive</tt> interface is composed of only three methods, each of which corresponds to a <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> method. The first, <tt>Bounds()</tt>, returns a bounding box that encloses the primitive&rsquo;s geometry in rendering space. There are many uses for such a bound; one of the most important is to place the <a href="#Primitive"><tt>Primitive</tt></a> in the acceleration data structures. </p>
+
+[primif-u4] <p>The other two methods provide the two types of ray intersection tests. </p>
+
+[primif-u5] <p>Upon finding an intersection, a <tt>Primitive</tt>&rsquo;s <tt>Intersect()</tt> method is also responsible for initializing a few member variables in the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> in the <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> that it returns. The first two are representations of the shape&rsquo;s material and its emissive properties, if it is itself an emitter. For convenience, <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> provides a method to set these, which reduces the risk of inadvertently not setting all of them. The second two are related to medium scattering properties and the fragment that initializes them will be described later, in Section&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a>. </p>
+
+[primif-u6] <h3>7.1.1 Geometric Primitives</h3>
+
+[primif-u7] <p>The <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> class provides a basic implementation of the <tt>Primitive</tt> interface that stores a variety of properties that may be associated with a shape. </p>
+
+[primif-u8] <p>Each <a href="#GeometricPrimitive"><tt>GeometricPrimitive</tt></a> holds a <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> with a description of its appearance properties, including its material, its emissive properties if it is a light source, the participating media on each side of its surface, and an optional <em>alpha texture</em>, which can be used to make some parts of a shape&rsquo;s surface disappear. </p>
+
+[primif-u9] <p>The <tt>GeometricPrimitive</tt> constructor initializes these variables from the parameters passed to it. It is straightforward, so we do not include it here. </p>
+
+[primif-u10] <p>Most of the methods of the <a href="#Primitive"><tt>Primitive</tt></a> interface start out with a call to the corresponding <tt>Shape</tt> method. For example, its <tt>Bounds()</tt> method directly returns the bounds from the <tt>Shape</tt>. </p>
+
+[primif-u11] <p><a href="#GeometricPrimitive::Intersect"><tt>GeometricPrimitive::Intersect()</tt></a> calls the <tt>Intersect()</tt> method of its <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> to do the actual intersection test and to initialize a <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> to describe the intersection, if any. If an intersection is found, then additional processing specific to the <tt>GeometricPrimitive</tt> is performed. </p>
+
+[primif-u12] <p>If an alpha texture is associated with the shape, then the intersection point is tested against the alpha texture before a successful intersection is reported. (The definition of the texture interface and a number of implementations are in Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a>.) The alpha texture can be thought of as a scalar function over the shape&rsquo;s surface that indicates whether the surface is actually present at each point. An alpha value of&nbsp;0 indicates that it is not, and&nbsp;1 that it is. Alpha textures are useful for representing objects like leaves: a leaf might be modeled as a single triangle or bilinear patch, with an alpha texture cutting out the edges so that a detailed outline of a leaf remains. </p>
+
+[primif-u13] <p>If the alpha texture has a value of&nbsp;0 or&nbsp;1 at the intersection point, then it is easy to decide whether or not the intersection reported by the shape is valid. For intermediate alpha values, the correct answer is less clear. </p>
+
+[primif-u14] <p>One possibility would be to use a fixed threshold&mdash;for example, accepting all intersections with an alpha of 1 and ignoring them otherwise. However, this approach leads to hard transitions at the resulting boundary. Another option would be to return the alpha from the intersection method and leave calling code to handle it, effectively treating the surface as partially transparent at such points. However, that approach would not only make the <tt>Primitive</tt> intersection interfaces more complex, but it would place a new burden on integrators, requiring them to compute the shading at such intersection points as well as to trace an additional ray to find what was visible behind them. </p>

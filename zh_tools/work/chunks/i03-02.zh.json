@@ -1,0 +1,19 @@
+{
+ "bvh-u18": "<p><tt>InitInterior()</tt> 方法要求两个子节点已经创建好，以便传入它们的指针。由于可以立即取得子节点的包围范围，因此这一要求也使内部节点包围盒的计算变得简单。 </p>",
+ "bvh-u19": "<p>除了用于 BVH 节点和 <a href=\"#BVHPrimitive\"><tt>BVHPrimitive</tt></a> 结构体数组的分配器，<tt>buildRecursive()</tt> 还接收一个指针 <tt>totalNodes</tt>，用于跟踪已创建的 BVH 节点总数；这样稍后就可以为更紧凑的 <a href=\"#LinearBVHNode\"><tt>LinearBVHNode</tt></a> 精确分配所需空间。 </p>",
+ "bvh-u20": "<p><tt>orderedPrims</tt> 数组用于在图元存入树的叶节点时保存图元引用。该数组最初分配足够容纳所有图元的空间，但所有条目均为 <tt>nullptr</tt>。创建叶节点时，<tt>buildRecursive()</tt> 会为其中的图元在数组中分配足够的条目；<tt>orderedPrimsOffset</tt> 从&nbsp;0 开始，记录下一个空闲条目的位置。它也是原子变量，因此多个线程可以并发地从数组中分配空间。回顾一下，建树完成后，<a href=\"#BVHAggregate::primitives\"><tt>BVHAggregate::primitives</tt></a> 会替换为这里创建的有序图元数组。 </p>",
+ "bvh-u21": "<p>如果 <tt>bvhPrimitives</tt> 中只有一个图元，递归就到达了终止条件，于是创建叶节点。否则，此方法会使用一种划分算法对元素进行划分，并重新排列数组元素，使其对应不同的划分子集。若划分成功，这两组图元将分别传给递归调用；递归调用会返回当前节点两个子节点的指针。 </p>",
+ "bvh-u22": "<p>无论创建内部节点还是叶节点，都需要图元的包围信息，因此在作出该判断之前就会先计算这些信息。 </p>",
+ "bvh-u23": "<p>在叶节点处，与叶节点重叠的图元会追加到 <tt>orderedPrims</tt> 数组中，并初始化一个叶节点对象。由于 <tt>orderedPrimsOffset</tt> 是 <tt>std::atomic</tt> 变量，而 <tt>fetch_add()</tt> 是原子操作，多个线程可以安全地并发执行此操作，无需额外同步：每个线程都能为自己分配 <tt>orderedPrimitives</tt> 数组中独立的一段空间，并安全地写入其中。 </p>",
+ "bvh-u24": "<p>对于内部节点，必须将图元集合划分到两个子节点的子树中。给定 {0} 个图元，通常有 {1} 种将它们划分为两个非空组的方法。实际构建 BVH 时，通常考虑沿坐标轴进行划分，因此大约有 {2} 种候选划分。（沿每个轴，每个图元都可以放入第一组或第二组。） </p>",
+ "bvh-u25": "<p>这里仅选择三个坐标轴中的一个来划分图元。我们选取 <tt>bvhPrimitives</tt> 中各图元包围盒质心范围最大的轴。（另一种方法是沿三个轴分别尝试划分图元，再选出结果最好的一种；不过实践中这里的方法效果良好。）这种方法在许多场景中都能得到良好的划分；图&nbsp;<a href=\"#fig:bvh-centroid-axis\">7.4</a> 展示了这一策略。 </p>",
+ "bvh-u26": "<figcaption class=\"caption\">图 7.4：选择划分图元所沿的轴。<span class=\"legend\"><tt>BVHAggregate</tt> 根据图元包围盒质心在哪个坐标轴上的范围最大，选择用于划分图元的轴。此处以二维情形为例，质心沿 {0} 轴的范围最大（轴上的实心点），因此图元会沿 {1} 方向划分。</span> </figcaption>",
+ "bvh-u27": "<p>总体目标是选择一种划分方式，使划分所得两组图元的包围盒重叠尽可能少。如果重叠很大，遍历树时就更常需要同时遍历两个子树，比起有效剪除一组图元所需的计算更多。稍后介绍表面积启发式时，我们会更严谨地讨论如何找到有效的图元划分。 </p>",
+ "bvh-u28": "<p>如果所有质心都位于同一位置（即质心包围盒的体积为零），递归就会停止，并用这些图元创建一个叶节点；在这种（不常见的）情况下，这里的划分方法都不起作用。否则，就使用选定的方法划分图元，并将两组图元分别传给 <tt>buildRecursive()</tt> 的两个递归调用。 </p>",
+ "bvh-u29": "<p>两个递归调用访问的数据彼此独立，只有在递增 <tt>orderedPrimsOffset</tt>、为 <tt>orderedPrims</tt> 数组分配空间时例外；前面已经看到该操作是线程安全的。因此，当活跃图元数量足够多时，可以并行执行这两个调用，从而提升 BVH 构建性能。 </p>",
+ "bvh-u30": "<p>只需对两个元素执行并行 <tt>for</tt> 循环，就足以利用可用的并行能力。在 <tt>pbrt</tt> 的 <tt>ParallelFor()</tt> 实现中，当前线程会处理第一个递归调用；如果有其他线程可用，则由它处理第二个调用。<tt>ParallelFor()</tt> 会等到所有循环迭代完成后才返回，因此返回时可以确保两个 <tt>children</tt> 都已完全初始化。 </p>",
+ "bvh-u31": "<p>非并行情况下的代码片段 &lt;&lt;<span class=\"fragmentname\">依次递归构建子 BVH</span>&gt;&gt; 与此等价，只是没有并行 <tt>for</tt> 循环。因此这里不再列出。 </p>",
+ "bvh-u32": "<p>我们也不在此列出代码片段 &lt;&lt;<span class=\"fragmentname\">根据 <tt>splitMethod</tt> 划分图元</span>&gt;&gt;；它只是根据 <a href=\"#BVHAggregate::splitMethod\"><tt>BVHAggregate::splitMethod</tt></a> 的值来确定使用哪种图元划分方案。下面几页将介绍这三种方案。 </p>",
+ "bvh-u33": "<p>一种简单的 <tt>splitMethod</tt> 是 <tt>Middle</tt>，它先计算沿划分轴的图元质心中点。此方法由代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Partitionprimitivesthroughnodesmidpoint-0\">通过节点中点划分图元</a></span>&gt;&gt; 实现。根据图元质心位于中点上方还是下方，将其归入两个集合之一。使用 C++ 标准库函数 <tt>std::partition()</tt> 可以轻松完成这种划分。该函数接收数组中的元素范围和一个比较函数，并重新排列数组元素，使对给定谓词返回 <tt>true</tt> 的所有元素都排在返回 <tt>false</tt> 的元素之前。<tt>std::partition()</tt> 返回谓词首次返回 <tt>false</tt> 的元素指针。图&nbsp;<a href=\"#fig:bvh-split-middle\">7.5</a> 展示了此方法及其效果良好和不佳的情形。 </p>",
+ "bvh-u34": "<p>如果所有图元的包围盒都大幅重叠，这种划分方法可能无法将图元分为两组。此时，程序会转而使用 <tt>SplitMethod::EqualCounts</tt> 方法重试。 </p>"
+}

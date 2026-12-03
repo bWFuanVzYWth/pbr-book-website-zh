@@ -1,0 +1,89 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-02: 17 units, ~1083 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u18] <p>The <tt>InitInterior()</tt> method requires that the two child nodes already have been created, so that their pointers can be passed in. This requirement makes it easy to compute the bounds of the interior node, since the children bounds are immediately available. </p>
+
+[bvh-u19] <p>In addition to the allocators used for BVH nodes and the array of <a href="#BVHPrimitive"><tt>BVHPrimitive</tt></a> structures, <tt>buildRecursive()</tt> takes a pointer <tt>totalNodes</tt> that is used to track the total number of BVH nodes that have been created; this value makes it possible to allocate exactly the right number of the more compact <a href="#LinearBVHNode"><tt>LinearBVHNode</tt></a>s later. </p>
+
+[bvh-u20] <p>The <tt>orderedPrims</tt> array is used to store primitive references as primitives are stored in leaf nodes of the tree. It is initially allocated with enough entries to store all the primitives, though all entries are <tt>nullptr</tt>. When a leaf node is created, <tt>buildRecursive()</tt> claims enough entries in the array for its primitives; <tt>orderedPrimsOffset</tt> starts at&nbsp;0 and keeps track of where the next free entry is. It, too, is an atomic variable so that multiple threads can allocate space from the array concurrently. Recall that when tree construction is finished, <a href="#BVHAggregate::primitives"><tt>BVHAggregate::primitives</tt></a> is replaced with the ordered primitives array created here. </p>
+
+[bvh-u21] <p>If <tt>bvhPrimitives</tt> has only a single primitive, then the recursion has bottomed out and a leaf node is created. Otherwise, this method partitions its elements using one of the partitioning algorithms and reorders the array elements so that they represent the partitioned subsets. If the partitioning is successful, these two primitive sets are in turn passed to recursive calls that will themselves return pointers to nodes for the two children of the current node. </p>
+
+[bvh-u22] <p>The primitive bounds will be needed regardless of whether an interior or leaf node is created, so they are computed before that determination is made. </p>
+
+[bvh-u23] <p>At leaf nodes, the primitives overlapping the leaf are appended to the <tt>orderedPrims</tt> array and a leaf node object is initialized. Because <tt>orderedPrimsOffset</tt> is a <tt>std::atomic</tt> variable and <tt>fetch_add()</tt> is an atomic operation, multiple threads can safely perform this operation concurrently without further synchronization: each one is able to allocate its own span of the <tt>orderedPrimitives</tt> array that it can then safely write to. </p>
+
+[bvh-u24] <p>For interior nodes, the collection of primitives must be partitioned between the two children&rsquo;s subtrees. Given {0} primitives, there are in general {1} possible ways to partition them into two non-empty groups. In practice when building BVHs, one generally considers partitions along a coordinate axis, meaning that there are about {2} candidate partitions. (Along each axis, each primitive may be put into the first partition or the second partition.) </p>
+      {0}: math: n
+      {1}: math: 2 Superscript n minus 1 Baseline minus 2
+      {2}: math: 3 n
+
+[bvh-u25] <p>Here, we choose just one of the three coordinate axes to use in partitioning the primitives. We select the axis with the largest extent of bounding box centroids for the primitives in <tt>bvhPrimitives</tt>. (An alternative would be to try partitioning the primitives along all three axes and select the one that gave the best result, but in practice this approach works well.) This approach gives good partitions in many scenes; Figure&nbsp;<a href="#fig:bvh-centroid-axis">7.4</a> illustrates the strategy. </p>
+
+[bvh-u26] <figcaption class="caption">Figure 7.4: Choosing the Axis along which to Partition Primitives. <span class="legend"> The <tt>BVHAggregate</tt> chooses an axis along which to partition the primitives based on which axis has the largest range of the centroids of the primitives&rsquo; bounding boxes. Here, in two dimensions, their extent is largest along the {0} axis (filled points on the axes), so the primitives will be partitioned in {1}. </span> </figcaption>
+      {0}: math: y
+      {1}: math: y
+
+[bvh-u27] <p>The general goal is to select a partition of primitives that does not have too much overlap of the bounding boxes of the two resulting primitive sets&mdash;if there is substantial overlap, then it will more frequently be necessary to traverse both children&rsquo;s subtrees when traversing the tree, requiring more computation than if it had been possible to more effectively prune away collections of primitives. This idea of finding effective primitive partitions will be made more rigorous shortly, in the discussion of the surface area heuristic. </p>
+
+[bvh-u28] <p>If all the centroid points are at the same position (i.e., the centroid bounds have zero volume), then recursion stops and a leaf node is created with the primitives; none of the splitting methods here is effective in that (unusual) case. The primitives are otherwise partitioned using the chosen method and passed to two recursive calls to <tt>buildRecursive()</tt>. </p>
+
+[bvh-u29] <p>The two recursive calls access independent data, other than when they allocate space in the <tt>orderedPrims</tt> array by incrementing <tt>orderedPrimsOffset</tt>, which we already have seen is thread safe. Therefore, when there are a reasonably large number of active primitives, those calls can be performed in parallel, which improves the performance of BVH construction. </p>
+
+[bvh-u30] <p>A parallel <tt>for</tt> loop over two items is sufficient to expose the available parallelism. With <tt>pbrt</tt>&rsquo;s implementation of <tt>ParallelFor()</tt>, the current thread will end up handling the first recursive call, while another thread, if available, can take the second. <tt>ParallelFor()</tt> does not return until all the loop iterations have completed, so we can safely proceed, knowing that both <tt>children</tt> are fully initialized when it does. </p>
+
+[bvh-u31] <p>The code for the non-parallel case, &lt;&lt;<span class="fragmentname">Recursively build child BVHs sequentially</span>&gt;&gt;, is equivalent, just without the parallel <tt>for</tt> loop. We have therefore not included it here. </p>
+
+[bvh-u32] <p>We also will not include the code fragment &lt;&lt;<span class="fragmentname">Partition primitives based on <tt>splitMethod</tt></span>&gt;&gt; here; it just uses the value of <a href="#BVHAggregate::splitMethod"><tt>BVHAggregate::splitMethod</tt></a> to determine which primitive partitioning scheme to use. These three schemes will be described in the following few pages. </p>
+
+[bvh-u33] <p>A simple <tt>splitMethod</tt> is <tt>Middle</tt>, which first computes the midpoint of the primitives&rsquo; centroids along the splitting axis. This method is implemented in the fragment &lt;&lt;<span class="fragmentname"><a href="#fragment-Partitionprimitivesthroughnodesmidpoint-0">Partition primitives through node&rsquo;s midpoint</a></span>&gt;&gt;. The primitives are classified into the two sets, depending on whether their centroids are above or below the midpoint. This partitioning is easily done with the <tt>std::partition()</tt> C++ standard library function, which takes a range of elements in an array and a comparison function and orders the elements in the array so that all the elements that return <tt>true</tt> for the given predicate function appear in the range before those that return <tt>false</tt> for it. <tt>std::partition()</tt> returns a pointer to the first element that had a <tt>false</tt> value for the predicate. Figure&nbsp;<a href="#fig:bvh-split-middle">7.5</a> illustrates this approach, including cases where it does and does not work well. </p>
+
+[bvh-u34] <p>If the primitives all have large overlapping bounding boxes, this splitting method may fail to separate the primitives into two groups. In that case, execution falls through to the <tt>SplitMethod::EqualCounts</tt> approach to try again. </p>

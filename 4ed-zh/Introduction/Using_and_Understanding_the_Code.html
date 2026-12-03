@@ -113,7 +113,7 @@
 <p><tt>src/pbrt</tt> 中的 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h"><tt>pbrt.h</tt></a> 头文件是系统中所有其他源文件最先包含的文件。它包含少量宏以及广泛有用的前向声明；不过为了编译时的效率，我们尽量让它保持简短，并尽量减少它所包含的其他头文件的数量。</p>
 <p><tt>src/pbrt</tt> 目录还包含若干子目录，它们的作用如下：</p>
 <ul>
-<li> <tt>base</tt>：定义表&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a> 中所列常见接口类型中的 12 种接口的头文件（<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> 与 <a href="../Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a> 仅用于 CPU，因此定义在 <tt>cpu</tt> 目录下的文件中）。
+<li> <tt>base</tt>：定义表&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a> 中所列常见接口类型中的 12 种接口的头文件（<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> 与 <a href="../Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a> 仅用于 CPU，因此定义在 <tt>cpu</tt> 目录下的文件中）。
 <li> <tt>cmd</tt>：包含为 <tt>pbrt</tt> 构建的各可执行文件的 <tt>main()</tt> 函数的源文件。（除 <tt>pbrt</tt> 可执行文件之外，还有执行各种图像处理操作的 <tt>imgtool</tt>，以及包含单元测试的 <tt>pbrt_test</tt>。）
 <li> <tt>cpu</tt>：CPU 专用代码，包括 <a href="../Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a> 的各种实现。
 <li> <tt>gpu</tt>：GPU 专用源代码，包括在 GPU 上分配内存与启动工作的函数。
@@ -328,7 +328,7 @@ template &lt;class T, class... Args&gt; T *new_object(Args &amp;&amp;... args);<
 </p>
 <p>第一个 <tt>allocate_bytes()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::allocate_bytes"></span> 分配指定字节数的内存。其次是 <tt>allocate_object()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::allocate_object"></span>，它分配一个由 <tt>n</tt> 个指定类型 <tt>T</tt> 的对象组成的数组，并用默认构造函数逐一初始化。最后是 <tt>new_object()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::new_object"></span>，它分配一个类型为 <tt>T</tt> 的对象，并用给定的参数调用其构造函数。每一类分配都有相应的释放方法：<tt>deallocate_bytes()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::deallocate_bytes"></span>、<tt>deallocate_object()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::deallocate_object"></span> 与 <tt>delete_object()</tt><span class="anchor" id="std::pmr::polymorphic_allocator::delete_object"></span>。</p>
 <p>把分配器与 C++ 标准库的数据结构配合使用时有一个棘手之处：容器一旦构造完成，其分配器就固定下来了。因此，若把一个容器赋值给另一个容器，尽管目标容器所存的所有值都被更新了，它的分配器却保持不变。（即便在 C++ 的移动语义下也是如此。）因此在 <tt>pbrt</tt> 中常常可以看到，对象的构造函数在成员初始化列表中为其所存储的容器传入分配器，即使此时还不准备设置这些容器中存储的值。</p>
-<p>使用显式的内存分配器而不是直接调用 <tt>new</tt> 与 <tt>delete</tt> 有几个好处。它不仅使诸如统计已分配内存总量这类事情变得容易，也使替换成针对大量小分配优化的分配器变得容易——这在第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章构建加速结构时很有用。以这种方式使用分配器，还使得在使用 GPU 渲染时把场景对象存入 GPU 可见的内存变得容易。</p>
+<p>使用显式的内存分配器而不是直接调用 <tt>new</tt> 与 <tt>delete</tt> 有几个好处。它不仅使诸如统计已分配内存总量这类事情变得容易，也使替换成针对大量小分配优化的分配器变得容易——这在第&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章构建加速结构时很有用。以这种方式使用分配器，还使得在使用 GPU 渲染时把场景对象存入 GPU 可见的内存变得容易。</p>
 <p>
 
 </p>

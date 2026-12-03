@@ -1,0 +1,86 @@
+== Page: Primitives_and_Intersection_Acceleration/Further_Reading.html
+== Chunk i04-03: 17 units, ~1362 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primread-u33] <h4>The Surface Area Heuristic</h4>
+
+[primread-u34] <p> A number of researchers have investigated improvements to the SAH since its introduction to ray tracing by MacDonald and Booth (<a href="#cite:MacDonald90">1990</a>). Fabianowski et&nbsp;al. (<a href="#cite:Fabianowski2009">2009</a>) derived a version that replaces the assumption that rays are uniformly distributed throughout space with the assumption that ray origins are uniformly distributed inside the scene&rsquo;s bounding box. Hunt and Mark (<a href="#cite:Hunt08b">2008b</a>) introduced a modified SAH that accounts for the fact that rays generally are not uniformly distributed but rather that many of them originate from a single point or a set of nearby points (cameras and light sources, respectively). Hunt (<a href="#cite:Hunt2008">2008</a>) showed how the SAH should be modified when the &ldquo;mailboxing&rdquo; optimization is being used, and Vinkler et&nbsp;al. (<a href="#cite:Vinkler2012">2012</a>) used assumptions about the visibility of primitives to adjust their SAH cost. Ize and Hansen (<a href="#cite:Ize2011">2011</a>) derived a &ldquo;ray termination surface area heuristic&rdquo; (RTSAH), which they used to adjust BVH traversal order for shadow rays in order to more quickly find intersections with occluders. See also Moulin et&nbsp;al. (<a href="#cite:Moulin2015">2015</a>), who adapted the SAH to account for shadow rays being occluded during kd-tree traversal. </p>
+
+[primread-u35] <p>While the SAH has led to very effective kd-trees and BVHs, a number of researchers have noted that it is not unusual to encounter cases where a kd-tree or BVH with a higher SAH-estimated cost gives better performance than one with lower estimated cost. Aila et&nbsp;al. (<a href="#cite:Aila2013">2013</a>) surveyed some of these results and proposed two additional heuristics that help address them; one accounts for the fact that most rays start on surfaces&mdash;ray origins are not actually randomly distributed throughout the scene&mdash;and another accounts for SIMD divergence when multiple rays traverse the hierarchy together. While these new heuristics are effective at explaining why a given tree delivers the performance that it does, it is not yet clear how to incorporate them into tree construction algorithms. </p>
+
+[primread-u36] <p>Evaluating the SAH can be costly, particularly when many different splits or primitive partitions are being considered. One solution to this problem is to only compute it at a subset of the candidate points&mdash;for example, along the lines of the bucketing approach used in the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> in <tt>pbrt</tt>. Hurley et&nbsp;al. (<a href="#cite:Hurley02">2002</a>) suggested this approach for building kd-trees, and Popov et&nbsp;al. (<a href="#cite:Popov06">2006</a>) discussed it in detail. Shevtsov et&nbsp;al. (<a href="#cite:Shevtsov07b">2007b</a>) introduced the improvement of binning the full extents of triangles, not just their centroids. </p>
+
+[primread-u37] <p>Wodniok and Goesele constructed BVHs where the SAH cost estimate is not based on primitive counts and primitive bounds but is instead found by actually building BVHs for various partitions and computing their SAH cost (<a href="#cite:Wodniok2016">Wodniok and Goesele 2016</a>). They showed a meaningful improvement in ray intersection performance, though at a cost of impractically long BVH construction times. </p>
+
+[primread-u38] <p>Hunt et&nbsp;al. (<a href="#cite:Hunt2006">2006</a>) noted that if you only have to evaluate the SAH at one point, for example, you do not need to sort the primitives but only need to do a linear scan over them to compute primitive counts and bounding boxes at the point. <tt>pbrt</tt>&rsquo;s implementation follows that approach. They also showed that approximating the SAH with a piecewise quadratic based on evaluating it at a number of individual positions, and using that to choose a good split, leads to effective trees. A similar approximation was used by Popov et&nbsp;al. (<a href="#cite:Popov06">2006</a>). </p>
+
+[primread-u39] <h4>Other Topics in Acceleration Structures</h4>
+
+[primread-u40] <p>Weghorst, Hooper, and Greenberg (<a href="#cite:Weghorst84">1984</a>) discussed the trade-offs of using various shapes for bounding volumes and suggested projecting objects to the screen and using a {0}-buffer rendering to accelerate finding intersections for camera rays. </p>
+      {0}: math: z
+
+[primread-u41] <p>A number of researchers have investigated the applicability of general BSP trees, where the splitting planes are not necessarily axis aligned, as they are with kd-trees. Kammaje and Mora (<a href="#cite:Kammaje07">2007</a>) built BSP trees using a preselected set of candidate splitting planes. Budge et&nbsp;al. (<a href="#cite:Budge2008">2008</a>) developed a number of improvements to their approach, though their results only approached kd-tree performance in practice due to a slower construction stage and slower traversal than kd-trees. Ize et&nbsp;al. (<a href="#cite:Ize08">2008</a>) showed a BSP implementation that renders scenes faster than kd-trees but at the cost of extremely long construction times. </p>
+
+[primread-u42] <p>There are many techniques for traversing a collection of rays through the acceleration structure together, rather than just one at a time. This approach (&ldquo;packet tracing&rdquo;) is an important component of many high-performance ray tracing approaches; it is discussed in more detail in Section&nbsp;<a href="../Retrospective_and_the_Future/Design_Alternatives.html#sec:packet-tracing">16.2.3</a>. </p>
+
+[primread-u43] <p>Animated primitives present two challenges to ray tracers: first, renderers that try to reuse acceleration structures over multiple frames of an animation must update the acceleration structures if objects are moving. Lauterbach et&nbsp;al. (<a href="#cite:Lauterbach2006">2006</a>) and Wald et&nbsp;al. (<a href="#cite:Wald07a">2007a</a>) showed how to incrementally update BVHs in this case, and Kopta et&nbsp;al. (<a href="#cite:Kopta2012">2012</a>) reused BVHs over multiple frames of an animation, maintaining their quality by updating the parts that bound moving objects. Garanzha (<a href="#cite:Garanzha2009">2009</a>) suggested creating clusters of nearby primitives and then building BVHs of those clusters (thus lightening the load on the BVH construction algorithm). </p>
+
+[primread-u44] <p>A second challenge from animated primitives is that for primitives that are moving quickly, the bounding boxes of their full motion over the frame time may be quite large, leading to many unnecessary ray&ndash;primitive intersection tests. Notable work on this issue includes Glassner (<a href="#cite:Glassner1988">1988</a>), who generalized ray tracing (and an octree for acceleration) to four dimensions, adding time. More recently, Gr&uuml;nschlo&szlig; et&nbsp;al. (<a href="#cite:Grunschloss2011">2011</a>) developed improvements to BVHs for moving primitives. See also Wald et&nbsp;al.&rsquo;s (<a href="#cite:Wald2007b">2007b</a>) survey paper on ray tracing animated scenes. Woop et&nbsp;al. (<a href="#cite:Woop2017">2017</a>) described a generalization of BVHs that also allows nodes to split in time, with child nodes of such a split accounting for different time ranges. </p>
+
+[primread-u45] <p>An innovative approach to acceleration structures was suggested by Arvo and Kirk (<a href="#cite:Arvo87">1987</a>), who introduced a 5D data structure that subdivided based on both 3D spatial and 2D ray directions. Another interesting approach for scenes described with triangle meshes was developed by Lagae and Dutr&eacute; (<a href="#cite:Lagae08b">2008b</a>): they computed a constrained tetrahedralization, where all triangle faces of the model are represented in the tetrahedralization. Rays are then stepped through tetrahedra until they intersect a triangle from the scene description. This approach is still a few times slower than the state of the art in kd-trees and BVHs but is an interesting new way to think about the problem. </p>
+
+[primread-u46] <p>There is a middle ground between kd-trees and BVHs, where the tree node holds a splitting plane for each child rather than just a single splitting plane. This refinement makes it possible to do object subdivision in a kd-tree-like acceleration structure, putting each primitive in just one subtree and allowing the subtrees to overlap, while still preserving many of the benefits of efficient kd-tree traversal. Ooi et&nbsp;al. (<a href="#cite:Ooi87">1987</a>) first introduced this refinement to kd-trees for storing spatial data, naming it the &ldquo;spatial kd-tree&rdquo; (skd-tree). Skd-trees have been applied to ray tracing by a number of researchers, including Zachmann (<a href="#cite:Zachmann02">2002</a>), Woop et&nbsp;al. (<a href="#cite:Woop06">2006</a>), W&auml;chter and Keller (<a href="#cite:Wachter2006">2006</a>), Havran et&nbsp;al. (<a href="#cite:Havran06">2006</a>), and Zuniga and Uhlmann (<a href="#cite:Zuniga06">2006</a>). </p>
+
+[primread-u47] <p>When spatial subdivision approaches like grids or kd-trees are used, primitives may overlap multiple nodes of the structure and a ray may be tested for intersection with the same primitive multiple times as it passes through the structure. Arnaldi, Priol, and Bouatouch (<a href="#cite:Arnaldi87">1987</a>) and Amanatides and Woo (<a href="#cite:Amanatides87">1987</a>) developed the &ldquo;mailboxing&rdquo; technique to address this issue: each ray is given a unique integer identifier, and each primitive records the id of the last ray that was tested against it. If the ids match, then the intersection test is unnecessary and can be skipped. </p>
+
+[primread-u48] <p>While effective, mailboxing does not work well with a multi-threaded ray tracer. To address this issue, Benthin (<a href="#cite:Benthin2006">2006</a>) suggested storing a small per-ray hash table to record ids of recently intersected primitives. Shevtsov et&nbsp;al. (<a href="#cite:Shevtsov07a">2007a</a>) maintained a small array of the last {0} intersected primitive ids and searched it linearly before performing intersection tests. Although some primitives may still be checked multiple times with both of these approaches, they usually eliminate most redundant tests. </p>
+      {0}: math: n
+
+[primread-u49] <h3>References</h3>

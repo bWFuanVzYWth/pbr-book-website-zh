@@ -1,0 +1,113 @@
+== Page: Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html
+== Chunk i03-05: 17 units, ~978 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bvh-u69] <p>Figure&nbsp;<a href="#fig:morton-curve-basics">7.8</a> shows a plot of the 2D points in Morton order&mdash;note that they are visited along a path that follows a reversed &ldquo;z&rdquo; shape. (The Morton path is sometimes called &ldquo;z-order&rdquo; for this reason.) We can see that points with coordinates that are close together in 2D are generally close together along the Morton curve.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[bvh-u70] <figcaption class="caption">Figure 7.8: The Order That Points Are Visited along the Morton Curve. <span class="legend"> Coordinate values along the {0} and {1} axes are shown in binary. If we connect the integer coordinate points in the order of their Morton indices, we see that the Morton curve visits the points along a hierarchical &ldquo;z&rdquo;-shaped path. </span> </figcaption>
+      {0}: math: x
+      {1}: math: y
+
+[bvh-u71] <p>A Morton-encoded value also encodes useful information about the position of the point that it represents. Consider the case of 4-bit coordinate values in 2D: the {0} and {1} coordinates are integers in {2} and the Morton code has 8 bits: {3}. Many interesting properties follow from the encoding; a few examples include: </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: [ 0 , 15 ]
+      {3}: math: y 3 x 3 y 2 x 2 y 1 x 1 y 0 x 0
+
+[bvh-u72] <li> For a Morton-encoded 8-bit value where the high bit {0} is set, we then know that the high bit of its underlying {1} coordinate is set and thus {2} (Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(a)).
+      {0}: math: y 3
+      {1}: math: y
+      {2}: math: y >= 8
+
+[bvh-u73] <li> The next bit value, {0}, splits the {1} axis in the middle (Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(b)). If {2} is set and {3} is off, for example, then the corresponding point must lie in the shaded area of Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(c). In general, points with a number of matching high bits lie in a power-of-two sized and axis-aligned region of space determined by the matching bit values.
+      {0}: math: x 3
+      {1}: math: x
+      {2}: math: y 3
+      {3}: math: x 3
+
+[bvh-u74] <li> The value of {0} splits the {1} axis into four regions (Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(d)). </ul>
+      {0}: math: y 2
+      {1}: math: y
+
+[bvh-u75] <figcaption class="caption">Figure 7.9: Implications of the Morton Encoding. <span class="legend"> The values of various bits in the Morton value indicate the region of space that the corresponding coordinate lies in. (a)&nbsp;In 2D, the high bit of the Morton-coded value of a point&rsquo;s coordinates defines a splitting plane along the middle of the {0} axis. If the high bit is set, the point is above the plane. (b)&nbsp;Similarly, the second-highest bit of the Morton value splits the {1} axis in the middle. (c)&nbsp;If the high {2} bit is&nbsp;1 and the high {3} bit is&nbsp;0, then the point must lie in the shaded region. (d)&nbsp;The second-from-highest {4} bit splits the {5} axis into four regions. </span> </figcaption>
+      {0}: math: y
+      {1}: math: x
+      {2}: math: y
+      {3}: math: x
+      {4}: math: y
+      {5}: math: y
+
+[bvh-u76] <p>Another way to interpret these bit-based properties is in terms of Morton-coded values. For example, Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(a) corresponds to the index being in the range {0}, and Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(c) corresponds to {1}. Thus, given a set of sorted Morton indices, we could find the range of points corresponding to an area like Figure&nbsp;<a href="#fig:morton-bit-implications">7.9</a>(c) by performing a binary search to find each endpoint in the array. </p>
+      {0}: math: [ 8 , 15 ]
+      {1}: math: [ 8 , 11 ]
+
+[bvh-u77] <p>LBVHs are BVHs built by partitioning primitives using splitting planes that are at the midpoint of each region of space (i.e., equivalent to the <tt>SplitMethod::Middle</tt> path defined earlier). Partitioning is extremely efficient, as it takes advantage of properties of the Morton encoding described above. </p>
+
+[bvh-u78] <p>Just reimplementing <tt>Middle</tt> in a different manner is not particularly interesting, so in the implementation here, we will build a <em>hierarchical linear bounding volume hierarchy</em> (HLBVH). With this approach, Morton-curve-based clustering is used to first build trees for the lower levels of the hierarchy (referred to as &ldquo;treelets&rdquo; in the following), and the top levels of the tree are then created using the surface area heuristic. The <tt>buildHLBVH()</tt> method implements this approach and returns the root node of the resulting tree. </p>
+
+[bvh-u79] <p>The BVH is built using only the centroids of primitive bounding boxes to sort them&mdash;it does not account for the actual spatial extent of each primitive. This simplification is critical to the performance that HLBVHs offer, but it also means that for scenes with primitives that span a wide range of sizes, the tree that is built will not account for this variation as an SAH-based tree would. </p>
+
+[bvh-u80] <p>Because the Morton encoding operates on integer coordinates, we first need to bound the centroids of all the primitives so that we can quantize centroid positions with respect to the overall bounds. </p>
+
+[bvh-u81] <p>Given the overall bounds, we can now compute the Morton code for each primitive. This is a fairly lightweight calculation, but given that there may be millions of primitives, it is worth parallelizing. </p>
+
+[bvh-u82] <p>A <tt>MortonPrimitive</tt> instance is created for each primitive; it stores the index of the primitive, as well as its Morton code, in the <tt>bvhPrimitives</tt> array. </p>
+
+[bvh-u83] <p>We use 10 bits for each of the {0}, {1}, and {2} dimensions, giving a total of 30 bits for the Morton code. This granularity allows the values to fit into a single 32-bit variable. Floating-point centroid offsets inside the bounding box are in {3}, so we scale them by {4} to get integer coordinates that fit in 10 bits. The <a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton3"><tt>EncodeMorton3()</tt></a> function, which is defined with other bitwise utility functions in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a>, returns the 3D Morton code for the given integer values. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: [ 0 , 1 ]
+      {4}: math: 2 Superscript 10
+
+[bvh-u84] <p>Once the Morton indices have been computed, we will sort the <tt>mortonPrims</tt> by Morton index value using a radix sort. We have found that for BVH construction, our radix sort implementation is noticeably faster than using <tt>std::sort()</tt> from our system&rsquo;s standard library (which is a mixture of a quicksort and an insertion sort). </p>
+
+[bvh-u85] <p>Recall that a radix sort differs from most sorting algorithms in that it is not based on comparing pairs of values but rather is based on bucketing items based on some key. Radix sort can be used to sort integer values by sorting them one digit at a time, going from the rightmost digit to the leftmost. Especially with binary values, it is worth sorting multiple digits at a time; doing so reduces the total number of passes taken over the data. In the implementation here, <tt>bitsPerPass</tt> sets the number of bits processed per pass; with the value 6, we have 5 passes to sort the 30 bits. </p>

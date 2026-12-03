@@ -1,0 +1,19 @@
+{
+ "bvh-u69": "<p>图&nbsp;<a href=\"#fig:morton-curve-basics\">7.8</a> 绘出了按 Morton 顺序排列的二维点；注意，遍历路径呈反向的“Z”形。（因此，Morton 路径有时也称为“Z 序”。）可以看出，二维坐标相近的点通常沿 Morton 曲线也彼此接近。{0} </p>",
+ "bvh-u70": "<figcaption class=\"caption\">图 7.8：沿 Morton 曲线访问点的顺序。<span class=\"legend\">{0} 轴和 {1} 轴上的坐标值以二进制表示。若按 Morton 索引顺序连接整数坐标点，可以看到 Morton 曲线沿着分层的“Z”形路径访问各点。 </span> </figcaption>",
+ "bvh-u71": "<p>Morton 编码值还编码了其所表示点的位置相关信息。考虑二维中坐标值为 4 位的情况：{0} 和 {1} 坐标是 {2} 中的整数，Morton 编码则有 8 位：{3}。这种编码具有许多有趣的性质，下面列举几例： </p>",
+ "bvh-u72": "<li>对于一个 8 位 Morton 编码值，如果其最高位 {0} 为 1，就能知道其底层 {1} 坐标的最高位也为 1，因此 {2}（图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(a)）。",
+ "bvh-u73": "<li>下一个位 {0} 将 {1} 轴从中间分开（图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(b)）。例如，如果 {2} 为 1 而 {3} 为 0，那么对应点必定位于图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(c) 的阴影区域内。一般而言，最高位中有若干位相同的点，会位于一个由这些相同位值确定的、边长为 2 的幂且轴对齐的空间区域内。",
+ "bvh-u74": "<li>{0} 的值将 {1} 轴分成四个区域（图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(d)）。 </ul>",
+ "bvh-u75": "<figcaption class=\"caption\">图 7.9：Morton 编码的含义。<span class=\"legend\">Morton 编码中各位的取值指示了相应坐标所在的空间区域。(a)&nbsp;在二维情况下，一个点坐标 Morton 编码值的最高位定义了沿 {0} 轴中点的分割平面。如果该最高位为 1，点就在平面上方。(b)&nbsp;类似地，Morton 值的次高位将 {1} 轴从中间分开。(c)&nbsp;如果 {2} 的最高位为&nbsp;1 且 {3} 的最高位为&nbsp;0，那么点必定位于阴影区域内。(d)&nbsp;{4} 的次高位将 {5} 轴分成四个区域。 </span> </figcaption>",
+ "bvh-u76": "<p>也可以从 Morton 编码值的角度理解这些位性质。例如，图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(a) 对应于索引处于范围 {0} 内，而图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(c) 对应于 {1}。因此，给定一组已排序的 Morton 索引，可以通过二分查找数组中的两个端点，找到对应于图&nbsp;<a href=\"#fig:morton-bit-implications\">7.9</a>(c) 这类区域的点的范围。 </p>",
+ "bvh-u77": "<p>线性 BVH（LBVH）通过在空间各区域的中点处设置分割平面来划分图元并构建 BVH（即等价于前文定义的 <tt>SplitMethod::Middle</tt> 路径）。利用前述 Morton 编码性质，可以极高效地完成划分。 </p>",
+ "bvh-u78": "<p>仅以另一种方式重新实现 <tt>Middle</tt> 并没有太大意义，因此这里将构建<em>层次线性包围体层次结构</em>（HLBVH）。该方法首先利用基于 Morton 曲线的聚类构建层次结构底层的树（下文称为“小型子树”），然后使用表面积启发式构建树的顶层。<tt>buildHLBVH()</tt> 方法实现了这种方法，并返回所得树的根节点。 </p>",
+ "bvh-u79": "<p>构建 BVH 时只使用图元包围盒的质心对图元排序，不考虑每个图元的实际空间范围。这一简化是 HLBVH 高性能的关键，但也意味着对于图元大小差异很大的场景，所得树无法像基于 SAH 的树那样考虑这种差异。 </p>",
+ "bvh-u80": "<p>由于 Morton 编码使用整数坐标，我们首先需要计算所有图元质心的包围盒，才能相对于总范围量化质心位置。 </p>",
+ "bvh-u81": "<p>有了总范围后，就可以计算每个图元的 Morton 编码。这项计算开销很小，但考虑到图元数量可能达到数百万，仍值得并行执行。 </p>",
+ "bvh-u82": "<p>为每个图元创建一个 <tt>MortonPrimitive</tt> 实例，并将其索引及 Morton 编码存储在 <tt>bvhPrimitives</tt> 数组中。 </p>",
+ "bvh-u83": "<p>我们在 {0}、{1} 和 {2} 维分别使用 10 位，总计用 30 位表示 Morton 编码。这样的精度可以将编码放入一个 32 位变量。包围盒内的浮点质心偏移量属于 {3}，因此将其乘以 {4}，得到适合用 10 位表示的整数坐标。<a href=\"../Utilities/Mathematical_Infrastructure.html#EncodeMorton3\"><tt>EncodeMorton3()</tt></a> 函数与其他位操作实用函数一起定义在第&nbsp;<a href=\"../Utilities/Mathematical_Infrastructure.html#sec:bit-ops\">B.2.7</a> 节中，返回给定整数值的三维 Morton 编码。 </p>",
+ "bvh-u84": "<p>计算出 Morton 索引后，我们使用基数排序，按 Morton 索引值对 <tt>mortonPrims</tt> 排序。我们发现，在构建 BVH 时，我们的基数排序实现明显快于系统标准库中的 <tt>std::sort()</tt>（该实现混合使用快速排序和插入排序）。 </p>",
+ "bvh-u85": "<p>回顾一下，基数排序与大多数排序算法不同：它不比较成对的值，而是根据某个键值将元素分桶。整数值可以逐位排序来进行基数排序，顺序从最右侧位到最左侧位。特别是对于二进制值，每次处理多位进行排序很有用；这样可以减少遍历数据的总次数。在这里的实现中，<tt>bitsPerPass</tt> 指定每趟处理的位数；取值为 6 时，排序 30 位需要 5 趟。 </p>"
+}

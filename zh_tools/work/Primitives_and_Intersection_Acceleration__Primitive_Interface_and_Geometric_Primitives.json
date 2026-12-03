@@ -1,0 +1,1584 @@
+{
+ "page": "Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S4@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Primitives_and_Intersection_Acceleration.html\">@@S5@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S4@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Primitives_and_Intersection_Acceleration.html\">@@S6@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:primitives\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>7.1 Primitive Interface and Geometric Primitives</h2>",
+     "en": "<h2>7.1 Primitive Interface and Geometric Primitives</h2>",
+     "zh": "<h2>7.1 图元接口与几何图元</h2>",
+     "tags": [],
+     "id": "primif-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"#Primitive\"><tt>Primitive</tt></a> class defines the <tt>Primitive</tt> interface. It and the <tt>Primitive</tt> implementations that are described in this section are defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h\"><tt>cpu/primitive.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp\"><tt>cpu/primitive.cpp</tt></a>. </p>",
+     "en": "<p>The <a href=\"#Primitive\"><tt>Primitive</tt></a> class defines the <tt>Primitive</tt> interface. It and the <tt>Primitive</tt> implementations that are described in this section are defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h\"><tt>cpu/primitive.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp\"><tt>cpu/primitive.cpp</tt></a>. </p>",
+     "zh": "<p><a href=\"#Primitive\"><tt>Primitive</tt></a> 类定义了 <tt>Primitive</tt> 接口。本节介绍的 <tt>Primitive</tt> 接口及其实现定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h\"><tt>cpu/primitive.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp\"><tt>cpu/primitive.cpp</tt></a> 中。 </p>",
+     "tags": [],
+     "id": "primif-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-PrimitiveDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Primitive Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"Primitive\"></span>Primitive\n    : public <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>&lt;<a href=\"#SimplePrimitive\" class=\"code\">SimplePrimitive</a>, <a href=\"#GeometricPrimitive\" class=\"code\">GeometricPrimitive</a>,\n                           <a href=\"#TransformedPrimitive\" class=\"code\">TransformedPrimitive</a>, <a href=\"#AnimatedPrimitive\" class=\"code\">AnimatedPrimitive</a>,\n                           <a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate\" class=\"code\">BVHAggregate</a>, <a href=\"../Primitives_and_Intersection_Acceleration/Aggregates.html#KdTreeAggregate\" class=\"code\">KdTreeAggregate</a>&gt; {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-PrimitiveInterface-0\">Primitive Interface</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-965\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-965\"><i></i></a><div id=\"fragbit-965\" class=\"collapse\"><div class=\"fragmentcode\">       using <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>::<a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>;\n       <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> Bounds() const;\n       pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r,\n                                                   Float tMax = <a href=\"../Shapes/Managing_Rounding_Error.html#Infinity\" class=\"code\">Infinity</a>) const;\n       bool IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax = <a href=\"../Shapes/Managing_Rounding_Error.html#Infinity\" class=\"code\">Infinity</a>) const;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>Primitive</tt> interface is composed of only three methods, each of which corresponds to a <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> method. The first, <tt>Bounds()</tt>, returns a bounding box that encloses the primitive&rsquo;s geometry in rendering space. There are many uses for such a bound; one of the most important is to place the <a href=\"#Primitive\"><tt>Primitive</tt></a> in the acceleration data structures. </p>",
+     "en": "<p>The <tt>Primitive</tt> interface is composed of only three methods, each of which corresponds to a <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> method. The first, <tt>Bounds()</tt>, returns a bounding box that encloses the primitive&rsquo;s geometry in rendering space. There are many uses for such a bound; one of the most important is to place the <a href=\"#Primitive\"><tt>Primitive</tt></a> in the acceleration data structures. </p>",
+     "zh": "<p><tt>Primitive</tt> 接口只有三个方法，每个方法都对应一个 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 方法。第一个方法 <tt>Bounds()</tt> 返回一个包围盒，用于包围渲染空间中的图元几何体。此类包围盒有多种用途，其中最重要的用途之一是将 <a href=\"#Primitive\"><tt>Primitive</tt></a> 放入加速数据结构。 </p>",
+     "tags": [],
+     "id": "primif-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-PrimitiveInterface-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Primitive Interface&gt;&gt;=&nbsp;<a href=\"#fragment-PrimitiveInterface-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <span class=\"anchor\" id=\"Primitive::Bounds\"></span>Bounds() const;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The other two methods provide the two types of ray intersection tests. </p>",
+     "en": "<p>The other two methods provide the two types of ray intersection tests. </p>",
+     "zh": "<p>另外两个方法分别提供两种光线相交测试。 </p>",
+     "tags": [],
+     "id": "primif-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-PrimitiveInterface-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Primitive Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-PrimitiveInterface-0\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; <span class=\"anchor\" id=\"Primitive::Intersect\"></span>Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r,\n                                            Float tMax = <a href=\"../Shapes/Managing_Rounding_Error.html#Infinity\" class=\"code\">Infinity</a>) const;\nbool <span class=\"anchor\" id=\"Primitive::IntersectP\"></span>IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax = <a href=\"../Shapes/Managing_Rounding_Error.html#Infinity\" class=\"code\">Infinity</a>) const;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Upon finding an intersection, a <tt>Primitive</tt>&rsquo;s <tt>Intersect()</tt> method is also responsible for initializing a few member variables in the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> in the <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> that it returns. The first two are representations of the shape&rsquo;s material and its emissive properties, if it is itself an emitter. For convenience, <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> provides a method to set these, which reduces the risk of inadvertently not setting all of them. The second two are related to medium scattering properties and the fragment that initializes them will be described later, in Section&nbsp;<a href=\"../Volume_Scattering/Media.html#sec:media\">11.4</a>. </p>",
+     "en": "<p>Upon finding an intersection, a <tt>Primitive</tt>&rsquo;s <tt>Intersect()</tt> method is also responsible for initializing a few member variables in the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> in the <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> that it returns. The first two are representations of the shape&rsquo;s material and its emissive properties, if it is itself an emitter. For convenience, <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> provides a method to set these, which reduces the risk of inadvertently not setting all of them. The second two are related to medium scattering properties and the fragment that initializes them will be described later, in Section&nbsp;<a href=\"../Volume_Scattering/Media.html#sec:media\">11.4</a>. </p>",
+     "zh": "<p>找到交点后，<tt>Primitive</tt> 的 <tt>Intersect()</tt> 方法还负责初始化其返回的 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> 中 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 的若干成员变量。前两个成员分别表示形状的材质，以及形状自身作为发光体时的发射属性。为方便起见，<a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 提供了设置这些成员的方法，以降低意外遗漏设置项的风险。后两个成员与介质散射属性有关；用于初始化它们的代码片段将在第&nbsp;<a href=\"../Volume_Scattering/Media.html#sec:media\">11.4</a> 节介绍。 </p>",
+     "tags": [],
+     "id": "primif-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SurfaceInteractionPublicMethods-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SurfaceInteraction Public Methods&gt;&gt;+=&nbsp;<a href=\"../Geometry_and_Transformations/Interactions.html#fragment-SurfaceInteractionPublicMethods-1\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">void <span class=\"anchor\" id=\"SurfaceInteraction::SetIntersectionProperties\"></span>SetIntersectionProperties(<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> mtl, <a href=\"../Light_Sources/Light_Interface.html#Light\" class=\"code\">Light</a> area,\n        const <a href=\"../Volume_Scattering/Media.html#MediumInterface\" class=\"code\">MediumInterface</a> *primMediumInterface, <a href=\"../Volume_Scattering/Media.html#Medium\" class=\"code\">Medium</a> rayMedium) {\n    material = mtl;\n    areaLight = area;\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"../Volume_Scattering/Media.html#fragment-Setmediumpropertiesatsurfaceintersection-0\">Set medium properties at surface intersection</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-966\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-966\"><i></i></a><div id=\"fragbit-966\" class=\"collapse\"><div class=\"fragmentcode\">       if (primMediumInterface &amp;&amp; primMediumInterface-&gt;<a href=\"../Volume_Scattering/Media.html#MediumInterface::IsMediumTransition\" class=\"code\">IsMediumTransition</a>())\n           <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction::mediumInterface\" class=\"code\">mediumInterface</a> = primMediumInterface;\n       else\n           <a href=\"../Geometry_and_Transformations/Interactions.html#Interaction::medium\" class=\"code\">medium</a> = rayMedium;</div></div> \n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SurfaceInteractionPublicMembers-3\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SurfaceInteraction Public Members&gt;&gt;+=&nbsp;<a href=\"../Geometry_and_Transformations/Interactions.html#fragment-SurfaceInteractionPublicMembers-2\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-SurfaceInteractionPublicMembers-4\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> <span class=\"anchor\" id=\"SurfaceInteraction::material\"></span>material;\n<a href=\"../Light_Sources/Light_Interface.html#Light\" class=\"code\">Light</a> <span class=\"anchor\" id=\"SurfaceInteraction::areaLight\"></span>areaLight;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#GeometricPrimitives\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:gprim\"></span><span id=\"GeometricPrimitives\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>7.1.1 Geometric Primitives</h3>",
+     "en": "<h3>7.1.1 Geometric Primitives</h3>",
+     "zh": "<h3>7.1.1 几何图元</h3>",
+     "tags": [],
+     "id": "primif-u6"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> class provides a basic implementation of the <tt>Primitive</tt> interface that stores a variety of properties that may be associated with a shape. </p>",
+     "en": "<p>The <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> class provides a basic implementation of the <tt>Primitive</tt> interface that stores a variety of properties that may be associated with a shape. </p>",
+     "zh": "<p><a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 类为 <tt>Primitive</tt> 接口提供了一种基本实现，用于存储可能与形状关联的各种属性。 </p>",
+     "tags": [],
+     "id": "primif-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-GeometricPrimitiveDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;GeometricPrimitive Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"GeometricPrimitive\"></span>GeometricPrimitive {\n  public:\n    &lt;&lt;<span class=\"fragmentname\">GeometricPrimitive Public Methods</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-967\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-967\"><i></i></a><div id=\"fragbit-967\" class=\"collapse\"><div class=\"fragmentcode\">       GeometricPrimitive(<a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> shape, <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> material, <a href=\"../Light_Sources/Light_Interface.html#Light\" class=\"code\">Light</a> areaLight,\n                          const <a href=\"../Volume_Scattering/Media.html#MediumInterface\" class=\"code\">MediumInterface</a> &amp;mediumInterface,\n                          <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture\" class=\"code\">FloatTexture</a> alpha = nullptr);\n       <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> Bounds() const;\n       pstd::optional&lt;ShapeIntersection&gt; Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       bool IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-GeometricPrimitivePrivateMembers-0\">GeometricPrimitive Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-968\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-968\"><i></i></a><div id=\"fragbit-968\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> shape;\n       <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> material;\n       <a href=\"../Light_Sources/Light_Interface.html#Light\" class=\"code\">Light</a> areaLight;\n       <a href=\"../Volume_Scattering/Media.html#MediumInterface\" class=\"code\">MediumInterface</a> mediumInterface;\n       <a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture\" class=\"code\">FloatTexture</a> alpha;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Each <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> holds a <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> with a description of its appearance properties, including its material, its emissive properties if it is a light source, the participating media on each side of its surface, and an optional <em>alpha texture</em>, which can be used to make some parts of a shape&rsquo;s surface disappear. </p>",
+     "en": "<p>Each <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> holds a <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> with a description of its appearance properties, including its material, its emissive properties if it is a light source, the participating media on each side of its surface, and an optional <em>alpha texture</em>, which can be used to make some parts of a shape&rsquo;s surface disappear. </p>",
+     "zh": "<p>每个 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 都持有一个 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>，其中描述了形状的外观属性，包括材质、作为光源时的发射属性、其表面两侧的参与介质，以及可选的<em>alpha 纹理</em>；alpha 纹理可用于让形状表面的某些部分消失。 </p>",
+     "tags": [],
+     "id": "primif-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-GeometricPrimitivePrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;GeometricPrimitive Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> <span class=\"anchor\" id=\"GeometricPrimitive::shape\"></span>shape;\n<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> <span class=\"anchor\" id=\"GeometricPrimitive::material\"></span>material;\n<a href=\"../Light_Sources/Light_Interface.html#Light\" class=\"code\">Light</a> <span class=\"anchor\" id=\"GeometricPrimitive::areaLight\"></span>areaLight;\n<a href=\"../Volume_Scattering/Media.html#MediumInterface\" class=\"code\">MediumInterface</a> <span class=\"anchor\" id=\"GeometricPrimitive::mediumInterface\"></span>mediumInterface;\n<a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture\" class=\"code\">FloatTexture</a> <span class=\"anchor\" id=\"GeometricPrimitive::alpha\"></span>alpha;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>GeometricPrimitive</tt> constructor initializes these variables from the parameters passed to it. It is straightforward, so we do not include it here. </p>",
+     "en": "<p>The <tt>GeometricPrimitive</tt> constructor initializes these variables from the parameters passed to it. It is straightforward, so we do not include it here. </p>",
+     "zh": "<p><tt>GeometricPrimitive</tt> 构造函数根据传入的参数初始化这些变量。实现很直接，因此此处不再列出。 </p>",
+     "tags": [],
+     "id": "primif-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Most of the methods of the <a href=\"#Primitive\"><tt>Primitive</tt></a> interface start out with a call to the corresponding <tt>Shape</tt> method. For example, its <tt>Bounds()</tt> method directly returns the bounds from the <tt>Shape</tt>. </p>",
+     "en": "<p>Most of the methods of the <a href=\"#Primitive\"><tt>Primitive</tt></a> interface start out with a call to the corresponding <tt>Shape</tt> method. For example, its <tt>Bounds()</tt> method directly returns the bounds from the <tt>Shape</tt>. </p>",
+     "zh": "<p><a href=\"#Primitive\"><tt>Primitive</tt></a> 接口的大多数方法一开始都会调用对应的 <tt>Shape</tt> 方法。例如，它的 <tt>Bounds()</tt> 方法会直接返回 <tt>Shape</tt> 的范围。 </p>",
+     "tags": [],
+     "id": "primif-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-GeometricPrimitiveMethodDefinitions-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;GeometricPrimitive Method Definitions&gt;&gt;=&nbsp;<a href=\"#fragment-GeometricPrimitiveMethodDefinitions-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <span class=\"anchor\" id=\"GeometricPrimitive::Bounds\"></span>GeometricPrimitive::<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Bounds\" class=\"code\">Bounds</a>() const {\n    return <a href=\"#GeometricPrimitive::shape\" class=\"code\">shape</a>.<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Bounds\" class=\"code\">Bounds</a>();\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><a href=\"#GeometricPrimitive::Intersect\"><tt>GeometricPrimitive::Intersect()</tt></a> calls the <tt>Intersect()</tt> method of its <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> to do the actual intersection test and to initialize a <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> to describe the intersection, if any. If an intersection is found, then additional processing specific to the <tt>GeometricPrimitive</tt> is performed. </p>",
+     "en": "<p><a href=\"#GeometricPrimitive::Intersect\"><tt>GeometricPrimitive::Intersect()</tt></a> calls the <tt>Intersect()</tt> method of its <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> to do the actual intersection test and to initialize a <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a> to describe the intersection, if any. If an intersection is found, then additional processing specific to the <tt>GeometricPrimitive</tt> is performed. </p>",
+     "zh": "<p><a href=\"#GeometricPrimitive::Intersect\"><tt>GeometricPrimitive::Intersect()</tt></a> 调用其 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 的 <tt>Intersect()</tt> 方法执行实际的相交测试，并在有交点时初始化用于描述该交点的 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\"><tt>ShapeIntersection</tt></a>。如果找到交点，还会执行针对 <tt>GeometricPrimitive</tt> 的额外处理。 </p>",
+     "tags": [],
+     "id": "primif-u11"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-GeometricPrimitiveMethodDefinitions-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;GeometricPrimitive Method Definitions&gt;&gt;+=&nbsp;<a href=\"#fragment-GeometricPrimitiveMethodDefinitions-0\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-GeometricPrimitiveMethodDefinitions-2\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt;\n<span class=\"anchor\" id=\"GeometricPrimitive::Intersect\"></span>GeometricPrimitive::<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Intersect\" class=\"code\">Intersect</a>(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const {\n    pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; si = shape.<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::Intersect\" class=\"code\">Intersect</a>(r, tMax);\n    if (!si) return {};\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Testintersectionagainstalphatextureifpresent-0\">Test intersection against alpha texture, if present</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-969\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-969\"><i></i></a><div id=\"fragbit-969\" class=\"collapse\"><div class=\"fragmentcode\">       if (<a href=\"#GeometricPrimitive::alpha\" class=\"code\">alpha</a>) {\n           if (Float a = <a href=\"#GeometricPrimitive::alpha\" class=\"code\">alpha</a>.<a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>); a &lt; 1) {\n               &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Possiblyignoreintersectionbasedonstochasticalphatest-0\">Possibly ignore intersection based on stochastic alpha test</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-970\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-970\"><i></i></a><div id=\"fragbit-970\" class=\"collapse\"><div class=\"fragmentcode\">                  Float u = (a &lt;= 0) ? 1.f : <a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\" class=\"code\">HashFloat</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::o\" class=\"code\">o</a>, r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\n                  if (u &gt; a) {\n                      &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Ignorethisintersectionandtraceanewray-0\">Ignore this intersection and trace a new ray</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-971\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-971\"><i></i></a><div id=\"fragbit-971\" class=\"collapse\"><div class=\"fragmentcode\">                         <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> rNext = si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay\" class=\"code\">SpawnRay</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\n                         pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; siNext = <a href=\"#GeometricPrimitive::Intersect\" class=\"code\">Intersect</a>(rNext, tMax - si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>);\n                         if (siNext)\n                             siNext-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a> += si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>;\n                         return siNext;</div></div>\n                  }</div></div>\n          }\n       }</div></div>\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-InitializemonoSurfaceInteractionaftermonoShapeintersection-0\">Initialize <tt>SurfaceInteraction</tt> after <tt>Shape</tt> intersection</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-972\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-972\"><i></i></a><div id=\"fragbit-972\" class=\"collapse\"><div class=\"fragmentcode\">       si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"#SurfaceInteraction::SetIntersectionProperties\" class=\"code\">SetIntersectionProperties</a>(<a href=\"#GeometricPrimitive::material\" class=\"code\">material</a>, <a href=\"#GeometricPrimitive::areaLight\" class=\"code\">areaLight</a>, &amp;<a href=\"#GeometricPrimitive::mediumInterface\" class=\"code\">mediumInterface</a>,\n                                          r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::medium\" class=\"code\">medium</a>);</div></div>\n    return si;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If an alpha texture is associated with the shape, then the intersection point is tested against the alpha texture before a successful intersection is reported. (The definition of the texture interface and a number of implementations are in Chapter&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a>.) The alpha texture can be thought of as a scalar function over the shape&rsquo;s surface that indicates whether the surface is actually present at each point. An alpha value of&nbsp;0 indicates that it is not, and&nbsp;1 that it is. Alpha textures are useful for representing objects like leaves: a leaf might be modeled as a single triangle or bilinear patch, with an alpha texture cutting out the edges so that a detailed outline of a leaf remains. </p>",
+     "en": "<p>If an alpha texture is associated with the shape, then the intersection point is tested against the alpha texture before a successful intersection is reported. (The definition of the texture interface and a number of implementations are in Chapter&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a>.) The alpha texture can be thought of as a scalar function over the shape&rsquo;s surface that indicates whether the surface is actually present at each point. An alpha value of&nbsp;0 indicates that it is not, and&nbsp;1 that it is. Alpha textures are useful for representing objects like leaves: a leaf might be modeled as a single triangle or bilinear patch, with an alpha texture cutting out the edges so that a detailed outline of a leaf remains. </p>",
+     "zh": "<p>如果形状关联了 alpha 纹理，那么报告相交成功之前，会根据 alpha 纹理检查交点。（纹理接口的定义及多种实现见第&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a> 章。）可以将 alpha 纹理视为定义在形状表面上的标量函数，用于指示表面在各点是否实际存在。alpha 值为&nbsp;0 表示表面不存在，为&nbsp;1 则表示存在。alpha 纹理适合表示树叶等物体：树叶可以建模为一个三角形或双线性曲面片，再用 alpha 纹理裁去边缘，留下细致的叶片轮廓。 </p>",
+     "tags": [],
+     "id": "primif-u12"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Testintersectionagainstalphatextureifpresent-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Test intersection against alpha texture, if present&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">if (<a href=\"#GeometricPrimitive::alpha\" class=\"code\">alpha</a>) {\n    if (Float a = <a href=\"#GeometricPrimitive::alpha\" class=\"code\">alpha</a>.<a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture::Evaluate\" class=\"code\">Evaluate</a>(si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>); a &lt; 1) {\n        &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Possiblyignoreintersectionbasedonstochasticalphatest-0\">Possibly ignore intersection based on stochastic alpha test</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-973\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-973\"><i></i></a><div id=\"fragbit-973\" class=\"collapse\"><div class=\"fragmentcode\">           Float u = (a &lt;= 0) ? 1.f : <a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\" class=\"code\">HashFloat</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::o\" class=\"code\">o</a>, r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\n           if (u &gt; a) {\n               &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Ignorethisintersectionandtraceanewray-0\">Ignore this intersection and trace a new ray</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-974\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-974\"><i></i></a><div id=\"fragbit-974\" class=\"collapse\"><div class=\"fragmentcode\">                  <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> rNext = si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay\" class=\"code\">SpawnRay</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\n                  pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; siNext = <a href=\"#GeometricPrimitive::Intersect\" class=\"code\">Intersect</a>(rNext, tMax - si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>);\n                  if (siNext)\n                      siNext-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a> += si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>;\n                  return siNext;</div></div>\n           }</div></div>\n   }\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If the alpha texture has a value of&nbsp;0 or&nbsp;1 at the intersection point, then it is easy to decide whether or not the intersection reported by the shape is valid. For intermediate alpha values, the correct answer is less clear. </p>",
+     "en": "<p>If the alpha texture has a value of&nbsp;0 or&nbsp;1 at the intersection point, then it is easy to decide whether or not the intersection reported by the shape is valid. For intermediate alpha values, the correct answer is less clear. </p>",
+     "zh": "<p>如果交点处 alpha 纹理的值为&nbsp;0 或&nbsp;1，就很容易判断形状报告的交点是否有效。若 alpha 值介于两者之间，正确处理方式就不那么明确了。 </p>",
+     "tags": [],
+     "id": "primif-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>One possibility would be to use a fixed threshold&mdash;for example, accepting all intersections with an alpha of 1 and ignoring them otherwise. However, this approach leads to hard transitions at the resulting boundary. Another option would be to return the alpha from the intersection method and leave calling code to handle it, effectively treating the surface as partially transparent at such points. However, that approach would not only make the <tt>Primitive</tt> intersection interfaces more complex, but it would place a new burden on integrators, requiring them to compute the shading at such intersection points as well as to trace an additional ray to find what was visible behind them. </p>",
+     "en": "<p>One possibility would be to use a fixed threshold&mdash;for example, accepting all intersections with an alpha of 1 and ignoring them otherwise. However, this approach leads to hard transitions at the resulting boundary. Another option would be to return the alpha from the intersection method and leave calling code to handle it, effectively treating the surface as partially transparent at such points. However, that approach would not only make the <tt>Primitive</tt> intersection interfaces more complex, but it would place a new burden on integrators, requiring them to compute the shading at such intersection points as well as to trace an additional ray to find what was visible behind them. </p>",
+     "zh": "<p>一种可能的做法是使用固定阈值，例如只接受 alpha 值为 1 的所有交点，并忽略其他交点。不过，这种方法会在最终边界处产生明显的硬边过渡。另一种选择是由相交方法返回 alpha 值，并让调用代码处理它，实际上将这些点处的表面视为半透明。不过，这种方法不仅会让 <tt>Primitive</tt> 的相交接口变得更复杂，还会给积分器增加新的负担：它们不仅要计算这些交点处的着色，还必须追踪额外的光线，以确定这些点后方可见的内容。 </p>",
+     "tags": [],
+     "id": "primif-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A <em>stochastic alpha test</em> addresses these issues. With it, intersections with the shape are randomly reported with probability proportional to the value of the alpha texture. This approach is easy to implement, gives the expected results for an alpha of&nbsp;0 or&nbsp;1, and with a sufficient number of samples gives a better result than using a fixed threshold. Figure&nbsp;<a href=\"#fig:fixed-vs-stochastic-alpha\">7.1</a> compares the approaches. </p>",
+     "en": "<p>A <em>stochastic alpha test</em> addresses these issues. With it, intersections with the shape are randomly reported with probability proportional to the value of the alpha texture. This approach is easy to implement, gives the expected results for an alpha of&nbsp;0 or&nbsp;1, and with a sufficient number of samples gives a better result than using a fixed threshold. Figure&nbsp;<a href=\"#fig:fixed-vs-stochastic-alpha\">7.1</a> compares the approaches. </p>",
+     "zh": "<p><em>随机 alpha 测试</em>可以解决这些问题。采用这种方法时，与形状的相交会以正比于 alpha 纹理值的概率随机报告。这种方法易于实现；当 alpha 值为&nbsp;0 或&nbsp;1 时结果符合预期，而且样本数足够时，效果优于使用固定阈值。图&nbsp;<a href=\"#fig:fixed-vs-stochastic-alpha\">7.1</a> 对比了这两种方法。 </p>",
+     "tags": [],
+     "id": "primif-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:fixed-vs-stochastic-alpha\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"pha07f01.svg\" title=\"\"><img src=\"pha07f01.svg\" width=672 height=868 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 7.1: Comparison of Stochastic Alpha Testing to Using a Fixed Threshold. <span class=\"legend\"> (a)&nbsp;Example scene: the two fir branches are modeled using a single quadrilateral with an alpha texture. (b)&nbsp;If a fixed threshold is used for the alpha test, the shape is not faithfully reproduced. Here a threshold of&nbsp;1 was used, leading to shrinkage and jagged edges. (c)&nbsp;If a stochastic alpha test is used, the result is a smoother and more realistic transition.</span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 7.1: Comparison of Stochastic Alpha Testing to Using a Fixed Threshold. <span class=\"legend\"> (a)&nbsp;Example scene: the two fir branches are modeled using a single quadrilateral with an alpha texture. (b)&nbsp;If a fixed threshold is used for the alpha test, the shape is not faithfully reproduced. Here a threshold of&nbsp;1 was used, leading to shrinkage and jagged edges. (c)&nbsp;If a stochastic alpha test is used, the result is a smoother and more realistic transition.</span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 7.1：随机 alpha 测试与固定阈值方法的比较。<span class=\"legend\">(a)&nbsp;示例场景：两根冷杉枝条都用带 alpha 纹理的单个四边形建模。(b)&nbsp;若 alpha 测试使用固定阈值，形状就无法得到忠实再现。这里使用阈值&nbsp;1，导致形状缩小且边缘锯齿明显。(c)&nbsp;使用随机 alpha 测试时，过渡更平滑，也更逼真。</span> </figcaption>",
+     "tags": [],
+     "id": "primif-u16"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p> One challenge in performing the stochastic alpha test is generating a uniform random number to apply it. For a given ray and shape, we would like this number to be the same across multiple runs of the system; doing so is a part of making the set of computations performed by <tt>pbrt</tt> be deterministic, which is a great help for debugging. If a different random number was used on different runs of the system, then we might hit a runtime error on some runs but not others. However, it is important that different random numbers be used for different rays; otherwise, the approach could devolve into the same as using a fixed threshold. </p>",
+     "en": "<p> One challenge in performing the stochastic alpha test is generating a uniform random number to apply it. For a given ray and shape, we would like this number to be the same across multiple runs of the system; doing so is a part of making the set of computations performed by <tt>pbrt</tt> be deterministic, which is a great help for debugging. If a different random number was used on different runs of the system, then we might hit a runtime error on some runs but not others. However, it is important that different random numbers be used for different rays; otherwise, the approach could devolve into the same as using a fixed threshold. </p>",
+     "zh": "<p>执行随机 alpha 测试的一项挑战，是生成要用于测试的均匀随机数。对于给定光线和形状，我们希望该随机数在系统多次运行时保持不变；这样可以使 <tt>pbrt</tt> 执行的计算具有确定性，这对调试很有帮助。如果系统每次运行都使用不同的随机数，某些运行中可能出现运行时错误，另一些运行中却不会。不过，不同光线使用不同随机数也很重要；否则，该方法可能退化为固定阈值方法。 </p>",
+     "tags": [],
+     "id": "primif-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\"><tt>HashFloat()</tt></a> utility function provides a solution to this problem. Here it is used to compute a random floating-point value between&nbsp;0 and&nbsp;1 for the alpha test; this value is determined by the ray&rsquo;s origin and direction. </p>",
+     "en": "<p>The <a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\"><tt>HashFloat()</tt></a> utility function provides a solution to this problem. Here it is used to compute a random floating-point value between&nbsp;0 and&nbsp;1 for the alpha test; this value is determined by the ray&rsquo;s origin and direction. </p>",
+     "zh": "<p><a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\"><tt>HashFloat()</tt></a> 工具函数解决了这个问题。这里用它为 alpha 测试计算一个介于&nbsp;0 和&nbsp;1 之间的随机浮点值；该值由光线的原点和方向决定。 </p>",
+     "tags": [],
+     "id": "primif-u18"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Possiblyignoreintersectionbasedonstochasticalphatest-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Possibly ignore intersection based on stochastic alpha test&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float u = (a &lt;= 0) ? 1.f : <a href=\"../Utilities/Mathematical_Infrastructure.html#HashFloat\" class=\"code\">HashFloat</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::o\" class=\"code\">o</a>, r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\nif (u &gt; a) {\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Ignorethisintersectionandtraceanewray-0\">Ignore this intersection and trace a new ray</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-975\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-975\"><i></i></a><div id=\"fragbit-975\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> rNext = si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay\" class=\"code\">SpawnRay</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\n       pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; siNext = <a href=\"#GeometricPrimitive::Intersect\" class=\"code\">Intersect</a>(rNext, tMax - si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>);\n       if (siNext)\n           siNext-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a> += si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>;\n       return siNext;</div></div>\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If the alpha test indicates that the intersection should be ignored, then another intersection test is performed with the current <tt>GeometricPrimitive</tt>, with a recursive call to <tt>Intersect()</tt>. This additional test is important for shapes like spheres, where we may reject the closest intersection but then intersect the shape again further along the ray. This recursive call requires adjustment of the <tt>tMax</tt> value passed to it to account for the distance along the ray to the initial alpha tested intersection point. Then, if it reports an intersection, the reported <tt>tHit</tt> value should account for that segment as well. </p>",
+     "en": "<p>If the alpha test indicates that the intersection should be ignored, then another intersection test is performed with the current <tt>GeometricPrimitive</tt>, with a recursive call to <tt>Intersect()</tt>. This additional test is important for shapes like spheres, where we may reject the closest intersection but then intersect the shape again further along the ray. This recursive call requires adjustment of the <tt>tMax</tt> value passed to it to account for the distance along the ray to the initial alpha tested intersection point. Then, if it reports an intersection, the reported <tt>tHit</tt> value should account for that segment as well. </p>",
+     "zh": "<p>如果 alpha 测试表明应忽略该交点，就递归调用 <tt>Intersect()</tt>，对当前 <tt>GeometricPrimitive</tt> 再执行一次相交测试。对于球体等形状，这项额外测试很重要，因为我们可能会舍弃最近的交点，却在光线更远处再次与形状相交。递归调用时必须调整传入的 <tt>tMax</tt> 值，以计入到初始 alpha 测试交点的光线距离。若该调用报告交点，返回的 <tt>tHit</tt> 值也应计入这段距离。 </p>",
+     "tags": [],
+     "id": "primif-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Ignorethisintersectionandtraceanewray-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Ignore this intersection and trace a new ray&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> rNext = si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay\" class=\"code\">SpawnRay</a>(r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::d\" class=\"code\">d</a>);\npstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; siNext = <a href=\"#GeometricPrimitive::Intersect\" class=\"code\">Intersect</a>(rNext, tMax - si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>);\nif (siNext)\n    siNext-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a> += si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\" class=\"code\">tHit</a>;\nreturn siNext;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given a valid intersection, the <tt>GeometricPrimitive</tt> can go ahead and finalize the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>&rsquo;s representation of the intersection. </p>",
+     "en": "<p>Given a valid intersection, the <tt>GeometricPrimitive</tt> can go ahead and finalize the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a>&rsquo;s representation of the intersection. </p>",
+     "zh": "<p>得到有效交点后，<tt>GeometricPrimitive</tt> 就可以完成 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 中对该交点的表示。 </p>",
+     "tags": [],
+     "id": "primif-u20"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-InitializemonoSurfaceInteractionaftermonoShapeintersection-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Initialize <tt>SurfaceInteraction</tt> after <tt>Shape</tt> intersection&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>.<a href=\"#SurfaceInteraction::SetIntersectionProperties\" class=\"code\">SetIntersectionProperties</a>(<a href=\"#GeometricPrimitive::material\" class=\"code\">material</a>, <a href=\"#GeometricPrimitive::areaLight\" class=\"code\">areaLight</a>, &amp;<a href=\"#GeometricPrimitive::mediumInterface\" class=\"code\">mediumInterface</a>,\n                                   r.<a href=\"../Geometry_and_Transformations/Rays.html#Ray::medium\" class=\"code\">medium</a>);</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>IntersectP()</tt> method must also handle the case of the <tt>GeometricPrimitive</tt> having an alpha texture associated with it. In that case, it may be necessary to consider all the intersections of the ray with the shape in order to determine if there is a valid intersection. Because <tt>IntersectP()</tt> implementations in shapes return early when they find any intersection and because they do not return the geometric information associated with an intersection, a full intersection test is performed in this case. In the more common case of no alpha texture, <a href=\"../Shapes/Basic_Shape_Interface.html#Shape::IntersectP\"><tt>Shape::IntersectP()</tt></a> can be called directly. </p>",
+     "en": "<p>The <tt>IntersectP()</tt> method must also handle the case of the <tt>GeometricPrimitive</tt> having an alpha texture associated with it. In that case, it may be necessary to consider all the intersections of the ray with the shape in order to determine if there is a valid intersection. Because <tt>IntersectP()</tt> implementations in shapes return early when they find any intersection and because they do not return the geometric information associated with an intersection, a full intersection test is performed in this case. In the more common case of no alpha texture, <a href=\"../Shapes/Basic_Shape_Interface.html#Shape::IntersectP\"><tt>Shape::IntersectP()</tt></a> can be called directly. </p>",
+     "zh": "<p><tt>IntersectP()</tt> 方法也必须处理 <tt>GeometricPrimitive</tt> 关联了 alpha 纹理的情况。这时可能需要考虑光线与形状的所有交点，才能确定是否存在有效交点。形状中的 <tt>IntersectP()</tt> 实现找到任意交点后便会提前返回，而且不会返回与交点关联的几何信息，因此此时会执行完整的相交测试。更常见的无 alpha 纹理情形下，则可以直接调用 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape::IntersectP\"><tt>Shape::IntersectP()</tt></a>。 </p>",
+     "tags": [],
+     "id": "primif-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-GeometricPrimitiveMethodDefinitions-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;GeometricPrimitive Method Definitions&gt;&gt;+=&nbsp;<a href=\"#fragment-GeometricPrimitiveMethodDefinitions-1\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">bool <span class=\"anchor\" id=\"GeometricPrimitive::IntersectP\"></span>GeometricPrimitive::<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::IntersectP\" class=\"code\">IntersectP</a>(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const {\n    if (<a href=\"#GeometricPrimitive::alpha\" class=\"code\">alpha</a>)\n        return <a href=\"#GeometricPrimitive::Intersect\" class=\"code\">Intersect</a>(r, tMax).has_value();\n    else\n        return <a href=\"#GeometricPrimitive::shape\" class=\"code\">shape</a>.<a href=\"../Shapes/Basic_Shape_Interface.html#Shape::IntersectP\" class=\"code\">IntersectP</a>(r, tMax);\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Most objects in a scene are neither emissive nor have alpha textures. Further, only a few of them typically represent the boundary between two different types of participating media. It is wasteful to store <tt>nullptr</tt> values for the corresponding member variables of <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> in that common case. Therefore, <tt>pbrt</tt> also provides <tt>SimplePrimitive</tt>, which also implements the <tt>Primitive</tt> interface but does not store those values. The code that converts the parsed scene representation into the scene for rendering uses a <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> in place of a <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> when it is possible to do so. </p>",
+     "en": "<p>Most objects in a scene are neither emissive nor have alpha textures. Further, only a few of them typically represent the boundary between two different types of participating media. It is wasteful to store <tt>nullptr</tt> values for the corresponding member variables of <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> in that common case. Therefore, <tt>pbrt</tt> also provides <tt>SimplePrimitive</tt>, which also implements the <tt>Primitive</tt> interface but does not store those values. The code that converts the parsed scene representation into the scene for rendering uses a <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> in place of a <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> when it is possible to do so. </p>",
+     "zh": "<p>场景中的大多数物体既不发光，也没有 alpha 纹理。此外，通常只有少数物体表示两种不同参与介质之间的边界。在这种常见情况下，为 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 对应成员变量存储 <tt>nullptr</tt> 值很浪费。因此，<tt>pbrt</tt> 还提供了 <tt>SimplePrimitive</tt>；它同样实现 <tt>Primitive</tt> 接口，但不存储这些值。将解析后的场景表示转换为待渲染场景的代码，会在适用时用 <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> 代替 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a>。 </p>",
+     "tags": [],
+     "id": "primif-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SimplePrimitiveDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SimplePrimitive Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"SimplePrimitive\"></span>SimplePrimitive {\n  public:\n    &lt;&lt;<span class=\"fragmentname\">SimplePrimitive Public Methods</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-976\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-976\"><i></i></a><div id=\"fragbit-976\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> Bounds() const;\n       pstd::optional&lt;ShapeIntersection&gt; Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       bool IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       SimplePrimitive(<a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> shape, <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> material);</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SimplePrimitivePrivateMembers-0\">SimplePrimitive Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-977\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-977\"><i></i></a><div id=\"fragbit-977\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> shape;\n       <a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> material;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Because <tt>SimplePrimitive</tt> only stores a shape and a material, it saves 32 bytes of memory. For scenes with millions of primitives, the overall savings can be meaningful. </p>",
+     "en": "<p>Because <tt>SimplePrimitive</tt> only stores a shape and a material, it saves 32 bytes of memory. For scenes with millions of primitives, the overall savings can be meaningful. </p>",
+     "zh": "<p><tt>SimplePrimitive</tt> 只存储形状和材质，因此可以节省 32 字节内存。对于包含数百万个图元的场景，总体节省量相当可观。 </p>",
+     "tags": [],
+     "id": "primif-u23"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SimplePrimitivePrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;SimplePrimitive Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Shapes/Basic_Shape_Interface.html#Shape\" class=\"code\">Shape</a> <span class=\"anchor\" id=\"SimplePrimitive::shape\"></span>shape;\n<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\" class=\"code\">Material</a> <span class=\"anchor\" id=\"SimplePrimitive::material\"></span>material;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We will not include the remainder of the <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> implementation here; it is effectively a simplified subset of <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a>&rsquo;s. </p>",
+     "en": "<p>We will not include the remainder of the <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> implementation here; it is effectively a simplified subset of <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a>&rsquo;s. </p>",
+     "zh": "<p>这里不再列出 <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> 实现的其余部分；它实际上是 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 的简化子集。 </p>",
+     "tags": [],
+     "id": "primif-u24"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#ObjectInstancingandPrimitivesinMotion\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:prim-instance-animated\"></span><span id=\"ObjectInstancingandPrimitivesinMotion\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>7.1.2 Object Instancing and Primitives in Motion</h3>",
+     "en": "<h3>7.1.2 Object Instancing and Primitives in Motion</h3>",
+     "zh": "<h3>7.1.2 物体实例化与运动图元</h3>",
+     "tags": [],
+     "id": "primif-u25"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:ecosys-instancing\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-img-top\" style=\"display:block; width: 100%; padding-top: 56.288%; position:relative;\">"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div id=\"landscape-above.png18\" style=\"position: absolute; top: 0; left: 0; right: 0; bottom: 0;\"></div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<script>\nJeri.renderViewer(document.getElementById('landscape-above.png18'), { image: 'landscape-above.png' });\n</script>\n<button data-toggle=\"tooltip\" data-placement=\"left\" class=\"btn yojeri\" title=\"@@S2@@\"><i class=\"fa fa-snowflake fa-border\"></i></button>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 7.2: <span class=\"legend\"> This outdoor scene makes heavy use of instancing as a mechanism for compressing the scene&rsquo;s description. There are only 24 million unique triangles in the scene, although, thanks to object reuse through instancing, the total geometric complexity is 3.1 billion triangles. <em>(Scene courtesy of Laubwerk.)</em></span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 7.2: <span class=\"legend\"> This outdoor scene makes heavy use of instancing as a mechanism for compressing the scene&rsquo;s description. There are only 24 million unique triangles in the scene, although, thanks to object reuse through instancing, the total geometric complexity is 3.1 billion triangles. <em>(Scene courtesy of Laubwerk.)</em></span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 7.2：<span class=\"legend\">这个户外场景大量使用实例化来压缩场景描述。场景中只有 2400 万个独一无二的三角形，但通过实例化重复使用物体，几何复杂度总计达到 31 亿个三角形。<em>（场景由 Laubwerk 提供。）</em></span> </figcaption>",
+     "tags": [],
+     "id": "primif-u26"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Object instancing is a classic technique in rendering that reuses transformed copies of a single collection of geometry at multiple positions in a scene. For example, in a model of a concert hall with thousands of identical seats, the scene description can be compressed substantially if all the seats refer to a shared geometric representation of a single seat. The ecosystem scene in Figure&nbsp;<a href=\"#fig:ecosys-instancing\">7.2</a> has 23,241 individual plants of various types, although only 31 unique plant models. Because each plant model is instanced multiple times with a different transformation for each instance, the complete scene has a total of 3.1 billion triangles. However, only 24 million triangles are stored in memory thanks to primitive reuse through object instancing. <tt>pbrt</tt> uses just over 4&nbsp;GB of memory when rendering this scene with object instancing (1.7&nbsp;GB for BVHs, 707&nbsp;MB for <tt>Primitive</tt>s, 877&nbsp;MB for triangle meshes, and 846&nbsp;MB for texture images), but would need upward of 516&nbsp;GB to render it without instancing.{0} </p>",
+     "en": "<p>Object instancing is a classic technique in rendering that reuses transformed copies of a single collection of geometry at multiple positions in a scene. For example, in a model of a concert hall with thousands of identical seats, the scene description can be compressed substantially if all the seats refer to a shared geometric representation of a single seat. The ecosystem scene in Figure&nbsp;<a href=\"#fig:ecosys-instancing\">7.2</a> has 23,241 individual plants of various types, although only 31 unique plant models. Because each plant model is instanced multiple times with a different transformation for each instance, the complete scene has a total of 3.1 billion triangles. However, only 24 million triangles are stored in memory thanks to primitive reuse through object instancing. <tt>pbrt</tt> uses just over 4&nbsp;GB of memory when rendering this scene with object instancing (1.7&nbsp;GB for BVHs, 707&nbsp;MB for <tt>Primitive</tt>s, 877&nbsp;MB for triangle meshes, and 846&nbsp;MB for texture images), but would need upward of 516&nbsp;GB to render it without instancing.{0} </p>",
+     "zh": "<p>物体实例化是渲染中的经典技术：在场景多个位置重复使用同一组几何体经变换后得到的副本。例如，在包含数千个相同座椅的音乐厅模型中，如果所有座椅都引用一个共享的单座椅几何表示，就能大幅压缩场景描述。图&nbsp;<a href=\"#fig:ecosys-instancing\">7.2</a> 的生态系统场景中有 23,241 株不同类型的植物，但独特植物模型只有 31 个。每种植物模型都通过不同变换多次实例化，因此完整场景总计包含 31 亿个三角形。不过，借助图元复用和物体实例化，内存中只需存储 2400 万个三角形。使用物体实例化渲染该场景时，<tt>pbrt</tt> 使用略多于 4&nbsp;GB 内存（BVH 占 1.7&nbsp;GB，<tt>Primitive</tt> 占 707&nbsp;MB，三角形网格占 877&nbsp;MB，纹理图像占 846&nbsp;MB）；若不使用实例化，则需要超过 516&nbsp;GB。{0} </p>",
+     "tags": [
+      "<button style=\"button\" data-toggle=\"tooltip\" data-placement=\"right\" data-html=\"true\" class=\"btn footnote-button\" title=\"@@S3@@\">\n      <sup>&dagger;</sup>\n    </button>"
+     ],
+     "id": "primif-u27"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> implementation of the <tt>Primitive</tt> interface makes object instancing possible in <tt>pbrt</tt>. Rather than holding a shape, it stores a single <a href=\"#Primitive\"><tt>Primitive</tt></a> as well as a <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> that is injected in between the underlying primitive and its representation in the scene. This extra transformation enables object instancing. </p>",
+     "en": "<p>The <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> implementation of the <tt>Primitive</tt> interface makes object instancing possible in <tt>pbrt</tt>. Rather than holding a shape, it stores a single <a href=\"#Primitive\"><tt>Primitive</tt></a> as well as a <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> that is injected in between the underlying primitive and its representation in the scene. This extra transformation enables object instancing. </p>",
+     "zh": "<p><a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 对 <tt>Primitive</tt> 接口的实现使 <tt>pbrt</tt> 能够进行物体实例化。它不持有形状，而是存储一个 <a href=\"#Primitive\"><tt>Primitive</tt></a>，以及一个插入底层图元与其场景表示之间的 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>。这个额外变换使物体实例化成为可能。 </p>",
+     "tags": [],
+     "id": "primif-u28"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Recall that the <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>s of Chapter&nbsp;<a href=\"../Shapes.html#chap:shapes\">6</a> themselves had rendering from object space transformations applied to them to place them in the scene. If a shape is held by a <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>, then the shape&rsquo;s notion of rendering space is not the actual scene rendering space&mdash;only after the <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>&rsquo;s transformation is also applied is the shape actually in rendering space. For this application here, it makes sense for the shape to not be at all aware of the additional transformation being applied. For instanced primitives, letting <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>s know all the instance transforms is of limited utility: we would not want the <a href=\"../Shapes/Triangle_Meshes.html#TriangleMesh\"><tt>TriangleMesh</tt></a> to make a copy of its vertex positions for each instance transformation and transform them all the way to rendering space, since this would negate the memory savings of object instancing. </p>",
+     "en": "<p>Recall that the <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>s of Chapter&nbsp;<a href=\"../Shapes.html#chap:shapes\">6</a> themselves had rendering from object space transformations applied to them to place them in the scene. If a shape is held by a <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>, then the shape&rsquo;s notion of rendering space is not the actual scene rendering space&mdash;only after the <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>&rsquo;s transformation is also applied is the shape actually in rendering space. For this application here, it makes sense for the shape to not be at all aware of the additional transformation being applied. For instanced primitives, letting <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>s know all the instance transforms is of limited utility: we would not want the <a href=\"../Shapes/Triangle_Meshes.html#TriangleMesh\"><tt>TriangleMesh</tt></a> to make a copy of its vertex positions for each instance transformation and transform them all the way to rendering space, since this would negate the memory savings of object instancing. </p>",
+     "zh": "<p>回顾第&nbsp;<a href=\"../Shapes.html#chap:shapes\">6</a> 章中的 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a>：为将它们放入场景，已经对其应用了从物体空间到渲染空间的变换。如果形状由 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 持有，那么形状所认为的渲染空间并非场景实际使用的渲染空间；只有再应用 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 的变换后，形状才真正处于渲染空间中。这里让形状完全不知道还有额外变换正在应用，是合理的设计。对于实例化图元，让 <a href=\"../Shapes/Basic_Shape_Interface.html#Shape\"><tt>Shape</tt></a> 知道所有实例变换用处有限：我们不希望 <a href=\"../Shapes/Triangle_Meshes.html#TriangleMesh\"><tt>TriangleMesh</tt></a> 为每个实例变换复制顶点位置，并将它们全部变换到渲染空间，因为这会抵消物体实例化带来的内存节省。 </p>",
+     "tags": [],
+     "id": "primif-u29"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-TransformedPrimitiveDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;TransformedPrimitive Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"TransformedPrimitive\"></span>TransformedPrimitive {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-TransformedPrimitivePublicMethods-0\">TransformedPrimitive Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-978\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-978\"><i></i></a><div id=\"fragbit-978\" class=\"collapse\"><div class=\"fragmentcode\">       TransformedPrimitive(<a href=\"#Primitive\" class=\"code\">Primitive</a> primitive,\n                            const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> *<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>)\n           : primitive(primitive), <a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>(<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>) { }\n       pstd::optional&lt;ShapeIntersection&gt; Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       bool IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>() const {\n           return (*<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>)(primitive.<a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>());\n       }</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-TransformedPrimitivePrivateMembers-0\">TransformedPrimitive Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-979\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-979\"><i></i></a><div id=\"fragbit-979\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"#Primitive\" class=\"code\">Primitive</a> primitive;\n       const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> *renderFromPrimitive;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> constructor takes a <a href=\"#Primitive\"><tt>Primitive</tt></a> that represents the model and the transformation that places it in the scene. If the instanced geometry is described by multiple <a href=\"#Primitive\"><tt>Primitive</tt></a>s, the calling code is responsible for placing them in an aggregate so that only a single <a href=\"#Primitive\"><tt>Primitive</tt></a> needs to be stored here. </p>",
+     "en": "<p>The <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> constructor takes a <a href=\"#Primitive\"><tt>Primitive</tt></a> that represents the model and the transformation that places it in the scene. If the instanced geometry is described by multiple <a href=\"#Primitive\"><tt>Primitive</tt></a>s, the calling code is responsible for placing them in an aggregate so that only a single <a href=\"#Primitive\"><tt>Primitive</tt></a> needs to be stored here. </p>",
+     "zh": "<p><a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 构造函数接收一个表示模型的 <a href=\"#Primitive\"><tt>Primitive</tt></a>，以及将其放置到场景中的变换。如果实例化几何体由多个 <a href=\"#Primitive\"><tt>Primitive</tt></a> 描述，调用代码负责将它们放入一个聚合体中，使这里仅需存储单个 <a href=\"#Primitive\"><tt>Primitive</tt></a>。 </p>",
+     "tags": [],
+     "id": "primif-u30"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-TransformedPrimitivePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;TransformedPrimitive Public Methods&gt;&gt;=&nbsp;<a href=\"#fragment-TransformedPrimitivePublicMethods-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">TransformedPrimitive(<a href=\"#Primitive\" class=\"code\">Primitive</a> primitive,\n                     const <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> *renderFromPrimitive)\n    : primitive(primitive), renderFromPrimitive(renderFromPrimitive) { }</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-TransformedPrimitivePrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;TransformedPrimitive Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"#Primitive\" class=\"code\">Primitive</a> <span class=\"anchor\" id=\"TransformedPrimitive::primitive\"></span>primitive;\nconst <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\" class=\"code\">Transform</a> *<span class=\"anchor\" id=\"TransformedPrimitive::renderFromPrimitive\"></span>renderFromPrimitive;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The key task of <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> is to bridge between the <tt>Primitive</tt> interface that it implements and the <a href=\"#Primitive\"><tt>Primitive</tt></a> that it holds, accounting for the effects of the rendering from primitive space transformation. If the <tt>primitive</tt> member has its own transformation, that should be interpreted as the transformation from object space to the <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>&rsquo;s coordinate system. The complete transformation to rendering space requires both of these transformations together. </p>",
+     "en": "<p>The key task of <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> is to bridge between the <tt>Primitive</tt> interface that it implements and the <a href=\"#Primitive\"><tt>Primitive</tt></a> that it holds, accounting for the effects of the rendering from primitive space transformation. If the <tt>primitive</tt> member has its own transformation, that should be interpreted as the transformation from object space to the <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>&rsquo;s coordinate system. The complete transformation to rendering space requires both of these transformations together. </p>",
+     "zh": "<p><a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 的关键任务，是在它实现的 <tt>Primitive</tt> 接口与它所持有的 <a href=\"#Primitive\"><tt>Primitive</tt></a> 之间衔接，并计入从图元空间到渲染空间的变换效果。如果 <tt>primitive</tt> 成员本身带有变换，该变换应解释为从物体空间到 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 所在坐标系的变换。完整的渲染空间变换需要组合这两个变换。 </p>",
+     "tags": [],
+     "id": "primif-u31"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-TransformedPrimitivePublicMethods-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;TransformedPrimitive Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-TransformedPrimitivePublicMethods-0\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <span class=\"anchor\" id=\"TransformedPrimitive::Bounds\"></span><a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>() const {\n    return (*<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>)(primitive.<a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>());\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>Intersect()</tt> method also must account for the transformation, both for the ray passed to the held primitive and for any intersection information it returns. </p>",
+     "en": "<p>The <tt>Intersect()</tt> method also must account for the transformation, both for the ray passed to the held primitive and for any intersection information it returns. </p>",
+     "zh": "<p><tt>Intersect()</tt> 方法也必须考虑变换，包括传给所持图元的光线以及返回的任何相交信息。 </p>",
+     "tags": [],
+     "id": "primif-u32"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-TransformedPrimitiveMethodDefinitions-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;TransformedPrimitive Method Definitions&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt;\n<span class=\"anchor\" id=\"TransformedPrimitive::Intersect\"></span>TransformedPrimitive::Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const {\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Transformraytoprimitive-spaceandintersectwithprimitive-0\">Transform ray to primitive-space and intersect with primitive</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-980\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-980\"><i></i></a><div id=\"fragbit-980\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> ray = <a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>-&gt;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse\" class=\"code\">ApplyInverse</a>(r, &amp;tMax);\n       pstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; si = <a href=\"#TransformedPrimitive::primitive\" class=\"code\">primitive</a>.<a href=\"#Primitive::Intersect\" class=\"code\">Intersect</a>(ray, tMax);\n       if (!si) return {};\n       </div></div>\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Returntransformedinstancesintersectioninformation-0\">Return transformed instance&rsquo;s intersection information</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-981\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-981\"><i></i></a><div id=\"fragbit-981\" class=\"collapse\"><div class=\"fragmentcode\">       si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a> = (*<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>)(si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>);\n       return si;</div></div>\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The method first transforms the given ray to the primitive&rsquo;s coordinate system and passes the transformed ray to its <tt>Intersect()</tt> routine. </p>",
+     "en": "<p>The method first transforms the given ray to the primitive&rsquo;s coordinate system and passes the transformed ray to its <tt>Intersect()</tt> routine. </p>",
+     "zh": "<p>该方法首先将给定光线变换到图元坐标系，再将变换后的光线传给图元的 <tt>Intersect()</tt> 例程。 </p>",
+     "tags": [],
+     "id": "primif-u33"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Transformraytoprimitive-spaceandintersectwithprimitive-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Transform ray to primitive-space and intersect with primitive&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> ray = <a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>-&gt;<a href=\"../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse\" class=\"code\">ApplyInverse</a>(r, &amp;tMax);\npstd::optional&lt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection\" class=\"code\">ShapeIntersection</a>&gt; si = <a href=\"#TransformedPrimitive::primitive\" class=\"code\">primitive</a>.<a href=\"#Primitive::Intersect\" class=\"code\">Intersect</a>(ray, tMax);\nif (!si) return {};\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given an intersection, the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> needs to be transformed to rendering space; the <tt>primitive</tt>&rsquo;s intersection method will already have transformed the <tt>SurfaceInteraction</tt> to its notion of rendering space, so here we only need to apply the effect of the additional transformation held by <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>. </p>",
+     "en": "<p>Given an intersection, the <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> needs to be transformed to rendering space; the <tt>primitive</tt>&rsquo;s intersection method will already have transformed the <tt>SurfaceInteraction</tt> to its notion of rendering space, so here we only need to apply the effect of the additional transformation held by <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>. </p>",
+     "zh": "<p>找到交点后，需要将 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 变换到渲染空间。<tt>primitive</tt> 的相交方法已经将 <tt>SurfaceInteraction</tt> 变换到它所认为的渲染空间，因此这里只需应用 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 所持有的额外变换。 </p>",
+     "tags": [],
+     "id": "primif-u34"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Note that any returned <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\"><tt>ShapeIntersection::tHit</tt></a> value from the primitive can be returned to the caller as is; recall the discussion of intersection coordinate spaces and ray {0} values in Section&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces\">6.1.4</a>. </p>",
+     "en": "<p>Note that any returned <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\"><tt>ShapeIntersection::tHit</tt></a> value from the primitive can be returned to the caller as is; recall the discussion of intersection coordinate spaces and ray {0} values in Section&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces\">6.1.4</a>. </p>",
+     "zh": "<p>注意，图元返回的任何 <a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::tHit\"><tt>ShapeIntersection::tHit</tt></a> 值都可以原样返回给调用者；请回顾第&nbsp;<a href=\"../Shapes/Basic_Shape_Interface.html#sec:isect-coordinate-spaces\">6.1.4</a> 节对相交坐标空间和光线 {0} 值的讨论。 </p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"0.84ex\" height=\"2.009ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -719.6 361.5 865.1\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">t</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D461\" d=\"M330 420c0 -20 -10 -20 -30 -20h-94l-74 -295c-4 -17 -6 -24 -6 -48c0 -33 10 -46 31 -46c34 0 87 24 130 128c5 11 6 14 15 14c4 0 12 0 12 -10c0 -8 -57 -154 -159 -154c-54 0 -92 38 -92 92c0 18 4 35 76 319h-88c-20 0 -28 0 -28 12c0 19 10 19 30 19h94l39 159 c9 35 37 36 40 36c17 0 29 -10 29 -27c0 -6 -5 -26 -41 -168h88c18 0 28 0 28 -11Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D461\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "primif-u35"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Returntransformedinstancesintersectioninformation-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Return transformed instance&rsquo;s intersection information&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a> = (*<a href=\"#TransformedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>)(si-&gt;<a href=\"../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr\" class=\"code\">intr</a>);\nreturn si;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>IntersectP()</tt><span class=\"anchor\" id=\"TransformedPrimitive::IntersectP\"></span> method is similar and is therefore elided. </p>",
+     "en": "<p>The <tt>IntersectP()</tt><span class=\"anchor\" id=\"TransformedPrimitive::IntersectP\"></span> method is similar and is therefore elided. </p>",
+     "zh": "<p><tt>IntersectP()</tt><span class=\"anchor\" id=\"TransformedPrimitive::IntersectP\"></span> 方法与之类似，因此此处省略。 </p>",
+     "tags": [],
+     "id": "primif-u36"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> class uses an <tt>AnimatedTransform</tt> in place of the <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> stored by <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>s. It thus enables rigid-body animation of primitives in the scene. See Figure&nbsp;fig:spinning-spheres for an image that exhibits motion blur due to animated transformations. </p>",
+     "en": "<p>The <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> class uses an <tt>AnimatedTransform</tt> in place of the <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> stored by <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>s. It thus enables rigid-body animation of primitives in the scene. See Figure&nbsp;fig:spinning-spheres for an image that exhibits motion blur due to animated transformations. </p>",
+     "zh": "<p><a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> 类使用 <tt>AnimatedTransform</tt>，代替 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 中存储的 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>。因此，它支持场景中图元的刚体动画。图&nbsp;「旋转球体」 展示了动画变换导致的运动模糊。 </p>",
+     "tags": [],
+     "id": "primif-u37"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-AnimatedPrimitiveDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;AnimatedPrimitive Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"AnimatedPrimitive\"></span>AnimatedPrimitive {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-AnimatedPrimitivePublicMethods-0\">AnimatedPrimitive Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-982\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-982\"><i></i></a><div id=\"fragbit-982\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>() const {\n           return <a href=\"#AnimatedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>.MotionBounds(primitive.<a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>());\n       }\n       AnimatedPrimitive(<a href=\"#Primitive\" class=\"code\">Primitive</a> primitive,\n                         const AnimatedTransform &amp;<a href=\"#AnimatedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>);\n       pstd::optional&lt;ShapeIntersection&gt; Intersect(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;\n       bool IntersectP(const <a href=\"../Geometry_and_Transformations/Rays.html#Ray\" class=\"code\">Ray</a> &amp;r, Float tMax) const;</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-AnimatedPrimitivePrivateMembers-0\">AnimatedPrimitive Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-983\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-983\"><i></i></a><div id=\"fragbit-983\" class=\"collapse\"><div class=\"fragmentcode\">       <a href=\"#Primitive\" class=\"code\">Primitive</a> primitive;\n       AnimatedTransform renderFromPrimitive;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>AnimatedTransform</tt> class uses substantially more memory than <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>. On the system used to develop <tt>pbrt</tt>, the former uses 696 bytes of memory, while the latter uses 128. Thus, just as was the case with <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> and <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a>, it is worthwhile to only use <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> for shapes that actually are animated. Making this distinction is the task of the code that constructs the scene specification used for rendering. </p>",
+     "en": "<p>The <tt>AnimatedTransform</tt> class uses substantially more memory than <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>. On the system used to develop <tt>pbrt</tt>, the former uses 696 bytes of memory, while the latter uses 128. Thus, just as was the case with <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> and <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a>, it is worthwhile to only use <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> for shapes that actually are animated. Making this distinction is the task of the code that constructs the scene specification used for rendering. </p>",
+     "zh": "<p><tt>AnimatedTransform</tt> 类占用的内存远多于 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a>。在开发 <tt>pbrt</tt> 所用的系统上，前者占用 696 字节，后者占用 128 字节。因此，和 <a href=\"#GeometricPrimitive\"><tt>GeometricPrimitive</tt></a> 与 <a href=\"#SimplePrimitive\"><tt>SimplePrimitive</tt></a> 的情况一样，只对确实在运动的形状使用 <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> 是值得的。负责构造用于渲染的场景描述的代码会做出这一选择。 </p>",
+     "tags": [],
+     "id": "primif-u38"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-AnimatedPrimitivePrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;AnimatedPrimitive Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"#Primitive\" class=\"code\">Primitive</a> <span class=\"anchor\" id=\"AnimatedPrimitive::primitive\"></span>primitive;\nAnimatedTransform <span class=\"anchor\" id=\"AnimatedPrimitive::renderFromPrimitive\"></span>renderFromPrimitive;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A bounding box of the primitive over the frame&rsquo;s time range is found via the <tt>AnimatedTransform::MotionBounds()</tt> method. </p>",
+     "en": "<p>A bounding box of the primitive over the frame&rsquo;s time range is found via the <tt>AnimatedTransform::MotionBounds()</tt> method. </p>",
+     "zh": "<p>通过 <tt>AnimatedTransform::MotionBounds()</tt> 方法，可以求得图元在整帧时间范围内的包围盒。 </p>",
+     "tags": [],
+     "id": "primif-u39"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-AnimatedPrimitivePublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;AnimatedPrimitive Public Methods&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\" class=\"code\">Bounds3f</a> <span class=\"anchor\" id=\"AnimatedPrimitive::Bounds\"></span><a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>() const {\n    return <a href=\"#AnimatedPrimitive::renderFromPrimitive\" class=\"code\">renderFromPrimitive</a>.MotionBounds(primitive.<a href=\"#Primitive::Bounds\" class=\"code\">Bounds</a>());\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We will also skip past the rest of the implementations of the <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> intersection methods; they parallel those of <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>, just using an <tt>AnimatedTransform</tt>. </p>",
+     "en": "<p>We will also skip past the rest of the implementations of the <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> intersection methods; they parallel those of <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a>, just using an <tt>AnimatedTransform</tt>. </p>",
+     "zh": "<p>这里也略过 <a href=\"#AnimatedPrimitive\"><tt>AnimatedPrimitive</tt></a> 相交方法实现的其余部分；它们与 <a href=\"#TransformedPrimitive\"><tt>TransformedPrimitive</tt></a> 的方法类似，只是使用了 <tt>AnimatedTransform</tt>。 </p>",
+     "tags": [],
+     "id": "primif-u40"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S7@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S8@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S9@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S10@@ <a href=\"../Primitives_and_Intersection_Acceleration/Aggregates.html\">@@S11@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "This image is interactive. Click and drag to pan and use the mouse-wheel to zoom. After clicking on the image to select it, type '?' to see a summary of keyboard controls.",
+  "S3": "The previous version of <tt>pbrt</tt> used 7&nbsp;GB of memory\nwhen rendering this scene, with most of that difference due to less\nmemory-efficient <tt>Primitive</tt> representations, virtual function pointers\nstored with each <tt>Shape</tt> and each <tt>Primitive</tt>, and the use of\n32-bit floats for image texture pixels even for textures that were\noriginally stored with 8-bit values.",
+  "S4": "Primitive Interface and Geometric Primitives",
+  "S5": "Primitives and Intersection Acceleration",
+  "S6": "(Previous: Primitives and Intersection Acceleration)",
+  "S7": "Physically Based Rendering: From Theory To Implementation",
+  "S8": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S9": "Purchase a printed copy:",
+  "S10": "Next:",
+  "S11": "Primitives and Intersection Acceleration / Aggregates"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。",
+  "S3": "上一版 <tt>pbrt</tt> 渲染此场景时使用了 7&nbsp;GB 内存。差异主要来自内存效率较低的 <tt>Primitive</tt> 表示、每个 <tt>Shape</tt> 和 <tt>Primitive</tt> 存储的虚函数指针，以及所有图像纹理像素都用 32 位浮点数存储，其中也包括原本用 8 位值存储的纹理。",
+  "S4": "图元接口与几何图元",
+  "S5": "图元与求交加速",
+  "S6": "（上一页：图元与求交加速）",
+  "S7": "Physically Based Rendering: From Theory To Implementation",
+  "S8": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S9": "购买纸质版：",
+  "S10": "下一页：",
+  "S11": "图元与求交加速 / 聚合体"
+ }
+}

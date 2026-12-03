@@ -337,7 +337,7 @@ Jeri.renderViewer(document.getElementById('xa_Original4'), {
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg> 平面对齐）。这类特征的轴对齐包围盒在一个维度上退化，因此表面积较小。第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章将介绍的 BVH 等加速结构，使用此类包围盒时尤其有效。反过来，如果相机相对场景发生旋转，轴对齐包围盒就不再能有效地包围这些特征，从而影响渲染性能：对于图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> 中的场景，渲染时间会增加 27%。</p>
+</svg> 平面对齐）。这类特征的轴对齐包围盒在一个维度上退化，因此表面积较小。第&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章将介绍的 BVH 等加速结构，使用此类包围盒时尤其有效。反过来，如果相机相对场景发生旋转，轴对齐包围盒就不再能有效地包围这些特征，从而影响渲染性能：对于图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> 中的场景，渲染时间会增加 27%。</p>
 <p>使用相机世界空间渲染兼得两者之长：相机位于原点，场景相应平移。不过，场景几何体不会应用旋转，因此加速结构仍能使用良好的包围盒。如图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(c) 所示，在相机世界空间中渲染既不会增加渲染时间，也能保持较高精度。<a href="#CameraTransform"><tt>CameraTransform</tt></a> 类通过处理不同空间间变换的细节，抽象了渲染时所用坐标系的选择。</p>
 <p></p>
 <span class="anchor" id="fragment-CameraTransformDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraTransform Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="CameraTransform"></span>CameraTransform {

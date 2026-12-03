@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 6 章中文译本
+# 4ed-zh：前言至第 7 章中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 6 章的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 7 章的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -22,6 +22,7 @@
 | [Radiometry,_Spectra,_and_Color.html](Radiometry,_Spectra,_and_Color.html) | 第 4 章 辐射度量学、光谱与颜色 |
 | [Cameras_and_Film.html](Cameras_and_Film.html) | 第 5 章 相机与胶片 |
 | [Shapes.html](Shapes.html) | 第 6 章 形状 |
+| [Primitives_and_Intersection_Acceleration.html](Primitives_and_Intersection_Acceleration.html) | 第 7 章 图元与求交加速 |
 
 ## 本地浏览
 

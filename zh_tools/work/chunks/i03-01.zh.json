@@ -1,0 +1,19 @@
+{
+ "bvh-u1": "<h2>7.3 包围体层次结构</h2>",
+ "bvh-u2": "<p>包围体层次结构（BVH）是一种基于图元划分来加速光线求交的方法：将图元划分为一系列互不相交集合，并组织成层次结构。（相比之下，空间划分通常将空间划分为一系列互不相交集合，并组织成层次结构。）图&nbsp;<a href=\"#fig:bvh-concept\">7.3</a> 展示了一个简单场景的 BVH。图元存储在叶节点中，每个节点存储其下方节点中所有图元的包围盒。因此，光线遍历树时，只要光线不与某节点的包围盒相交，就可以跳过该节点下方的子树。 </p>",
+ "bvh-u3": "<figcaption class=\"caption\">图 7.3：简单场景的包围体层次结构。<span class=\"legend\">(a)&nbsp;一小组图元，虚线表示其包围盒。图元根据彼此距离进行聚合；此处，球体和等边三角形先由一个包围盒包围，再与场景其余部分一起由包围整个场景的包围盒包围（均以实线表示）。(b)&nbsp;对应的包围体层次结构。根节点存储整个场景的包围盒。这里它有两个子节点：一个存储包围球体和等边三角形的包围盒（该节点又以这两个图元为子节点），另一个存储包围细长三角形的包围盒。</span> </figcaption>",
+ "bvh-u4": "<p>图元划分的一个性质是，每个图元在层次结构中只出现一次。相比之下，空间划分中一个图元可能与多个空间区域重叠，因此光线穿过这些区域时，同一图元可能被多次测试是否相交。{0}这一性质的另一个结果是，表示图元划分层次结构所需的内存有上界。对于每个叶节点存储一个图元的二叉 BVH，节点总数为 {1}，其中 {2} 是图元数。（叶节点有 {3} 个，内部节点有 {4} 个。）如果每个叶节点存储多个图元，所需节点会更少。 </p>",
+ "bvh-u5": "<p>与 kd 树相比，BVH 构建效率更高，通常数值上也更稳健，且不易因舍入误差而漏掉交点。因此，<tt>BVHAggregate</tt> 是 <tt>pbrt</tt> 默认的加速结构。 </p>",
+ "bvh-u6": "<p>它的构造函数接收一个枚举值，用于指定构建树时划分图元所采用的四种算法之一。默认值 <tt>SAH</tt> 表示使用基于“表面积启发式”的算法，详见第&nbsp;<a href=\"#sec:sah\">7.3.2</a> 节。另一种方法 <tt>HLBVH</tt> 见第&nbsp;<a href=\"#sec:hlbvh\">7.3.3</a> 节；它的构建效率更高（也更容易并行化），但构造的树不如 <tt>SAH</tt> 有效。其余两种方法所需计算更少，但生成的树质量较低，主要用于展示前两种方法的优越性。 </p>",
+ "bvh-u7": "<p>除了枚举值，构造函数还接收图元本身，以及任意叶节点中允许包含的最大图元数。 </p>",
+ "bvh-u8": "<h3>7.3.1 BVH 构建</h3>",
+ "bvh-u9": "<p>这里的实现将 BVH 构建分为三个阶段。首先，计算每个图元的包围信息，并将其存入数组，供建树时使用。接着，按照 <tt>splitMethod</tt> 中指定的算法构建树。结果是一棵二叉树：每个内部节点保存指向两个子节点的指针，每个叶节点保存一个或多个图元的引用。最后，将此树转换为更紧凑（因此渲染时更高效）的无指针表示。（这种实现方式更简单；也可以在建树时直接计算无指针表示。） </p>",
+ "bvh-u10": "<p>对于 BVH 中存储的每个图元，一个 <tt>BVHPrimitive</tt> 结构体会存储其完整包围盒以及它在 <tt>primitives</tt> 数组中的索引。 </p>",
+ "bvh-u11": "<p>一个简单的方法可以取得包围盒的质心。 </p>",
+ "bvh-u12": "<p>现在可以开始构建层次结构。除了初始化 BVH 根节点指针 <tt>root</tt> 外，建树过程还有一个重要副作用：它会将新的 <a href=\"../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive\"><tt>Primitive</tt></a> 数组存入 <tt>orderedPrims</tt>。此数组按顺序存放图元，使每个叶节点中的图元都占据数组中的一段连续范围。建树完成后，该数组会与原来的 <tt>primitives</tt> 数组交换。 </p>",
+ "bvh-u13": "<p>初始 BVH 所需内存由以下 <a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\"><tt>Allocator</tt></a> 分配器分配。注意，它们都基于 C++ 标准库的 <tt>pmr::monotonic_buffer_resource</tt>，可高效地从较大的缓冲区分配内存。这种方法不仅比通用分配器计算效率更高，而且由于每次分配需要记录的管理信息更少，总内存用量也更低。我们发现，在复杂场景中，以默认内存分配算法替代这些分配器，内存用量约增加 10%，耗时也约增加 10%。 </p>",
+ "bvh-u14": "<p><tt>pmr::monotonic_buffer_resource</tt> 类无法在多个线程间并发使用，除非采用互斥机制。因此，在并行执行的 BVH 构建部分，每个线程都会借助 <a href=\"../Utilities/Parallelism.html#ThreadLocal\"><tt>ThreadLocal</tt></a> 类使用各自的分配器。非并行代码则可以直接使用 <tt>alloc</tt>。 </p>",
+ "bvh-u15": "<p>若选择 HLBVH 构建算法，就会调用 <tt>buildHLBVH()</tt> 建树。其余三种构建算法都由 <tt>buildRecursive()</tt> 处理。调用这些函数时，会传入所有待存储的图元。每个函数都会返回所给图元对应 BVH 的根节点指针；该树由 <a href=\"#BVHBuildNode\"><tt>BVHBuildNode</tt></a> 结构体表示，并返回创建的节点总数，存储在 <tt>totalNodes</tt> 中。该值由 <tt>std::atomic</tt> 变量表示，以便多个并行线程能够正确修改它。 </p>",
+ "bvh-u16": "<p>每个 <a href=\"#BVHBuildNode\"><tt>BVHBuildNode</tt></a> 表示 BVH 中的一个节点。所有节点都存储一个 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f\"><tt>Bounds3f</tt></a>，表示其下方所有子节点的范围。每个内部节点在 <tt>children</tt> 中存储指向两个子节点的指针。内部节点还记录划分图元并分配给两个子节点时所沿用的坐标轴；这有助于提升遍历算法的性能。叶节点则记录其中存储的图元。<a href=\"#BVHAggregate::primitives\"><tt>BVHAggregate::primitives</tt></a> 数组中，从偏移 <tt>firstPrimOffset</tt> 开始、到但不含 {0} 为止的元素，就是该叶节点中的图元。（因此必须重新排列图元数组；否则就得在每个叶节点存储一个大小可变的图元索引数组之类的数据结构。） </p>",
+ "bvh-u17": "<p>我们根据子节点指针的值是否为 <tt>nullptr</tt> 来区分叶节点和内部节点。 </p>"
+}

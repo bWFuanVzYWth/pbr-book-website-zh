@@ -1,0 +1,65 @@
+== Page: Primitives_and_Intersection_Acceleration/Exercises.html
+== Chunk i05-01: 7 units, ~624 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Primitive and acceleration terminology:
+  primitive 图元    geometric primitive 几何图元    aggregate 聚合体
+  object instancing 物体实例化    animated transform 动画变换
+  intersection acceleration 求交加速    acceleration structure 加速结构
+  bounding volume hierarchy (BVH) 包围体层次结构    bounding box 包围盒
+  object subdivision 物体划分    spatial subdivision 空间划分
+  node 节点    interior node 内部节点    leaf node 叶节点
+  traversal 遍历    split 划分    split plane 划分平面    bucket 桶
+  centroid 质心    surface area heuristic (SAH) 表面积启发式
+  linear BVH (LBVH) 线性 BVH    HLBVH 层次线性 BVH
+  treelet 小型子树    radix sort 基数排序    Morton code Morton 编码
+  depth-first traversal 深度优先遍历    axis-aligned 轴对齐
+  packet traversal 光线包遍历    mailboxing 邮箱技术
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[primex-u1] <h2>Exercises</h2>
+
+[primex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> What kinds of scenes are worst-case scenarios for the two acceleration structures in <tt>pbrt</tt>? (Consider specific geometric configurations that the approaches will respectively be unable to handle well.) Construct scenes with these characteristics, and measure the performance of <tt>pbrt</tt> as you add more primitives. How does the worst case for one behave when rendered with the other?
+
+[primex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement a hierarchical grid accelerator where cells that have an excessive number of primitives overlapping them are refined to instead hold a finer subgrid to store its geometry. (See, for example, Jevans and Wyvill (<a href="Further_Reading.html#cite:Jevans89">1989</a>) for one approach to this problem and Ize et&nbsp;al. (<a href="Further_Reading.html#cite:Ize07">2007</a>) for effective methods for deciding when refinement is worthwhile.) Compare both accelerator construction performance and rendering performance to a non-hierarchical grid as well as to <tt>pbrt</tt>&rsquo;s built-in accelerators.
+
+[primex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> <em>Smarter overlap tests for building aggregates</em>: using objects&rsquo; bounding boxes to determine which sides of a kd-tree split they overlap can hurt performance by causing unnecessary intersection tests. Therefore, add a <tt>bool Overlaps(const Bounds3f &amp;) const</tt> method to the <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> interface that takes a rendering space bounding box and determines if the shape truly overlaps the given bound. A default implementation could get the rendering space bound from the shape and use that for the test, and specialized versions could be written for frequently used shapes. Implement this method for <tt>Sphere</tt>s and <tt>Triangle</tt>s, and modify <a href="../Primitives_and_Intersection_Acceleration/Aggregates.html#KdTreeAggregate"><tt>KdTreeAggregate</tt></a> to call it. You may find it helpful to read Akenine-M&ouml;ller&rsquo;s paper (<a href="Further_Reading.html#cite:Moller01">2001</a>) on fast triangle-box overlap testing. Measure the change in <tt>pbrt</tt>&rsquo;s overall performance caused by this change, separately accounting for increased time spent building the acceleration structure and reduction in ray&ndash;object intersection time due to fewer intersections. For a variety of scenes, determine how many fewer intersection tests are performed thanks to this improvement.
+
+[primex-u5] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement &ldquo;split clipping&rdquo; in <tt>pbrt</tt>&rsquo;s BVH implementation. Read one or more papers on this topic, including ones by Ernst and Greiner (<a href="Further_Reading.html#cite:Ernst2007">2007</a>), Dammertz and Keller (<a href="Further_Reading.html#cite:Dammertz2008a">2008a</a>), Stich et&nbsp;al. (<a href="Further_Reading.html#cite:Stich2009">2009</a>), Karras and Aila (<a href="Further_Reading.html#cite:Karras2013">2013</a>), and Ganestam and Doggett (<a href="Further_Reading.html#cite:Ganestam2016">2016</a>), and implement one of their approaches to subdivide primitives with large bounding boxes relative to their surface area into multiple subprimitives for tree construction. (Doing so will probably require modification to the <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> interface; you will probably want to design a new interface that allows some shapes to indicate that they are unable to subdivide themselves, so that you only need to implement this method for triangles, for example.) Measure the improvement for rendering actual scenes; a compelling way to gather this data is to do the experiment that Dammertz and Keller did, where a scene is rotated around an axis over progressive frames of an animation. Typically, many triangles that are originally axis aligned will have very loose bounding boxes as they rotate more, leading to a substantial performance degradation if split clipping is not used.
+
+[primex-u6] <li class="exercise"><span class="exerciseicon">&#9313;</span> The 30-bit Morton codes used for the HLBVH construction algorithm in the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> may be insufficient for scenes with large spatial extents because they can only represent {0} steps in each dimension. Modify the <a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#BVHAggregate"><tt>BVHAggregate</tt></a> to use 64-bit integers with 63-bit Morton codes for HLBVHs. Compare the performance of your approach to the original one with a variety of scenes. Are there scenes where performance is substantially improved? Are there any where there is a loss of performance?
+      {0}: math: 2 Superscript 10 Baseline equals 1024
+
+[primex-u7] <li class="exercise"><span class="exerciseicon">&#9313;</span> Investigate alternative SAH cost functions for building BVHs or kd-trees. How much can a poor cost function hurt its performance? How much improvement can be had compared to the current one? (See the discussion in the &ldquo;Further Reading&rdquo; section for ideas about how the SAH may be improved.)

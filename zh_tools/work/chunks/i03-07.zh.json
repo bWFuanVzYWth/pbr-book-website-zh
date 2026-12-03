@@ -1,0 +1,19 @@
+{
+ "bvh-u103": "<p><tt>emitLBVH()</tt> 按最后一位对图元分区后，便无法再继续拆分，于是创建叶节点。如果图元数量已降到较小值，它也会停止并创建叶节点。 </p>",
+ "bvh-u104": "<p>回顾一下，<tt>orderedPrimsOffset</tt> 是 <tt>orderedPrims</tt> 数组中下一个可用元素的偏移量。这里调用 <tt>fetch_add()</tt> 会以原子方式将 <tt>nPrimitives</tt> 加到 <tt>orderedPrimsOffset</tt> 上，并返回加法前的旧值。数组中有了可用空间后，叶节点的构建方式与前面 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-CreateleafmonoBVHBuildNode-0\">创建叶 <tt>BVHBuildNode</tt></a></span>&gt;&gt; 中实现的方法类似。 </p>",
+ "bvh-u105": "<p>所有图元可能都位于分割平面的同一侧。由于图元按 Morton 索引排序，可以检查范围内第一个和最后一个图元在该平面对应的位值是否相同，从而高效判断这种情况。若确实如此，<tt>emitLBVH()</tt> 会直接处理下一位，不会无谓地创建节点。 </p>",
+ "bvh-u106": "<p>如果分割平面两侧都有图元，就可以通过二分查找，在当前图元集合中高效找到分界位置：<tt>bitIndex</tt> 位在这里由&nbsp;0 变为&nbsp;1。 </p>",
+ "bvh-u107": "<p>得到分割偏移量后，该方法便可申请一个节点作为内部节点，并递归地为分区后的两组图元构建 LBVH。Morton 编码还带来另一项效率优势：无需复制或重新排列 <tt>mortonPrims</tt> 数组中的条目。因为它们按 Morton 编码值排序，而且处理顺序是从高位到低位，两段图元已经处于分割平面的正确两侧。 </p>",
+ "bvh-u108": "<p>所有 LBVH 树簇创建完毕后，<tt>buildUpperSAH()</tt> 会为所有树簇构建一棵 BVH。树簇通常只有几十或几百个（无论如何都不超过 4096 个），因此这一步耗时很少。 </p>",
+ "bvh-u109": "<p>此处不列出 <tt>buildUpperSAH()</tt> 的实现，因为它采用与完全基于 SAH 的 BVH 构建相同的方法，只不过处理的是树簇根节点，而不是场景图元。 </p>",
+ "bvh-u110": "<h3>7.3.4 用于遍历的紧凑 BVH</h3>",
+ "bvh-u111": "<p>BVH 构建完成后，最后一步是将其转换为紧凑表示，以改善缓存和内存使用，从而提升系统整体性能。最终的 BVH 存储在内存中的线性数组里。原树的节点按深度优先顺序排列，因此每个内部节点的第一个子节点在内存中紧接在该节点之后。这样只需显式存储每个内部节点到第二个子节点的偏移量。图&nbsp;<a href=\"#fig:bvh-linear-layout\">7.11</a> 展示了树拓扑结构与内存中节点顺序之间的关系。 </p>",
+ "bvh-u112": "<figcaption class=\"caption\">图 7.11：BVH 在内存中的线性布局。<span class=\"legend\">BVH 节点（左）按深度优先顺序存储在内存中（右）。因此，对于树中的任意内部节点（本例中的 A 和 B），第一个子节点在内存中紧接在父节点之后。第二个子节点通过偏移指针访问，图中以带箭头的线表示。树的叶节点（D、E 和 C）没有子节点。</span> </figcaption>",
+ "bvh-u113": "<p><a href=\"#LinearBVHNode\"><tt>LinearBVHNode</tt></a> 结构体存储了遍历 BVH 所需的信息。除每个节点的包围盒外，叶节点还存储该节点中图元的偏移量和数量。内部节点则存储指向第二个子节点的偏移量，以及构建层次结构时按哪个坐标轴对图元进行了分区；下文的遍历例程会用这些信息，尽量按光线从近到远的顺序访问节点。 </p>",
+ "bvh-u114": "<p>该结构体声明要求在内存中按 32 字节对齐。否则，它可能只按满足第一个成员变量的对齐要求来分配；对于 <tt>Float</tt> 类型的 <tt>Bounds3f::pMin::x</tt> 成员变量，这个要求是 4 字节。现代处理器的缓存通常按 32 字节整数倍大小的缓存行组织，因此更严格的对齐约束可确保 <tt>LinearBVHNode</tt> 不会跨越两条缓存行。这样，访问该节点时至多只会产生一次缓存未命中，从而提升性能。 </p>",
+ "bvh-u115": "<p><tt>flattenBVH()</tt> 方法通过深度优先遍历，将构建好的树转换为 <a href=\"#LinearBVHNode\"><tt>LinearBVHNode</tt></a> 表示，并按线性顺序将节点存入内存。执行转换前，最好先释放 <tt>bvhPrimitives</tt> 数组占用的内存；对于复杂场景，这部分存储可能相当大，而且此时已不再需要。通过调用 <tt>resize(0)</tt> 和 <tt>shrink_to_fit()</tt> 来释放。 </p>",
+ "bvh-u116": "<p>指向 <tt>LinearBVHNode</tt> 数组的指针存储在 <a href=\"#BVHAggregate\"><tt>BVHAggregate</tt></a> 成员变量中。 </p>",
+ "bvh-u117": "<p>将树展平为线性表示的过程很直接；参数 <tt>*offset</tt> 跟踪 <a href=\"#BVHAggregate::nodes\"><tt>BVHAggregate::nodes</tt></a> 数组中的当前位置偏移量。注意，当前节点会先加入数组，然后才递归处理其子节点。 </p>",
+ "bvh-u118": "<p>在内部节点处，会递归调用以展平两棵子树。第一棵子树会紧接在当前节点之后存入数组，符合预期；第二棵子树的偏移量由递归调用 <tt>flattenBVH()</tt> 返回，并存入当前节点的 <tt>secondChildOffset</tt> 成员。 </p>",
+ "bvh-u119": "<h3>7.3.5 包围与相交测试</h3>"
+}
