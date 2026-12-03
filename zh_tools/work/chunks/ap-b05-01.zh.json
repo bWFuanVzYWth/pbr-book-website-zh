@@ -1,0 +1,22 @@
+{
+  "utilimage-u1": "<h2>B.5 图像</h2>",
+  "utilimage-u2": "<p><tt>Image</tt>类存储像素值的二维数组，每个像素包含固定数量的标量<em>通道</em>。（例如，存储 RGB 颜色的图像有三个通道。）该类提供多种操作，从查询或插值像素值到调整整幅图像大小。它是<a href=\"../Textures_and_Materials/Image_Texture.html#FloatImageTexture\"><tt>FloatImageTexture</tt></a>和<a href=\"../Textures_and_Materials/Image_Texture.html#SpectrumImageTexture\"><tt>SpectrumImageTexture</tt></a>类的核心，也用于<a href=\"../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight\"><tt>ImageInfiniteLight</tt></a>和<a href=\"../Light_Sources/Point_Lights.html#ProjectionLight\"><tt>ProjectionLight</tt></a>等光源。此外，<tt>pbrt</tt>的两种<a href=\"../Cameras_and_Film/Film_and_Imaging.html#Film\"><tt>Film</tt></a>实现都利用它的功能，将图像以多种文件格式写入磁盘。</p>",
+  "utilimage-u3": "<p><tt>Image</tt>定义在<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/image.h\"><tt>util/image.h</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/image.cpp\"><tt>util/image.cpp</tt></a>文件中。</p>",
+  "utilimage-u4": "<p><tt>Image</tt>类提供了多个构造函数，以及一个从文件读取图像的方法（将在第&nbsp;<a href=\"#sec:image-read-write\">B.5.3</a>节讨论）。这里只介绍功能最通用的构造函数；其余构造函数请参见类定义。</p>",
+  "utilimage-u5": "<p>这个<tt>Image</tt>构造函数接受用于存储像素数据的内存格式<tt>format</tt>、图像整体分辨率，以及所有通道的名称。还可以选择提供<a href=\"#ColorEncoding\"><tt>ColorEncoding</tt></a>和<a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\"><tt>Allocator</tt></a>；前者指定对定精度像素值进行编码的技术，将在第&nbsp;<a href=\"#sec:color-encodings\">B.5.6</a>节讨论。</p>",
+  "utilimage-u6": "<p>像素通道值支持三种内存格式。注意，<a href=\"#Image\"><tt>Image</tt></a>的所有通道都使用相同的编码，不能混用。第一种是<tt>U256</tt>，使用无符号 8 位编码，以 0 到 255 的整数表示 0 到&nbsp;1 之间的值。这种编码节省内存，且广泛用于图像文件格式，但表示范围有限。<tt>Half</tt>使用 16 位浮点数（第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a>节介绍过），与<tt>U256</tt>相比可提供大得多的动态范围，同时仍节省内存。最后，<tt>Float</tt>表示完整的 32 位<tt>float</tt>。将<tt>Image</tt>扩展为支持双精度浮点存储并不困难，不过在<tt>pbrt</tt>中使用该类时，我们并未发现有此需要。</p>",
+  "utilimage-u7": "<p>有几个辅助函数用于检查给定的<tt>PixelFormat</tt>是否使用指定的存储量。将这些检查集中起来，可以更容易扩展<tt>Image</tt>以提供 16 位整数表示，而无需更新纯粹涉及内存分配的逻辑。</p>",
+  "utilimage-u8": "<p><tt>channelNames</tt>参数的大小决定图像中每个像素存储的通道数。<tt>Image</tt>类不为通道规定语义，也不会尝试解释其含义；它只存储值，并执行调用者指定的操作。</p>",
+  "utilimage-u9": "<p>由于这些值存储为私有成员变量，<tt>Image</tt>提供了相应的访问器方法。</p>",
+  "utilimage-u10": "<p><tt>Image</tt>允许指定不含像素的图像；<tt>operator bool</tt>可以快速检查图像是否非空。</p>",
+  "utilimage-u11": "<p>像素值存储在以下某个成员变量中，具体使用哪一个由指定的<a href=\"#PixelFormat\"><tt>PixelFormat</tt></a>决定。</p>",
+  "utilimage-u12": "<p><tt>PixelOffset()</tt>方法根据给定的整数像素坐标，返回其在像素值数组中的偏移量。在调试构建中，代码还会调用此处未列出的<a href=\"../Utilities/User_Interaction.html#DCHECK\"><tt>DCHECK()</tt></a>，检查给定坐标在每个维度上是否介于 0 和图像分辨率之间。</p>",
+  "utilimage-u13": "<p>以下索引计算由几个因素决定：首先，图像坐标系将{0}设为图像左上角；其次，图像按{1}扫描线顺序排列，每个像素的通道值则依次存储在内存中。</p>",
+  "utilimage-u14": "<p>另一种内存布局是先连续存储所有像素的第一个通道值，再存储第二个通道值，依此类推。在<tt>pbrt</tt>中，<tt>Image</tt>最常见的用法是访问一个像素的所有通道，因此我们选用的布局具有更好的内存访问相干性，通常也能带来更好的缓存性能。</p>",
+  "utilimage-u15": "<h3>B.5.1 处理像素值</h3>",
+  "utilimage-u16": "<p><tt>GetChannel()</tt>方法返回单个图像通道的浮点值，并负责寻址像素及将内存中的值转换为<tt>Float</tt>。注意，使用此方法时，调用者有责任跟踪每个通道中存储的内容。</p>",
+  "utilimage-u17": "<p>与后文所有返回像素值的方法一样，传给<tt>GetChannel()</tt>的查询点<tt>p</tt>不必位于图像边界内。这为调用这些方法的代码提供了便利，使其不必各自处理边界条件。</p>",
+  "utilimage-u18": "<p><tt>WrapMode</tt>和<tt>WrapMode2D</tt>指定如何处理越界坐标。前面三种选项广泛用于纹理映射，分别是返回黑色（值为零）的结果、将越界坐标钳制到有效范围，以及对图像分辨率取模，实质上无限重复图像。最后一种选项<tt>OctahedralSphere</tt>会考虑等面积球面映射定义中所用八面体的布局（参见第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a>节）；查询基于该参数化的图像值时应使用此选项。</p>",
+  "utilimage-u19": "<p><tt>RemapPixelCoords()</tt><span class=\"anchor\" id=\"RemapPixelCoords\"></span>函数根据各维度的<tt>WrapMode</tt>按需修改像素坐标。如果给定坐标越界，且指定了<a href=\"#WrapMode::Black\"><tt>WrapMode::Black</tt></a>，函数就返回 false；这里通过返回&nbsp;0 来处理这种情况。此函数的实现未在书中列出。</p>",
+  "utilimage-u20": "<p>给定有效像素坐标后，<tt>PixelOffset()</tt>会返回该像素第一个通道的偏移量。再加上通道索引<tt>c</tt>，即可得到通道值。对于<tt>U256</tt>图像，该值会使用指定的颜色编码解码为<tt>Float</tt>（第&nbsp;<a href=\"#sec:color-encodings\">B.5.6</a>节讨论）。</p>"
+}

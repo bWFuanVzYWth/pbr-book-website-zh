@@ -552,7 +552,7 @@ bool <span class="anchor" id="CurveCommon::reverseOrientation"></span>reverseOri
 <p></p>
 <span class="anchor" id="fragment-CurveMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;Curve Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-CurveMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> <span class="anchor" id="Curve::Bounds"></span>Curve::Bounds() const {
     pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt; cpSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>);
-    <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> objBounds = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#BoundCubicBezier" class="code">BoundCubicBezier</a>(cpSpan, <a href="#Curve::uMin" class="code">uMin</a>, <a href="#Curve::uMax" class="code">uMax</a>);
+    <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> objBounds = <a href="../Utilities/Mathematical_Infrastructure.html#BoundCubicBezier" class="code">BoundCubicBezier</a>(cpSpan, <a href="#Curve::uMin" class="code">uMin</a>, <a href="#Curve::uMax" class="code">uMax</a>);
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ExpandmonoobjBoundsbymaximumcurvewidthoverurange-0">Expand <tt>objBounds</tt> by maximum curve width over <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">u</title>
 <defs aria-hidden="true">
@@ -641,7 +641,7 @@ objBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3
                          pstd::optional&lt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection" class="code">ShapeIntersection</a>&gt; *si) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-TransformmonoRaytocurvesobjectspace-0">Transform <tt>Ray</tt> to curve&rsquo;s object space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-891" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-891"><i></i></a><div id="fragbit-891" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray = (*<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::objectFromRender" class="code">objectFromRender</a>)(r);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Getobject-spacecontrolpointsforcurvesegmentmonocpObj-0">Get object-space control points for curve segment, <tt>cpObj</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-892" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-892"><i></i></a><div id="fragbit-892" class="collapse"><div class="fragmentcode">       pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 4&gt; <a href="#CurveCommon::cpObj" class="code">cpObj</a> =
-           <a href="/4ed/Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints" class="code">CubicBezierControlPoints</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>),
+           <a href="../Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints" class="code">CubicBezierControlPoints</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>),
                                     <a href="#Curve::uMin" class="code">uMin</a>, <a href="#Curve::uMax" class="code">uMax</a>);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Projectcurvecontrolpointstoplaneperpendiculartoray-0">Project curve control points to plane perpendicular to ray</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-893" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-893"><i></i></a><div id="fragbit-893" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dx = <a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>, cpObj[3] - cpObj[0]);
        if (<a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>(dx) == 0) {
@@ -670,7 +670,7 @@ objBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3
            Float eps = std::max(common-&gt;width[0], common-&gt;width[1]) * .05f;  // width / 20
            // Compute log base 4 by dividing log2 in half.
            int r0 = Log2Int(1.41421356237f * 6.f * L0 / (8.f * eps)) / 2;
-           maxDepth = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(r0, 0, 10);
+           maxDepth = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(r0, 0, 10);
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Recursivelytestforray--curveintersection-0">Recursively test for ray&ndash;curve intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-896" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-896"><i></i></a><div id="fragbit-896" class="collapse"><div class="fragmentcode">       pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt; cpSpan(cp);
        return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(ray, tMax, cpSpan, Inverse(rayFromObject),
@@ -692,10 +692,10 @@ objBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D462" x="0" y="0"></use>
 </g>
-</svg> 范围内 Bézier 曲线的四个控制点，由辅助函数 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints"><tt>CubicBezierControlPoints()</tt></a> 完成这一计算。</p>
+</svg> 范围内 Bézier 曲线的四个控制点，由辅助函数 <a href="../Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints"><tt>CubicBezierControlPoints()</tt></a> 完成这一计算。</p>
 <p></p>
 <span class="anchor" id="fragment-Getobject-spacecontrolpointsforcurvesegmentmonocpObj-0"></span><div class="fragmentname">&lt;&lt;Get object-space control points for curve segment, <tt>cpObj</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 4&gt; <a href="#CurveCommon::cpObj" class="code">cpObj</a> =
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints" class="code">CubicBezierControlPoints</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>),
+    <a href="../Utilities/Mathematical_Infrastructure.html#CubicBezierControlPoints" class="code">CubicBezierControlPoints</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>),
                              <a href="#Curve::uMin" class="code">uMin</a>, <a href="#Curve::uMax" class="code">uMax</a>);</div><p>
 
 
@@ -976,7 +976,7 @@ return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(
         int depth, pstd::optional&lt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection" class="code">ShapeIntersection</a>&gt; *si) const {
     Float rayLength = <a href="../Geometry_and_Transformations/Vectors.html#Length" class="code">Length</a>(ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>);
     if (depth &gt; 0) {
-        &lt;&lt;<span class="fragmentname"><a href="#fragment-Splitcurvesegmentintosubsegmentsandtestforintersection-0">Split curve segment into subsegments and test for intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-897" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-897"><i></i></a><div id="fragbit-897" class="collapse"><div class="fragmentcode">           pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 7&gt; cpSplit = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier" class="code">SubdivideCubicBezier</a>(cp);
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-Splitcurvesegmentintosubsegmentsandtestforintersection-0">Split curve segment into subsegments and test for intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-897" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-897"><i></i></a><div id="fragbit-897" class="collapse"><div class="fragmentcode">           pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 7&gt; cpSplit = <a href="../Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier" class="code">SubdivideCubicBezier</a>(cp);
            Float u[3] = {u0, (u0 + u1) / 2, u1};
            for (int seg = 0; seg &lt; 2; ++seg) {
                &lt;&lt;<span class="fragmentname">Check ray against curve segment&rsquo;s bounding box</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-898" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-898"><i></i></a><div id="fragbit-898" class="collapse"><div class="fragmentcode">                  Float maxWidth =
@@ -1024,7 +1024,7 @@ return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D462" x="0" y="0"></use>
 </g>
-</svg> coordinate of curve intersection point and <tt>hitWidth</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-905" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-905"><i></i></a><div id="fragbit-905" class="collapse"><div class="fragmentcode">              Float u = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
+</svg> coordinate of curve intersection point and <tt>hitWidth</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-905" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-905"><i></i></a><div id="fragbit-905" class="collapse"><div class="fragmentcode">              Float u = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
               Float hitWidth = <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[0], <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[1]);
               <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nHit;
               if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon) {
@@ -1040,10 +1040,10 @@ return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(
                      hitWidth *= <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(nHit, ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) / rayLength;</div></div>
               }</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Testintersectionpointagainstcurvewidth-0">Test intersection point against curve width</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-907" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-907"><i></i></a><div id="fragbit-907" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpcdw;
-              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
-                                               <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
-              Float ptCurveDist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
-              if (ptCurveDist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
+              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
+                                               <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
+              Float ptCurveDist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
+              if (ptCurveDist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
                   return false;
               if (pc.z &lt; 0 || pc.z &gt; rayLength * tMax)
                   return false;</div></div>
@@ -1094,7 +1094,7 @@ return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="2230" y="0"></use>
 </g>
 </svg> for curve intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-912" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-912"><i></i></a><div id="fragbit-912" class="collapse"><div class="fragmentcode">                        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
-                        <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
+                        <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
                         if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon)
                             dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(nHit, dpdu)) * hitWidth;
                         else {
@@ -1138,9 +1138,9 @@ return <a href="#Curve::RecursiveIntersect" class="code">RecursiveIntersect</a>(
 
 
 </p>
-<p>如果尚未达到最大深度，调用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier"><tt>SubdivideCubicBezier()</tt></a> 会给出两个 Bézier 曲线的控制点；它们是将 <tt>cp</tt> 所表示的 Bézier 曲线平分后得到的。第一条曲线的最后一个控制点与第二条曲线的第一个控制点相同，因此总共返回 8 个控制点中的 7 个值。随后初始化 <tt>u</tt> 数组，使其保存两条曲线各自的参数范围，再依次处理它们。</p>
+<p>如果尚未达到最大深度，调用 <a href="../Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier"><tt>SubdivideCubicBezier()</tt></a> 会给出两个 Bézier 曲线的控制点；它们是将 <tt>cp</tt> 所表示的 Bézier 曲线平分后得到的。第一条曲线的最后一个控制点与第二条曲线的第一个控制点相同，因此总共返回 8 个控制点中的 7 个值。随后初始化 <tt>u</tt> 数组，使其保存两条曲线各自的参数范围，再依次处理它们。</p>
 <p></p>
-<span class="anchor" id="fragment-Splitcurvesegmentintosubsegmentsandtestforintersection-0"></span><div class="fragmentname">&lt;&lt;Split curve segment into subsegments and test for intersection&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 7&gt; cpSplit = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier" class="code">SubdivideCubicBezier</a>(cp);
+<span class="anchor" id="fragment-Splitcurvesegmentintosubsegmentsandtestforintersection-0"></span><div class="fragmentname">&lt;&lt;Split curve segment into subsegments and test for intersection&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 7&gt; cpSplit = <a href="../Utilities/Mathematical_Infrastructure.html#SubdivideCubicBezier" class="code">SubdivideCubicBezier</a>(cp);
 Float u[3] = {u0, (u0 + u1) / 2, u1};
 for (int seg = 0; seg &lt; 2; ++seg) {
     &lt;&lt;<span class="fragmentname">Check ray against curve segment&rsquo;s bounding box</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-916" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-916"><i></i></a><div id="fragbit-916" class="collapse"><div class="fragmentcode">       Float maxWidth =
@@ -1221,7 +1221,7 @@ if (hit &amp;&amp; !si)
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D462" x="0" y="0"></use>
 </g>
-</svg> coordinate of curve intersection point and <tt>hitWidth</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-922" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-922"><i></i></a><div id="fragbit-922" class="collapse"><div class="fragmentcode">   Float u = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
+</svg> coordinate of curve intersection point and <tt>hitWidth</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-922" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-922"><i></i></a><div id="fragbit-922" class="collapse"><div class="fragmentcode">   Float u = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
    Float hitWidth = <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[0], <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[1]);
    <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nHit;
    if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon) {
@@ -1237,10 +1237,10 @@ if (hit &amp;&amp; !si)
           hitWidth *= <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(nHit, ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) / rayLength;</div></div>
    }</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Testintersectionpointagainstcurvewidth-0">Test intersection point against curve width</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-924" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-924"><i></i></a><div id="fragbit-924" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpcdw;
-   <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
-                                    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
-   Float ptCurveDist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
-   if (ptCurveDist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
+   <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
+                                    <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
+   Float ptCurveDist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
+   if (ptCurveDist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
        return false;
    if (pc.z &lt; 0 || pc.z &gt; rayLength * tMax)
        return false;</div></div>
@@ -1291,7 +1291,7 @@ if (si) {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="2230" y="0"></use>
 </g>
 </svg> for curve intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-929" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-929"><i></i></a><div id="fragbit-929" class="collapse"><div class="fragmentcode">             <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
-             <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
+             <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
              if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon)
                  dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(nHit, dpdu)) * hitWidth;
              else {
@@ -2548,7 +2548,7 @@ Float w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D462" x="0" y="0"></use>
 </g>
-</svg> coordinate of curve intersection point and <tt>hitWidth</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float u = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
+</svg> coordinate of curve intersection point and <tt>hitWidth</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float u = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(w, u0, u1), u0, u1);
 Float hitWidth = <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[0], <a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::width" class="code">width</a>[1]);
 <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nHit;
 if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon) {
@@ -2676,10 +2676,10 @@ hitWidth *= <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class=
 </svg> 范围内。</p>
 <p></p>
 <span class="anchor" id="fragment-Testintersectionpointagainstcurvewidth-0"></span><div class="fragmentname">&lt;&lt;Test intersection point against curve width&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpcdw;
-<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
-                                 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
-Float ptCurveDist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
-if (ptCurveDist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
+<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pc = <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::span&lt;const <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt;(cp),
+                                 <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w, 0, 1), &amp;dpcdw);
+Float ptCurveDist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pc.y);
+if (ptCurveDist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(hitWidth) * 0.25f)
     return false;
 if (pc.z &lt; 0 || pc.z &gt; rayLength * tMax)
     return false;</div><p>
@@ -2742,7 +2742,7 @@ if (pc.z &lt; 0 || pc.z &gt; rayLength * tMax)
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="2230" y="0"></use>
 </g>
 </svg> for curve intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-939" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-939"><i></i></a><div id="fragbit-939" class="collapse"><div class="fragmentcode">      <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
-      <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
+      <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
       if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon)
           dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(nHit, dpdu)) * hitWidth;
       else {
@@ -2835,7 +2835,7 @@ if (si-&gt;has_value() &amp;&amp; <a href="../Shapes/Basic_Shape_Interface.html#
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="2230" y="0"></use>
 </g>
 </svg> for curve intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-944" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-944"><i></i></a><div id="fragbit-944" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
-   <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
+   <a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
    if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon)
        dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(nHit, dpdu)) * hitWidth;
    else {
@@ -3062,7 +3062,7 @@ Float v = (edgeFunc &gt; 0) ? 0.5f + ptCurveDist / hitWidth :
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="2230" y="0"></use>
 </g>
 </svg> for curve intersection&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
+<a href="../Utilities/Mathematical_Infrastructure.html#EvaluateCubicBezier" class="code">EvaluateCubicBezier</a>(pstd::MakeConstSpan(<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::cpObj" class="code">cpObj</a>), u, &amp;dpdu);
 if (<a href="#Curve::common" class="code">common</a>-&gt;<a href="#CurveCommon::type" class="code">type</a> == <a href="#CurveType::Ribbon" class="code">CurveType</a>::Ribbon)
     dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(nHit, dpdu)) * hitWidth;
 else {

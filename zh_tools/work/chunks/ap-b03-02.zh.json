@@ -1,0 +1,22 @@
+{
+  "userio-u21": "<p>由于 UTF-8 设计中的一项关键特性，<tt>pbrt</tt>为支持 Unicode 所需的改动很少：UTF-8 不仅用一个字节、且用与 ASCII 相同的值表示 ASCII 字符，还保证编码非 ASCII 码点时不会使用任何与 ASCII 值相同的字节。（实际上，这意味着由于 8 位 ASCII 值的最高位为 0，UTF-8 中用于表示非 ASCII Unicode 字符的所有字节，其最高位始终为 1。） </p>",
+  "userio-u22": "<p>为了解 UTF-8 这一设计特性的价值，可以考虑<tt>pbrt</tt>如何解析场景描述。例如，若解析器遇到一个左双引号<tt>\"</tt>，就会将后续所有字节复制到<tt>std::string</tt>中，直到遇到右双引号；如果闭引号之前出现换行符，则报错。在 UTF-8 中，双引号 U+0022 编码为{0}，换行符 U+000a 编码为{1}。由于{2}和{3}这两个字节值不会用于编码其他码点，解析器无需了解 Unicode，只需像以前一样将字节复制到字符串中，直到遇到值为{4}的字节。无论字符串中的字节值表示普通 ASCII 字符，还是其他文字系统中的字符，解析代码都无需区别处理。 </p>",
+  "userio-u23": "<p>更一般地说，由于<tt>pbrt</tt>的场景描述格式定义中不使用任何非 ASCII 字符，解析器可以继续逐字节处理，而不必关心每个字节是否属于一个多字节 UTF-8 字符。 </p>",
+  "userio-u24": "<h3>B.3.3 字符串的打印与格式化</h3>",
+  "userio-u25": "<p><tt>Printf()</tt>和<tt>StringPrintf()</tt>分别改进了 C 语言的<tt>printf()</tt>和<tt>sprintf()</tt>函数。二者都支持<tt>printf()</tt>和<tt>sprintf()</tt>的所有格式说明符，并作了以下改进： </p>",
+  "userio-u26": "<li>使用<tt>%f</tt>时，浮点值会以足够多的位数输出，从而能够精确表示其值。遗憾的是，C 语言例程默认并非如此。",
+  "userio-u27": "<li><tt>%d</tt>说明符可直接用于所有整数类型；对于<tt>int64_t</tt>或<tt>size_t</tt>等值，无需再添加限定符。",
+  "userio-u28": "<li>对于几乎所有<tt>pbrt</tt>类都提供的<tt>ToString()</tt>方法，<tt>%s</tt>均可用于该类。（它也可用于<tt>std::string</tt>以及 C++ 标准库中的许多容器类。） </ul>",
+  "userio-u29": "<p>我们发现，最后一项功能对于调试和跟踪系统运行情况尤其有用。这些函数实现在<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/print.h\"><tt>util/print.h</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/print.cpp\"><tt>util/print.cpp</tt></a>中。 </p>",
+  "userio-u30": "<p><tt>StringPrintf()</tt>还改进了一点：它直接将结果作为<tt>std::string</tt>返回，使调用方无需操心为结果分配足够的内存。 </p>",
+  "userio-u31": "<h3>B.3.4 错误报告</h3>",
+  "userio-u32": "<p>有几个函数可用于与用户通信，它们定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/[EntityList: util/cmd: -: error.h]\"><tt>[EntityList: util/cmd: -: error.h]</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/error.cpp\"><tt>util/error.cpp</tt></a>中。这些函数适用于报告场景描述文件中的错误，或警告场景描述中没有光源等情况。每个函数都接收一个<tt>FileLoc</tt>指针；该结构体由解析器用来记录特定词元来自哪个文件和行号。初始化场景描述时，这些信息会传递给对象创建例程，使错误消息可以包含这些信息。 </p>",
+  "userio-u33": "<p>所有这些函数都有相应变体，会调用<a href=\"#StringPrintf\"><tt>StringPrintf()</tt></a>，以便使用<tt>printf</tt>风格的格式字符串输出额外参数的值。下面是<tt>Warning()</tt>对应的版本： </p>",
+  "userio-u34": "<p>如果没有可用的<tt>FileLoc *</tt>，则有相应的警告和错误函数，它们只接收格式字符串及参数。（或者，也可以向上文声明的方法传入<tt>nullptr</tt>作为<tt>FileLoc *</tt>。） </p>",
+  "userio-u35": "<h3>B.3.5 日志记录</h3>",
+  "userio-u36": "<p>程序执行日志机制定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/log.h\"><tt>util/log.h</tt></a>和<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/log.cpp\"><tt>util/log.cpp</tt></a>中。这些机制面向调试及其他以程序员为对象的任务；输出日志时会包含日志调用所在的源文件和行号、调用的日期和时间，以及发起调用的线程等信息。 </p>",
+  "userio-u37": "<p>其中最重要的是<tt>LOG_VERBOSE()</tt>、<tt>LOG_ERROR()</tt><span class=\"anchor\" id=\"LOG_ERROR\"></span>和<tt>LOG_FATAL()</tt><span class=\"anchor\" id=\"LOG_FATAL\"></span>。每个宏都接收一个包含<tt>printf</tt>风格格式说明符的格式字符串，以及数量可变的参数，用来提供相应的值。它们的实现最终都会调用<a href=\"#StringPrintf\"><tt>StringPrintf()</tt></a>，因此可以使用该函数提供的所有增强功能。 </p>",
+  "userio-u38": "<p>可以通过<tt>pbrt</tt>的命令行选项<tt>&ndash;log-level</tt>控制要打印哪些消息。指定的日志级别由<tt>LogLevel</tt>枚举表示，其中一个枚举值存储在全局变量中。若使用<tt>&ndash;log-file</tt>选项，就会打开一个<tt>FILE *</tt>来存储日志消息。 </p>",
+  "userio-u39": "<p>下面是<tt>LOG_VERBOSE()</tt>的实现；另外两个宏也类似。有一点值得注意：该宏经过精心编写，使用了短路<tt>&amp;&amp;</tt>运算符，因此它展开后既是单条语句（不加花括号也能安全地接在<tt>if</tt>语句后面），又能保证当未指定详细日志记录时，不会求值格式字符串之后的参数。这样，日志代码可以安全地调用那些为参数值执行大量计算的函数，而在不需要其结果时无需承担这些计算的开销。 </p>",
+  "userio-u40": "<p>底层的<tt>Log()</tt>函数负责格式化日志条目，并在 GPU 执行期间将日志消息存储在内存缓冲区中；此时，消息最终会复制回 CPU 后再打印。 </p>"
+}

@@ -1,0 +1,22 @@
+{
+  "mathinfra-u121": "<p>最后，还提供了 <tt>Transpose()</tt> 和 <tt>Inverse()</tt> 函数。与 <tt>Determinant()</tt> 类似，<tt>Inverse()</tt> 在 <tt>N</tt> 不大于&nbsp;4 时使用特化版本，对更高维矩阵则使用通用实现。 </p>",
+  "mathinfra-u122": "<p>如果矩阵不可逆，常规的 <tt>Inverse()</tt> 函数会返回未设置的 <tt>optional</tt> 值。如果这种情况下无法恢复，可以使用 <tt>InvertOrExit()</tt>，这样调用代码就能直接访问矩阵结果。 </p>",
+  "mathinfra-u123": "<p>基于 <tt>SquareMatrix</tt> 的定义，很容易实现 <tt>LinearLeastSquares()</tt> 函数，求出矩阵 {0}，使一组向量到另一组向量的映射具有最小二乘误差。该函数用于 <tt>pbrt</tt> 的相机响应曲线建模基础设施。 </p>",
+  "mathinfra-u124": "<h3>B.2.13 贝塞尔曲线</h3>",
+  "mathinfra-u125": "<p>贝塞尔曲线最初在第&nbsp;<a href=\"../Shapes/Curves.html#sec:curves\">6.7</a> 节的 <a href=\"../Shapes/Curves.html#Curve\"><tt>Curve</tt></a> 形状中介绍，是图形学中广泛使用的多项式函数。它由若干控制点 {0} 指定，并具有一个实用性质：曲线会经过首尾两个控制点。由四个控制点指定的三次贝塞尔曲线尤为常见。<tt>pbrt</tt> 中用于处理它们的函数定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/splines.h\"><tt>util/splines.h</tt></a> 中。 </p>",
+  "mathinfra-u126": "<p>贝塞尔曲线通常用称为<em>Bernstein 基函数</em>的多项式基函数定义；不过这里将重点介绍另一种称为<em>开花</em>的方法。三次贝塞尔曲线的开花函数 {0} 由三步线性插值定义，起始点为原始控制点 {1}： </p>",
+  "mathinfra-u127": "<p><tt>BlossomBezier()</tt> 实现了这一计算，后面会看到它有多种用途。控制点的类型 <tt>P</tt> 是一个模板参数，因此只要某种类型定义了 <tt>Lerp()</tt> 函数，就可以将该类型用于此函数。 </p>",
+  "mathinfra-u128": "<p>开花函数 {0} 给出曲线在位置 {1} 处的值。（如需自行验证，可用 {2} 展开式&nbsp;(<a href=\"#eq:blossoming\">B.18</a>)，再化简并与式&nbsp;(<a href=\"../Shapes/Curves.html#eq:bezier-basic\">6.16</a>) 对比。）因此，<tt>EvaluateCubicBezier()</tt> 函数的实现很简单。它也是一个以控制点类型为模板参数的函数。 </p>",
+  "mathinfra-u129": "<p><tt>EvaluateCubicBezier()</tt> 的另一个变体还可以选择返回曲线在求值点处的导数。该函数以及后续贝塞尔函数也可以写成以控制点类型为模板参数的形式；然而，<tt>pbrt</tt> 只需要 <a href=\"../Geometry_and_Transformations/Points.html#Point3f\"><tt>Point3f</tt></a> 变体。因此，我们直接使用 <tt>Point3f</tt> 实现它们，以免模板版本过于冗长且不够直观。 </p>",
+  "mathinfra-u130": "<p>利用开花方法，用于插值以计算曲线值的最后两个控制点所定义的直线与曲线相切。 </p>",
+  "mathinfra-u131": "<p>这里必须处理一种边界情况：例如，如果前三个控制点重合，那么曲线在 {0} 处的导数确实为 0。然而，此时返回零导数会造成问题，因为 <tt>pbrt</tt> 使用导数来计算曲线的切向量。因此，在这种情况下，该函数返回首尾控制点之差。 </p>",
+  "mathinfra-u132": "<p><tt>SubdivideCubicBezier()</tt> 将一条贝塞尔曲线分割为两条贝塞尔曲线，二者合起来与原曲线等价。第一条子曲线的最后一个控制点与第二条子曲线的第一个控制点相同；总计 7&nbsp;个控制点由开花函数 {0}、{1}、{2}、{3}、{4}、{5} 和 {6} 指定。不过，无需调用 <a href=\"#BlossomCubicBezier\"><tt>BlossomCubicBezier()</tt></a> 来计算它们，因为每个结果都只是已有控制点的简单组合。 </p>",
+  "mathinfra-u133": "<figcaption class=\"caption\">图 B.5：通过开花确定贝塞尔曲线某一段的控制点。<span class=\"legend\">式&nbsp;(<a href=\"#eq:blossom-4-cp\">B.18</a>) 中的四个开花值给出了曲线从 {0} 到 {1} 这一段的控制点。开花法能优雅地计算出表示整条曲线某个子区间的贝塞尔控制点。</span> </figcaption>",
+  "mathinfra-u134": "<p>更一般地，范围从 {0} 到 {1} 的曲线段，其四个控制点由以下开花函数给出： </p>",
+  "mathinfra-u135": "<p>（参见图&nbsp;<a href=\"#fig:bezier-blossom\">B.5</a>。）<tt>CubicBezierControlPoints()</tt> 实现了这一计算。 </p>",
+  "mathinfra-u136": "<p>利用贝塞尔曲线的<em>凸包性质</em>，可以高效计算 <tt>Curve</tt> 的包围盒。该性质指出，曲线必定位于其控制点的凸包内。因此，控制点的包围盒为曲线提供了一个保守界。<a href=\"#BoundCubicBezier\"><tt>BoundCubicBezier()</tt></a> 函数会返回此包围盒。 </p>",
+  "mathinfra-u137": "<p>该函数的另一个变体通过调用 <tt>CubicBezierControlPoints()</tt>，计算指定参数范围内贝塞尔曲线的包围盒。 </p>",
+  "mathinfra-u138": "<h3>B.2.14 伪随机数生成</h3>",
+  "mathinfra-u139": "<p><tt>pbrt</tt> 使用 PCG 伪随机数生成器的一个实现（O&rsquo;Neill&nbsp;<a href=\"Further_Reading.html#cite:ONeill2014\">2014</a>）生成伪随机数。该生成器不仅通过了多种严格的随机性统计测试，而且实现效率极高。 </p>",
+  "mathinfra-u140": "<p>我们将其实现封装在一个小型随机数生成器类 <tt>RNG</tt> 中；该类位于文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/rng.h\"><tt>util/rng.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/rng.cpp\"><tt>util/rng.cpp</tt></a> 中。随机数生成器的实现是一门深奥的技术，因此这里不列出或讨论具体实现，而是介绍其接口。 </p>"
+}

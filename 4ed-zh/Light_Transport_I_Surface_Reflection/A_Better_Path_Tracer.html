@@ -730,7 +730,7 @@ Jeri.renderViewer(document.getElementById('xa_SimplePathIntegrator57'), {
                       bool regularize = false);
        
        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> Li(<a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> ray, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda,
-                          <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer,
+                          <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer,
                           <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface" class="code">VisibleSurface</a> *visibleSurface) const;
        
        static std::unique_ptr&lt;PathIntegrator&gt; Create(
@@ -767,7 +767,7 @@ bool <span class="anchor" id="PathIntegrator::regularize"></span>regularize;</di
 <p></p>
 <span class="anchor" id="fragment-PathIntegratorMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;PathIntegrator Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-PathIntegratorMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="PathIntegrator::Li"></span>PathIntegrator::Li(<a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> ray,
         <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler,
-        <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface" class="code">VisibleSurface</a> *visibleSurf) const {
+        <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface" class="code">VisibleSurface</a> *visibleSurf) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-DeclarelocalvariablesformonoPathIntegrator::Li-0">Declare local variables for <tt>PathIntegrator::Li()</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1858" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1858"><i></i></a><div id="fragbit-1858" class="collapse"><div class="fragmentcode">       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> L(0.f), beta(1.f);
        int depth = 0;
        Float p_b, etaScale = 1;
@@ -834,7 +834,7 @@ bool <span class="anchor" id="PathIntegrator::regularize"></span>regularize;</di
                  specularBounce = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
                  anyNonSpecularBounces |= !bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
                  if (bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsTransmission" class="code">IsTransmission</a>())
-                     etaScale *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
+                     etaScale *= <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
                  prevIntrCtx = si-&gt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr" class="code">intr</a>;</div></div> 
               ray = isect.<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay" class="code">SpawnRay</a>(ray, bsdf, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::wi" class="code">wi</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::flags" class="code">flags</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-PossiblyterminatethepathwithRussianroulette-0">Possibly terminate the path with Russian roulette</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1875" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1875"><i></i></a><div id="fragbit-1875" class="collapse"><div class="fragmentcode">              <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> rrBeta = beta * etaScale;
@@ -920,7 +920,7 @@ int depth = 0;</div><p>
           specularBounce = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
           anyNonSpecularBounces |= !bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
           if (bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsTransmission" class="code">IsTransmission</a>())
-              etaScale *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
+              etaScale *= <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
           prevIntrCtx = si-&gt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr" class="code">intr</a>;</div></div> 
        ray = isect.<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay" class="code">SpawnRay</a>(ray, bsdf, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::wi" class="code">wi</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::flags" class="code">flags</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-PossiblyterminatethepathwithRussianroulette-0">Possibly terminate the path with Russian roulette</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1891" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1891"><i></i></a><div id="fragbit-1891" class="collapse"><div class="fragmentcode">       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> rrBeta = beta * etaScale;
@@ -1207,7 +1207,7 @@ if (!bs)
    specularBounce = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
    anyNonSpecularBounces |= !bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
    if (bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsTransmission" class="code">IsTransmission</a>())
-       etaScale *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
+       etaScale *= <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
    prevIntrCtx = si-&gt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr" class="code">intr</a>;</div></div> 
 ray = isect.<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay" class="code">SpawnRay</a>(ray, bsdf, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::wi" class="code">wi</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::flags" class="code">flags</a>, bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);</div><p>
 
@@ -1233,7 +1233,7 @@ p_b = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::
 specularBounce = bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
 anyNonSpecularBounces |= !bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsSpecular" class="code">IsSpecular</a>();
 if (bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::IsTransmission" class="code">IsTransmission</a>())
-    etaScale *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
+    etaScale *= <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(bs-&gt;<a href="../Reflection_Models/BSDF_Representation.html#BSDFSample::eta" class="code">eta</a>);
 prevIntrCtx = si-&gt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection::intr" class="code">intr</a>;</div><p>
 
 
@@ -1783,8 +1783,8 @@ Jeri.renderViewer(document.getElementById('xa_Increasing_roughness_everywhere58'
 </svg> 加倍，然后钳制结果。这样既能使粗糙度为零的理想镜面变得略微粗糙，又能避免把表面变得过于粗糙。</p>
 <p></p>
 <span class="anchor" id="fragment-TrowbridgeReitzDistributionPublicMethods-10"></span><div class="fragmentname">&lt;&lt;TrowbridgeReitzDistribution Public Methods&gt;&gt;+=&nbsp;<a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#fragment-TrowbridgeReitzDistributionPublicMethods-9"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">void <span class="anchor" id="TrowbridgeReitzDistribution::Regularize"></span>Regularize() {
-    if (<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a> &lt; 0.3f) <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(2 * <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a>, 0.1f, 0.3f);
-    if (<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a> &lt; 0.3f) <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(2 * <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a>, 0.1f, 0.3f);
+    if (<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a> &lt; 0.3f) <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(2 * <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_x" class="code">alpha_x</a>, 0.1f, 0.3f);
+    if (<a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a> &lt; 0.3f) <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(2 * <a href="../Reflection_Models/Roughness_Using_Microfacet_Theory.html#TrowbridgeReitzDistribution::alpha_y" class="code">alpha_y</a>, 0.1f, 0.3f);
 }</div><p>
 
 

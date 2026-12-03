@@ -92,17 +92,17 @@
 <span class="anchor" id="fragment-InteractionDefinition-0"></span><div class="fragmentname">&lt;&lt;Interaction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Interaction"></span>Interaction {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-InteractionPublicMethods-0">Interaction Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-128" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-128"><i></i></a><div id="fragbit-128" class="collapse"><div class="fragmentcode">       <a href="#Interaction" class="code">Interaction</a>() = default;
-       <a href="#Interaction" class="code">Interaction</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> <a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, Float time)
+       <a href="#Interaction" class="code">Interaction</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> <a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, Float time)
            : <a href="#Interaction::pi" class="code">pi</a>(<a href="#Interaction::pi" class="code">pi</a>), <a href="#Interaction::n" class="code">n</a>(<a href="#Interaction::n" class="code">n</a>), uv(uv), wo(Normalize(wo)), time(time) {}
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Interaction::p" class="code">p</a>() const { return <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(<a href="#Interaction::pi" class="code">pi</a>); }
        bool <a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>() const { return <a href="#Interaction::n" class="code">n</a> != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0); }
        bool IsMediumInteraction() const { return !<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>(); }
        const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;AsSurface() const {
-           <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
+           <a href="../Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
            return (const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;)*this;
        }
        <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;AsSurface() {
-           <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
+           <a href="../Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
            return (<a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;)*this;
        }
        // used by <a href="#Interaction::medium" class="code">medium</a> ctor
@@ -116,11 +116,11 @@
        <a href="#Interaction" class="code">Interaction</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Interaction::p" class="code">p</a>, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv)
            : <a href="#Interaction::pi" class="code">pi</a>(<a href="#Interaction::p" class="code">p</a>), uv(uv) {}
        PBRT_CPU_GPU
-       <a href="#Interaction" class="code">Interaction</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> &amp;<a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, Float time = 0,
+       <a href="#Interaction" class="code">Interaction</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> &amp;<a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, Float time = 0,
                    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = {})
            : <a href="#Interaction::pi" class="code">pi</a>(<a href="#Interaction::pi" class="code">pi</a>), <a href="#Interaction::n" class="code">n</a>(<a href="#Interaction::n" class="code">n</a>), uv(uv), time(time) {}
        PBRT_CPU_GPU
-       <a href="#Interaction" class="code">Interaction</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> &amp;<a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv)
+       <a href="#Interaction" class="code">Interaction</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> &amp;<a href="#Interaction::pi" class="code">pi</a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#Interaction::n" class="code">n</a>, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv)
            : <a href="#Interaction::pi" class="code">pi</a>(<a href="#Interaction::pi" class="code">pi</a>), <a href="#Interaction::n" class="code">n</a>(<a href="#Interaction::n" class="code">n</a>), uv(uv) {}
        PBRT_CPU_GPU
        <a href="#Interaction" class="code">Interaction</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#Interaction::p" class="code">p</a>, Float time, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> <a href="#Interaction::medium" class="code">medium</a>)
@@ -133,12 +133,12 @@
            : <a href="#Interaction::pi" class="code">pi</a>(<a href="#Interaction::p" class="code">p</a>), time(time), <a href="#Interaction::mediumInterface" class="code">mediumInterface</a>(<a href="#Interaction::mediumInterface" class="code">mediumInterface</a>) {}
        PBRT_CPU_GPU
        const <a href="#MediumInteraction" class="code">MediumInteraction</a> &amp;AsMedium() const {
-           <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(IsMediumInteraction());
+           <a href="../Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(IsMediumInteraction());
            return (const <a href="#MediumInteraction" class="code">MediumInteraction</a> &amp;)*this;
        }
        PBRT_CPU_GPU
        <a href="#MediumInteraction" class="code">MediumInteraction</a> &amp;AsMedium() {
-           <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(IsMediumInteraction());
+           <a href="../Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(IsMediumInteraction());
            return (<a href="#MediumInteraction" class="code">MediumInteraction</a> &amp;)*this;
        }
        
@@ -172,7 +172,7 @@
        <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> <a href="../Volume_Scattering/Media.html#Interaction::GetMedium" class="code">GetMedium</a>() const {
            return <a href="#Interaction::mediumInterface" class="code">mediumInterface</a> ? <a href="#Interaction::mediumInterface" class="code">mediumInterface</a>-&gt;inside : <a href="#Interaction::medium" class="code">medium</a>;
        }</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-InteractionPublicMembers-0">Interaction Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-129" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-129"><i></i></a><div id="fragbit-129" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-InteractionPublicMembers-0">Interaction Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-129" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-129"><i></i></a><div id="fragbit-129" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi;
        Float time = 0;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo;
        <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n;
@@ -188,7 +188,7 @@
 </p>
 <p><tt>Interaction</tt> 提供多种构造函数，按交互的类型和所需信息接受相应的参数。这里给出的是其中最通用的一种。</p>
 <p></p>
-<span class="anchor" id="fragment-InteractionPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Interaction Public Methods&gt;&gt;=&nbsp;<a href="#fragment-InteractionPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Interaction" class="code">Interaction</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, Float time)
+<span class="anchor" id="fragment-InteractionPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Interaction Public Methods&gt;&gt;=&nbsp;<a href="#fragment-InteractionPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Interaction" class="code">Interaction</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, Float time)
     : pi(pi), n(n), uv(uv), wo(Normalize(wo)), time(time) {}</div><p>
 
 
@@ -201,7 +201,7 @@
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNMAIN-70" x="0" y="0"></use>
 </g>
-</svg>。这个点用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> 类存储，该类用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 表示各坐标值。存储一个很窄的浮点数区间，使我们能表示交点数值误差的界限。点 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>。这个点用 <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> 类存储，该类用 <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 表示各坐标值。存储一个很窄的浮点数区间，使我们能表示交点数值误差的界限。点 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">normal p Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
@@ -211,7 +211,7 @@
 </g>
 </svg> 由光线求交算出时，存成单个 <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> 就无法表示这一误差范围。第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a> 节会说明，如何利用这些信息避免离开表面的光线被误判为与同一表面相交。</p>
 <p></p>
-<span class="anchor" id="fragment-InteractionPublicMembers-0"></span><div class="fragmentname">&lt;&lt;Interaction Public Members&gt;&gt;=&nbsp;<a href="#fragment-InteractionPublicMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> <span class="anchor" id="Interaction::pi"></span>pi;</div><p>
+<span class="anchor" id="fragment-InteractionPublicMembers-0"></span><div class="fragmentname">&lt;&lt;Interaction Public Members&gt;&gt;=&nbsp;<a href="#fragment-InteractionPublicMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> <span class="anchor" id="Interaction::pi"></span>pi;</div><p>
 
 
 </p>
@@ -293,7 +293,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
 <p>类还提供了转换为子类类型的方法，适合在此进行运行时检查，确保所请求的转换有效。该方法的非 <tt>const</tt> 版本和对应的 <tt>AsMedium()</tt> 方法<span class="anchor" id="Interaction::AsMedium"></span> 写法类似，&nbsp;正文从略。</p>
 <p></p>
 <span class="anchor" id="fragment-InteractionPublicMethods-3"></span><div class="fragmentname">&lt;&lt;Interaction Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-InteractionPublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#fragment-InteractionPublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;<span class="anchor" id="Interaction::AsSurface"></span>AsSurface() const {
-    <a href="/4ed/Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
+    <a href="../Utilities/User_Interaction.html#CHECK" class="code">CHECK</a>(<a href="#Interaction::IsSurfaceInteraction" class="code">IsSurfaceInteraction</a>());
     return (const <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a> &amp;)*this;
 }</div><p>
 
@@ -338,7 +338,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
 <span class="anchor" id="fragment-SurfaceInteractionDefinition-0"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="SurfaceInteraction"></span>SurfaceInteraction : public <a href="#Interaction" class="code">Interaction</a> {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-SurfaceInteractionPublicMethods-0">SurfaceInteraction Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-130" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-130"><i></i></a><div id="fragbit-130" class="collapse"><div class="fragmentcode">       <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>() = default;
-       <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu,
+       <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu,
                <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndu, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndv, Float time,
                bool flipNormal)
            : <a href="#Interaction" class="code">Interaction</a>(pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(<a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(dpdu, dpdv))), uv, wo, time),
@@ -353,7 +353,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
                   shading.<a href="#SurfaceInteraction::shading::n" class="code">n</a> *= -1;
               }</div></div>
        }
-       <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo,
+       <a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo,
                <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndu,
                <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndv, Float time, bool flipNormal,
                int faceIndex)
@@ -393,10 +393,10 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
                                 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi, int /*<a href="../Reflection_Models/BSDF_Representation.html#BxDFFlags" class="code">BxDFFlags</a>*/ flags, Float eta) const;
        <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> GetBSDF(const <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> &amp;ray,
                     <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera,
-                    <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler);
+                    <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler);
        BSSRDF GetBSSRDF(const <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> &amp;ray,
                     <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera,
-                    <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer);
+                    <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer);
        PBRT_CPU_GPU
        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> Le(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-SurfaceInteractionPublicMembers-0">SurfaceInteraction Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-136" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-136"><i></i></a><div id="fragbit-136" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu, dpdv;
@@ -693,7 +693,7 @@ bool <span class="anchor" id="Interaction::IsMediumInteraction"></span>IsMediumI
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-SurfaceInteractionPublicMethods-0"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Public Methods&gt;&gt;=&nbsp;<a href="#fragment-SurfaceInteractionPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu,
+<span class="anchor" id="fragment-SurfaceInteractionPublicMethods-0"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Public Methods&gt;&gt;=&nbsp;<a href="#fragment-SurfaceInteractionPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#SurfaceInteraction" class="code">SurfaceInteraction</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu,
         <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndu, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> dndv, Float time,
         bool flipNormal)
     : <a href="#Interaction" class="code">Interaction</a>(pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(<a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(dpdu, dpdv))), uv, wo, time),

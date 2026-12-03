@@ -237,7 +237,7 @@
 <span class="anchor" id="fragment-SamplingInlineFunctions-13"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-12"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-14"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="TentPDF"></span>TentPDF(Float x, Float r) {
     if (std::abs(x) &gt;= r)
         return 0;
-    return 1 / r - std::abs(x) / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r);
+    return 1 / r - std::abs(x) / <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r);
 }</div><p>
 
 
@@ -938,7 +938,7 @@
 <p>它定义的概率分布称为<em>正态分布</em>。高斯函数已经归一化，因此可以直接得到其概率密度函数。</p>
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-18"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-17"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-19"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="NormalPDF"></span>NormalPDF(Float x, Float mu = 0, Float sigma = 1) {
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(x, mu, sigma);
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(x, mu, sigma);
 }</div><p>
 
 
@@ -1147,7 +1147,7 @@
 </svg>可以用多项式很好地近似，进而得到一种采样技术。</p>
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-19"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-18"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-20"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SampleNormal"></span>SampleNormal(Float u, Float mu = 0, Float sigma = 1) {
-    return mu + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqrt2" class="code">Sqrt2</a> * sigma * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ErfInv" class="code">ErfInv</a>(2 * u - 1);
+    return mu + <a href="../Utilities/Mathematical_Infrastructure.html#Sqrt2" class="code">Sqrt2</a> * sigma * <a href="../Utilities/Mathematical_Infrastructure.html#ErfInv" class="code">ErfInv</a>(2 * u - 1);
 }</div><p>
 
 
@@ -1236,8 +1236,8 @@
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-20"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-19"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-21"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="SampleTwoNormal"></span>SampleTwoNormal(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u, Float mu = 0, Float sigma = 1) {
     Float r2 = -2 * std::log(1 - u[0]);
-    return {mu + sigma * std::sqrt(r2 * std::cos(2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1])),
-            mu + sigma * std::sqrt(r2 * std::sin(2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1]))};
+    return {mu + sigma * std::sqrt(r2 * std::cos(2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1])),
+            mu + sigma * std::sqrt(r2 * std::sin(2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1]))};
 }</div><p>
 
 
@@ -1434,7 +1434,7 @@
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-21"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-20"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-22"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="LogisticPDF"></span>LogisticPDF(Float x, Float s) {
     x = std::abs(x);
-    return std::exp(-x / s) / (s * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(1 + std::exp(-x / s)));
+    return std::exp(-x / s) / (s * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(1 + std::exp(-x / s)));
 }</div><p>
 
 
@@ -1715,7 +1715,7 @@
 <span class="anchor" id="fragment-SamplingInlineFunctions-24"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-23"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-25"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="TrimmedLogisticPDF"></span>TrimmedLogisticPDF(Float x, Float s, Float a, Float b) {
     if (x &lt; a || x &gt; b) return 0;
     auto P = [&amp;](Float x) { return <a href="#InvertLogisticSample" class="code">InvertLogisticSample</a>(x, s); };
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Logistic" class="code">Logistic</a>(x, s) / (P(b) - P(a));
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Logistic" class="code">Logistic</a>(x, s) / (P(b) - P(a));
 }</div><p>
 
 
@@ -2055,7 +2055,7 @@
     auto P = [&amp;](Float x) { return <a href="#InvertLogisticSample" class="code">InvertLogisticSample</a>(x, s); };
     u = <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, P(a), P(b));
     Float x = <a href="#SampleLogistic" class="code">SampleLogistic</a>(u, s);
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(x, a, b);
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(x, a, b);
 }</div><p>
 
 
@@ -2283,7 +2283,7 @@
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-27"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-26"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-28"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SmoothStepPDF"></span>SmoothStepPDF(Float x, Float a, Float b) {
     if (x &lt; a || x &gt; b) return 0;
-    return (2 / (b - a)) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SmoothStep" class="code">SmoothStep</a>(x, a, b);
+    return (2 / (b - a)) * <a href="../Utilities/Mathematical_Infrastructure.html#SmoothStep" class="code">SmoothStep</a>(x, a, b);
 }</div><p>
 
 
@@ -2414,16 +2414,16 @@
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D44B" x="0" y="0"></use>
 </g>
-</svg>。下面的<a href="#SampleSmoothStep"><tt>SampleSmoothStep()</tt></a>函数使用牛顿-二分求解器，该求解器在第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:math-finding-zeros">B.2.10</a>节定义。该函数接收一个回调，返回给定点处函数及其导数的值；根据前面推导的公式，很容易计算这两个值。</p>
+</svg>。下面的<a href="#SampleSmoothStep"><tt>SampleSmoothStep()</tt></a>函数使用牛顿-二分求解器，该求解器在第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:math-finding-zeros">B.2.10</a>节定义。该函数接收一个回调，返回给定点处函数及其导数的值；根据前面推导的公式，很容易计算这两个值。</p>
 <p></p>
 <span class="anchor" id="fragment-SamplingInlineFunctions-28"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-27"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-29"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SampleSmoothStep"></span>SampleSmoothStep(Float u, Float a, Float b) {
     auto cdfMinusU = [=](Float x) -&gt; std::pair&lt;Float, Float&gt; {
         Float t = (x - a) / (b - a);
-        Float P = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(t) - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;4&gt;(t);
+        Float P = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(t) - <a href="../Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;4&gt;(t);
         Float PDeriv = <a href="#SmoothStepPDF" class="code">SmoothStepPDF</a>(x, a, b);
         return {P - u, PDeriv};
     };
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#NewtonBisection" class="code">NewtonBisection</a>(a, b, cdfMinusU);
+    return <a href="../Utilities/Mathematical_Infrastructure.html#NewtonBisection" class="code">NewtonBisection</a>(a, b, cdfMinusU);
 }</div><p>
 
 
@@ -3413,7 +3413,7 @@
        Float Integral() const { return funcInt; }
        size_t size() const { return <a href="#PiecewiseConstant1D::func" class="code">func</a>.size(); }
        Float Sample(Float u, Float *pdf = nullptr, int *offset = nullptr) const {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-FindsurroundingCDFsegmentsandmonooffset-0">Find surrounding CDF segments and <tt>offset</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2656" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2656"><i></i></a><div id="fragbit-2656" class="collapse"><div class="fragmentcode">              int o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-FindsurroundingCDFsegmentsandmonooffset-0">Find surrounding CDF segments and <tt>offset</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2656" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2656"><i></i></a><div id="fragbit-2656" class="collapse"><div class="fragmentcode">              int o = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
                                    [&amp;](int index) { return <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[index] &lt;= u; });
               if (offset)
                   *offset = o;</div></div>
@@ -3445,7 +3445,7 @@
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2660" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2660"><i></i></a><div id="fragbit-2660" class="collapse"><div class="fragmentcode">              if (x &lt; <a href="#PiecewiseConstant1D::min" class="code">min</a> || x &gt; <a href="#PiecewiseConstant1D::max" class="code">max</a>)
                   return {};
               Float c = (x - <a href="#PiecewiseConstant1D::min" class="code">min</a>) / (<a href="#PiecewiseConstant1D::max" class="code">max</a> - <a href="#PiecewiseConstant1D::min" class="code">min</a>) * <a href="#PiecewiseConstant1D::func" class="code">func</a>.size();
-              int offset = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
+              int offset = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
 </div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-LinearlyinterpolatebetweenadjacentCDFvaluestofindsamplevalue-0">Linearly interpolate between adjacent CDF values to find sample value</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2661" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2661"><i></i></a><div id="fragbit-2661" class="collapse"><div class="fragmentcode">              Float delta = c - offset;
               return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(delta, <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[offset], <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[offset + 1]);</div></div>
@@ -3703,7 +3703,7 @@ size_t <span class="anchor" id="PiecewiseConstant1D::size"></span>size() const {
 </svg>。若可选参数 <tt>offset</tt> 不是 <tt>nullptr</tt>，还会返回函数值数组的偏移量，即累积分布值小于或等于 <tt>u</tt> 的最大索引。换句话说，<tt>cdf[*offset] &lt;= u &lt; cdf[*offset+1]</tt>。</p>
 <p></p>
 <span class="anchor" id="fragment-PiecewiseConstant1DPublicMethods-2"></span><div class="fragmentname">&lt;&lt;PiecewiseConstant1D Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-PiecewiseConstant1DPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PiecewiseConstant1DPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="PiecewiseConstant1D::Sample"></span>Sample(Float u, Float *pdf = nullptr, int *offset = nullptr) const {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-FindsurroundingCDFsegmentsandmonooffset-0">Find surrounding CDF segments and <tt>offset</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2666" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2666"><i></i></a><div id="fragbit-2666" class="collapse"><div class="fragmentcode">       int o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-FindsurroundingCDFsegmentsandmonooffset-0">Find surrounding CDF segments and <tt>offset</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2666" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2666"><i></i></a><div id="fragbit-2666" class="collapse"><div class="fragmentcode">       int o = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
                             [&amp;](int index) { return <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[index] &lt;= u; });
        if (offset)
            *offset = o;</div></div>
@@ -3726,9 +3726,9 @@ size_t <span class="anchor" id="PiecewiseConstant1D::size"></span>size() const {
 
 
 </p>
-<p>使用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a> 实现的高效二分查找，将 <tt>u</tt> 映射到满足上述条件的区间。</p>
+<p>使用 <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a> 实现的高效二分查找，将 <tt>u</tt> 映射到满足上述条件的区间。</p>
 <p></p>
-<span class="anchor" id="fragment-FindsurroundingCDFsegmentsandmonooffset-0"></span><div class="fragmentname">&lt;&lt;Find surrounding CDF segments and <tt>offset</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">int o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
+<span class="anchor" id="fragment-FindsurroundingCDFsegmentsandmonooffset-0"></span><div class="fragmentname">&lt;&lt;Find surrounding CDF segments and <tt>offset</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">int o = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>((int)<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>.size(),
                      [&amp;](int index) { return <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[index] &lt;= u; });
 if (offset)
     *offset = o;</div><p>
@@ -3951,7 +3951,7 @@ if (<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[o + 1] - <a href="#
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2670" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2670"><i></i></a><div id="fragbit-2670" class="collapse"><div class="fragmentcode">       if (x &lt; <a href="#PiecewiseConstant1D::min" class="code">min</a> || x &gt; <a href="#PiecewiseConstant1D::max" class="code">max</a>)
            return {};
        Float c = (x - <a href="#PiecewiseConstant1D::min" class="code">min</a>) / (<a href="#PiecewiseConstant1D::max" class="code">max</a> - <a href="#PiecewiseConstant1D::min" class="code">min</a>) * <a href="#PiecewiseConstant1D::func" class="code">func</a>.size();
-       int offset = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
+       int offset = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
 </div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-LinearlyinterpolatebetweenadjacentCDFvaluestofindsamplevalue-0">Linearly interpolate between adjacent CDF values to find sample value</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2671" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2671"><i></i></a><div id="fragbit-2671" class="collapse"><div class="fragmentcode">       Float delta = c - offset;
        return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(delta, <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[offset], <a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[offset + 1]);</div></div>
@@ -4031,7 +4031,7 @@ if (<a href="#PiecewiseConstant1D::cdf" class="code">cdf</a>[o + 1] - <a href="#
 </svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (x &lt; <a href="#PiecewiseConstant1D::min" class="code">min</a> || x &gt; <a href="#PiecewiseConstant1D::max" class="code">max</a>)
     return {};
 Float c = (x - <a href="#PiecewiseConstant1D::min" class="code">min</a>) / (<a href="#PiecewiseConstant1D::max" class="code">max</a> - <a href="#PiecewiseConstant1D::min" class="code">min</a>) * <a href="#PiecewiseConstant1D::func" class="code">func</a>.size();
-int offset = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
+int offset = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(int(c), 0, <a href="#PiecewiseConstant1D::func" class="code">func</a>.size() - 1);
 </div><p>
 
 

@@ -1,0 +1,90 @@
+== Page: Utilities/Mathematical_Infrastructure.html
+== Chunk ap-b02-09: 20 units, ~867 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[mathinfra-u161] <p><tt>pbrt</tt> uses interval arithmetic to compute error bounds for ray intersections with quadrics and also uses the interval-based <tt>Point3i</tt> class to store computed ray intersection points on surfaces. The zero-finding method used to find the extrema of moving bounding boxes in <tt>AnimatedTransform::BoundPointMotion()</tt> (included in the online edition) is also based on interval arithmetic. </p>
+
+[mathinfra-u162] <p>The <tt>Interval</tt> class provides interval arithmetic capabilities using operator overloading to make it fairly easy to switch existing regular floating-point computations over to be interval-based. </p>
+
+[mathinfra-u163] <p>Before we go further with <tt>Interval</tt>, we will define some supporting utility functions for performing basic arithmetic with specified rounding. Recall that the default with floating-point arithmetic is that results are rounded to the nearest representable floating-point value, with ties being rounded to the nearest even value (i.e., with a zero-valued low bit in its significand). However, in order to compute conservative intervals like those in Equation&nbsp;(<a href="#eq:interval-fp-addition">B.18</a>), it is necessary to specify different rounding modes for different operations, rounding down when computing the value at the lower range of the interval and rounding up at the upper range. </p>
+
+[mathinfra-u164] <p>The IEEE floating-point standard requires capabilities to control the rounding mode, but unfortunately it is expensive to change it on modern CPUs. Doing so generally requires a flush of the execution pipeline, which may cost many tens of cycles. Therefore, <tt>pbrt</tt> provides utility functions that perform various arithmetic operations where the final value is then nudged up or down to the next representable float. This will lead to intervals that are slightly too large, sometimes nudging when it is not necessary, but for <tt>pbrt</tt>&rsquo;s purposes it is preferable to paying the cost of changing the rounding mode. </p>
+
+[mathinfra-u165] <p>Some GPUs provide intrinsic functions to perform these various operations directly, with the rounding mode specified as part of the instruction and with no performance cost. Alternative implementations of these functions, not included here, use those when they are available. </p>
+
+[mathinfra-u166] <p>Beyond addition, there are equivalent methods that are not included here for subtraction, multiplication, division, the square root, and FMA.<span class="anchor" id="MulRoundUp"></span><span class="anchor" id="MulRoundDown"></span><span class="anchor" id="DivRoundUp"></span><span class="anchor" id="DivRoundDown"></span><span class="anchor" id="SqrtRoundUp"></span><span class="anchor" id="SqrtRoundDown"></span><span class="anchor" id="FMARoundUp"></span><span class="anchor" id="FMARoundDown"></span> </p>
+
+[mathinfra-u167] <p>An interval can be initialized with a single value or a pair of values that specify an interval with nonzero width. </p>
+
+[mathinfra-u168] <p>It can also be specified by a value and an error bound. Note that the implementation uses rounded arithmetic functions to ensure a conservative interval. </p>
+
+[mathinfra-u169] <p>A number of accessor methods provide information about the interval. An implementation of <tt>operator[]</tt>, not included here, allows indexing the two bounding values. </p>
+
+[mathinfra-u170] <p>An interval can be converted to a <tt>Float</tt> approximation to it, but only through an explicit cast, which ensures that intervals are not accidentally reduced to <tt>Float</tt>s in the middle of a computation, thus causing an inaccurate final interval. </p>
+
+[mathinfra-u171] <p><tt>InRange()</tt> method implementations check whether a given value is in the interval and whether two intervals overlap. </p>
+
+[mathinfra-u172] <p>Negation of an interval is straightforward, as it does not require any rounding. </p>
+
+[mathinfra-u173] <p>The addition operator just requires implementing Equation&nbsp;(<a href="#eq:interval-fp-addition">B.18</a>) with the appropriate rounding. </p>
+
+[mathinfra-u174] <p>The subtraction operator and the <tt>+=</tt> and <tt>-=</tt> operators follow the same pattern, so they are not included in the text. </p>
+
+[mathinfra-u175] <p>Interval multiplication and division are slightly more involved: which of the <tt>low</tt> and <tt>high</tt> bounds of each of the two intervals is used to determine each of the bounds of the result depends on the signs of the values involved. Rather than incur the overhead of working out exactly which pairs to use, <a href="#Interval"><tt>Interval</tt></a>&rsquo;s implementation of the multiply operator computes all of them and then takes the minimum and maximum. </p>
+
+[mathinfra-u176] <p>The division operator follows a similar form, though it must check to see if the divisor interval spans zero. If so, an infinite interval must be returned. </p>
+
+[mathinfra-u177] <p>The interval <tt>Sqr()</tt> function is more than a shorthand; it is sometimes able to compute a tighter bound than would be found by multiplying an interval by itself using <tt>operator*</tt>. To see why, consider two independent intervals that both happen to have the range {0}. Multiplying them together results in the interval {1}. However, if we are multiplying an interval by itself, we know that there is no way that squaring it would result in a negative value. Therefore, if an interval with the bounds {2} is multiplied by itself, it is possible to return the tighter interval {3} instead. </p>
+      {0}: math: [ negative 2 , 3 ]
+      {1}: math: [ negative 6 , 9 ]
+      {2}: math: [ negative 2 , 3 ]
+      {3}: math: [ 0 , 9 ]
+
+[mathinfra-u178] <p>A variety of additional arithmetic operations are provided by the <tt>Interval</tt> class, including <tt>Abs()</tt><span class="anchor" id="Interval::Abs"></span>, <tt>Min()</tt><span class="anchor" id="Interval::Min"></span>, <tt>Max()</tt><span class="anchor" id="Interval::Max"></span>, <tt>Sqrt()</tt><span class="anchor" id="Interval::Sqrt"></span>, <tt>Floor()</tt><span class="anchor" id="Interval::Floor"></span>, <tt>Ceil()</tt><span class="anchor" id="Interval::Ceil"></span>, <tt>Quadratic()</tt><span class="anchor" id="Interval::Quadratic"></span>, and assorted trigonometric functions<span class="anchor" id="Interval::Sin"></span><span class="anchor" id="Interval::Cos"></span>. See the <tt>pbrt</tt> source code for their implementations. </p>
+
+[mathinfra-u179] <p><tt>pbrt</tt> provides 3D vector and point classes that use <a href="#Interval"><tt>Interval</tt></a> for the coordinate values. Here, the &ldquo;fi&rdquo; at the end of <a href="#Vector3fi"><tt>Vector3fi</tt></a> denotes &ldquo;float interval.&rdquo; These classes are easily defined thanks to the templated definition of the <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> and <a href="../Geometry_and_Transformations/Points.html#Point3"><tt>Point3</tt></a> classes and the underlying <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3"><tt>Tuple3</tt></a> class from Section&nbsp;<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#sec:ntuple">3.2</a>. </p>
+
+[mathinfra-u180] <p>In addition to the usual constructors, <tt>Vector3fi</tt> can be initialized by specifying a base vector and a second one that gives error bounds for each component. </p>

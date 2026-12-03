@@ -117,7 +117,7 @@ Jeri.renderViewer(document.getElementById('xa_Small_disk46'), {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-DiffuseAreaLightPublicMethods-0">DiffuseAreaLight Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1662" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1662"><i></i></a><div id="fragbit-1662" class="collapse"><div class="fragmentcode">       DiffuseAreaLight(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
                         const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> &amp;mediumInterface, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum" class="code">Spectrum</a> Le,
-                        Float <a href="#DiffuseAreaLight::scale" class="code">scale</a>, const <a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape, <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> alpha, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <a href="#DiffuseAreaLight::image" class="code">image</a>,
+                        Float <a href="#DiffuseAreaLight::scale" class="code">scale</a>, const <a href="../Shapes/Basic_Shape_Interface.html#Shape" class="code">Shape</a> shape, <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> alpha, <a href="../Utilities/Images.html#Image" class="code">Image</a> <a href="#DiffuseAreaLight::image" class="code">image</a>,
                         const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace, bool twoSided);
        
        static DiffuseAreaLight *Create(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
@@ -157,7 +157,7 @@ Jeri.renderViewer(document.getElementById('xa_Small_disk46'), {
                &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnmonoDiffuseAreaLightemissionusingimage-0">Return <tt>DiffuseAreaLight</tt> emission using image</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1664" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1664"><i></i></a><div id="fragbit-1664" class="collapse"><div class="fragmentcode">                  <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
                   uv[1] = 1 - uv[1];
                   for (int c = 0; c &lt; 3; ++c)
-                      rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
+                      rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
                   <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#DiffuseAreaLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
                   return <a href="#DiffuseAreaLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);</div></div>
            } else
@@ -173,14 +173,14 @@ Jeri.renderViewer(document.getElementById('xa_Small_disk46'), {
        bool twoSided;
        const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> *Lemit;
        Float scale;
-       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image;
+       <a href="../Utilities/Images.html#Image" class="code">Image</a> image;
        const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-DiffuseAreaLightPrivateMethods-0">DiffuseAreaLight Private Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1666" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1666"><i></i></a><div id="fragbit-1666" class="collapse"><div class="fragmentcode">       bool AlphaMasked(const <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> &amp;intr) const {
            if (!<a href="#DiffuseAreaLight::alpha" class="code">alpha</a>) return false;
            Float a = UniversalTextureEvaluator()(<a href="#DiffuseAreaLight::alpha" class="code">alpha</a>, intr);
            if (a &gt;= 1) return false;
            if (a &lt;= 0) return true;
-           return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(intr.<a href="../Geometry_and_Transformations/Interactions.html#Interaction::p" class="code">p</a>()) &gt; a;
+           return <a href="../Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(intr.<a href="../Geometry_and_Transformations/Interactions.html#Interaction::p" class="code">p</a>()) &gt; a;
        }</div></div>
 };</div><p>
 
@@ -203,17 +203,17 @@ Float <span class="anchor" id="DiffuseAreaLight::area"></span>area;</div><p>
 
 </p>
 <p>有多个参数可用来指定 <tt>DiffuseAreaLight</tt> 的发射。默认情况下，只有表面法线朝外的一侧发光。可以通过翻转法线的缩放变换，或场景描述文件中的 <tt>ReverseOrientation</tt> 指令，让表面的另一侧发光。如果 <tt>twoSided</tt> 为真，则两侧都会发光。</p>
-<p>可以用 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 定义随表面位置变化的发射。若向构造函数传入图像，表面的发射就由其颜色值决定，并随位置变化。否则，用给定的 <tt>Lemit</tt> 光谱表示空间上均匀的发射光谱辐亮度。无论采用何种方式，都要将返回的辐亮度再乘以 <tt>scale</tt> 指定的缩放因子。</p>
+<p>可以用 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 定义随表面位置变化的发射。若向构造函数传入图像，表面的发射就由其颜色值决定，并随位置变化。否则，用给定的 <tt>Lemit</tt> 光谱表示空间上均匀的发射光谱辐亮度。无论采用何种方式，都要将返回的辐亮度再乘以 <tt>scale</tt> 指定的缩放因子。</p>
 <p></p>
 <span class="anchor" id="fragment-DiffuseAreaLightPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;DiffuseAreaLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-DiffuseAreaLightPrivateMembers-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="DiffuseAreaLight::twoSided"></span>twoSided;
 const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> *<span class="anchor" id="DiffuseAreaLight::Lemit"></span>Lemit;
 Float <span class="anchor" id="DiffuseAreaLight::scale"></span>scale;
-<a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="DiffuseAreaLight::image"></span>image;
+<a href="../Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="DiffuseAreaLight::image"></span>image;
 const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *<span class="anchor" id="DiffuseAreaLight::imageColorSpace"></span>imageColorSpace;</div><p>
 
 
 </p>
-<p>回顾第&nbsp;<a href="../Light_Sources/Light_Interface.html#sec:light">12.1</a>&nbsp;节，<a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 接口包含 <tt>L()</tt> 方法，面光源必须实现它，以提供表面指定点的发射辐亮度。例如，光线与发光表面相交时就会调用此方法。<tt>DiffuseAreaLight</tt> 的实现先排除不发光的几种情况，再用给定的 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 或指定的恒定辐亮度计算发射值。</p>
+<p>回顾第&nbsp;<a href="../Light_Sources/Light_Interface.html#sec:light">12.1</a>&nbsp;节，<a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 接口包含 <tt>L()</tt> 方法，面光源必须实现它，以提供表面指定点的发射辐亮度。例如，光线与发光表面相交时就会调用此方法。<tt>DiffuseAreaLight</tt> 的实现先排除不发光的几种情况，再用给定的 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 或指定的恒定辐亮度计算发射值。</p>
 <p></p>
 <span class="anchor" id="fragment-DiffuseAreaLightPublicMethods-0"></span><div class="fragmentname">&lt;&lt;DiffuseAreaLight Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="DiffuseAreaLight::L"></span>L(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w,
                   const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
@@ -225,7 +225,7 @@ const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class
         &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnmonoDiffuseAreaLightemissionusingimage-0">Return <tt>DiffuseAreaLight</tt> emission using image</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1668" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1668"><i></i></a><div id="fragbit-1668" class="collapse"><div class="fragmentcode">           <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
            uv[1] = 1 - uv[1];
            for (int c = 0; c &lt; 3; ++c)
-               rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
+               rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
            <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#DiffuseAreaLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
            return <a href="#DiffuseAreaLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);</div></div>
     } else
@@ -258,12 +258,12 @@ if (<a href="#DiffuseAreaLight::AlphaMasked" class="code">AlphaMasked</a>(<a hre
     Float a = UniversalTextureEvaluator()(<a href="#DiffuseAreaLight::alpha" class="code">alpha</a>, intr);
     if (a &gt;= 1) return false;
     if (a &lt;= 0) return true;
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(intr.<a href="../Geometry_and_Transformations/Interactions.html#Interaction::p" class="code">p</a>()) &gt; a;
+    return <a href="../Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(intr.<a href="../Geometry_and_Transformations/Interactions.html#Interaction::p" class="code">p</a>()) &gt; a;
 }</div><p>
 
 
 </p>
-<p>如果提供了用于指定发射的 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a>，就通过查找 RGB 值并将其转换为所需的光谱样本来得到发射辐亮度。注意，在把坐标传给 <tt>BilerpChannel()</tt> 之前会翻转 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.128ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 485.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>如果提供了用于指定发射的 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a>，就通过查找 RGB 值并将其转换为所需的光谱样本来得到发射辐亮度。注意，在把坐标传给 <tt>BilerpChannel()</tt> 之前会翻转 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.128ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 485.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">v</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D463" d="M468 372c0 -52 -57 -383 -225 -383c-46 0 -134 16 -134 124c0 43 13 89 57 205c7 18 17 45 17 70c0 32 -17 32 -25 32c-29 0 -72 -23 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 38 154 132 154c50 0 82 -37 82 -82c0 -19 -5 -33 -12 -50 c-31 -83 -58 -156 -58 -212c0 -52 23 -87 74 -87c117 0 178 229 178 271c0 36 -13 62 -34 82c-11 11 -16 17 -16 30c0 22 24 48 49 48c18 0 44 -16 44 -70Z"></path>
@@ -276,7 +276,7 @@ if (<a href="#DiffuseAreaLight::AlphaMasked" class="code">AlphaMasked</a>(<a hre
 <span class="anchor" id="fragment-ReturnmonoDiffuseAreaLightemissionusingimage-0"></span><div class="fragmentname">&lt;&lt;Return <tt>DiffuseAreaLight</tt> emission using image&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
 uv[1] = 1 - uv[1];
 for (int c = 0; c &lt; 3; ++c)
-    rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
+    rgb[c] = <a href="#DiffuseAreaLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uv, c);
 <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#DiffuseAreaLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
 return <a href="#DiffuseAreaLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);</div><p>
 
@@ -319,7 +319,7 @@ return <a href="#DiffuseAreaLight::scale" class="code">scale</a> * spec.<a href=
 
 </p>
 <p><a href="../Shapes/Basic_Shape_Interface.html#Shape::Sample"><tt>Shape::Sample()</tt></a> 的第二个版本接受受光点，返回形状上的一点以及相对于受光点处立体角表示的概率密度，恰好符合 <tt>Light</tt> 的 <tt>SampleLi()</tt> 接口。因此，实现首先调用该方法。</p>
-<p>细心的读者会发现，如果用图像来定义光源的发射，只依赖形状采样可能并不理想，但为 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 的采样接口添加一个可选 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 引用，或其他空间变化发射的表示，会使接口变得笨重。<tt>pbrt</tt> 的做法是仅允许 <a href="../Shapes/Bilinear_Patches.html#BilinearPatch"><tt>BilinearPatch</tt></a> 形状指定一张用于采样的图像。虽然必须在场景描述中指定两遍同一信息，但已足以处理常见的带图像的四边形发光体。</p>
+<p>细心的读者会发现，如果用图像来定义光源的发射，只依赖形状采样可能并不理想，但为 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 的采样接口添加一个可选 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 引用，或其他空间变化发射的表示，会使接口变得笨重。<tt>pbrt</tt> 的做法是仅允许 <a href="../Shapes/Bilinear_Patches.html#BilinearPatch"><tt>BilinearPatch</tt></a> 形状指定一张用于采样的图像。虽然必须在场景描述中指定两遍同一信息，但已足以处理常见的带图像的四边形发光体。</p>
 <p></p>
 <span class="anchor" id="fragment-SamplepointonshapeformonoDiffuseAreaLight-0"></span><div class="fragmentname">&lt;&lt;Sample point on shape for <tt>DiffuseAreaLight</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Shapes/Basic_Shape_Interface.html#ShapeSampleContext" class="code">ShapeSampleContext</a> shapeCtx(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::pi" class="code">pi</a>, ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::n" class="code">n</a>, ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::ns" class="code">ns</a>, 0 /* time */);
 pstd::optional&lt;<a href="../Shapes/Basic_Shape_Interface.html#ShapeSample" class="code">ShapeSample</a>&gt; ss = <a href="#DiffuseAreaLight::shape" class="code">shape</a>.<a href="../Shapes/Basic_Shape_Interface.html#Shape::Sample" class="code">Sample</a>(shapeCtx, u);
@@ -405,7 +405,7 @@ return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code
            L *= <a href="#DiffuseAreaLight::scale" class="code">scale</a> / (image.Resolution().x * image.Resolution().y);</div></div>
     } else
         L = <a href="#DiffuseAreaLight::Lemit" class="code">Lemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * <a href="#DiffuseAreaLight::scale" class="code">scale</a>;
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (<a href="#DiffuseAreaLight::twoSided" class="code">twoSided</a> ? 2 : 1) * <a href="#DiffuseAreaLight::area" class="code">area</a> * L;
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (<a href="#DiffuseAreaLight::twoSided" class="code">twoSided</a> ? 2 : 1) * <a href="#DiffuseAreaLight::area" class="code">area</a> * L;
 }</div><p>
 
 

@@ -437,7 +437,7 @@ return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code
 
 
 </p>
-<p><tt>ImageInfiniteLight</tt>是一种实用的无限光源变体，它使用<a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a>定义出射辐亮度的方向分布。给定一张表示真实环境中入射辐亮度分布的图像（有时称为<em>环境贴图</em>），就可以用这种光源在相同照明条件下渲染物体。这对电影视觉特效等应用尤其有用，因为通常需要将渲染出的物体与影片画面合成。（关于从真实环境采集这类照明数据的技术，参见“延伸阅读”一节。）图&nbsp;<a href="#fig:tt-skylights">12.17</a>展示了图&nbsp;<a href="#fig:tt-area-vs-morning">12.16</a>中使用的图像辐亮度贴图。</p>
+<p><tt>ImageInfiniteLight</tt>是一种实用的无限光源变体，它使用<a href="../Utilities/Images.html#Image"><tt>Image</tt></a>定义出射辐亮度的方向分布。给定一张表示真实环境中入射辐亮度分布的图像（有时称为<em>环境贴图</em>），就可以用这种光源在相同照明条件下渲染物体。这对电影视觉特效等应用尤其有用，因为通常需要将渲染出的物体与影片画面合成。（关于从真实环境采集这类照明数据的技术，参见“延伸阅读”一节。）图&nbsp;<a href="#fig:tt-skylights">12.17</a>展示了图&nbsp;<a href="#fig:tt-area-vs-morning">12.16</a>中使用的图像辐亮度贴图。</p>
 <p></p>
 <span class="anchor" id="fig:tt-skylights"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -465,7 +465,7 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
 <p></p>
 <span class="anchor" id="fragment-ImageInfiniteLightDefinition-0"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="ImageInfiniteLight"></span>ImageInfiniteLight : public <a href="../Light_Sources/Light_Interface.html#LightBase" class="code">LightBase</a> {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ImageInfiniteLightPublicMethods-0">ImageInfiniteLight Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1676" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1676"><i></i></a><div id="fragbit-1676" class="collapse"><div class="fragmentcode">       ImageInfiniteLight(<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image,
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ImageInfiniteLightPublicMethods-0">ImageInfiniteLight Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1676" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1676"><i></i></a><div id="fragbit-1676" class="collapse"><div class="fragmentcode">       ImageInfiniteLight(<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>, <a href="../Utilities/Images.html#Image" class="code">Image</a> image,
                           const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace, Float scale,
                           std::string filename, Allocator alloc);
        
@@ -525,7 +525,7 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
                   return {};</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Convertinfinitelightsamplepointtodirection-0">Convert infinite light sample point to direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1678" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1678"><i></i></a><div id="fragbit-1678" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wLight = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere" class="code">EqualAreaSquareToSphere</a>(uv);
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>(wLight);</div></div>
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputePDFforsampledinfinitelightdirection-0">Compute PDF for sampled infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1679" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1679"><i></i></a><div id="fragbit-1679" class="collapse"><div class="fragmentcode">              Float pdf = mapPDF / (4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div></div>
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputePDFforsampledinfinitelightdirection-0">Compute PDF for sampled infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1679" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1679"><i></i></a><div id="fragbit-1679" class="collapse"><div class="fragmentcode">              Float pdf = mapPDF / (4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnradiancevalueforinfinitelightdirection-0">Return radiance value for infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1680" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1680"><i></i></a><div id="fragbit-1680" class="collapse"><div class="fragmentcode">              return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code">LightLiSample</a>(<a href="#ImageInfiniteLight::ImageLe" class="code">ImageLe</a>(uv, lambda), wi, pdf,
                   <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>() + wi * (2 * <a href="#ImageInfiniteLight::sceneRadius" class="code">sceneRadius</a>), &amp;<a href="../Light_Sources/Light_Interface.html#LightBase::mediumInterface" class="code">mediumInterface</a>));</div></div>
        }
@@ -535,12 +535,12 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
                                const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
            <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
            for (int c = 0; c &lt; 3; ++c)
-               rgb[c] = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c,
-                                                   <a href="/4ed/Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
+               rgb[c] = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c,
+                                                   <a href="../Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
            <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#ImageInfiniteLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
            return <a href="#ImageInfiniteLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);
        }</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ImageInfiniteLightPrivateMembers-0">ImageInfiniteLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1682" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1682"><i></i></a><div id="fragbit-1682" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ImageInfiniteLightPrivateMembers-0">ImageInfiniteLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1682" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1682"><i></i></a><div id="fragbit-1682" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Images.html#Image" class="code">Image</a> image;
        const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace;
        Float scale;
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> sceneCenter;
@@ -560,7 +560,7 @@ Jeri.renderViewer(document.getElementById('xa_Midday48'), {
 </p>
 <p>指定发射分布的图像应使用第&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>节定义的方向等面积八面体参数化。可以使用<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight"><tt>LightBase::renderFromLight</tt></a>变换来调整环境贴图的朝向。</p>
 <p></p>
-<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="ImageInfiniteLight::image"></span>image;
+<span class="anchor" id="fragment-ImageInfiniteLightPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight Private Members&gt;&gt;=&nbsp;<a href="#fragment-ImageInfiniteLightPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="ImageInfiniteLight::image"></span>image;
 const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *<span class="anchor" id="ImageInfiniteLight::imageColorSpace"></span>imageColorSpace;
 Float <span class="anchor" id="ImageInfiniteLight::scale"></span>scale;</div><p>
 
@@ -575,7 +575,7 @@ Float <span class="anchor" id="ImageInfiniteLight::sceneRadius"></span>sceneRadi
 </p>
 <p><tt>ImageInfiniteLight</tt>构造函数包含不少样板代码，这里略去。（例如，它会检查图像是否包含名为“R”、“G”和“B”的通道；若不包含则报错。）其中值得关注的部分汇总在以下代码片段中。</p>
 <p></p>
-<span class="anchor" id="fragment-ImageInfiniteLightconstructorimplementation-0"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight constructor implementation&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-InitializesamplingPDFsforimageinfinitearealight-0">Initialize sampling PDFs for image infinite area light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1683" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1683"><i></i></a><div id="fragbit-1683" class="collapse"><div class="fragmentcode">   <a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; d = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>();
+<span class="anchor" id="fragment-ImageInfiniteLightconstructorimplementation-0"></span><div class="fragmentname">&lt;&lt;ImageInfiniteLight constructor implementation&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-InitializesamplingPDFsforimageinfinitearealight-0">Initialize sampling PDFs for image infinite area light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1683" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1683"><i></i></a><div id="fragbit-1683" class="collapse"><div class="fragmentcode">   <a href="../Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; d = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>();
    <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> domain = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(0, 0), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(1, 1));
    <a href="#ImageInfiniteLight::distribution" class="code">distribution</a> = PiecewiseConstant2D(d, domain, alloc);</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializecompensatedPDFforimageinfinitearealight-0">Initialize compensated PDF for image infinite area light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1684" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1684"><i></i></a><div id="fragbit-1684" class="collapse"><div class="fragmentcode">   Float average = std::accumulate(d.begin(), d.end(), 0.) / d.size();
@@ -587,7 +587,7 @@ Float <span class="anchor" id="ImageInfiniteLight::sceneRadius"></span>sceneRadi
 </p>
 <p><tt>ImageInfiniteLight</tt>使用的图像贴图常常在不同方向上有很大差异：例如，白天的天空环境贴图中，太阳所占的方向范围相对很小，但亮度却比其他方向高出数千倍。因此，为<a href="#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>实现一种与照明分布相匹配的采样方法，可以显著降低渲染图像的方差，优于对方向进行均匀采样。为此，构造函数初始化了一个<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a>分布，其概率与图像像素值成正比。</p>
 <p></p>
-<span class="anchor" id="fragment-InitializesamplingPDFsforimageinfinitearealight-0"></span><div class="fragmentname">&lt;&lt;Initialize sampling PDFs for image infinite area light&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; d = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>();
+<span class="anchor" id="fragment-InitializesamplingPDFsforimageinfinitearealight-0"></span><div class="fragmentname">&lt;&lt;Initialize sampling PDFs for image infinite area light&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; d = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>();
 <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> domain = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(0, 0), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(1, 1));
 <a href="#ImageInfiniteLight::distribution" class="code">distribution</a> = PiecewiseConstant2D(d, domain, alloc);</div><p>
 
@@ -631,8 +631,8 @@ for (Float &amp;v : d)
                         const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
     <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
     for (int c = 0; c &lt; 3; ++c)
-        rgb[c] = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c,
-                                            <a href="/4ed/Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
+        rgb[c] = <a href="#ImageInfiniteLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c,
+                                            <a href="../Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
     <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#ImageInfiniteLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
     return <a href="#ImageInfiniteLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);
 }</div><p>
@@ -670,7 +670,7 @@ for (Float &amp;v : d)
            return {};</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Convertinfinitelightsamplepointtodirection-0">Convert infinite light sample point to direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1686" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1686"><i></i></a><div id="fragbit-1686" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wLight = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere" class="code">EqualAreaSquareToSphere</a>(uv);
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>(wLight);</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputePDFforsampledinfinitelightdirection-0">Compute PDF for sampled infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1687" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1687"><i></i></a><div id="fragbit-1687" class="collapse"><div class="fragmentcode">       Float pdf = mapPDF / (4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputePDFforsampledinfinitelightdirection-0">Compute PDF for sampled infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1687" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1687"><i></i></a><div id="fragbit-1687" class="collapse"><div class="fragmentcode">       Float pdf = mapPDF / (4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnradiancevalueforinfinitelightdirection-0">Return radiance value for infinite light direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1688" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1688"><i></i></a><div id="fragbit-1688" class="collapse"><div class="fragmentcode">       return <a href="../Light_Sources/Light_Interface.html#LightLiSample" class="code">LightLiSample</a>(<a href="#ImageInfiniteLight::ImageLe" class="code">ImageLe</a>(uv, lambda), wi, pdf,
            <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>() + wi * (2 * <a href="#ImageInfiniteLight::sceneRadius" class="code">sceneRadius</a>), &amp;<a href="../Light_Sources/Light_Interface.html#LightBase::mediumInterface" class="code">mediumInterface</a>));</div></div>
 }</div><p>
@@ -753,7 +753,7 @@ if (mapPDF == 0)
 </g>
 </svg>时的变量变换因子。</p>
 <p></p>
-<span class="anchor" id="fragment-ComputePDFforsampledinfinitelightdirection-0"></span><div class="fragmentname">&lt;&lt;Compute PDF for sampled infinite light direction&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float pdf = mapPDF / (4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div><p>
+<span class="anchor" id="fragment-ComputePDFforsampledinfinitelightdirection-0"></span><div class="fragmentname">&lt;&lt;Compute PDF for sampled infinite light direction&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float pdf = mapPDF / (4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);</div><p>
 
 
 </p>
@@ -810,7 +810,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling49'), {
         pdf = <a href="#ImageInfiniteLight::compensatedDistribution" class="code">compensatedDistribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
     else
         pdf = <a href="#ImageInfiniteLight::distribution" class="code">distribution</a>.<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::PDF" class="code">PDF</a>(uv);
-    return pdf / (4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+    return pdf / (4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
 }</div><p>
 
 
@@ -883,7 +883,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
 <p></p>
 <span class="anchor" id="fragment-PortalImageInfiniteLightDefinition-0"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="PortalImageInfiniteLight"></span>PortalImageInfiniteLight : public <a href="../Light_Sources/Light_Interface.html#LightBase" class="code">LightBase</a> {
   public:
-    &lt;&lt;<span class="fragmentname">PortalImageInfiniteLight Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1689" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1689"><i></i></a><div id="fragbit-1689" class="collapse"><div class="fragmentcode">       PortalImageInfiniteLight(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image,
+    &lt;&lt;<span class="fragmentname">PortalImageInfiniteLight Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1689" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1689"><i></i></a><div id="fragbit-1689" class="collapse"><div class="fragmentcode">       PortalImageInfiniteLight(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight, <a href="../Utilities/Images.html#Image" class="code">Image</a> image,
                                 const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace, Float scale,
                                 const std::string &amp;filename, std::vector&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>&gt; portal,
                                 Allocator alloc);
@@ -952,13 +952,13 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="3895" y="0"></use>
 </g>
 </svg> if needed</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1691" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1691"><i></i></a><div id="fragbit-1691" class="collapse"><div class="fragmentcode">              if (duv_dw)
-                  *duv_dw = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
+                  *duv_dw = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
            Float alpha = std::atan2(w.x, w.z), beta = std::atan2(w.y, w.z);
-           return <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((alpha + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1),
-                          <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((beta + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1));
+           return <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((alpha + <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1),
+                          <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((beta + <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1));
        }
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> RenderFromImage(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, Float *duv_dw = nullptr) const {
-           Float alpha = -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[0] * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, beta = -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[1] * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+           Float alpha = -<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[0] * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, beta = -<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[1] * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
            Float x = std::tan(alpha), y = std::tan(beta);
            <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(x, y, 1));
            &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeJacobiandeterminantofmappingromanduvromandomegaifneeded-0">Compute Jacobian determinant of mapping <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.494ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 4518.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
@@ -985,7 +985,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="3895" y="0"></use>
 </g>
 </svg> if needed</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1692" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1692"><i></i></a><div id="fragbit-1692" class="collapse"><div class="fragmentcode">              if (duv_dw)
-                  *duv_dw = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
+                  *duv_dw = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
            return <a href="#PortalImageInfiniteLight::portalFrame" class="code">portalFrame</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromLocal" class="code">FromLocal</a>(w);
        }
        pstd::optional&lt;<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>&gt; ImageBounds(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p) const {
@@ -999,7 +999,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-PortalImageInfiniteLightPrivateMembers-0">PortalImageInfiniteLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1693" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1693"><i></i></a><div id="fragbit-1693" class="collapse"><div class="fragmentcode">       pstd::array&lt;<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>, 4&gt; portal;
        <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a> portalFrame;
-       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image;
+       <a href="../Utilities/Images.html#Image" class="code">Image</a> image;
        WindowedPiecewiseConstant2D distribution;
        const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace;
        Float scale;
@@ -1450,10 +1450,10 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="3895" y="0"></use>
 </g>
 </svg> if needed</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1694" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1694"><i></i></a><div id="fragbit-1694" class="collapse"><div class="fragmentcode">       if (duv_dw)
-           *duv_dw = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
+           *duv_dw = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
     Float alpha = std::atan2(w.x, w.z), beta = std::atan2(w.y, w.z);
-    return <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((alpha + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1),
-                   <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((beta + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1));
+    return <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((alpha + <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1),
+                   <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((beta + <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2) / <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, 0, 1));
 }</div><p>
 
 
@@ -1618,14 +1618,14 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="3895" y="0"></use>
 </g>
 </svg> if needed&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (duv_dw)
-    *duv_dw = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div><p>
+    *duv_dw = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div><p>
 
 
 </p>
 <p>逆变换可通过反向执行上述步骤得到。它在<tt>RenderFromImage()</tt>中实现，该方法也可以选择返回相同的变量变换因子。</p>
 <p></p>
 <span class="anchor" id="fragment-PortalImageInfiniteLightPrivateMethods-1"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight Private Methods&gt;&gt;+=&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <span class="anchor" id="PortalImageInfiniteLight::RenderFromImage"></span>RenderFromImage(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, Float *duv_dw = nullptr) const {
-    Float alpha = -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[0] * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, beta = -<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[1] * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+    Float alpha = -<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[0] * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>, beta = -<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 + uv[1] * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
     Float x = std::tan(alpha), y = std::tan(beta);
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(x, y, 1));
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeJacobiandeterminantofmappingromanduvromandomegaifneeded-0">Compute Jacobian determinant of mapping <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10.494ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 4518.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
@@ -1652,7 +1652,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="3895" y="0"></use>
 </g>
 </svg> if needed</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1695" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1695"><i></i></a><div id="fragbit-1695" class="collapse"><div class="fragmentcode">       if (duv_dw)
-           *duv_dw = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
+           *duv_dw = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.x)) * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.y)) / w.z;</div></div>
     return <a href="#PortalImageInfiniteLight::portalFrame" class="code">portalFrame</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromLocal" class="code">FromLocal</a>(w);
 }</div><p>
 
@@ -1677,10 +1677,10 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
 <span class="anchor" id="fragment-PortalImageInfiniteLightconstructorconclusion-0"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight constructor conclusion&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-Computeframeforportalcoordinatesystem-0">Compute frame for portal coordinate system</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1696" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1696"><i></i></a><div id="fragbit-1696" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> p01 = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(portal[1] - portal[0]);
    <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> p03 = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(portal[3] - portal[0]);
    <a href="#PortalImageInfiniteLight::portalFrame" class="code">portalFrame</a> = <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a>::<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromXY" class="code">FromXY</a>(p03, p01);</div></div> 
-&lt;&lt;<span class="fragmentname"><a href="#fragment-Resampleenvironmentmapintorectifiedimage-0">Resample environment map into rectified image</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1697" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1697"><i></i></a><div id="fragbit-1697" class="collapse"><div class="fragmentcode">   image = <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a>(<a href="/4ed/Utilities/Images.html#PixelFormat::Float" class="code">PixelFormat</a>::Float, equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>(),
-                 {"R", "G", "B"}, equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::Encoding" class="code">Encoding</a>(), alloc);
-   <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y, [&amp;](int y) {
-       for (int x = 0; x &lt; image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
+&lt;&lt;<span class="fragmentname"><a href="#fragment-Resampleenvironmentmapintorectifiedimage-0">Resample environment map into rectified image</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1697" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1697"><i></i></a><div id="fragbit-1697" class="collapse"><div class="fragmentcode">   image = <a href="../Utilities/Images.html#Image" class="code">Image</a>(<a href="../Utilities/Images.html#PixelFormat::Float" class="code">PixelFormat</a>::Float, equalAreaImage.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>(),
+                 {"R", "G", "B"}, equalAreaImage.<a href="../Utilities/Images.html#Image::Encoding" class="code">Encoding</a>(), alloc);
+   <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y, [&amp;](int y) {
+       for (int x = 0; x &lt; image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-ResamplemonoequalAreaImagetocomputerectifiedimagepixelxy-0">Resample <tt>equalAreaImage</tt> to compute rectified image pixel <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.312ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2287.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis x comma y right-parenthesis</title>
 <defs aria-hidden="true">
@@ -1713,15 +1713,15 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="1407" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
-</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1699" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1699"><i></i></a><div id="fragbit-1699" class="collapse"><div class="fragmentcode">                 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-                            (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1699" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1699"><i></i></a><div id="fragbit-1699" class="collapse"><div class="fragmentcode">                 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+                            (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
                  <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(uv);
                  w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(w));
                  <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uvEqui = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);</div></div>
               for (int c = 0; c &lt; 3; ++c) {
-                  Float v = equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
-                                                         <a href="/4ed/Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
-                  image.<a href="/4ed/Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
+                  Float v = equalAreaImage.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
+                                                         <a href="../Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
+                  image.<a href="../Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
               }</div></div>
        }
    });</div></div>
@@ -1730,7 +1730,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
        (void)<a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(p, &amp;duv_dw);
        return duv_dw;
    };
-   Array2D&lt;Float&gt; d = image.<a href="/4ed/Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>(duv_dw);
+   Array2D&lt;Float&gt; d = image.<a href="../Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>(duv_dw);
    <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a> = WindowedPiecewiseConstant2D(d, alloc);</div></div></div><p>
 
 
@@ -1754,10 +1754,10 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
 </p>
 <p>构造函数还会将传入的等面积图像重采样为分辨率相同的矩形化表示。由于矩形化图像取决于门户的几何形状，因此最好在构造函数中读取等面积图像并对其重采样，而不是要求用户提供已经矩形化的图像。这样，用户只需更改场景描述文件中的门户坐标，就能轻松调整门户设置。</p>
 <p></p>
-<span class="anchor" id="fragment-Resampleenvironmentmapintorectifiedimage-0"></span><div class="fragmentname">&lt;&lt;Resample environment map into rectified image&gt;&gt;=&nbsp;</div><div class="fragmentcode">image = <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a>(<a href="/4ed/Utilities/Images.html#PixelFormat::Float" class="code">PixelFormat</a>::Float, equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>(),
-              {"R", "G", "B"}, equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::Encoding" class="code">Encoding</a>(), alloc);
-<a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y, [&amp;](int y) {
-    for (int x = 0; x &lt; image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
+<span class="anchor" id="fragment-Resampleenvironmentmapintorectifiedimage-0"></span><div class="fragmentname">&lt;&lt;Resample environment map into rectified image&gt;&gt;=&nbsp;</div><div class="fragmentcode">image = <a href="../Utilities/Images.html#Image" class="code">Image</a>(<a href="../Utilities/Images.html#PixelFormat::Float" class="code">PixelFormat</a>::Float, equalAreaImage.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>(),
+              {"R", "G", "B"}, equalAreaImage.<a href="../Utilities/Images.html#Image::Encoding" class="code">Encoding</a>(), alloc);
+<a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y, [&amp;](int y) {
+    for (int x = 0; x &lt; image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
         &lt;&lt;<span class="fragmentname"><a href="#fragment-ResamplemonoequalAreaImagetocomputerectifiedimagepixelxy-0">Resample <tt>equalAreaImage</tt> to compute rectified image pixel <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.312ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2287.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis x comma y right-parenthesis</title>
 <defs aria-hidden="true">
@@ -1790,15 +1790,15 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="1407" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
-</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1702" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1702"><i></i></a><div id="fragbit-1702" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-                         (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1702" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1702"><i></i></a><div id="fragbit-1702" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+                         (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(uv);
               w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(w));
               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uvEqui = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);</div></div>
            for (int c = 0; c &lt; 3; ++c) {
-               Float v = equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
-                                                      <a href="/4ed/Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
-               image.<a href="/4ed/Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
+               Float v = equalAreaImage.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
+                                                      <a href="../Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
+               image.<a href="../Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
            }</div></div>
     }
 });</div><p>
@@ -1806,7 +1806,7 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-PortalImageInfiniteLightPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="PortalImageInfiniteLight::image"></span>image;</div><p>
+<span class="anchor" id="fragment-PortalImageInfiniteLightPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;PortalImageInfiniteLight Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PortalImageInfiniteLightPrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="PortalImageInfiniteLight::image"></span>image;</div><p>
 
 
 </p>
@@ -1844,15 +1844,15 @@ Jeri.renderViewer(document.getElementById('xa_No_portal_sampling50'), {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="1407" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
-</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1703" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1703"><i></i></a><div id="fragbit-1703" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-              (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+</svg> coordinates in equal-area image for pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1703" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1703"><i></i></a><div id="fragbit-1703" class="collapse"><div class="fragmentcode">   <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+              (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
    <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(uv);
    w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(w));
    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uvEqui = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);</div></div>
 for (int c = 0; c &lt; 3; ++c) {
-    Float v = equalAreaImage.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
-                                           <a href="/4ed/Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
-    image.<a href="/4ed/Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
+    Float v = equalAreaImage.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(uvEqui, c,
+                                           <a href="../Utilities/Images.html#WrapMode::OctahedralSphere" class="code">WrapMode</a>::OctahedralSphere);
+    image.<a href="../Utilities/Images.html#Image::SetChannel" class="code">SetChannel</a>({x, y}, c, v);
 }</div><p>
 
 
@@ -1875,8 +1875,8 @@ for (int c = 0; c &lt; 3; ++c) {
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="1407" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
-</svg> coordinates in equal-area image for pixel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-           (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+</svg> coordinates in equal-area image for pixel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+           (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(uv);
 w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(w));
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uvEqui = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);</div><p>
@@ -1914,7 +1914,7 @@ w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code
     (void)<a href="#PortalImageInfiniteLight::RenderFromImage" class="code">RenderFromImage</a>(p, &amp;duv_dw);
     return duv_dw;
 };
-Array2D&lt;Float&gt; d = image.<a href="/4ed/Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>(duv_dw);
+Array2D&lt;Float&gt; d = image.<a href="../Utilities/Images.html#Image::GetSamplingDistribution" class="code">GetSamplingDistribution</a>(duv_dw);
 <a href="#PortalImageInfiniteLight::distribution" class="code">distribution</a> = WindowedPiecewiseConstant2D(d, alloc);</div><p>
 
 
@@ -1980,7 +1980,7 @@ Array2D&lt;Float&gt; d = image.<a href="/4ed/Utilities/Images.html#Image::GetSam
         <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
     <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
     for (int c = 0; c &lt; 3; ++c)
-        rgb[c] = image.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);
+        rgb[c] = image.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);
     <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> spec(*<a href="#PortalImageInfiniteLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
     return <a href="#PortalImageInfiniteLight::scale" class="code">scale</a> * spec.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);
 }</div><p>

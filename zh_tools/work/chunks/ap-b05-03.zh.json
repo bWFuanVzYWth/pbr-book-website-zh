@@ -1,0 +1,22 @@
+{
+  "utilimage-u41": "<p><tt>MAE()</tt>计算平均绝对误差，即与参考图像之差的绝对值。<tt>MSE()</tt>计算均方误差，<tt>MRSE()</tt>计算平均相对平方误差，即将平方误差除以参考值。</p>",
+  "utilimage-u42": "<p>最后，<tt>GetSamplingDistribution()</tt>返回一个二维标量权重数组，供重要性采样使用。这些权重未经归一化，但可以直接传给<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D\"><tt>PiecewiseConstant2D</tt></a>类的构造函数。调用者还可以指定图像定义域，并提供一个函数，在最终采样定义域于{0}上非均匀时返回变量变换因子。该因子随后会计入采样分布。</p>",
+  "utilimage-u43": "<h3>B.5.3 读取和写入图像</h3>",
+  "utilimage-u44": "<p>多年来出现了许多图像文件格式，支持多种格式很有价值，尤其能方便场景描述。<tt>pbrt</tt>能够读取多种其他图像格式，包括 JPG、TGA、BMP、GIF、PFM、HDR 和 OpenEXR。{0}</p>",
+  "utilimage-u45": "<p>对于<tt>pbrt</tt>的图像输出需求，我们主要关注支持以浮点像素值表示图像的格式。具体而言，<tt>pbrt</tt>生成的图像通常具有很大的动态范围；要直接存储计算得到的辐射亮度值，这类格式至关重要。旧式图像文件格式使用红、绿、蓝分量各 8 位数据表示颜色，取值范围为{0}，并不适合基于物理的渲染。</p>",
+  "utilimage-u46": "<p><tt>pbrt</tt>支持读写两种浮点图像文件格式：OpenEXR 和 PFM。（它也支持读写 PNG，但该格式的动态范围有限。）OpenEXR 是一种浮点文件格式，最初由 Industrial Light and Magic 为电影制作设计（<a href=\"Further_Reading.html#cite:Kainz04\">Kainz et al. 2004</a>）。我们选择它是因为其设计简洁、易于使用，并且对浮点图像数据提供一流支持。可以免费获取用于读写 OpenEXR 图像的库，许多其他工具也支持此格式。</p>",
+  "utilimage-u47": "<p>PFM 是基于 PPM 文件格式扩展的浮点格式；它很容易读写，但支持范围不如 OpenEXR 广。与 OpenEXR 不同，它不支持压缩，因此文件可能相当大。</p>",
+  "utilimage-u48": "<p><a href=\"#Image\"><tt>Image</tt></a>的<tt>Read()</tt>方法尝试从给定文件读取图像。它根据文件名末尾的后缀确定使用哪种图像文件格式读取器。</p>",
+  "utilimage-u49": "<p><tt>Image::Read()</tt>返回一个<tt>ImageAndMetadata</tt>结构体实例。如果读取图像时发生错误，它会发出错误信息并立即退出，因此调用者无需处理错误。</p>",
+  "utilimage-u50": "<p>有些图像格式除了像素值外还可以存储额外的元数据；<tt>ImageMetadata</tt>是<tt>pbrt</tt>用于保存这些信息的容器。OpenEXR在这方面尤其灵活：用户可以使用多种数据类型添加任意命名的元数据。</p>",
+  "utilimage-u51": "<p>如果图像包含相应元数据，<tt>pbrt</tt>的图像读取例程就会初始化以下字段。</p>",
+  "utilimage-u52": "<p><tt>Write()</tt>方法根据传入文件名的扩展名，以一种受支持的格式写入图像。它会根据所用图像格式，尽可能多地存储给定元数据。</p>",
+  "utilimage-u53": "<h3>B.5.4 调整图像大小</h3>",
+  "utilimage-u54": "<p>调整图像大小需要应用第&nbsp;<a href=\"../Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a>章的采样与重建理论：我们有一个按某种采样率采样得到的图像函数，希望从原始样本重建连续图像函数，再在一组新的样本位置重新采样。本节讨论<tt>Image</tt>的<tt>FloatResizeUp()</tt>方法，它将图像重采样到更高分辨率。由于这相当于提高原始采样率，因此这一步无需担心欠采样高频分量引入混叠；只需重建并直接对新函数采样即可。图&nbsp;<a href=\"#fig:texture-magnify-resample\">B.6</a>以一维情形说明了这一任务。</p>",
+  "utilimage-u55": "<figcaption class=\"caption\">图 B.6：<span class=\"legend\">为了提高图像分辨率，<a href=\"#Image\"><tt>Image</tt></a>类使用可分离重建滤波器，执行两次一维重采样。(a)&nbsp;由四个样本重建的一维函数，样本以圆点表示。(b)&nbsp;为了用更多样本表示同一图像函数，只需重建连续函数，并在新位置对它求值。</span></figcaption>",
+  "utilimage-u56": "<p>此处使用可分离重建滤波器；回顾第&nbsp;<a href=\"../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction\">8.8</a>节，可分离滤波器可以写成一维滤波器的乘积：{0}。可分离滤波器的一项优点是：如果要将分辨率为{1}的图像重采样到分辨率{2}，就可以分两步进行一维重采样：先沿{3}方向重采样，生成分辨率为{4}的图像，再对该图像进行重采样，得到最终分辨率{5}的图像。用这种方式执行两次一维重采样，既简化了实现，也使最终图像每个像素所访问的像素数量随滤波器宽度线性增长，而非二次增长。</p>",
+  "utilimage-u57": "<p>重建原始图像函数，并在新像素位置采样，在数学上等价于将重建滤波器核置于新像素位置，再对原图像中附近像素赋予适当权重。因此，每个新像素都是原图像中少量像素的加权平均。</p>",
+  "utilimage-u58": "<p><a href=\"#Image::ResampleWeights\"><tt>Image::ResampleWeights()</tt></a>工具方法用于确定哪些原始像素会对每个新像素产生贡献，以及各自的贡献权重。它会为图像某一行或某一列的所有像素返回一个<a href=\"#ResampleWeight\"><tt>ResampleWeight</tt></a>结构体数组。沿{0}方向重采样时，所有行的这类信息都相同；沿{1}方向重采样时，所有列的信息都相同。因此，更高效的做法是为两次处理各计算一次，然后重复利用。</p>",
+  "utilimage-u59": "<p>这里使用的重建滤波器在调整大小后，每个新像素最多由四个原始像素贡献，因此<a href=\"#ResampleWeight\"><tt>ResampleWeight</tt></a>只需保存四个权重。由于这四个像素连续排列，我们只需存储第一个像素的偏移量。</p>",
+  "utilimage-u60": "<p>此处也需要区分离散像素坐标和连续像素坐标。对重采样图像中的每个像素，此函数首先根据源图像的像素坐标计算其连续坐标。这个值保存在<tt>center</tt>中，因为它是新像素对应重建滤波器的中心。接下来需要找到对新像素有贡献的第一个像素的偏移量。这个计算稍微有些棘手：减去滤波器宽度以找到滤波器非零范围的起点后，还需要在向下取整求离散坐标之前，为连续坐标额外加上{0}偏移量。图&nbsp;<a href=\"#fig:resamp-half-offset\">B.7</a>说明了需要这一偏移量的原因。</p>"
+}

@@ -1,0 +1,22 @@
+{
+ "parallel-u41": "<h3>B.6.4 线程池与并行作业</h3>",
+ "parallel-u42": "<p>虽然 C++ 通过 <tt>std::thread</tt> 类提供了可移植的 CPU 线程抽象，但每遇到并行工作就创建线程、做完再销毁，通常并不理想。创建线程需要调用操作系统，由它为各线程分配并更新相应的数据结构，这会消耗本可用于渲染的处理周期。再者，如果不加限制地创建线程，线程数量可能远超处理器能同时执行的数量。给处理器派发超出其能力的工作，反而可能拖慢完成任务的速度。 </p>",
+ "parallel-u43": "<p>这两个问题的一种通用解法是<em>线程池</em>。系统启动时启动固定数量的线程，它们会在整个程序运行期间一直存在，有并行工作时参与处理，暂时没有任务时就休眠。在 <tt>pbrt</tt> 中，调用 <a href=\"../Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT\"><tt>InitPBRT()</tt></a> 会创建一组工作线程，通常包括主线程在内每个可用 CPU 核心对应一个线程。这种实现还有一个好处：向线程派发任务的开销较小，细粒度任务也适合交给线程池。 </p>",
+ "parallel-u44": "<p><tt>pbrt</tt> 的主线程也会执行并行工作，因此 <tt>ThreadPool</tt> 构造函数启动的线程数比请求的总数少一个。 </p>",
+ "parallel-u45": "<p>各工作线程都运行 <tt>ThreadPool</tt> 的 <tt>Worker()</tt> 方法。它获取互斥锁并反复调用 <tt>WorkOrWait()</tt>，直到系统关闭。关闭时，<tt>shutdownThreads</tt> 会被设为 <tt>true</tt>，通知工作线程退出。在接下来讨论 <tt>WorkOrWait()</tt> 的实现时，会看到线程只短暂持有这个互斥锁，直到确定自己是否还有工作可做。 </p>",
+ "parallel-u46": "<p>在介绍 <tt>WorkOrWait()</tt> 方法的实现之前，先看 <tt>ParallelJob</tt> 类。它为线程池执行的工作指定抽象接口，并定义了几个供 <tt>ThreadPool</tt> 跟踪作业的成员变量。由于只需要在 CPU 上实现并行计算，无须在 GPU 上使用，它的实现可以使用普通虚函数进行动态派发。 </p>",
+ "parallel-u47": "<p><tt>pbrt</tt> 的全部并行工作都由 <tt>ParallelJob</tt> 所管理的同一个线程池处理。 </p>",
+ "parallel-u48": "<p>每个作业可由一个或多个相互独立的任务组成。<tt>ParallelJob</tt> 的实现必须提供两个关键方法：<tt>HaveWork()</tt> 和 <tt>RunStep()</tt>。前者表示是否还有尚未开始的工作，后者被调用时应完成一部分剩余工作。实现可以假定，同一个作业的这些方法在持锁期间不会被多个线程并发调用，因为调用方使用了互斥锁。 </p>",
+ "parallel-u49": "<p>另外，传给 <tt>RunStep()</tt> 的参数包含指向一个锁的指针。调用时已经持有该锁，返回时应已解锁。 </p>",
+ "parallel-u50": "<p><tt>ParallelJob</tt> 有几个仅供 <tt>ThreadPool</tt> 使用的成员变量。将它们放在 <tt>ParallelJob</tt> 中，线程池就无须为各作业动态分配存储空间。其中一个成员变量是 <tt>activeWorkers</tt>，线程池用它记录当前有多少个线程在处理该作业。 </p>",
+ "parallel-u51": "<p>因此，只有无剩余工作可派发，并且也没有线程正在处理它时，一个作业才算完成。 </p>",
+ "parallel-u52": "<p>现在回到 <a href=\"#ThreadPool\"><tt>ThreadPool</tt></a> 的实现，看看如何管理待完成的工作。<tt>ThreadPool</tt> 维护一个作业双向链表，成员变量 <tt>jobList</tt> 指向表头。访问 <tt>jobList</tt> 或其中 <a href=\"#ParallelJob\"><tt>ParallelJob</tt></a> 对象保存的值时，必须始终持有 <a href=\"#ThreadPool::mutex\"><tt>ThreadPool::mutex</tt></a>。 </p>",
+ "parallel-u53": "<p>链表指针作为 <a href=\"#ParallelJob\"><tt>ParallelJob</tt></a> 的成员变量保存，只供 <tt>ThreadPool</tt> 使用，<tt>ParallelJob</tt> 的实现自身不应访问它们。 </p>",
+ "parallel-u54": "<p><tt>AddToJobList()</tt> 获取互斥锁，把给定作业添加到工作列表，再用条件变量通知工作线程，使它们醒来并开始从列表领取工作。它将互斥锁的持有权返回给调用方，让调用方能完成其他作业设置。调用方释放锁之前，任何线程都不会开始执行此作业。 </p>",
+ "parallel-u55": "<p>作业加在工作列表的最前端。因此，如果某项并行工作又提交了额外工作，系统会优先处理新工作，再继续最初的工作。若把相互依赖的作业视为一棵树，这就相当于以深度优先顺序处理，可以避免工作列表中的项数激增。 </p>",
+ "parallel-u56": "<p>没有可领的工作时，工作线程在条件变量 <tt>jobListCondition</tt> 上等待。 </p>",
+ "parallel-u57": "<p>现在可以回到所有线程都会执行的 <tt>WorkOrWait()</tt> 方法。传入的是成员变量 <tt>mutex</tt> 的锁，只要持有它，就可以安全访问 <tt>ThreadPool</tt> 的其他成员。第二个参数 <tt>isEnqueuingThread</tt> 用于线程池被临时禁用时，确保仅由提交工作的线程执行计算。这个功能用来处理 <tt>pbrt</tt> 的某些 GPU 代码中的特殊情形，此处不再详述。 </p>",
+ "parallel-u58": "<p>方法首先遍历作业列表，寻找仍有工作可做的 <tt>ParallelJob</tt>。 </p>",
+ "parallel-u59": "<p>如果找到未完成的作业，就增加其活跃工作线程计数，并把锁传给它的 <tt>RunStep()</tt> 方法进行调用。 </p>",
+ "parallel-u60": "<p>回想一下，<tt>RunStep()</tt> 方法应在执行实际工作前释放锁，因此调用返回时此线程已不再持有锁。于是，它必须重新获取锁，才能更新 <tt>activeWorkers</tt> 并检查作业是否已完成。如果已完成，就必须再次通知条件变量，因为最初提交工作的线程可能正通过条件变量等待其他线程完成该作业。 </p>"
+}

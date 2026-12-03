@@ -1,0 +1,87 @@
+== Page: Utilities/Parallelism.html
+== Chunk ap-b06-04: 20 units, ~981 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[parallel-u61] <p>Threads wait on the condition variable if there is no work to be done. The semantics of condition variables are such that the lock is released upon the call to <tt>wait()</tt>, but when the call returns due to the thread having been woken up, it will again hold the lock. </p>
+
+[parallel-u62] <p>Removing a job from the list just requires rewiring the pointers of adjacent list nodes, if present, and updating the list head pointer if the job is at the head. </p>
+
+[parallel-u63] <p>The <tt>ThreadPool::WorkOrReturn()</tt><span class="anchor" id="ThreadPool::WorkOrReturn"></span> method is very similar to <tt>WorkOrWait()</tt> with the differences that it acquires a lock to the mutex itself rather than expecting it to be passed in and that it returns if there is no work available. (Its implementation is therefore elided.) This method will be useful with the forthcoming <a href="#AsyncJob"><tt>AsyncJob</tt></a> class, which opportunistically helps out with parallel work when it would otherwise be blocked. </p>
+
+[parallel-u64] <p>The thread pool also provides a <tt>ForEachThread()</tt><span class="anchor" id="ForEachThread"></span> function that takes a function to be executed on each of the threads in the thread pool as well as the main thread. In <tt>pbrt</tt>, it is used by the statistics system to collect statistics that are stored in per-thread variables. </p>
+
+[parallel-u65] <h3>B.6.5 Parallel for Loops</h3>
+
+[parallel-u66] <p>Much of the multi-core parallelism when <tt>pbrt</tt> is running on the CPU is expressed through parallel <tt>for</tt> loops using the <tt>ParallelFor()</tt> and <tt>ParallelFor2D()</tt> functions, which implement the <a href="#ParallelJob"><tt>ParallelJob</tt></a> interface.{0} These functions take the loop body in the form of a function that is called for each iteration as well as a count of the total number of loop iterations to execute. Multiple iterations can thus run in parallel on different CPU cores. Calls to these functions return only after all the loop iterations have finished. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[parallel-u67] <p>Here is an example of using <tt>ParallelFor()</tt>. The first two arguments give the range of values for the loop index and a C++ lambda expression is used to define the loop body; the loop index is passed to it as an argument. The lambda has access to the local <tt>array</tt> variable and doubles each array element in its body. </p>
+
+[parallel-u68] <p> While it is also possible to pass a function pointer to <tt>ParallelFor()</tt>, lambdas are generally much more convenient, given their ability to capture locally visible variables and make them available in their body. </p>
+
+[parallel-u69] <p><tt>ParallelForLoop1D</tt> implements the <tt>ParallelJob</tt> interface, for use in the <a href="#ParallelFor"><tt>ParallelFor()</tt></a> functions. </p>
+
+[parallel-u70] <p>In addition to the callback function for the loop body, the constructor takes the range of values the loop should cover via the <tt>startIndex</tt> and <tt>endIndex</tt> parameters. For loops with relatively large iteration counts where the work done per iteration is small, it can be worthwhile to have the threads running loop iterations do multiple iterations before getting more work. (Doing so helps amortize the overhead of determining which iterations should be assigned to a thread.) Therefore, <tt>ParallelFor()</tt> also takes an optional <tt>chunkSize</tt> parameter that controls the granularity of the mapping of loop iterations to processing threads. </p>
+
+[parallel-u71] <p>The <tt>nextIndex</tt> member variable tracks the next loop index to be executed. It is incremented by workers as they claim loop iterations to execute in their threads. </p>
+
+[parallel-u72] <p>The <tt>HaveWork()</tt> method is easily implemented. </p>
+
+[parallel-u73] <p><tt>RunStep()</tt> determines which loop iterations to run and does some housekeeping before releasing the provided lock and executing loop iterations. </p>
+
+[parallel-u74] <p>Recall that the <a href="#ThreadPool"><tt>ThreadPool</tt></a> ensures that no other threads will concurrently call any of the other <tt>ParallelForLoop1D</tt> methods as long as the provided <tt>lock</tt> is held. Therefore, the method implementation here is free to access and modify member variables without needing to worry about mutual exclusion or atomic updates. Here, it is a simple matter to determine the range of iterations to run next, given a starting iteration and the chunk size. Note, however, that it is important to copy the <tt>nextIndex</tt> member variable into a local variable here while the lock is held, as that value will be accessed later when the lock is not held. </p>
+
+[parallel-u75] <p>If all the work for a job has begun, there is no need for it to be in the list of unfinished jobs that the <tt>ThreadPool</tt> maintains. Therefore, we immediately remove it from the list in that case. Note that just because a job is not in the work list does not mean that its work is completed. </p>
+
+[parallel-u76] <p>Finally, the thread can release the lock and get to work executing the specified loop iterations. </p>
+
+[parallel-u77] <p>The <tt>ParallelFor()</tt> function pulls all the pieces together to create a <tt>ParallelForLoop1D</tt> object, provide it to the thread pool, and then execute loop iterations in the thread that specified the loop. This function does not return until all the specified loop iterations are complete. </p>
+
+[parallel-u78] <p>The first step is to compute the chunk size&mdash;how many loop iterations are performed each time a thread gets another block of work to do. On one hand, the larger this value is, the less often threads will need to acquire the mutex to get more work. If its value is too small, parallel speedup may be inhibited by worker threads being stalled while they wait for other threads to release the mutex. On the other hand, if it is too large, then load balancing may be poor: all the threads but one may have finished the available work and be stalled, waiting for the last thread still working. Here the value is set inversely proportional to the number of threads in an effort to balance these two factors. </p>
+
+[parallel-u79] <p>(The <tt>RunningThreads()</tt><span class="anchor" id="RunningThreads"></span> function, which is not included in the book, returns the total number of available threads for <tt>pbrt</tt>.) </p>
+
+[parallel-u80] <p>A <tt>ParallelForLoop1D</tt> object can now be initialized and provided to the thread pool. Because this <tt>ParallelFor()</tt> call does not return until all work for the loop is done, it is safe to allocate <tt>loop</tt> on the stack&mdash;no dynamic memory allocation is required. </p>

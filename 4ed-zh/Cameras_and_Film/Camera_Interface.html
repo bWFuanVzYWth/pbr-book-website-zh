@@ -86,12 +86,12 @@
 
 
 </p>
-<p><a href="#Camera"><tt>Camera</tt></a> 类采用常见的基于 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的方法，根据相机的实际类型，将接口方法调用动态分派给正确的实现。（和往常一样，本书此处不列出这些方法的实现。）<tt>Camera</tt> 定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/base/camera.h"><tt>base/camera.h</tt></a><span class="anchor" id="basecamera.h"></span> 中。</p>
+<p><a href="#Camera"><tt>Camera</tt></a> 类采用常见的基于 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的方法，根据相机的实际类型，将接口方法调用动态分派给正确的实现。（和往常一样，本书此处不列出这些方法的实现。）<tt>Camera</tt> 定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/base/camera.h"><tt>base/camera.h</tt></a><span class="anchor" id="basecamera.h"></span> 中。</p>
 <p></p>
-<span class="anchor" id="fragment-CameraDefinition-0"></span><div class="fragmentname">&lt;&lt;Camera Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Camera"></span>Camera : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="../Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera" class="code">PerspectiveCamera</a>, <a href="../Cameras_and_Film/Projective_Camera_Models.html#OrthographicCamera" class="code">OrthographicCamera</a>,
+<span class="anchor" id="fragment-CameraDefinition-0"></span><div class="fragmentname">&lt;&lt;Camera Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Camera"></span>Camera : public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="../Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera" class="code">PerspectiveCamera</a>, <a href="../Cameras_and_Film/Projective_Camera_Models.html#OrthographicCamera" class="code">OrthographicCamera</a>,
                                     <a href="../Cameras_and_Film/Spherical_Camera.html#SphericalCamera" class="code">SphericalCamera</a>, RealisticCamera&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraInterface-0">Camera Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-196" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-196"><i></i></a><div id="fragbit-196" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraInterface-0">Camera Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-196" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-196"><i></i></a><div id="fragbit-196" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#Camera" class="code">Camera</a> Create(const std::string &amp;name,
                                   const ParameterDictionary &amp;parameters, <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium,
@@ -105,7 +105,7 @@
            <a href="#CameraSample" class="code">CameraSample</a> sample, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
        <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> GetFilm() const;
        Float SampleTime(Float u) const;
-       void InitMetadata(<a href="/4ed/Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;
+       void InitMetadata(<a href="../Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;
        const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;GetCameraTransform() const;
        void Approximate_dp_dxy(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time,
            int samplesPerPixel, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdx, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdy) const;</div></div>
@@ -208,9 +208,9 @@
 
 
 </p>
-<p>最后一个接口方法允许相机实现向 <a href="/4ed/Utilities/Images.html#ImageMetadata"><tt>ImageMetadata</tt></a> 类设置字段，以指定与相机相关的变换矩阵。如果输出图像格式支持存储此类辅助信息，那么写入磁盘的最终图像中也会包含这些信息。</p>
+<p>最后一个接口方法允许相机实现向 <a href="../Utilities/Images.html#ImageMetadata"><tt>ImageMetadata</tt></a> 类设置字段，以指定与相机相关的变换矩阵。如果输出图像格式支持存储此类辅助信息，那么写入磁盘的最终图像中也会包含这些信息。</p>
 <p></p>
-<span class="anchor" id="fragment-CameraInterface-4"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="Camera::InitMetadata"></span>InitMetadata(<a href="/4ed/Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;</div><p>
+<span class="anchor" id="fragment-CameraInterface-4"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="Camera::InitMetadata"></span>InitMetadata(<a href="../Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;</div><p>
 
 
 </p>
@@ -426,7 +426,7 @@ Jeri.renderViewer(document.getElementById('xa_Original4'), {
 <p><tt>CameraTransform</tt> 构造函数接收场景描述中指定的世界到相机变换，并将其分解为前述两个变换。默认渲染空间是相机世界空间，但可通过命令行选项覆盖此设置。</p>
 <p></p>
 <span class="anchor" id="fragment-CameraTransformMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;CameraTransform Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#CameraTransform" class="code">CameraTransform</a>::<a href="#CameraTransform" class="code">CameraTransform</a>(const AnimatedTransform &amp;worldFromCamera) {
-    switch (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::renderingSpace" class="code">renderingSpace</a>) {
+    switch (<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::renderingSpace" class="code">renderingSpace</a>) {
     case RenderingCoordinateSystem::<a href="#Camera" class="code">Camera</a>: {
         &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonoworldFromRenderforcamera-spacerendering-0">Compute <tt>worldFromRender</tt> for camera-space rendering</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-199" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-199"><i></i></a><div id="fragbit-199" class="collapse"><div class="fragmentcode">           Float tMid = (worldFromCamera.startTime + worldFromCamera.endTime) / 2;
            <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = worldFromCamera.Interpolate(tMid);
@@ -571,7 +571,7 @@ break;</div><p>
  <use xlink:href="#E1-LATINMODERNMAIN-2202" x="1643" y="0"></use>
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="2230" y="0"></use>
 </g>
-</svg> in tangent plane at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-206" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-206"><i></i></a><div id="fragbit-206" class="collapse"><div class="fragmentcode">              Float sppScale = <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
+</svg> in tangent plane at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-206" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-206"><i></i></a><div id="fragbit-206" class="collapse"><div class="fragmentcode">              Float sppScale = <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
                   std::max&lt;Float&gt;(.125, 1 / std::sqrt((Float)samplesPerPixel));
               *dpdx = sppScale *
                   <a href="#CameraBase::RenderFromCamera" class="code">RenderFromCamera</a>(DownZFromCamera.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(px - pDownZ), time);

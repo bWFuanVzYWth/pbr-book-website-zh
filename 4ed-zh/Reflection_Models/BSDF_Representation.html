@@ -326,13 +326,13 @@
 <p>各个 BRDF 和 BTDF 函数的接口由 <a href="#BxDF"><tt>BxDF</tt></a> 定义，位于文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/bxdf.h"><tt>base/bxdf.h</tt></a> 中。</p>
 <p></p>
 <span class="anchor" id="fragment-BxDFDefinition-0"></span><div class="fragmentname">&lt;&lt;BxDF Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="BxDF"></span>BxDF
-    : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;
+    : public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;
           <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>, <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#CoatedDiffuseBxDF" class="code">CoatedDiffuseBxDF</a>, <a href="../Light_Transport_II_Volume_Rendering/Scattering_from_Layered_Materials.html#CoatedConductorBxDF" class="code">CoatedConductorBxDF</a>,
           <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF" class="code">DielectricBxDF</a>, <a href="../Reflection_Models/Dielectric_BSDF.html#ThinDielectricBxDF" class="code">ThinDielectricBxDF</a>, <a href="../Reflection_Models/Scattering_from_Hair.html#HairBxDF" class="code">HairBxDF</a>, <a href="../Reflection_Models/Measured_BSDFs.html#MeasuredBxDF" class="code">MeasuredBxDF</a>,
           <a href="../Reflection_Models/Conductor_BRDF.html#ConductorBxDF" class="code">ConductorBxDF</a>, NormalizedFresnelBxDF&gt; {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-BxDFInterface-0">BxDF Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1221" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1221"><i></i></a><div id="fragbit-1221" class="collapse"><div class="fragmentcode">       <a href="#BxDFFlags" class="code">BxDFFlags</a> Flags() const;
-       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        std::string ToString() const;
        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> f(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi, TransportMode mode) const;
@@ -1287,7 +1287,7 @@ if (bs)
                          <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode::Radiance" class="code">TransportMode</a> mode = <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode::Radiance" class="code">TransportMode</a>::Radiance) const {
            <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="#BSDF::RenderToLocal" class="code">RenderToLocal</a>(wiRender), wo = <a href="#BSDF::RenderToLocal" class="code">RenderToLocal</a>(woRender);
            if (wo.z == 0) return {};
-           const <a href="#BxDF" class="code">BxDF</a> *specificBxDF = <a href="#BSDF::bxdf" class="code">bxdf</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::CastOrNullptr" class="code">CastOrNullptr</a>&lt;<a href="#BxDF" class="code">BxDF</a>&gt;();
+           const <a href="#BxDF" class="code">BxDF</a> *specificBxDF = <a href="#BSDF::bxdf" class="code">bxdf</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::CastOrNullptr" class="code">CastOrNullptr</a>&lt;<a href="#BxDF" class="code">BxDF</a>&gt;();
            return specificBxDF-&gt;<a href="#BxDF::f" class="code">f</a>(wo, wi, mode);
        }
        pstd::optional&lt;<a href="#BSDFSample" class="code">BSDFSample</a>&gt; Sample_f(
@@ -1477,7 +1477,7 @@ if (bs)
                   <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode::Radiance" class="code">TransportMode</a> mode = <a href="../Reflection_Models/Dielectric_BSDF.html#TransportMode::Radiance" class="code">TransportMode</a>::Radiance) const {
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = <a href="#BSDF::RenderToLocal" class="code">RenderToLocal</a>(wiRender), wo = <a href="#BSDF::RenderToLocal" class="code">RenderToLocal</a>(woRender);
     if (wo.z == 0) return {};
-    const <a href="#BxDF" class="code">BxDF</a> *specificBxDF = <a href="#BSDF::bxdf" class="code">bxdf</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::CastOrNullptr" class="code">CastOrNullptr</a>&lt;<a href="#BxDF" class="code">BxDF</a>&gt;();
+    const <a href="#BxDF" class="code">BxDF</a> *specificBxDF = <a href="#BSDF::bxdf" class="code">bxdf</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::CastOrNullptr" class="code">CastOrNullptr</a>&lt;<a href="#BxDF" class="code">BxDF</a>&gt;();
     return specificBxDF-&gt;<a href="#BxDF::f" class="code">f</a>(wo, wi, mode);
 }</div><p>
 

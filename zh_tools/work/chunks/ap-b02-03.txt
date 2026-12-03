@@ -1,0 +1,109 @@
+== Page: Utilities/Mathematical_Infrastructure.html
+== Chunk ap-b02-03: 20 units, ~854 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[mathinfra-u41] <p>The trimmed logistic function is the logistic limited to an interval {0} and then renormalized using the technique introduced in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-function-over-interval">A.4.5</a>. </p>
+      {0}: math: [ a , b ]
+
+[mathinfra-u42] <p><tt>ErfInv()</tt> is the inverse to the error function <tt>std:erf()</tt>, implemented via a polynomial approximation. <tt>I0()</tt> evaluates the modified Bessel function of the first kind and <tt>LogI0()</tt> returns its logarithm. </p>
+
+[mathinfra-u43] <h3>B.2.6 Interval Search</h3>
+
+[mathinfra-u44] <p><tt>FindInterval()</tt> is a helper function that emulates the behavior of <tt>std::upper_bound()</tt> but uses a function object to get values at various indices instead of requiring access to an actual array. This way, it becomes possible to bisect arrays that are procedurally generated, such as those interpolated from point samples. </p>
+
+[mathinfra-u45] <p>It generally returns the index {0} such that {1} is true and {2} is false. However, since this function is primarily used to locate an interval {3} for linear interpolation, it applies the following boundary conditions to prevent out-of-bounds accesses and to deal with predicates that evaluate to true or false over the entire domain: </p>
+      {0}: math: i
+      {1}: math:  p r e d ( i )
+      {2}: math:  p r e d ( i plus 1 )
+      {3}: math: ( i , i plus 1 )
+
+[mathinfra-u46] <li> The returned index {0} is no larger than <tt>sz-2</tt>, so that it is always legal to access both of the elements {1} and {2}.
+      {0}: math: i
+      {1}: math: i
+      {2}: math: i plus 1
+
+[mathinfra-u47] <li> If there is no index such that the predicate is true, 0&nbsp;is returned.
+
+[mathinfra-u48] <li> If there is no index such that the predicate is false, <tt>sz-2</tt> is returned. </ul>
+
+[mathinfra-u49] <h3>B.2.7 Bit Operations</h3>
+
+[mathinfra-u50] <p>There are clever tricks that can be used to efficiently determine if a given integer is an exact power of&nbsp;2, or round an integer up to the next higher (or equal) power of&nbsp;2. (It is worthwhile to take a minute and work through for yourself how these two functions work.) </p>
+
+[mathinfra-u51] <p>A variant of <tt>RoundUpPow2()</tt> for <tt>int64_t</tt> is also provided but is not included in the text here. </p>
+
+[mathinfra-u52] <p>The bits of an integer quantity can be efficiently reversed with a series of bitwise operations. The first line of the <tt>ReverseBits32()</tt> function, which reverses the bits of a 32-bit integer, swaps the lower 16 bits with the upper 16 bits of the value. The next line simultaneously swaps the first 8 bits of the result with the second 8 bits and the third 8 bits with the fourth. This process continues until the last line, which swaps adjacent bits. To understand this code, it is helpful to write out the binary values of the various hexadecimal constants. For example, <tt>0xff00ff00</tt> is 11111111000000001111111100000000 in binary; it is then easy to see that a bitwise <span style="font-variant: small-caps;">or</span> with this value masks off the first and third 8-bit quantities. </p>
+
+[mathinfra-u53] <p>The bits of a 64-bit value can then be reversed by reversing the two 32-bit components individually and then interchanging them. </p>
+
+[mathinfra-u54] <h4>Morton Indexing</h4>
+
+[mathinfra-u55] <p> To be able to compute 3D Morton codes, which were introduced in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:hlbvh">7.3.3</a>, we will first define a helper function: <tt>LeftShift3()</tt> takes a 32-bit value and returns the result of shifting the {0}th bit to be at the {1}th bit, leaving zeros in other bits. Figure&nbsp;<a href="#fig:morton-bits-3x">B.1</a> illustrates this operation. </p>
+      {0}: math: i
+      {1}: math: 3 i
+
+[mathinfra-u56] <figcaption class="caption">Figure B.1: Bit Shifts to Compute 3D Morton Codes. <span class="legend"> The <tt>LeftShift3()</tt> function takes a 32-bit integer value and for the bottom 10 bits, shifts the {0}th bit to be in position {1}&mdash;in other words, shifts it {2} places to the left. All other bits are set to zero. </span> </figcaption>
+      {0}: math: i
+      {1}: math: 3 i
+      {2}: math: 2 i
+
+[mathinfra-u57] <p> The most obvious approach to implement this operation, shifting each bit value individually, is not the most efficient. (It would require a total of 9 shifts, along with bitwise <span style="font-variant: small-caps;">or</span> operations to compute the final value.) Instead, we can decompose each bit&rsquo;s shift into multiple shifts of power-of-two size that together shift the bit&rsquo;s value to its final position. Then, all the bits that need to be shifted a given power-of-two number of places can be shifted together. The <tt>LeftShift3()</tt> function implements this computation, and Figure&nbsp;<a href="#fig:morton-pow2-shifts">B.2</a> shows how it works. </p>
+
+[mathinfra-u58] <figcaption class="caption">Figure B.2: Power-of-Two Decomposition of Morton Bit Shifts. <span class="legend"> The bit shifts to compute the Morton code for each 3D coordinate are performed in a series of shifts of power-of-two size. First, bits 8 and 9 are shifted 16 places to the left. This places bit 8 in its final position. Next bits 4 through 7 are shifted 8 places. After shifts of 4 and 2 places (with appropriate masking so that each bit is shifted the right number of places in the end), all bits are in the proper position. This computation is implemented by the <a href="#LeftShift3"><tt>LeftShift3()</tt></a> function. </span> </figcaption>
+
+[mathinfra-u59] <p><tt>EncodeMorton3()</tt> takes a 3D coordinate value where each component is a floating-point value between 0 and {0}. It converts these values to integers and then computes the Morton code by expanding the three 10-bit quantized values so that their {1}th bits are at position {2}, then shifting the {3} bits over one more, the {4} bits over two more, and computing the bitwise <span style="font-variant: small-caps;">or</span> of the result (Figure&nbsp;<a href="#fig:morton-final-interleave">B.3</a>). </p>
+      {0}: math: 2 Superscript 10
+      {1}: math: i
+      {2}: math: 3 i
+      {3}: math: y
+      {4}: math: z
+
+[mathinfra-u60] <figcaption class="caption">Figure B.3: Final Interleaving of Coordinate Values. <span class="legend"> Given interleaved values for {0}, {1}, and {2} computed by <tt>LeftShift3()</tt>, the final Morton-encoded value is computed by shifting {3} and {4} one and two places, respectively, and then computing the bitwise OR of the results. </span> </figcaption>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: y
+      {4}: math: z

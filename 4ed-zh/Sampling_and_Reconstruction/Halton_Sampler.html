@@ -1360,7 +1360,7 @@ title="本节包含进阶内容，初读时可以跳过。">
 </svg> 是该数值的位数，从而得到式&nbsp;(<a href="#eq:radical-inverse">8.19</a>) 中的值。处理各位数字时，会在 <tt>invBaseM</tt> 中逐步累积这一乘法因子。</p>
 <p></p>
 <span class="anchor" id="fragment-LowDiscrepancyInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Low Discrepancy Inline Functions&gt;&gt;=&nbsp;<a href="#fragment-LowDiscrepancyInlineFunctions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="RadicalInverse"></span>RadicalInverse(int baseIndex, uint64_t a) {
-    int base = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
+    int base = <a href="../Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
     Float invBase = (Float)1 / (Float)base, invBaseM = 1;
     uint64_t reversedDigits = 0;
     while (a) {
@@ -1729,10 +1729,10 @@ a = next;</div><p>
               }</div></div>
            <a href="#DigitPermutation::permutations" class="code">permutations</a> = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;uint16_t&gt;(<a href="#DigitPermutation::nDigits" class="code">nDigits</a> * <a href="#DigitPermutation::base" class="code">base</a>);
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Computerandompermutationsforalldigits-0">Compute random permutations for all digits</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1145" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1145"><i></i></a><div id="fragbit-1145" class="collapse"><div class="fragmentcode">              for (int digitIndex = 0; digitIndex &lt; <a href="#DigitPermutation::nDigits" class="code">nDigits</a>; ++digitIndex) {
-                  uint64_t dseed = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
+                  uint64_t dseed = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
                   for (int digitValue = 0; digitValue &lt; <a href="#DigitPermutation::base" class="code">base</a>; ++digitValue) {
                       int index = digitIndex * <a href="#DigitPermutation::base" class="code">base</a> + digitValue;
-                      permutations[index] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
+                      permutations[index] = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
                   }
               }</div></div>
        }
@@ -1759,10 +1759,10 @@ a = next;</div><p>
        }</div></div>
     <a href="#DigitPermutation::permutations" class="code">permutations</a> = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::allocate_object" class="code">allocate_object</a>&lt;uint16_t&gt;(<a href="#DigitPermutation::nDigits" class="code">nDigits</a> * <a href="#DigitPermutation::base" class="code">base</a>);
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computerandompermutationsforalldigits-0">Compute random permutations for all digits</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1148" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1148"><i></i></a><div id="fragbit-1148" class="collapse"><div class="fragmentcode">       for (int digitIndex = 0; digitIndex &lt; <a href="#DigitPermutation::nDigits" class="code">nDigits</a>; ++digitIndex) {
-           uint64_t dseed = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
+           uint64_t dseed = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
            for (int digitValue = 0; digitValue &lt; <a href="#DigitPermutation::base" class="code">base</a>; ++digitValue) {
                int index = digitIndex * <a href="#DigitPermutation::base" class="code">base</a> + digitValue;
-               permutations[index] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
+               permutations[index] = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
            }
        }</div></div>
 }</div><p>
@@ -1839,13 +1839,13 @@ while (1 - (base - 1) * invBaseM &lt; 1) {
 
 
 </p>
-<p>置换通过 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 计算；每个数字索引使用不同的种子，以确保这些置换彼此独立。</p>
+<p>置换通过 <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 计算；每个数字索引使用不同的种子，以确保这些置换彼此独立。</p>
 <p></p>
 <span class="anchor" id="fragment-Computerandompermutationsforalldigits-0"></span><div class="fragmentname">&lt;&lt;Compute random permutations for all digits&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (int digitIndex = 0; digitIndex &lt; <a href="#DigitPermutation::nDigits" class="code">nDigits</a>; ++digitIndex) {
-    uint64_t dseed = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
+    uint64_t dseed = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#DigitPermutation::base" class="code">base</a>, digitIndex, seed);
     for (int digitValue = 0; digitValue &lt; <a href="#DigitPermutation::base" class="code">base</a>; ++digitValue) {
         int index = digitIndex * <a href="#DigitPermutation::base" class="code">base</a> + digitValue;
-        permutations[index] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
+        permutations[index] = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, <a href="#DigitPermutation::base" class="code">base</a>, dseed);
     }
 }</div><p>
 
@@ -1868,9 +1868,9 @@ while (1 - (base - 1) * invBaseM &lt; 1) {
 <span class="anchor" id="ComputeRadicalInversePermutations"></span>ComputeRadicalInversePermutations(uint32_t seed, <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc) {
     pstd::vector&lt;<a href="#DigitPermutation" class="code">DigitPermutation</a>&gt; *perms =
         alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::new_object" class="code">new_object</a>&lt;pstd::vector&lt;<a href="#DigitPermutation" class="code">DigitPermutation</a>&gt;&gt;(alloc);
-    perms-&gt;resize(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>);
-    for (int i = 0; i &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>; ++i)
-        (*perms)[i] = <a href="#DigitPermutation" class="code">DigitPermutation</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[i], seed, alloc);
+    perms-&gt;resize(<a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>);
+    for (int i = 0; i &lt; <a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>; ++i)
+        (*perms)[i] = <a href="#DigitPermutation" class="code">DigitPermutation</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[i], seed, alloc);
     return perms;
 }</div><p>
 
@@ -1880,7 +1880,7 @@ while (1 - (base - 1) * invBaseM &lt; 1) {
 <p></p>
 <span class="anchor" id="fragment-LowDiscrepancyInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Low Discrepancy Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-LowDiscrepancyInlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-LowDiscrepancyInlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="ScrambledRadicalInverse"></span>ScrambledRadicalInverse(int baseIndex, uint64_t a,
                               const DigitPermutation &amp;perm) {
-    int base = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
+    int base = <a href="../Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
     Float invBase = (Float)1 / (Float)base, invBaseM = 1;
     uint64_t reversedDigits = 0;
     int digitIndex = 0;
@@ -2049,19 +2049,19 @@ a = next;</div><p>
 <p>
 
 </p>
-<p>Owen 扰码的挑战在于，显式存储所有置换并不可行，因为所需置换的数量会随数字位数呈指数增长。此时，我们可以再次利用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 函数无需显式表示完整置换即可执行置换的特性。</p>
+<p>Owen 扰码的挑战在于，显式存储所有置换并不可行，因为所需置换的数量会随数字位数呈指数增长。此时，我们可以再次利用 <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 函数无需显式表示完整置换即可执行置换的特性。</p>
 <p></p>
 <span class="anchor" id="fragment-LowDiscrepancyInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Low Discrepancy Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-LowDiscrepancyInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="Sobol_Samplers.html#fragment-LowDiscrepancyInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="OwenScrambledRadicalInverse"></span>OwenScrambledRadicalInverse(int baseIndex, uint64_t a,
                                   uint32_t hash) {
-    int base = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
+    int base = <a href="../Utilities/Mathematical_Infrastructure.html#Primes" class="code">Primes</a>[baseIndex];
     Float invBase = (Float)1 / (Float)base, invBaseM = 1;
     uint64_t reversedDigits = 0;
     int digitIndex = 0;
     while (1 - invBaseM &lt; 1) {
         &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeOwen-scrambleddigitformonodigitIndex-0">Compute Owen-scrambled digit for <tt>digitIndex</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1150" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1150"><i></i></a><div id="fragbit-1150" class="collapse"><div class="fragmentcode">           uint64_t next = a / base;
            int digitValue = a - next * base;
-           uint32_t digitHash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(hash ^ reversedDigits);
-           digitValue = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, base, digitHash);
+           uint32_t digitHash = <a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(hash ^ reversedDigits);
+           digitValue = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, base, digitHash);
            reversedDigits = reversedDigits * base + digitValue;
            invBaseM *= invBase;
            ++digitIndex;
@@ -2074,12 +2074,12 @@ a = next;</div><p>
 </p>
 <p>每个数字的计算与前两个基反演函数相似，下面代码片段中只有第三行和第四行不同。第三行中，先前数字的值已存于 <tt>reversedDigits</tt>；将它们哈希后作为随机置换的种子，就足以实现 Owen 扰码。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="就 Owen 扰码而言，依据前面各位的原值，或依据它们置换后的值，来随机置换当前位，二者等价。">
       <sup>&dagger;</sup>
-    </button>（这里使用 <tt>MixBits()</tt> 而非 <tt>Hash()</tt>，因为它接收 64 位值（我们手头正好有这种值），而且效率更高；由于每个数字都要执行哈希操作，这一点很重要。）随后调用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 得到对应的置换数字，再像之前一样处理。</p>
+    </button>（这里使用 <tt>MixBits()</tt> 而非 <tt>Hash()</tt>，因为它接收 64 位值（我们手头正好有这种值），而且效率更高；由于每个数字都要执行哈希操作，这一点很重要。）随后调用 <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 得到对应的置换数字，再像之前一样处理。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputeOwen-scrambleddigitformonodigitIndex-0"></span><div class="fragmentname">&lt;&lt;Compute Owen-scrambled digit for <tt>digitIndex</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint64_t next = a / base;
 int digitValue = a - next * base;
-uint32_t digitHash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(hash ^ reversedDigits);
-digitValue = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, base, digitHash);
+uint32_t digitHash = <a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(hash ^ reversedDigits);
+digitValue = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(digitValue, base, digitHash);
 reversedDigits = reversedDigits * base + digitValue;
 invBaseM *= invBase;
 ++digitIndex;
@@ -2143,12 +2143,12 @@ a = next;</div><p>
            <a href="#HaltonSampler::dimension" class="code">dimension</a> = std::max(2, dim);
        }
        Float Get1D() {
-           if (<a href="#HaltonSampler::dimension" class="code">dimension</a> &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
+           if (<a href="#HaltonSampler::dimension" class="code">dimension</a> &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
                <a href="#HaltonSampler::dimension" class="code">dimension</a> = 2;
            return <a href="#HaltonSampler::SampleDimension" class="code">SampleDimension</a>(<a href="#HaltonSampler::dimension" class="code">dimension</a>++);
        }
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> Get2D() {
-           if (<a href="#HaltonSampler::dimension" class="code">dimension</a> + 1 &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
+           if (<a href="#HaltonSampler::dimension" class="code">dimension</a> + 1 &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
                <a href="#HaltonSampler::dimension" class="code">dimension</a> = 2;
            int dim = <a href="#HaltonSampler::dimension" class="code">dimension</a>;
            <a href="#HaltonSampler::dimension" class="code">dimension</a> += 2;
@@ -2185,7 +2185,7 @@ a = next;</div><p>
                           (*<a href="#HaltonSampler::digitPermutations" class="code">digitPermutations</a>)[dimension]);
            else
                return <a href="#OwenScrambledRadicalInverse" class="code">OwenScrambledRadicalInverse</a>(dimension, <a href="#HaltonSampler::haltonIndex" class="code">haltonIndex</a>,
-                                                  <a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(1 + (dimension &lt;&lt; 4)));
+                                                  <a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(1 + (dimension &lt;&lt; 4)));
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-HaltonSamplerPrivateMembers-0">HaltonSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1154" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1154"><i></i></a><div id="fragbit-1154" class="collapse"><div class="fragmentcode">       int samplesPerPixel;
        RandomizeStrategy randomize;
@@ -4204,7 +4204,7 @@ int <span class="anchor" id="HaltonSampler::dimension"></span>dimension = 0;</di
 <p>生成 Halton 样本维度的方法很直接：根据已消耗的维度数递增成员变量 <tt>dimension</tt>，然后调用相应的基反演函数。如果不太可能地用完了支持的最大维度数，实现会绕回开头，再跳过专用于像素样本的前两个维度。</p>
 <p></p>
 <span class="anchor" id="fragment-HaltonSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;HaltonSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-HaltonSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-HaltonSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="HaltonSampler::Get1D"></span>Get1D() {
-    if (<a href="#HaltonSampler::dimension" class="code">dimension</a> &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
+    if (<a href="#HaltonSampler::dimension" class="code">dimension</a> &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
         <a href="#HaltonSampler::dimension" class="code">dimension</a> = 2;
     return <a href="#HaltonSampler::SampleDimension" class="code">SampleDimension</a>(<a href="#HaltonSampler::dimension" class="code">dimension</a>++);
 }</div><p>
@@ -4221,7 +4221,7 @@ int <span class="anchor" id="HaltonSampler::dimension"></span>dimension = 0;</di
                    (*<a href="#HaltonSampler::digitPermutations" class="code">digitPermutations</a>)[dimension]);
     else
         return <a href="#OwenScrambledRadicalInverse" class="code">OwenScrambledRadicalInverse</a>(dimension, <a href="#HaltonSampler::haltonIndex" class="code">haltonIndex</a>,
-                                           <a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(1 + (dimension &lt;&lt; 4)));
+                                           <a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(1 + (dimension &lt;&lt; 4)));
 }</div><p>
 
 
@@ -4232,7 +4232,7 @@ int <span class="anchor" id="HaltonSampler::dimension"></span>dimension = 0;</di
 <p><tt>Get2D()</tt> 方法可利用 <tt>SampleDimension()</tt> 轻松实现。</p>
 <p></p>
 <span class="anchor" id="fragment-HaltonSamplerPublicMethods-2"></span><div class="fragmentname">&lt;&lt;HaltonSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-HaltonSamplerPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-HaltonSamplerPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="HaltonSampler::Get2D"></span>Get2D() {
-    if (<a href="#HaltonSampler::dimension" class="code">dimension</a> + 1 &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
+    if (<a href="#HaltonSampler::dimension" class="code">dimension</a> + 1 &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#PrimeTableSize" class="code">PrimeTableSize</a>)
         <a href="#HaltonSampler::dimension" class="code">dimension</a> = 2;
     int dim = <a href="#HaltonSampler::dimension" class="code">dimension</a>;
     <a href="#HaltonSampler::dimension" class="code">dimension</a> += 2;

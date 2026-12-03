@@ -1,0 +1,22 @@
+{
+  "mathinfra-u161": "<p><tt>pbrt</tt> 使用区间算术计算光线与二次曲面的交点误差界，也使用基于区间的 <tt>Point3i</tt> 类存储计算得到的光线表面交点。用于求出运动包围盒极值的零点查找方法 <tt>AnimatedTransform::BoundPointMotion()</tt>（在线版中收录）同样基于区间算术。 </p>",
+  "mathinfra-u162": "<p><tt>Interval</tt> 类通过运算符重载提供区间算术功能，因此可以较容易地将已有的常规浮点计算改为基于区间的计算。 </p>",
+  "mathinfra-u163": "<p>继续介绍 <tt>Interval</tt> 之前，我们先定义一些辅助函数，以指定的舍入方式执行基本算术运算。回忆一下，浮点算术默认将结果舍入到最近的可表示浮点值；若恰好位于中间，则舍入到最近的偶数值（即有效数的最低位为零）。不过，为了计算式&nbsp;(<a href=\"#eq:interval-fp-addition\">B.18</a>) 中那样的保守区间，不同运算必须指定不同的舍入模式：计算区间下界时向下舍入，计算上界时向上舍入。 </p>",
+  "mathinfra-u164": "<p>IEEE 浮点标准要求支持控制舍入模式，但遗憾的是，在现代 CPU 上更改舍入模式开销很大。通常需要刷新执行流水线，可能会耗费几十个周期。因此，<tt>pbrt</tt> 提供了一些辅助函数来执行各种算术运算，然后将最终值微调到下一个可表示浮点数（向上或向下）。这样得到的区间会略大一些，有时即使不需要也会进行微调；但对 <tt>pbrt</tt> 而言，这比承担更改舍入模式的代价更可取。 </p>",
+  "mathinfra-u165": "<p>某些 GPU 提供内在函数，可直接执行这些运算，并将舍入模式指定为指令的一部分，而且没有性能开销。此处未列出的这些函数的替代实现会在支持时使用相应内在函数。 </p>",
+  "mathinfra-u166": "<p>除加法外，还有用于减法、乘法、除法、平方根和 FMA 的等价方法，这里不再列出。<span class=\"anchor\" id=\"MulRoundUp\"></span><span class=\"anchor\" id=\"MulRoundDown\"></span><span class=\"anchor\" id=\"DivRoundUp\"></span><span class=\"anchor\" id=\"DivRoundDown\"></span><span class=\"anchor\" id=\"SqrtRoundUp\"></span><span class=\"anchor\" id=\"SqrtRoundDown\"></span><span class=\"anchor\" id=\"FMARoundUp\"></span><span class=\"anchor\" id=\"FMARoundDown\"></span> </p>",
+  "mathinfra-u167": "<p>可以用单个值初始化区间，也可以用一对值指定具有非零宽度的区间。 </p>",
+  "mathinfra-u168": "<p>也可以用一个值和一个误差界来指定区间。请注意，实现使用了舍入算术函数，以确保区间是保守的。 </p>",
+  "mathinfra-u169": "<p>若干访问器方法可提供区间信息。此处未列出的 <tt>operator[]</tt> 实现允许对两个边界值进行索引。 </p>",
+  "mathinfra-u170": "<p>可以将区间转换为其 <tt>Float</tt> 近似值，但必须使用显式类型转换；这样可避免在计算过程中意外将区间缩减为 <tt>Float</tt>，从而导致最终区间不准确。 </p>",
+  "mathinfra-u171": "<p><tt>InRange()</tt> 方法的实现会检查给定值是否位于区间内，以及两个区间是否重叠。 </p>",
+  "mathinfra-u172": "<p>区间取负很简单，因为无需进行任何舍入。 </p>",
+  "mathinfra-u173": "<p>加法运算符只需采用适当的舍入方式实现式&nbsp;(<a href=\"#eq:interval-fp-addition\">B.18</a>) 即可。 </p>",
+  "mathinfra-u174": "<p>减法运算符以及 <tt>+=</tt> 和 <tt>-=</tt> 运算符遵循相同模式，因此正文中不再列出。 </p>",
+  "mathinfra-u175": "<p>区间乘法和除法稍微复杂一些：两个区间的 <tt>low</tt> 与 <tt>high</tt> 边界中，哪些值决定结果的各个边界，取决于相关值的符号。为了避免判断恰当组合所带来的开销，<a href=\"#Interval\"><tt>Interval</tt></a> 的乘法运算符实现会计算所有组合，再取最小值和最大值。 </p>",
+  "mathinfra-u176": "<p>除法运算符采用类似形式，但必须检查除数区间是否跨过零。如果是，则必须返回无穷区间。 </p>",
+  "mathinfra-u177": "<p>区间 <tt>Sqr()</tt> 函数并非只是简写；有时它能算出比用 <tt>operator*</tt> 将一个区间与自身相乘更紧的界。考虑两个相互独立、取值范围恰好都是 {0} 的区间即可理解原因：将它们相乘会得到区间 {1}。然而，如果是区间与自身相乘，我们知道其平方不可能为负。因此，对于边界为 {2} 的区间自乘，可以返回更紧的区间 {3}。 </p>",
+  "mathinfra-u178": "<p><tt>Interval</tt> 类还提供多种其他算术运算，包括 <tt>Abs()</tt><span class=\"anchor\" id=\"Interval::Abs\"></span>、<tt>Min()</tt><span class=\"anchor\" id=\"Interval::Min\"></span>、<tt>Max()</tt><span class=\"anchor\" id=\"Interval::Max\"></span>、<tt>Sqrt()</tt><span class=\"anchor\" id=\"Interval::Sqrt\"></span>、<tt>Floor()</tt><span class=\"anchor\" id=\"Interval::Floor\"></span>、<tt>Ceil()</tt><span class=\"anchor\" id=\"Interval::Ceil\"></span>、<tt>Quadratic()</tt><span class=\"anchor\" id=\"Interval::Quadratic\"></span>，以及各种三角函数<span class=\"anchor\" id=\"Interval::Sin\"></span><span class=\"anchor\" id=\"Interval::Cos\"></span>。这些函数的实现请参见 <tt>pbrt</tt> 源代码。 </p>",
+  "mathinfra-u179": "<p><tt>pbrt</tt> 提供了使用 <a href=\"#Interval\"><tt>Interval</tt></a> 作为坐标值的三维向量和点类。<a href=\"#Vector3fi\"><tt>Vector3fi</tt></a> 末尾的“fi”表示“浮点区间”。由于 <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3\"><tt>Vector3</tt></a> 和 <a href=\"../Geometry_and_Transformations/Points.html#Point3\"><tt>Point3</tt></a> 类以及第&nbsp;<a href=\"../Geometry_and_Transformations/n-Tuple_Base_Classes.html#sec:ntuple\">3.2</a> 节介绍的底层 <a href=\"../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3\"><tt>Tuple3</tt></a> 类都是模板定义，因此很容易定义这些类。 </p>",
+  "mathinfra-u180": "<p>除常规构造函数外，还可以为 <tt>Vector3fi</tt> 指定一个基向量和另一个向量，后者给出各分量的误差界，以此初始化该类。 </p>"
+}

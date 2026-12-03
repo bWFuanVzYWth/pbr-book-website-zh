@@ -136,15 +136,15 @@
 
 </p>
 <p>在 <tt>pbrt</tt> 中，有多种光谱表示方式很有用，从按波长制表的光谱采样值，到黑体函数之类的函数描述。由此引出我们的第一个接口类 <a href="#Spectrum"><tt>Spectrum</tt></a>。一个 <a href="#Spectrum"><tt>Spectrum</tt></a> 对应于指向某个类的指针，而该类实现了一种光谱表示方式。</p>
-<p><tt>Spectrum</tt> 继承自 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>，由它处理运行时多态的细节。<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 要求通过模板参数提供 <tt>Spectrum</tt> 的所有实现类型，从而能够为每种类型关联一个唯一的整数标识符。（有关其实现细节，请参见第&nbsp;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#sec:tagged-pointer">B.4.4</a> 节。）</p>
+<p><tt>Spectrum</tt> 继承自 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>，由它处理运行时多态的细节。<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 要求通过模板参数提供 <tt>Spectrum</tt> 的所有实现类型，从而能够为每种类型关联一个唯一的整数标识符。（有关其实现细节，请参见第&nbsp;<a href="../Utilities/Containers_and_Memory_Management.html#sec:tagged-pointer">B.4.4</a> 节。）</p>
 <p></p>
 <span class="anchor" id="fragment-SpectrumDefinition-0"></span><div class="fragmentname">&lt;&lt;Spectrum Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Spectrum"></span>Spectrum
-    : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#ConstantSpectrum" class="code">ConstantSpectrum</a>, <a href="#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>,
+    : public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#ConstantSpectrum" class="code">ConstantSpectrum</a>, <a href="#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a>,
                            <a href="#PiecewiseLinearSpectrum" class="code">PiecewiseLinearSpectrum</a>, <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBAlbedoSpectrum" class="code">RGBAlbedoSpectrum</a>,
                            <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum" class="code">RGBUnboundedSpectrum</a>, <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a>,
                            <a href="#BlackbodySpectrum" class="code">BlackbodySpectrum</a>&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-SpectrumInterface-0">Spectrum Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-144" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-144"><i></i></a><div id="fragbit-144" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-SpectrumInterface-0">Spectrum Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-144" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-144"><i></i></a><div id="fragbit-144" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        std::string ToString() const;
        Float operator()(Float lambda) const;
        Float MaxValue() const;
@@ -153,7 +153,7 @@
 
 
 </p>
-<p>与其他基于 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的类一样，<tt>Spectrum</tt> 定义了所有光谱表示都必须实现的接口。按照 C++ 中的常见做法，可以在 <tt>Spectrum</tt> 中用纯虚方法指定接口，并让各个 <tt>Spectrum</tt> 实现继承自 <tt>Spectrum</tt>，再实现这些方法。采用 <tt>TaggedPointer</tt> 方案时，接口是隐式指定的：接口中的每个方法在 <tt>Spectrum</tt> 中都有一个对应方法，由它将调用分派给相应类型的实现。这里我们会说明单个方法的工作细节；其他 <tt>Spectrum</tt> 方法及其他接口类遵循相同的样板模式，因此不再逐一介绍。</p>
+<p>与其他基于 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的类一样，<tt>Spectrum</tt> 定义了所有光谱表示都必须实现的接口。按照 C++ 中的常见做法，可以在 <tt>Spectrum</tt> 中用纯虚方法指定接口，并让各个 <tt>Spectrum</tt> 实现继承自 <tt>Spectrum</tt>，再实现这些方法。采用 <tt>TaggedPointer</tt> 方案时，接口是隐式指定的：接口中的每个方法在 <tt>Spectrum</tt> 中都有一个对应方法，由它将调用分派给相应类型的实现。这里我们会说明单个方法的工作细节；其他 <tt>Spectrum</tt> 方法及其他接口类遵循相同的样板模式，因此不再逐一介绍。</p>
 <p>
 
 </p>
@@ -171,12 +171,12 @@
 
 
 </p>
-<p>对应的方法实现很短，但内容紧凑。调用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> 会启动方法调用的分派过程。<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 类会连同对象指针一起存储一个整数标签，用来编码对象的类型；因此，<tt>Dispatch()</tt> 能在运行时确定该指针的具体类型。随后，它会将指向对象的指针转换为指向其实际类型的指针，并将该指针传给回调函数。</p>
+<p>对应的方法实现很短，但内容紧凑。调用 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> 会启动方法调用的分派过程。<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 类会连同对象指针一起存储一个整数标签，用来编码对象的类型；因此，<tt>Dispatch()</tt> 能在运行时确定该指针的具体类型。随后，它会将指向对象的指针转换为指向其实际类型的指针，并将该指针传给回调函数。</p>
 <p>这里调用的 lambda 函数 <tt>op</tt>，其参数使用 <tt>auto</tt> 类型说明符来接收指针。在 C++17 中，这样的 lambda 函数相当于一个模板函数；用具体类型调用它，就相当于实例化一个接收该类型的 lambda。因此，lambda 函数体中的调用 <tt>(*ptr)(lambda)</tt> 最终会直接调用相应的方法。</p>
 <p></p>
 <span class="anchor" id="fragment-SpectrumInlineMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;Spectrum Inline Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">inline Float <span class="anchor" id="Spectrum::operator"></span><a href="#Spectrum" class="code">Spectrum</a>::operator()(Float lambda) const {
     auto op = [&amp;](auto ptr) { return (*ptr)(lambda); };
-    return <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(op);
+    return <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(op);
 }</div><p>
 
 
@@ -501,7 +501,7 @@ pstd::vector&lt;Float&gt; <span class="anchor" id="DenselySampledSpectrum::value
 <span class="anchor" id="fragment-SpectrumMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;Spectrum Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-SpectrumMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="PiecewiseLinearSpectrum::operator"></span>PiecewiseLinearSpectrum::operator()(Float lambda) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-HandlemonoPiecewiseLinearSpectrumcornercases-0">Handle <tt>PiecewiseLinearSpectrum</tt> corner cases</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-149" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-149"><i></i></a><div id="fragbit-149" class="collapse"><div class="fragmentcode">       if (<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.empty() || lambda &lt; <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.front() || lambda &gt; <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.back())
            return 0;</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Findoffsettolargestmonolambdasbelowmonolambdaandinterpolate-0">Find offset to largest <tt>lambdas</tt> below <tt>lambda</tt> and interpolate</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-150" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-150"><i></i></a><div id="fragbit-150" class="collapse"><div class="fragmentcode">       int o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.size(),
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Findoffsettolargestmonolambdasbelowmonolambdaandinterpolate-0">Find offset to largest <tt>lambdas</tt> below <tt>lambda</tt> and interpolate</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-150" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-150"><i></i></a><div id="fragbit-150" class="collapse"><div class="fragmentcode">       int o = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.size(),
                             [&amp;](int i) { return <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[i] &lt;= lambda; });
        Float t = (lambda - <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o]) / (<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o + 1] - <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o]);
        return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(t, <a href="#PiecewiseLinearSpectrum::values" class="code">values</a>[o], <a href="#PiecewiseLinearSpectrum::values" class="code">values</a>[o + 1]);</div></div>
@@ -516,9 +516,9 @@ pstd::vector&lt;Float&gt; <span class="anchor" id="DenselySampledSpectrum::value
 
 
 </p>
-<p>如果 <tt>lambda</tt> 位于范围内，<a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a> 会返回 <tt>lambdas</tt> 数组中小于或等于 <tt>lambda</tt> 的最大值所在位置。接着，<tt>lambda</tt> 相对于该波长和下一个波长的偏移量，就给出了用于存储值的线性插值参数。</p>
+<p>如果 <tt>lambda</tt> 位于范围内，<a href="../Utilities/Mathematical_Infrastructure.html#FindInterval"><tt>FindInterval()</tt></a> 会返回 <tt>lambdas</tt> 数组中小于或等于 <tt>lambda</tt> 的最大值所在位置。接着，<tt>lambda</tt> 相对于该波长和下一个波长的偏移量，就给出了用于存储值的线性插值参数。</p>
 <p></p>
-<span class="anchor" id="fragment-Findoffsettolargestmonolambdasbelowmonolambdaandinterpolate-0"></span><div class="fragmentname">&lt;&lt;Find offset to largest <tt>lambdas</tt> below <tt>lambda</tt> and interpolate&gt;&gt;=&nbsp;</div><div class="fragmentcode">int o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.size(),
+<span class="anchor" id="fragment-Findoffsettolargestmonolambdasbelowmonolambdaandinterpolate-0"></span><div class="fragmentname">&lt;&lt;Find offset to largest <tt>lambdas</tt> below <tt>lambda</tt> and interpolate&gt;&gt;=&nbsp;</div><div class="fragmentcode">int o = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>.size(),
                      [&amp;](int i) { return <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[i] &lt;= lambda; });
 Float t = (lambda - <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o]) / (<a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o + 1] - <a href="#PiecewiseLinearSpectrum::lambdas" class="code">lambdas</a>[o]);
 return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(t, <a href="#PiecewiseLinearSpectrum::values" class="code">values</a>[o], <a href="#PiecewiseLinearSpectrum::values" class="code">values</a>[o + 1]);</div><p>

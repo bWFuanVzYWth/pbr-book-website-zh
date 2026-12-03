@@ -1,0 +1,22 @@
+{
+  "utilimage-u21": "<p>对于<tt>Half</tt>图像，会调用<a href=\"../Shapes/Managing_Rounding_Error.html#Half\"><tt>Half</tt></a>类的<tt>Float</tt>转换运算符来获取返回值。</p>",
+  "utilimage-u22": "<p>对于<tt>Float</tt>图像，处理则很简单。</p>",
+  "utilimage-u23": "<p><tt>Image</tt>类还提供<tt>LookupNearestChannel()</tt><span class=\"anchor\" id=\"Image::LookupNearestChannel\"></span>方法，它会根据{0}返回距离给定坐标最近的像素样本中指定通道的值。它只是对<tt>GetChannel()</tt>的简单封装，因此未在此列出。</p>",
+  "utilimage-u24": "<p><tt>BilerpChannel</tt>的实现稍微复杂一些，它通过对图像中的四个像素进行双线性插值来计算通道值。（这等价于使用宽度为一个像素的帐篷滤波器进行滤波。）</p>",
+  "utilimage-u25": "<p>第一步是将给定坐标<tt>p</tt>乘以图像分辨率，转换为连续像素坐标。由于这些是连续坐标，而图像中的像素定义在离散坐标上，因此必须仔细转换到统一的表示方式（第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a>节）。这里采用离散坐标，将连续像素坐标映射到离散空间。</p>",
+  "utilimage-u26": "<p>例如，考虑一维情形，连续纹理坐标为{0}：该坐标位于离散纹素坐标&nbsp;{2}（对应连续坐标{3}）下方{1}的距离处，并位于离散坐标&nbsp;{5}（连续坐标{6}）上方{4}的距离处。因此，如果从连续坐标{8}中减去{7}，得到{9}，再通过相减，就能正确计算到离散坐标&nbsp;{10}和&nbsp;{11}的距离。</p>",
+  "utilimage-u27": "<p>在每个维度上求出给定坐标之前最后一个整数位置处像素的距离后，就可以用<tt>dx</tt>和<tt>dy</tt>对四个像素进行双线性插值。</p>",
+  "utilimage-u28": "<p><tt>SetChannel()</tt>方法可设置指定像素中某个通道的值；其实现未在本书中列出。</p>",
+  "utilimage-u29": "<p>有几个方法可以一次返回多个像素通道值。与反复调用<tt>GetChannel()</tt>或<tt>BilerpChannel()</tt>等方法相比，这样更高效，因为处理<tt>wrapMode</tt>等常见计算只需执行一次。</p>",
+  "utilimage-u30": "<p><tt>GetChannels()</tt>一次返回给定像素的所有通道值。（此外还有<tt>LookupNearest()</tt>和<tt>Bilerp()</tt>方法，它们也会对所有通道执行相应查询，并使用<tt>ImageChannelValues</tt>返回结果。）</p>",
+  "utilimage-u31": "<p><tt>GetChannels()</tt>使用<tt>ImageChannelValues</tt><span class=\"anchor\" id=\"ImageChannelValues\"></span>类的实例返回通道值，该类的定义未在此列出。<tt>ImageChannelValues</tt>的操作方式大致类似于<tt>std::vector</tt>，但它基于第&nbsp;<a href=\"../Utilities/Containers_and_Memory_Management.html#InlinedVector\"><tt>InlinedVector</tt></a>类（见第&nbsp;<a href=\"../Utilities/Containers_and_Memory_Management.html#sec:containers\">B.4</a>节）。因此，当返回的通道值数量较少时，它能避免<tt>std::vector</tt>所需的动态内存分配开销。</p>",
+  "utilimage-u32": "<p>这类操作也可以指定通道的某个子集。<tt>GetChannelDesc()</tt>接受一个或多个图像通道名，并返回<tt>ImageChannelDesc</tt><span class=\"anchor\" id=\"ImageChannelDesc\"></span>类的实例。该类对调用者是不透明的，但会记录每个请求通道对应的索引。它包含<tt>operator bool()</tt>方法，可用于检查图像中是否确实存在所请求的通道。</p>",
+  "utilimage-u33": "<p>本节介绍的所有方法都有对应变体，接受一个<tt>ImageChannelDesc</tt>，并仅按调用<tt>GetChannelDesc()</tt>时请求的顺序返回指定通道的值。下面是<tt>GetChannels()</tt>的对应变体：</p>",
+  "utilimage-u34": "<h3>B.5.2 整幅图像操作</h3>",
+  "utilimage-u35": "<p><tt>Image</tt>类还提供了若干针对整幅图像的操作，同样不考虑图像所存值的语义。</p>",
+  "utilimage-u36": "<p><tt>SelectChannels()</tt>返回一幅新图像，其中只包含原图像指定的通道；<tt>Crop()</tt>则返回一幅新图像，其中包含原图像指定子集的像素。</p>",
+  "utilimage-u37": "<p><tt>CopyRectOut()</tt>和<tt>CopyRectIn()</tt>在图像的指定矩形区域与给定缓冲区之间复制数据。对某些性能敏感的图像处理操作，先将内存中的图像格式一次性转换为<tt>float</tt>很有用，这样后续操作就能直接处理<tt>float</tt>值。</p>",
+  "utilimage-u38": "<p>有几个方法用于计算图像的汇总统计量。<tt>Average()</tt>返回整幅图像中每个指定通道的平均值。</p>",
+  "utilimage-u39": "<p>有两个方法分别检查是否存在值为无穷大或非数的像素。</p>",
+  "utilimage-u40": "<p>有三个方法通过将图像与给定参考图像进行比较来度量误差；参考图像应具有相同的分辨率和命名通道。每个方法都接受一组参与误差计算的通道，并根据指定指标返回误差。还可以选择返回一幅<tt>Image</tt>，其中每个像素存储对应的误差。</p>"
+}

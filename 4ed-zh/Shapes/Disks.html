@@ -342,14 +342,14 @@
              <a href="#Disk::height" class="code">height</a>(<a href="#Disk::height" class="code">height</a>),
              <a href="#Disk::radius" class="code">radius</a>(<a href="#Disk::radius" class="code">radius</a>),
              <a href="#Disk::innerRadius" class="code">innerRadius</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>),
-             <a href="#Disk::phiMax" class="code">phiMax</a>(Radians(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="#Disk::phiMax" class="code">phiMax</a>, 0, 360))) {}
+             <a href="#Disk::phiMax" class="code">phiMax</a>(Radians(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(<a href="#Disk::phiMax" class="code">phiMax</a>, 0, 360))) {}
        static Disk *Create(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> *<a href="#Disk::renderFromObject" class="code">renderFromObject</a>,
                            const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> *objectFromRender, bool <a href="#Disk::reverseOrientation" class="code">reverseOrientation</a>,
                            const ParameterDictionary &amp;parameters, const FileLoc *loc,
                            Allocator alloc);
        std::string ToString() const;
        Float <a href="#Disk::Area" class="code">Area</a>() const {
-           return <a href="#Disk::phiMax" class="code">phiMax</a> * 0.5f * (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>));
+           return <a href="#Disk::phiMax" class="code">phiMax</a> * 0.5f * (<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>));
        }
        PBRT_CPU_GPU
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> Bounds() const;
@@ -365,8 +365,8 @@
        }
        pstd::optional&lt;<a href="../Shapes/Spheres.html#QuadricIntersection" class="code">QuadricIntersection</a>&gt; <a href="#Disk::BasicIntersect" class="code">BasicIntersect</a>(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r,
                                                           Float tMax) const {
-           &lt;&lt;<span class="fragmentname"><a href="Spheres.html#fragment-TransformmonoRayoriginanddirectiontoobjectspace-0">Transform <tt>Ray</tt> origin and direction to object space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-515" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-515"><i></i></a><div id="fragbit-515" class="collapse"><div class="fragmentcode">              <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> oi = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>));
-              <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> di = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));</div></div> 
+           &lt;&lt;<span class="fragmentname"><a href="Spheres.html#fragment-TransformmonoRayoriginanddirectiontoobjectspace-0">Transform <tt>Ray</tt> origin and direction to object space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-515" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-515"><i></i></a><div id="fragbit-515" class="collapse"><div class="fragmentcode">              <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> oi = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>));
+              <a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> di = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));</div></div> 
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeplaneintersectionfordisk-0">Compute plane intersection for disk</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-516" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-516"><i></i></a><div id="fragbit-516" class="collapse"><div class="fragmentcode">              &lt;&lt;<span class="fragmentname"><a href="#fragment-Rejectdiskintersectionsforraysparalleltothedisksplane-0">Reject disk intersections for rays parallel to the disk&rsquo;s plane</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-517" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-517"><i></i></a><div id="fragbit-517" class="collapse"><div class="fragmentcode">                 if (Float(di.z) == 0)
                      return {};</div></div> 
               Float tShapeHit = (<a href="#Disk::height" class="code">height</a> - Float(oi.z)) / Float(di.z);
@@ -389,8 +389,8 @@
 </g>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-518" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-518"><i></i></a><div id="fragbit-518" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pHit = <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(oi) + (Float)tShapeHit * <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(di);
-              Float dist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
-              if (dist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
+              Float dist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
+              if (dist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
                   return {};
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Testdiskphivalueagainstphimax-0">Test disk <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.385ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 596.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">phi</title>
@@ -417,7 +417,7 @@
 </g>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-519" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-519"><i></i></a><div id="fragbit-519" class="collapse"><div class="fragmentcode">                 Float phi = std::atan2(pHit.y, pHit.x);
-                 if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+                 if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
                  if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
                      return {};</div></div></div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnmonoQuadricIntersectionfordiskintersection-0">Return <tt>QuadricIntersection</tt> for disk intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-520" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-520"><i></i></a><div id="fragbit-520" class="collapse"><div class="fragmentcode">              return <a href="../Shapes/Spheres.html#QuadricIntersection" class="code">QuadricIntersection</a>{tShapeHit, pHit, phi};</div></div>
@@ -427,7 +427,7 @@
            <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pHit = isect.pObj;
            Float phi = isect.phi;
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Findparametricrepresentationofdiskhit-0">Find parametric representation of disk hit</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-521" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-521"><i></i></a><div id="fragbit-521" class="collapse"><div class="fragmentcode">              Float u = phi / <a href="#Disk::phiMax" class="code">phiMax</a>;
-              Float rHit = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
+              Float rHit = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
               Float v = (<a href="#Disk::radius" class="code">radius</a> - rHit) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>);
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu(-<a href="#Disk::phiMax" class="code">phiMax</a> * pHit.y, <a href="#Disk::phiMax" class="code">phiMax</a> * pHit.x, 0);
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pHit.x, pHit.y, 0) * (<a href="#Disk::innerRadius" class="code">innerRadius</a> - <a href="#Disk::radius" class="code">radius</a>) / rHit;
@@ -467,8 +467,8 @@
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
 </svg> for sampled point on disk</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-525" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-525"><i></i></a><div id="fragbit-525" class="collapse"><div class="fragmentcode">              Float phi = std::atan2(pd.y, pd.x);
-              if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
-              Float radiusSample = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
+              if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+              Float radiusSample = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv(phi / <a href="#Disk::phiMax" class="code">phiMax</a>, (<a href="#Disk::radius" class="code">radius</a> - radiusSample) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>));</div></div>
            return <a href="../Shapes/Basic_Shape_Interface.html#ShapeSample" class="code">ShapeSample</a>{<a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(pi, n, uv), 1 / <a href="#Disk::Area" class="code">Area</a>()};
        }
@@ -605,7 +605,7 @@ Float <span class="anchor" id="Disk::height"></span>height, <span class="anchor"
 </p>
 <p></p>
 <span class="anchor" id="fragment-DiskPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Disk Public Methods&gt;&gt;=&nbsp;<a href="#fragment-DiskPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="Disk::Area"></span>Area() const {
-    return <a href="#Disk::phiMax" class="code">phiMax</a> * 0.5f * (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>));
+    return <a href="#Disk::phiMax" class="code">phiMax</a> * 0.5f * (<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>));
 }</div><p>
 
 
@@ -698,8 +698,8 @@ Float <span class="anchor" id="Disk::height"></span>height, <span class="anchor"
 <p></p>
 <span class="anchor" id="fragment-DiskPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Disk Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-DiskPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-DiskPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="../Shapes/Spheres.html#QuadricIntersection" class="code">QuadricIntersection</a>&gt; <span class="anchor" id="Disk::BasicIntersect"></span>BasicIntersect(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r,
                                                    Float tMax) const {
-    &lt;&lt;<span class="fragmentname"><a href="Spheres.html#fragment-TransformmonoRayoriginanddirectiontoobjectspace-0">Transform <tt>Ray</tt> origin and direction to object space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-531" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-531"><i></i></a><div id="fragbit-531" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> oi = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>));
-       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> di = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));</div></div> 
+    &lt;&lt;<span class="fragmentname"><a href="Spheres.html#fragment-TransformmonoRayoriginanddirectiontoobjectspace-0">Transform <tt>Ray</tt> origin and direction to object space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-531" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-531"><i></i></a><div id="fragbit-531" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> oi = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>));
+       <a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> di = (*<a href="../Shapes/Spheres.html#Sphere::objectFromRender" class="code">objectFromRender</a>)(<a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a>(r.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>));</div></div> 
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeplaneintersectionfordisk-0">Compute plane intersection for disk</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-532" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-532"><i></i></a><div id="fragbit-532" class="collapse"><div class="fragmentcode">       &lt;&lt;<span class="fragmentname"><a href="#fragment-Rejectdiskintersectionsforraysparalleltothedisksplane-0">Reject disk intersections for rays parallel to the disk&rsquo;s plane</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-533" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-533"><i></i></a><div id="fragbit-533" class="collapse"><div class="fragmentcode">          if (Float(di.z) == 0)
               return {};</div></div> 
        Float tShapeHit = (<a href="#Disk::height" class="code">height</a> - Float(oi.z)) / Float(di.z);
@@ -722,8 +722,8 @@ Float <span class="anchor" id="Disk::height"></span>height, <span class="anchor"
 </g>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-534" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-534"><i></i></a><div id="fragbit-534" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pHit = <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(oi) + (Float)tShapeHit * <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(di);
-       Float dist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
-       if (dist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
+       Float dist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
+       if (dist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
            return {};
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Testdiskphivalueagainstphimax-0">Test disk <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.385ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 596.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">phi</title>
@@ -750,7 +750,7 @@ Float <span class="anchor" id="Disk::height"></span>height, <span class="anchor"
 </g>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-535" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-535"><i></i></a><div id="fragbit-535" class="collapse"><div class="fragmentcode">          Float phi = std::atan2(pHit.y, pHit.x);
-          if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+          if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
           if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
               return {};</div></div></div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnmonoQuadricIntersectionfordiskintersection-0">Return <tt>QuadricIntersection</tt> for disk intersection</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-536" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-536"><i></i></a><div id="fragbit-536" class="collapse"><div class="fragmentcode">       return <a href="../Shapes/Spheres.html#QuadricIntersection" class="code">QuadricIntersection</a>{tShapeHit, pHit, phi};</div></div>
@@ -1002,8 +1002,8 @@ if (tShapeHit &lt;= 0 || tShapeHit &gt;= tMax)
 </g>
 </g>
 </svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pHit = <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(oi) + (Float)tShapeHit * <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(di);
-Float dist2 = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
-if (dist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
+Float dist2 = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y);
+if (dist2 &gt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::radius" class="code">radius</a>) || dist2 &lt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#Disk::innerRadius" class="code">innerRadius</a>))
     return {};
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Testdiskphivalueagainstphimax-0">Test disk <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.385ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 596.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">phi</title>
@@ -1030,7 +1030,7 @@ if (dist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" cla
 </g>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-538" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-538"><i></i></a><div id="fragbit-538" class="collapse"><div class="fragmentcode">   Float phi = std::atan2(pHit.y, pHit.x);
-   if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+   if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
    if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
        return {};</div></div></div><p>
 
@@ -1095,7 +1095,7 @@ if (dist2 &gt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" cla
 </g>
 </g>
 </svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float phi = std::atan2(pHit.y, pHit.x);
-if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
 if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
     return {};</div><p>
 
@@ -1113,7 +1113,7 @@ if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
     <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pHit = isect.pObj;
     Float phi = isect.phi;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Findparametricrepresentationofdiskhit-0">Find parametric representation of disk hit</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-539" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-539"><i></i></a><div id="fragbit-539" class="collapse"><div class="fragmentcode">       Float u = phi / <a href="#Disk::phiMax" class="code">phiMax</a>;
-       Float rHit = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
+       Float rHit = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
        Float v = (<a href="#Disk::radius" class="code">radius</a> - rHit) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>);
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu(-<a href="#Disk::phiMax" class="code">phiMax</a> * pHit.y, <a href="#Disk::phiMax" class="code">phiMax</a> * pHit.x, 0);
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pHit.x, pHit.y, 0) * (<a href="#Disk::innerRadius" class="code">innerRadius</a> - <a href="#Disk::radius" class="code">radius</a>) / rHit;
@@ -1195,7 +1195,7 @@ if (phi &gt; <a href="#Disk::phiMax" class="code">phiMax</a>)
 </svg>。</p>
 <p></p>
 <span class="anchor" id="fragment-Findparametricrepresentationofdiskhit-0"></span><div class="fragmentname">&lt;&lt;Find parametric representation of disk hit&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float u = phi / <a href="#Disk::phiMax" class="code">phiMax</a>;
-Float rHit = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
+Float rHit = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
 Float v = (<a href="#Disk::radius" class="code">radius</a> - rHit) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>);
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdu(-<a href="#Disk::phiMax" class="code">phiMax</a> * pHit.y, <a href="#Disk::phiMax" class="code">phiMax</a> * pHit.x, 0);
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> dpdv = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pHit.x, pHit.y, 0) * (<a href="#Disk::innerRadius" class="code">innerRadius</a> - <a href="#Disk::radius" class="code">radius</a>) / rHit;
@@ -1275,8 +1275,8 @@ Float v = (<a href="#Disk::radius" class="code">radius</a> - rHit) / (<a href="#
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
 </svg> for sampled point on disk</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-543" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-543"><i></i></a><div id="fragbit-543" class="collapse"><div class="fragmentcode">       Float phi = std::atan2(pd.y, pd.x);
-       if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
-       Float radiusSample = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
+       if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+       Float radiusSample = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv(phi / <a href="#Disk::phiMax" class="code">phiMax</a>, (<a href="#Disk::radius" class="code">radius</a> - radiusSample) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>));</div></div>
     return <a href="../Shapes/Basic_Shape_Interface.html#ShapeSample" class="code">ShapeSample</a>{<a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a>(pi, n, uv), 1 / <a href="#Disk::Area" class="code">Area</a>()};
 }</div><p>
@@ -1318,8 +1318,8 @@ Float v = (<a href="#Disk::radius" class="code">radius</a> - rHit) / (<a href="#
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
 </svg> for sampled point on disk&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float phi = std::atan2(pd.y, pd.x);
-if (phi &lt; 0) phi += 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
-Float radiusSample = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
+if (phi &lt; 0) phi += 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+Float radiusSample = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv(phi / <a href="#Disk::phiMax" class="code">phiMax</a>, (<a href="#Disk::radius" class="code">radius</a> - radiusSample) / (<a href="#Disk::radius" class="code">radius</a> - <a href="#Disk::innerRadius" class="code">innerRadius</a>));</div><p>
 
 

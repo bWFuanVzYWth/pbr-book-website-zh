@@ -619,10 +619,10 @@ Normal3&lt;T&gt; <a href="../Geometry_and_Transformations/Transformations.html#T
 <p><tt>pbrt</tt> 使用浮点舍入误差管理方法时，会产生一些细节问题，因此需要对变换后的光线原点作小幅调整。代码片段 &lt;&lt;<span class="fragmentname"><a href="../Shapes/Managing_Rounding_Error.html#fragment-OffsetrayorigintoedgeoferrorboundsandcomputemonotMax-0">Offset ray origin to edge of error bounds and compute <tt>tMax</tt></a></span>&gt;&gt; 处理了这些细节；该片段定义于第&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a> 节，那里会讨论舍入误差以及 <tt>pbrt</tt> 处理误差的机制。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformInlineMethods-3"></span><div class="fragmentname">&lt;&lt;Transform Inline Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformInlineMethods-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a>::operator()(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r, Float *tMax) const {
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> o = (*this)(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.o));
+    <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> o = (*this)(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a>(r.o));
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d = (*this)(r.d);
     &lt;&lt;<span class="fragmentname"><a href="../Shapes/Managing_Rounding_Error.html#fragment-OffsetrayorigintoedgeoferrorboundsandcomputemonotMax-0">Offset ray origin to edge of error bounds and compute <tt>tMax</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-125" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-125"><i></i></a><div id="fragbit-125" class="collapse"><div class="fragmentcode">       if (Float lengthSquared = <a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>(d); lengthSquared &gt; 0) {
-           Float dt = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(d), o.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>()) / lengthSquared;
+           Float dt = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(d), o.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>()) / lengthSquared;
            o += d * dt;
            if (tMax)
                *tMax -= dt;
@@ -950,10 +950,10 @@ Normal3&lt;T&gt; <a href="../Geometry_and_Transformations/Transformations.html#T
 </svg>3 子矩阵的行列式为负时，手性才会改变。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformMethodDefinitions-2"></span><div class="fragmentname">&lt;&lt;Transform Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-TransformMethodDefinitions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="Transform::SwapsHandedness"></span><a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a>::SwapsHandedness() const {
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; s(m[0][0], m[0][1], m[0][2],
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; s(m[0][0], m[0][1], m[0][2],
                       m[1][0], m[1][1], m[1][2],
                       m[2][0], m[2][1], m[2][2]);
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Determinant" class="code">Determinant</a>(s) &lt; 0;
+    return <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Determinant" class="code">Determinant</a>(s) &lt; 0;
 }</div><p>
 
 
@@ -1247,7 +1247,7 @@ Normal3&lt;T&gt; <a href="../Geometry_and_Transformations/Transformations.html#T
 
 
 </p>
-<p>可以显式指定三个基向量。在调试版本中，构造函数里的 <a href="/4ed/Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> 会检查传入的向量是否为标准正交向量。</p>
+<p>可以显式指定三个基向量。在调试版本中，构造函数里的 <a href="../Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> 会检查传入的向量是否为标准正交向量。</p>
 <p></p>
 <span class="anchor" id="fragment-FramePublicMethods-0"></span><div class="fragmentname">&lt;&lt;Frame Public Methods&gt;&gt;=&nbsp;<a href="#fragment-FramePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Frame" class="code">Frame</a>() : x(1, 0, 0), y(0, 1, 0), z(0, 0, 1) {}
 <a href="#Frame" class="code">Frame</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> x, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> y, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> z);</div><p>

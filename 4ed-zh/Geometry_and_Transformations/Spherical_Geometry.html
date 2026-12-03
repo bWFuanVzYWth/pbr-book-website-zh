@@ -950,9 +950,9 @@
 </svg>&nbsp;会原样传入。</p>
 <p></p>
 <span class="anchor" id="fragment-SphericalGeometryInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <span class="anchor" id="SphericalDirection"></span>SphericalDirection(Float sinTheta, Float cosTheta, Float phi) {
-    return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(sinTheta, -1, 1) * std::cos(phi),
-                    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(sinTheta, -1, 1) * std::sin(phi),
-                    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(cosTheta, -1, 1));
+    return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(sinTheta, -1, 1) * std::cos(phi),
+                    <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(sinTheta, -1, 1) * std::sin(phi),
+                    <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(cosTheta, -1, 1));
 }</div><p>
 
 
@@ -1060,7 +1060,7 @@
 
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<p>相应的函数如下。注意，<a href="#SphericalTheta"><tt>SphericalTheta()</tt></a> 假定传入前向量 <tt>v</tt> 已经归一化；用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos"><tt>SafeACos()</tt></a> 代替 <tt>std::acos()</tt>，可以避免 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.538ex" height="3.676ex" style="vertical-align: -1.171ex;" viewBox="0 -1078.4 2384.6 1582.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>相应的函数如下。注意，<a href="#SphericalTheta"><tt>SphericalTheta()</tt></a> 假定传入前向量 <tt>v</tt> 已经归一化；用 <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos"><tt>SafeACos()</tt></a> 代替 <tt>std::acos()</tt>，可以避免 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.538ex" height="3.676ex" style="vertical-align: -1.171ex;" viewBox="0 -1078.4 2384.6 1582.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">StartAbsoluteValue monospace v monospace period monospace z EndAbsoluteValue</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-7C" d="M159 -230c0 -11 -9 -20 -20 -20s-20 9 -20 20v960c0 11 9 20 20 20s20 -9 20 -20v-960Z"></path>
@@ -1080,7 +1080,7 @@
 </g>
 </svg> 因浮点舍入误差而略大于 1 时产生错误。</p>
 <p></p>
-<span class="anchor" id="fragment-SphericalGeometryInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SphericalTheta"></span>SphericalTheta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v) { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(v.z); }</div><p>
+<span class="anchor" id="fragment-SphericalGeometryInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SphericalTheta"></span>SphericalTheta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v) { return <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(v.z); }</div><p>
 
 
 </p>
@@ -1106,7 +1106,7 @@
 <p></p>
 <span class="anchor" id="fragment-SphericalGeometryInlineFunctions-4"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SphericalPhi"></span>SphericalPhi(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v) {
     Float p = std::atan2(v.y, v.x);
-    return (p &lt; 0) ? (p + 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) : p;
+    return (p &lt; 0) ? (p + 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>) : p;
 }</div><p>
 
 
@@ -1210,7 +1210,7 @@
 </svg>，再调用另一个开销较大的函数计算其余弦。下面的函数会计算这个余弦以及几个有用的变体。</p>
 <p></p>
 <span class="anchor" id="fragment-SphericalGeometryInlineFunctions-5"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-4"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-6"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="CosTheta"></span>CosTheta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) { return w.z; }
-Float <span class="anchor" id="Cos2Theta"></span>Cos2Theta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.z); }
+Float <span class="anchor" id="Cos2Theta"></span>Cos2Theta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) { return <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(w.z); }
 Float <span class="anchor" id="AbsCosTheta"></span>AbsCosTheta(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) { return std::abs(w.z); }</div><p>
 
 
@@ -1658,11 +1658,11 @@ Float <span class="anchor" id="Tan2Theta"></span>Tan2Theta(<a href="../Geometry_
 <p></p>
 <span class="anchor" id="fragment-SphericalGeometryInlineFunctions-8"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-7"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-9"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="CosPhi"></span>CosPhi(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) {
     Float sinTheta = <a href="#SinTheta" class="code">SinTheta</a>(w);
-    return (sinTheta == 0) ? 1 : <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w.x / sinTheta, -1, 1);
+    return (sinTheta == 0) ? 1 : <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w.x / sinTheta, -1, 1);
 }
 Float <span class="anchor" id="SinPhi"></span>SinPhi(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) {
     Float sinTheta = <a href="#SinTheta" class="code">SinTheta</a>(w);
-    return (sinTheta == 0) ? 0 : <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w.y / sinTheta, -1, 1);
+    return (sinTheta == 0) ? 0 : <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(w.y / sinTheta, -1, 1);
 }</div><p>
 
 
@@ -1708,9 +1708,9 @@ Float <span class="anchor" id="SinPhi"></span>SinPhi(<a href="../Geometry_and_Tr
 </svg> 的余弦。这两个向量的点积就是该角的余弦。下面的实现稍微重新排列了各项，使计算只需进行一次平方根运算，从而提高效率。</p>
 <p></p>
 <span class="anchor" id="fragment-SphericalGeometryInlineFunctions-9"></span><div class="fragmentname">&lt;&lt;Spherical Geometry Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SphericalGeometryInlineFunctions-8"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Reflection_Models/BSDF_Representation.html#fragment-SphericalGeometryInlineFunctions-10"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="CosDPhi"></span>CosDPhi(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wa, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wb) {
-    Float waxy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wa.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wa.y), wbxy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wb.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wb.y);
+    Float waxy = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wa.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wa.y), wbxy = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wb.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(wb.y);
     if (waxy == 0 || wbxy == 0) return 1;
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((wa.x * wb.x + wa.y * wb.y) / std::sqrt(waxy * wbxy),
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((wa.x * wb.x + wa.y * wb.y) / std::sqrt(waxy * wbxy),
                  -1, 1);
 }</div><p>
 
@@ -1794,7 +1794,7 @@ Float <span class="anchor" id="SinPhi"></span>SinPhi(<a href="../Geometry_and_Tr
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-OctahedralVectorPrivateMethods-0">OctahedralVector Private Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-92" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-92"><i></i></a><div id="fragbit-92" class="collapse"><div class="fragmentcode">       static Float Sign(Float v) { return std::copysign(1.f, v); }
        static uint16_t Encode(Float f) {
-           return pstd::round(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((f + 1) / 2, 0, 1) * 65535.f);
+           return pstd::round(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((f + 1) / 2, 0, 1) * 65535.f);
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-OctahedralVectorPrivateMembers-0">OctahedralVector Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-93" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-93"><i></i></a><div id="fragbit-93" class="collapse"><div class="fragmentcode">       uint16_t x, y;</div></div>
 };</div><p>
@@ -2077,7 +2077,7 @@ y = <a href="#OctahedralVector::Encode" class="code">Encode</a>((1 - std::abs(v.
 </svg> 内的值编码为整数表示。</p>
 <p></p>
 <span class="anchor" id="fragment-OctahedralVectorPrivateMethods-1"></span><div class="fragmentname">&lt;&lt;OctahedralVector Private Methods&gt;&gt;+=&nbsp;<a href="#fragment-OctahedralVectorPrivateMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">static uint16_t <span class="anchor" id="OctahedralVector::Encode"></span>Encode(Float f) {
-    return pstd::round(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((f + 1) / 2, 0, 1) * 65535.f);
+    return pstd::round(<a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((f + 1) / 2, 0, 1) * 65535.f);
 }</div><p>
 
 
@@ -2578,7 +2578,7 @@ y = <a href="#OctahedralVector::Encode" class="code">Encode</a>((1 - std::abs(v.
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D719" x="0" y="0"></use>
 </g>
-</svg> for square to sphere mapping</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-98" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-98"><i></i></a><div id="fragbit-98" class="collapse"><div class="fragmentcode">       Float phi = (r == 0 ? 1 : (vp - up) / r + 1) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 4;</div></div>
+</svg> for square to sphere mapping</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-98" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-98"><i></i></a><div id="fragbit-98" class="collapse"><div class="fragmentcode">       Float phi = (r == 0 ? 1 : (vp - up) / r + 1) * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 4;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Findzcoordinateforsphericaldirection-0">Find <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.086ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 467.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">z</title>
 <defs aria-hidden="true">
@@ -2587,7 +2587,7 @@ y = <a href="#OctahedralVector::Encode" class="code">Encode</a>((1 - std::abs(v.
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="0" y="0"></use>
 </g>
-</svg> coordinate for spherical direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-99" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-99"><i></i></a><div id="fragbit-99" class="collapse"><div class="fragmentcode">       Float z = pstd::copysign(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r), signedDistance);</div></div>
+</svg> coordinate for spherical direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-99" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-99"><i></i></a><div id="fragbit-99" class="collapse"><div class="fragmentcode">       Float z = pstd::copysign(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r), signedDistance);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecosphiandsinphifororiginalquadrantandreturnvector-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.884ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 2102.7 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine phi</title>
 <defs aria-hidden="true">
@@ -2618,8 +2618,8 @@ y = <a href="#OctahedralVector::Encode" class="code">Encode</a>((1 - std::abs(v.
 </g>
 </svg> for original quadrant and return vector</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-100" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-100"><i></i></a><div id="fragbit-100" class="collapse"><div class="fragmentcode">       Float cosPhi = pstd::copysign(std::cos(phi), u);
        Float sinPhi = pstd::copysign(std::sin(phi), v);
-       return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(cosPhi * r * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)),
-                       sinPhi * r * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)), z);</div></div>
+       return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(cosPhi * r * <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)),
+                       sinPhi * r * <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)), z);</div></div>
 }</div><p>
 
 
@@ -2929,7 +2929,7 @@ Float r = 1 - d;</div><p>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D719" x="0" y="0"></use>
 </g>
-</svg> for square to sphere mapping&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float phi = (r == 0 ? 1 : (vp - up) / r + 1) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 4;</div><p>
+</svg> for square to sphere mapping&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float phi = (r == 0 ? 1 : (vp - up) / r + 1) * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 4;</div><p>
 
 
 </p>
@@ -2974,7 +2974,7 @@ Float r = 1 - d;</div><p>
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="0" y="0"></use>
 </g>
-</svg> coordinate for spherical direction&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float z = pstd::copysign(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r), signedDistance);</div><p>
+</svg> coordinate for spherical direction&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float z = pstd::copysign(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r), signedDistance);</div><p>
 
 
 </p>
@@ -3098,8 +3098,8 @@ Float r = 1 - d;</div><p>
 </g>
 </svg> for original quadrant and return vector&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float cosPhi = pstd::copysign(std::cos(phi), u);
 Float sinPhi = pstd::copysign(std::sin(phi), v);
-return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(cosPhi * r * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)),
-                sinPhi * r * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)), z);</div><p>
+return <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(cosPhi * r * <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)),
+                sinPhi * r * <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(2 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(r)), z);</div><p>
 
 
 </p>
@@ -3258,11 +3258,11 @@ Float <span class="anchor" id="DirectionCone::cosTheta"></span>cosTheta = <a hre
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeboundingsphereformonobandcheckifmonopisinside-0">Compute bounding sphere for <tt>b</tt> and check if <tt>p</tt> is inside</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-103" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-103"><i></i></a><div id="fragbit-103" class="collapse"><div class="fragmentcode">       Float radius;
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pCenter;
        b.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::BoundingSphere" class="code">BoundingSphere</a>(&amp;pCenter, &amp;radius);
-       if (<a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(p, pCenter) &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius))
+       if (<a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(p, pCenter) &lt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius))
            return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeandreturnmonoDirectionConeforboundingsphere-0">Compute and return <tt>DirectionCone</tt> for bounding sphere</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-104" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-104"><i></i></a><div id="fragbit-104" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(pCenter - p);
-       Float sin2ThetaMax = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius) / <a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(pCenter, p);
-       Float cosThetaMax = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - sin2ThetaMax);
+       Float sin2ThetaMax = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius) / <a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(pCenter, p);
+       Float cosThetaMax = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - sin2ThetaMax);
        return <a href="#DirectionCone" class="code">DirectionCone</a>(w, cosThetaMax);</div></div>
 }</div><p>
 
@@ -3273,7 +3273,7 @@ Float <span class="anchor" id="DirectionCone::cosTheta"></span>cosTheta = <a hre
 <span class="anchor" id="fragment-Computeboundingsphereformonobandcheckifmonopisinside-0"></span><div class="fragmentname">&lt;&lt;Compute bounding sphere for <tt>b</tt> and check if <tt>p</tt> is inside&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float radius;
 <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pCenter;
 b.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::BoundingSphere" class="code">BoundingSphere</a>(&amp;pCenter, &amp;radius);
-if (<a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(p, pCenter) &lt; <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius))
+if (<a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(p, pCenter) &lt; <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius))
     return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();</div><p>
 
 
@@ -3395,8 +3395,8 @@ if (<a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class=
 </p>
 <p></p>
 <span class="anchor" id="fragment-ComputeandreturnmonoDirectionConeforboundingsphere-0"></span><div class="fragmentname">&lt;&lt;Compute and return <tt>DirectionCone</tt> for bounding sphere&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(pCenter - p);
-Float sin2ThetaMax = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius) / <a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(pCenter, p);
-Float cosThetaMax = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - sin2ThetaMax);
+Float sin2ThetaMax = <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(radius) / <a href="../Geometry_and_Transformations/Points.html#DistanceSquared" class="code">DistanceSquared</a>(pCenter, p);
+Float cosThetaMax = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - sin2ThetaMax);
 return <a href="#DirectionCone" class="code">DirectionCone</a>(w, cosThetaMax);</div><p>
 
 
@@ -3412,7 +3412,7 @@ return <a href="#DirectionCone" class="code">DirectionCone</a>(w, cosThetaMax);<
 <span class="anchor" id="fragment-DirectionConeFunctionDefinitions-0"></span><div class="fragmentname">&lt;&lt;DirectionCone Function Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#DirectionCone" class="code">DirectionCone</a> <span class="anchor" id="DirectionCone::Union"></span>Union(const <a href="#DirectionCone" class="code">DirectionCone</a> &amp;a, const <a href="#DirectionCone" class="code">DirectionCone</a> &amp;b) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlethecaseswhereoneorbothconesareempty-0">Handle the cases where one or both cones are empty</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-105" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-105"><i></i></a><div id="fragbit-105" class="collapse"><div class="fragmentcode">       if (a.<a href="#DirectionCone::IsEmpty" class="code">IsEmpty</a>()) return b;
        if (b.<a href="#DirectionCone::IsEmpty" class="code">IsEmpty</a>()) return a;</div></div> 
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlethecaseswhereoneconeisinsidetheother-0">Handle the cases where one cone is inside the other</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-106" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-106"><i></i></a><div id="fragbit-106" class="collapse"><div class="fragmentcode">       Float theta_a = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(a.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>), theta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(b.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>);
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlethecaseswhereoneconeisinsidetheother-0">Handle the cases where one cone is inside the other</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-106" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-106"><i></i></a><div id="fragbit-106" class="collapse"><div class="fragmentcode">       Float theta_a = <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(a.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>), theta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(b.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>);
        Float theta_d = <a href="../Geometry_and_Transformations/Vectors.html#AngleBetween" class="code">AngleBetween</a>(a.<a href="#DirectionCone::w" class="code">w</a>, b.<a href="#DirectionCone::w" class="code">w</a>);
        if (std::min(theta_d + theta_b, Pi) &lt;= theta_a)
            return a;
@@ -3429,13 +3429,13 @@ return <a href="#DirectionCone" class="code">DirectionCone</a>(w, cosThetaMax);<
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45C" x="663" y="-213"></use>
 </g>
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-107" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-107"><i></i></a><div id="fragbit-107" class="collapse"><div class="fragmentcode">       Float theta_o = (theta_a + theta_d + theta_b) / 2;
-       if (theta_o &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>)
+       if (theta_o &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>)
            return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Findthemergedconesaxisandreturnconeunion-0">Find the merged cone&rsquo;s axis and return cone union</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-108" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-108"><i></i></a><div id="fragbit-108" class="collapse"><div class="fragmentcode">       Float theta_r = theta_o - theta_a;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wr = <a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(a.<a href="#DirectionCone::w" class="code">w</a>, b.<a href="#DirectionCone::w" class="code">w</a>);
        if (<a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>(wr) == 0)
            return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();
-       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#DirectionCone::w" class="code">w</a> = <a href="../Geometry_and_Transformations/Transformations.html#Rotate" class="code">Rotate</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Degrees" class="code">Degrees</a>(theta_r), wr)(a.<a href="#DirectionCone::w" class="code">w</a>);
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#DirectionCone::w" class="code">w</a> = <a href="../Geometry_and_Transformations/Transformations.html#Rotate" class="code">Rotate</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Degrees" class="code">Degrees</a>(theta_r), wr)(a.<a href="#DirectionCone::w" class="code">w</a>);
        return <a href="#DirectionCone" class="code">DirectionCone</a>(<a href="#DirectionCone::w" class="code">w</a>, std::cos(theta_o));</div></div>
 }</div><p>
 
@@ -3557,7 +3557,7 @@ if (b.<a href="#DirectionCone::IsEmpty" class="code">IsEmpty</a>()) return a;</d
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-Handlethecaseswhereoneconeisinsidetheother-0"></span><div class="fragmentname">&lt;&lt;Handle the cases where one cone is inside the other&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float theta_a = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(a.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>), theta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(b.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>);
+<span class="anchor" id="fragment-Handlethecaseswhereoneconeisinsidetheother-0"></span><div class="fragmentname">&lt;&lt;Handle the cases where one cone is inside the other&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float theta_a = <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(a.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>), theta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos" class="code">SafeACos</a>(b.<a href="#DirectionCone::cosTheta" class="code">cosTheta</a>);
 Float theta_d = <a href="../Geometry_and_Transformations/Vectors.html#AngleBetween" class="code">AngleBetween</a>(a.<a href="#DirectionCone::w" class="code">w</a>, b.<a href="#DirectionCone::w" class="code">w</a>);
 if (std::min(theta_d + theta_b, Pi) &lt;= theta_a)
     return a;
@@ -3683,7 +3683,7 @@ if (std::min(theta_d + theta_a, Pi) &lt;= theta_b)
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNNORMAL-1D45C" x="663" y="-213"></use>
 </g>
 </svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float theta_o = (theta_a + theta_d + theta_b) / 2;
-if (theta_o &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>)
+if (theta_o &gt;= <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>)
     return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();</div><p>
 
 
@@ -3759,7 +3759,7 @@ if (theta_o &gt;= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" c
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wr = <a href="../Geometry_and_Transformations/Vectors.html#Cross" class="code">Cross</a>(a.<a href="#DirectionCone::w" class="code">w</a>, b.<a href="#DirectionCone::w" class="code">w</a>);
 if (<a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>(wr) == 0)
     return <a href="#DirectionCone" class="code">DirectionCone</a>::EntireSphere();
-<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#DirectionCone::w" class="code">w</a> = <a href="../Geometry_and_Transformations/Transformations.html#Rotate" class="code">Rotate</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Degrees" class="code">Degrees</a>(theta_r), wr)(a.<a href="#DirectionCone::w" class="code">w</a>);
+<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#DirectionCone::w" class="code">w</a> = <a href="../Geometry_and_Transformations/Transformations.html#Rotate" class="code">Rotate</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Degrees" class="code">Degrees</a>(theta_r), wr)(a.<a href="#DirectionCone::w" class="code">w</a>);
 return <a href="#DirectionCone" class="code">DirectionCone</a>(<a href="#DirectionCone::w" class="code">w</a>, std::cos(theta_o));</div><p>
 
 

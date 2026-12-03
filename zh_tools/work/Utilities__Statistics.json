@@ -1,0 +1,599 @@
+{
+ "page": "Utilities/Statistics.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S2@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Utilities.html\">@@S3@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S2@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Utilities/Parallelism.html\">@@S4@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:stats\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>B.7 Statistics</h2>",
+     "en": "<h2>B.7 Statistics</h2>",
+     "zh": "<h2>B.7 统计</h2>",
+     "tags": [],
+     "id": "statistics-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Collecting data about the runtime behavior of the system can provide a substantial amount of insight into its behavior and opportunities for improving its performance. For example, we might want to track the average number of primitive intersection tests performed for all the rays; if this number is surprisingly high, then there may be a latent bug somewhere in the system. <tt>pbrt</tt>&rsquo;s statistics system makes it possible to measure and aggregate this sort of data in a variety of ways. The statistics system is only available with the CPU renderer; an exercise at the end of this appendix discusses how it might be brought to the GPU. </p>",
+     "en": "<p>Collecting data about the runtime behavior of the system can provide a substantial amount of insight into its behavior and opportunities for improving its performance. For example, we might want to track the average number of primitive intersection tests performed for all the rays; if this number is surprisingly high, then there may be a latent bug somewhere in the system. <tt>pbrt</tt>&rsquo;s statistics system makes it possible to measure and aggregate this sort of data in a variety of ways. The statistics system is only available with the CPU renderer; an exercise at the end of this appendix discusses how it might be brought to the GPU. </p>",
+     "zh": "<p>收集系统运行时行为的数据，可以深入了解系统的行为，并发现提升性能的机会。例如，我们可能想跟踪所有光线执行的图元求交测试的平均次数；如果这个数字高得出乎意料，系统中某处可能存在潜在错误。<tt>pbrt</tt>的统计系统可以通过多种方式测量和汇总此类数据。统计系统仅适用于 CPU 渲染器；本附录末尾的一道习题讨论了如何将其移植到 GPU。</p>",
+     "tags": [],
+     "id": "statistics-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>It is important to make it as easy as possible to add new measurements to track the system&rsquo;s runtime behavior; the easier it is to do this, the more measurements end up being added to the system, and the more likely that &ldquo;interesting&rdquo; data will be discovered, leading to new insights and improvements. Therefore, it is fairly easy to add new measurements to <tt>pbrt</tt>. For example, the following lines declare two counters that can be used to record how many times the corresponding events happen. </p>",
+     "en": "<p>It is important to make it as easy as possible to add new measurements to track the system&rsquo;s runtime behavior; the easier it is to do this, the more measurements end up being added to the system, and the more likely that &ldquo;interesting&rdquo; data will be discovered, leading to new insights and improvements. Therefore, it is fairly easy to add new measurements to <tt>pbrt</tt>. For example, the following lines declare two counters that can be used to record how many times the corresponding events happen. </p>",
+     "zh": "<p>应尽可能容易地添加新的测量项，以跟踪系统的运行时行为；添加越容易，系统中就越可能增加更多测量，也越容易发现有“趣”的数据，进而获得新见解并改进系统。因此，在<tt>pbrt</tt>中添加新测量项相当简单。例如，下面几行声明了两个计数器，可用于记录相应事件发生的次数。</p>",
+     "tags": [],
+     "id": "statistics-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">STAT_COUNTER(\"Integrator/Regular ray intersection tests\", nIsectTests);\nSTAT_COUNTER(\"Integrator/Shadow ray intersection tests\", nShadowTests);</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>As appropriate, counters can be incremented with simple statements like </p>",
+     "en": "<p>As appropriate, counters can be incremented with simple statements like </p>",
+     "zh": "<p>需要时，可以用如下简单语句递增计数器：</p>",
+     "tags": [],
+     "id": "statistics-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">  ++nIsectTests;</div>"
+    },
+    {
+     "t": "unit",
+     "h": "<p> With no further intervention from the developer, the preceding is enough for the statistics system to be able to automatically print out nicely formatted results like the following when rendering completes: </p>",
+     "en": "<p> With no further intervention from the developer, the preceding is enough for the statistics system to be able to automatically print out nicely formatted results like the following when rendering completes: </p>",
+     "zh": "<p>开发者无需进一步处理，前面的代码就足以让统计系统在渲染完成时自动打印出格式良好的结果，例如：</p>",
+     "tags": [],
+     "id": "statistics-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">  Integrator\n    Regular ray intersection tests                752982\n    Shadow ray intersection tests                4237165</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The statistics system supports the following aggregate measurements: </p>",
+     "en": "<p>The statistics system supports the following aggregate measurements: </p>",
+     "zh": "<p>统计系统支持以下汇总测量项：</p>",
+     "tags": [],
+     "id": "statistics-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<ul>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <tt>STAT_COUNTER(\"name\", var)</tt>: A count of the number of instances of an event. The counter variable <tt>var</tt> can be updated as if it was a regular integer variable; for example, <tt>++var</tt> and <tt>var += 10</tt> are both valid.",
+     "en": "<li> <tt>STAT_COUNTER(\"name\", var)</tt>: A count of the number of instances of an event. The counter variable <tt>var</tt> can be updated as if it was a regular integer variable; for example, <tt>++var</tt> and <tt>var += 10</tt> are both valid.",
+     "zh": "<li><tt>STAT_COUNTER(\"name\", var)</tt>：统计某个事件发生的次数。计数器变量<tt>var</tt>可以像普通整数变量一样更新；例如，<tt>++var</tt>和<tt>var += 10</tt>都有效。",
+     "tags": [],
+     "id": "statistics-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <tt>STAT_MEMORY_COUNTER(\"name\", var)</tt>: A specialized counter for recording memory usage. In particular, the values reported at the end of rendering are in terms of kilobytes, megabytes, or gigabytes, as appropriate. The counter is updated the same way as a regular counter: <tt>var += count * sizeof(MyStruct)</tt> and so forth.",
+     "en": "<li> <tt>STAT_MEMORY_COUNTER(\"name\", var)</tt>: A specialized counter for recording memory usage. In particular, the values reported at the end of rendering are in terms of kilobytes, megabytes, or gigabytes, as appropriate. The counter is updated the same way as a regular counter: <tt>var += count * sizeof(MyStruct)</tt> and so forth.",
+     "zh": "<li><tt>STAT_MEMORY_COUNTER(\"name\", var)</tt>：专门用于记录内存占用的计数器。具体而言，渲染结束时报告的值会根据情况以 KB、MB 或 GB 为单位。计数器的更新方式与普通计数器相同，例如<tt>var += count * sizeof(MyStruct)</tt>等。",
+     "tags": [],
+     "id": "statistics-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <tt>STAT_INT_DISTRIBUTION(\"name\", dist)</tt>: Tracks the distribution of some value; at the end of rendering, the minimum, maximum, and average of the supplied values are reported. Call <tt>dist &lt;&lt; value</tt> to include <tt>value</tt> in the distribution.",
+     "en": "<li> <tt>STAT_INT_DISTRIBUTION(\"name\", dist)</tt>: Tracks the distribution of some value; at the end of rendering, the minimum, maximum, and average of the supplied values are reported. Call <tt>dist &lt;&lt; value</tt> to include <tt>value</tt> in the distribution.",
+     "zh": "<li><tt>STAT_INT_DISTRIBUTION(\"name\", dist)</tt>：跟踪某个值的分布；渲染结束时会报告所提供数值的最小值、最大值和平均值。调用<tt>dist &lt;&lt; value</tt>即可将<tt>value</tt>加入该分布。",
+     "tags": [],
+     "id": "statistics-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <tt>STAT_PERCENT(\"name\", num, denom)</tt>: Tracks how often a given event happens; the aggregate value is reported as the percentage <tt>num/denom</tt> when statistics are printed. Both <tt>num</tt> and <tt>denom</tt> can be incremented as if they were integers&mdash;for example, one might write <tt>if (event) ++num;</tt> or <tt>++denom</tt>.",
+     "en": "<li> <tt>STAT_PERCENT(\"name\", num, denom)</tt>: Tracks how often a given event happens; the aggregate value is reported as the percentage <tt>num/denom</tt> when statistics are printed. Both <tt>num</tt> and <tt>denom</tt> can be incremented as if they were integers&mdash;for example, one might write <tt>if (event) ++num;</tt> or <tt>++denom</tt>.",
+     "zh": "<li><tt>STAT_PERCENT(\"name\", num, denom)</tt>：跟踪给定事件发生的频率；打印统计数据时，汇总值会以百分比<tt>num/denom</tt>报告。<tt>num</tt>和<tt>denom</tt>都可以像整数一样递增，例如可以写<tt>if (event) ++num;</tt>或<tt>++denom</tt>。",
+     "tags": [],
+     "id": "statistics-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <tt>STAT_RATIO(\"name\", num, denom)</tt>: This tracks how often an event happens but reports the result as a ratio <tt>num/denom</tt> rather than a percentage. This is often a more useful presentation if <tt>num</tt> is often greater than <tt>denom</tt>. (For example, we might record the percentage of ray&ndash;triangle intersection tests that resulted in an intersection but the ratio of triangle intersection tests to the total number of rays traced.) </ul>",
+     "en": "<li> <tt>STAT_RATIO(\"name\", num, denom)</tt>: This tracks how often an event happens but reports the result as a ratio <tt>num/denom</tt> rather than a percentage. This is often a more useful presentation if <tt>num</tt> is often greater than <tt>denom</tt>. (For example, we might record the percentage of ray&ndash;triangle intersection tests that resulted in an intersection but the ratio of triangle intersection tests to the total number of rays traced.) </ul>",
+     "zh": "<li><tt>STAT_RATIO(\"name\", num, denom)</tt>：跟踪事件发生的频率，但将结果报告为比率<tt>num/denom</tt>，而不是百分比。如果<tt>num</tt>经常大于<tt>denom</tt>，这种表示方式通常更有用。（例如，我们可以记录光线与三角形求交测试中产生交点的百分比，也可以记录三角形求交测试次数与追踪光线总数之比。）</ul>",
+     "tags": [],
+     "id": "statistics-u11"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:stat-pixel-counter\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"phabbf08.svg\" title=\"\"><img src=\"phabbf08.svg\" width=502 height=337 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure B.8: Visualization of Average Path Length at Each Pixel. <span class=\"legend\"> Each pixel&rsquo;s value is based on the number of rays traced to compute the pixel&rsquo;s shaded value. Not only it is evident that longer paths are traced at pixels with specular surfaces like the glasses on the tables, but it is also possible to see the effect of Russian roulette terminating paths more quickly at darker surfaces. This image was generated using <tt>STAT_PIXEL_COUNTER</tt> and only required adding two lines of code to an integrator. <em>(Scene courtesy of Guillermo M. Leal Llaguno.)</em> </span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure B.8: Visualization of Average Path Length at Each Pixel. <span class=\"legend\"> Each pixel&rsquo;s value is based on the number of rays traced to compute the pixel&rsquo;s shaded value. Not only it is evident that longer paths are traced at pixels with specular surfaces like the glasses on the tables, but it is also possible to see the effect of Russian roulette terminating paths more quickly at darker surfaces. This image was generated using <tt>STAT_PIXEL_COUNTER</tt> and only required adding two lines of code to an integrator. <em>(Scene courtesy of Guillermo M. Leal Llaguno.)</em> </span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 B.8：每个像素的平均路径长度可视化。<span class=\"legend\">每个像素的值取决于计算该像素着色值时追踪的光线数量。可以清楚地看到，桌上的眼镜等具有镜面表面的像素会追踪更长的路径；也可以看到俄罗斯轮盘赌如何在较暗的表面处更快终止路径。这幅图使用<tt>STAT_PIXEL_COUNTER</tt>生成，只需在积分器中添加两行代码。<em>（场景由 Guillermo M. Leal Llaguno 提供。）</em></span></figcaption>",
+     "tags": [],
+     "id": "statistics-u12"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>In addition to statistics that are aggregated over the entire rendering, <tt>pbrt</tt> can also measure statistics at each pixel and generate images with their values. Two variants are supported: <tt>STAT_PIXEL_COUNTER</tt> and <tt>STAT_PIXEL_RATIO</tt>, which are used in the same way as the corresponding aggregate statistics. Per-pixel statistics are only measured if the <tt>&ndash;pixelstats</tt> command line option is provided to <tt>pbrt</tt>. Figure&nbsp;<a href=\"#fig:stat-pixel-counter\">B.8</a> shows an image generated using <tt>STAT_PIXEL_COUNTER</tt>. </p>",
+     "en": "<p>In addition to statistics that are aggregated over the entire rendering, <tt>pbrt</tt> can also measure statistics at each pixel and generate images with their values. Two variants are supported: <tt>STAT_PIXEL_COUNTER</tt> and <tt>STAT_PIXEL_RATIO</tt>, which are used in the same way as the corresponding aggregate statistics. Per-pixel statistics are only measured if the <tt>&ndash;pixelstats</tt> command line option is provided to <tt>pbrt</tt>. Figure&nbsp;<a href=\"#fig:stat-pixel-counter\">B.8</a> shows an image generated using <tt>STAT_PIXEL_COUNTER</tt>. </p>",
+     "zh": "<p>除了汇总整次渲染的统计数据，<tt>pbrt</tt>还可以测量每个像素的统计数据，并生成显示其值的图像。目前支持两种形式：<tt>STAT_PIXEL_COUNTER</tt>和<tt>STAT_PIXEL_RATIO</tt>，用法与相应的汇总统计项相同。只有在向<tt>pbrt</tt>提供命令行选项<tt>&ndash;pixelstats</tt>时，才会测量逐像素统计数据。图&nbsp;<a href=\"#fig:stat-pixel-counter\">B.8</a>展示了使用<tt>STAT_PIXEL_COUNTER</tt>生成的图像。</p>",
+     "tags": [],
+     "id": "statistics-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>All the macros to define statistics trackers can only be used at file scope and should only be used in <tt>*.cpp</tt> files (for reasons that will become apparent as we dig into their implementations). They specifically should not be used in header files or function or class definitions. </p>",
+     "en": "<p>All the macros to define statistics trackers can only be used at file scope and should only be used in <tt>*.cpp</tt> files (for reasons that will become apparent as we dig into their implementations). They specifically should not be used in header files or function or class definitions. </p>",
+     "zh": "<p>定义统计跟踪器的所有宏只能在文件作用域使用，而且只应在<tt>*.cpp</tt>文件中使用（稍后分析其实现时就会明白原因）。尤其不要在头文件、函数定义或类定义中使用这些宏。</p>",
+     "tags": [],
+     "id": "statistics-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Note also that the string names provided for each measurement should be of the form &ldquo;category/statistic.&rdquo; When values are reported, everything under the same category is reported together (as in the preceding example). </p>",
+     "en": "<p>Note also that the string names provided for each measurement should be of the form &ldquo;category/statistic.&rdquo; When values are reported, everything under the same category is reported together (as in the preceding example). </p>",
+     "zh": "<p>还要注意，每个测量项的字符串名称应采用“类别/统计项”的形式。报告数值时，同一类别下的内容会一起报告（如前例所示）。</p>",
+     "tags": [],
+     "id": "statistics-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#Implementation\"><i class=\"fas fa-link h3h4marginlink\"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:stats-implementation\"></span><span id=\"Implementation\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h3>B.7.1 Implementation</h3>",
+     "en": "<h3>B.7.1 Implementation</h3>",
+     "zh": "<h3>B.7.1 实现</h3>",
+     "tags": [],
+     "id": "statistics-u16"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>There are a number of challenges in making the statistics system both efficient and easy to use. The efficiency challenges stem from <tt>pbrt</tt> being multi-threaded: if there was not any parallelism, we could associate regular integer or floating-point variables with each measurement and just update them like regular variables. In the presence of multiple concurrent threads of execution, however, we need to ensure that two threads do not try to modify these variables at the same time (recall the discussion of mutual exclusion in Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a>). </p>",
+     "en": "<p>There are a number of challenges in making the statistics system both efficient and easy to use. The efficiency challenges stem from <tt>pbrt</tt> being multi-threaded: if there was not any parallelism, we could associate regular integer or floating-point variables with each measurement and just update them like regular variables. In the presence of multiple concurrent threads of execution, however, we need to ensure that two threads do not try to modify these variables at the same time (recall the discussion of mutual exclusion in Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a>). </p>",
+     "zh": "<p>要让统计系统既高效又易用，需要解决若干难题。效率方面的挑战源于<tt>pbrt</tt>是多线程程序：如果没有并行执行，我们可以为每个测量项关联普通整数或浮点变量，并像更新普通变量一样更新它们。然而，存在多个并发执行的线程时，就必须确保两个线程不会同时修改这些变量（回顾第&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a>节关于互斥的讨论）。</p>",
+     "tags": [],
+     "id": "statistics-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>While atomic operations like those described in Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a> could be used to safely increment counters without using a mutex, there would still be a performance impact from multiple threads modifying the same location in memory. Recall from Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:multi-thread-memory-perf\">B.6.3</a> that the cache coherence protocols can introduce substantial overhead in this case. Because the statistics measurements are updated so frequently during the course of rendering, we found that an atomics-based implementation caused the renderer to be 10&ndash;15% slower than the following implementation, which avoids the overhead of multiple threads frequently modifying the same memory location. </p>",
+     "en": "<p>While atomic operations like those described in Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a> could be used to safely increment counters without using a mutex, there would still be a performance impact from multiple threads modifying the same location in memory. Recall from Section&nbsp;<a href=\"../Utilities/Parallelism.html#sec:multi-thread-memory-perf\">B.6.3</a> that the cache coherence protocols can introduce substantial overhead in this case. Because the statistics measurements are updated so frequently during the course of rendering, we found that an atomics-based implementation caused the renderer to be 10&ndash;15% slower than the following implementation, which avoids the overhead of multiple threads frequently modifying the same memory location. </p>",
+     "zh": "<p>虽然可以使用第&nbsp;<a href=\"../Utilities/Parallelism.html#sec:atomic-ops\">B.6.1</a>节所述的原子操作，在不使用互斥锁的情况下安全地递增计数器，但多个线程修改内存中的同一位置仍会带来性能影响。回顾第&nbsp;<a href=\"../Utilities/Parallelism.html#sec:multi-thread-memory-perf\">B.6.3</a>节，这种情况下缓存一致性协议可能引入很大的开销。渲染过程中统计测量值更新得非常频繁；我们发现，基于原子操作的实现比下面的实现慢 10&ndash;15%，而下面的实现避免了多个线程频繁修改同一内存位置的开销。</p>",
+     "tags": [],
+     "id": "statistics-u18"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The implementation here is based on having separate counters for each running thread, allowing the counters to be updated without atomics and without cache coherence overhead (since each thread increments its own counters). This approach means that in order to report statistics, it is necessary to merge all of these per-thread counters into final aggregate values, which we will see is possible with a bit of trickiness. </p>",
+     "en": "<p>The implementation here is based on having separate counters for each running thread, allowing the counters to be updated without atomics and without cache coherence overhead (since each thread increments its own counters). This approach means that in order to report statistics, it is necessary to merge all of these per-thread counters into final aggregate values, which we will see is possible with a bit of trickiness. </p>",
+     "zh": "<p>这里的实现为每个运行中的线程分别设置计数器，使其可以在没有原子操作和缓存一致性开销的情况下更新计数器（每个线程只递增自己的计数器）。这意味着报告统计数据时，必须将所有线程局部计数器合并为最终汇总值；稍后会看到，稍加巧思即可完成这一操作。</p>",
+     "tags": [],
+     "id": "statistics-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>To see how this all works, we will dig into the implementation for regular counters; the other types of measurements are all along similar lines. First, here is the <tt>STAT_COUNTER</tt> macro, which packs three different things into its definition. </p>",
+     "en": "<p>To see how this all works, we will dig into the implementation for regular counters; the other types of measurements are all along similar lines. First, here is the <tt>STAT_COUNTER</tt> macro, which packs three different things into its definition. </p>",
+     "zh": "<p>为了了解其工作方式，我们来分析普通计数器的实现；其他类型的测量项也采用类似方法。首先来看<tt>STAT_COUNTER</tt>宏，它的定义包含三项不同内容。</p>",
+     "tags": [],
+     "id": "statistics-u20"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-StatisticsMacros-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Statistics Macros&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">#define <span class=\"anchor\" id=\"STAT_COUNTER\"></span>STAT_COUNTER(title, var)                                       \\\n    static thread_local int64_t var;                                   \\\n    static StatRegisterer STATS_REG##var([](StatsAccumulator &amp;accum) { \\\n        accum.ReportCounter(title, var);                               \\\n        var = 0;                                                       \\\n    });</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>First, and most obviously, the macro defines a 64-bit integer variable named <tt>var</tt>, the second argument passed to the macro. The variable definition has the <tt>thread_local</tt> qualifier, which indicates that there should be a separate copy of the variable for each executing thread. This variable can then be incremented directly as appropriate to report results. However, given these per-thread instances, we need to be able to sum together the per-thread values and to aggregate all the individual counters into the final program output. </p>",
+     "en": "<p>First, and most obviously, the macro defines a 64-bit integer variable named <tt>var</tt>, the second argument passed to the macro. The variable definition has the <tt>thread_local</tt> qualifier, which indicates that there should be a separate copy of the variable for each executing thread. This variable can then be incremented directly as appropriate to report results. However, given these per-thread instances, we need to be able to sum together the per-thread values and to aggregate all the individual counters into the final program output. </p>",
+     "zh": "<p>最明显的是，该宏定义了一个名为<tt>var</tt>的 64 位整数变量；var 是传给宏的第二个参数。变量定义带有<tt>thread_local</tt>限定符，表示每个执行线程都有各自独立的变量副本。之后便可按需直接递增该变量来报告结果。不过，既然存在这些线程局部实例，我们就需要把各线程的值相加，并汇总所有单独计数器的值，生成程序最终输出。</p>",
+     "tags": [],
+     "id": "statistics-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>To this end, the macro next defines a static variable of type <tt>StatRegisterer</tt>, giving it a (we hope!) unique name derived from <tt>var</tt>. A lambda function is passed to the <tt>StatRegisterer</tt> constructor, which stores a copy of it. When called, the lambda passes the current thread&rsquo;s counter value to a <tt>ReportCounter()</tt> method and then resets the counter. Evidently, all that is required is for this lambda to be called by each thread and for <tt>ReportCounter()</tt> to sum up the values provided and then report them. (We will gloss over the implementation of the <tt>StatsAccumulator</tt> class and methods like <tt>ReportCounter()</tt>, as there is nothing very interesting about them.) </p>",
+     "en": "<p>To this end, the macro next defines a static variable of type <tt>StatRegisterer</tt>, giving it a (we hope!) unique name derived from <tt>var</tt>. A lambda function is passed to the <tt>StatRegisterer</tt> constructor, which stores a copy of it. When called, the lambda passes the current thread&rsquo;s counter value to a <tt>ReportCounter()</tt> method and then resets the counter. Evidently, all that is required is for this lambda to be called by each thread and for <tt>ReportCounter()</tt> to sum up the values provided and then report them. (We will gloss over the implementation of the <tt>StatsAccumulator</tt> class and methods like <tt>ReportCounter()</tt>, as there is nothing very interesting about them.) </p>",
+     "zh": "<p>为此，宏接下来会定义一个<tt>StatRegisterer</tt>类型的静态变量，并使用由<tt>var</tt>生成的（希望是！）唯一名称。传给<tt>StatRegisterer</tt>构造函数的是一个 lambda 函数，构造函数会存储它的副本。调用该 lambda 时，它会将当前线程的计数器值传给<tt>ReportCounter()</tt>方法，然后重置计数器。显然，只要每个线程都调用该 lambda，并由<tt>ReportCounter()</tt>将传入的值相加并报告即可。（这里略过<tt>StatsAccumulator</tt>类以及<tt>ReportCounter()</tt>等方法的实现，因为它们没有特别之处。）</p>",
+     "tags": [],
+     "id": "statistics-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Recall that in C++, constructors of global <tt>static</tt> objects run when program execution starts; thus, each <tt>static</tt> instance of the <tt>StatRegisterer</tt> class runs its constructor before <tt>main()</tt> starts running. This constructor, which is not included here, adds the lambda passed to it to a <tt>std::vector</tt> that holds all such lambdas for all the statistics. </p>",
+     "en": "<p>Recall that in C++, constructors of global <tt>static</tt> objects run when program execution starts; thus, each <tt>static</tt> instance of the <tt>StatRegisterer</tt> class runs its constructor before <tt>main()</tt> starts running. This constructor, which is not included here, adds the lambda passed to it to a <tt>std::vector</tt> that holds all such lambdas for all the statistics. </p>",
+     "zh": "<p>回想一下，在 C++ 中，全局<tt>static</tt>对象的构造函数会在程序开始执行时运行；因此，<tt>StatRegisterer</tt>类的每个<tt>static</tt>实例都会在<tt>main()</tt>开始运行前执行其构造函数。此处未列出的构造函数会将传入的 lambda 加入一个<tt>std::vector</tt>，该容器保存所有统计项对应的 lambda。</p>",
+     "tags": [],
+     "id": "statistics-u23"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>At the end of rendering, the <a href=\"../Utilities/Parallelism.html#ForEachThread\"><tt>ForEachThread()</tt></a> function is used to cause each thread to loop over the registered lambdas and call each of them. In turn, the <tt>StatsAccumulator</tt> will have all the aggregate values when they are done. The <tt>PrintStats()</tt><span class=\"anchor\" id=\"PrintStats\"></span> function can then be called to print all the statistics that have been accumulated in <tt>StatsAccumulator</tt>. </p>",
+     "en": "<p>At the end of rendering, the <a href=\"../Utilities/Parallelism.html#ForEachThread\"><tt>ForEachThread()</tt></a> function is used to cause each thread to loop over the registered lambdas and call each of them. In turn, the <tt>StatsAccumulator</tt> will have all the aggregate values when they are done. The <tt>PrintStats()</tt><span class=\"anchor\" id=\"PrintStats\"></span> function can then be called to print all the statistics that have been accumulated in <tt>StatsAccumulator</tt>. </p>",
+     "zh": "<p>渲染结束时，<a href=\"../Utilities/Parallelism.html#ForEachThread\"><tt>ForEachThread()</tt></a>函数会让每个线程遍历已注册的 lambda 并逐个调用。执行完毕后，<tt>StatsAccumulator</tt>中就包含了所有汇总值。随后可以调用<tt>PrintStats()</tt><span class=\"anchor\" id=\"PrintStats\"></span>函数，打印<tt>StatsAccumulator</tt>中累积的所有统计数据。</p>",
+     "tags": [],
+     "id": "statistics-u24"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S5@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S6@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S7@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S8@@ <a href=\"../Utilities/Further_Reading.html\">@@S9@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "Statistics",
+  "S3": "Utilities",
+  "S4": "(Previous: Parallelism)",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S7": "Purchase a printed copy:",
+  "S8": "Next:",
+  "S9": "Utilities / Further Reading"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "统计",
+  "S3": "实用工具",
+  "S4": "（上一页：并行计算）",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S7": "购买纸质版：",
+  "S8": "下一页：",
+  "S9": "实用工具 / 延伸阅读"
+ }
+}

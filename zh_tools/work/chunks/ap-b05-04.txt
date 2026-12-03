@@ -1,0 +1,100 @@
+== Page: Utilities/Images.html
+== Chunk ap-b05-04: 20 units, ~967 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[utilimage-u61] <figcaption class="caption">Figure B.7: <span class="legend"> The computation to find the first pixel inside a reconstruction filter&rsquo;s support is slightly tricky. Consider a filter centered around continuous coordinate 2.75 with radius 2, as shown here. The filter&rsquo;s support covers the range {0}, although pixel zero is outside the filter&rsquo;s support: adding {1} to the lower end before taking the floor to find the discrete pixel gives the correct starting pixel, number one.</span> </figcaption>
+      {0}: math: [ 0.75 , 4.75 ]
+      {1}: math: 0.5
+
+[utilimage-u62] <p>Starting from that first contributing pixel, this function loops over four pixels, computing each one&rsquo;s offset to the center of the filter kernel and the corresponding filter weight. </p>
+
+[utilimage-u63] <p>The four filter weights generally do not sum to one. Therefore, to ensure that the resampled image will not be any brighter or darker than the original image, the weights are normalized here. </p>
+
+[utilimage-u64] <p>Given <tt>ResampleWeights()</tt>, we can continue to <tt>FloatResizeUp()</tt>, which resizes an image to a higher resolution and returns the result, with pixels stored as <tt>Float</tt>s in memory, regardless of the input image format. </p>
+
+[utilimage-u65] <p>Given filter weights, the image is resized in parallel, where threads work on tiles of the output image. Although this parallelism scheme leads to some redundant work among threads from the need to compute extra pixel values at the boundaries of tiles, it has the advantage that the second filtering operation in {0} has a more compact memory access pattern, which gives a performance benefit from better cache coherence. </p>
+      {0}: math: y
+
+[utilimage-u66] <p>The first step copies all the pixel values that will be needed from the source image to compute the pixels in <tt>outExtent</tt> into a local buffer, <tt>inBuf</tt>. There are two reasons for doing this (versus accessing pixel values as needed from the input image): first, <tt>CopyRectOut()</tt> is generally more efficient than accessing the pixel channel values individually since not only are boundary conditions handled just once, but any necessary format conversion to <tt>Float</tt> is also done once for each pixel channel and in bulk. Second, the pixel channel values that will be accessed for subsequent filtering computations end up being contiguous in memory, which also improves cache coherence. </p>
+
+[utilimage-u67] <p>After allocating a temporary buffer for the {0}-resampled image, the following loops iterate over all its pixels to compute their resampled channel values. </p>
+      {0}: math: x
+
+[utilimage-u68] <p>The result of the {0} resampling step will be stored in <tt>xBuf</tt>. Note that it is necessary to perform the {1} resampling across all the scanlines in <tt>inExtent</tt>&rsquo;s {2} range, as the {3}-resampled instances of them will be needed for the {4} resampling step. </p>
+      {0}: math: x
+      {1}: math: x
+      {2}: math: y
+      {3}: math: x
+      {4}: math: y
+
+[utilimage-u69] <p>Once all the values are lined up, the actual resampling operation is straightforward&mdash;effectively just the inner product of the normalized filter weights and pixel channel values. </p>
+
+[utilimage-u70] <p>The <tt>(xOut, yOut)</tt> pixel coordinate is with respect to the overall final resampled image. However, only the necessary input pixels for the tile have been copied to <tt>inBuf</tt>. Therefore, some reindexing is necessary to compute the offset into <tt>inBuf</tt> that corresponds to the first pixel that will be accessed to compute <tt>(xOut, yOut)</tt>&rsquo;s {0}-resized value. </p>
+      {0}: math: x
+
+[utilimage-u71] <p>The fragment &lt;&lt;<span class="fragmentname">Resize image in the {0} dimension</span>&gt;&gt; follows a similar approach but filters along {1}, going from <tt>xBuf</tt> into <tt>outBuf</tt>. It is therefore not included here. </p>
+      {0}: math: y
+      {1}: math: y
+
+[utilimage-u72] <p>Given resampled pixels for <tt>outExtent</tt>, they can be copied in bulk to the output image via <tt>CopyRectIn()</tt>. </p>
+
+[utilimage-u73] <h3>B.5.5 Image Pyramids</h3>
+
+[utilimage-u74] <p>The <tt>GeneratePyramid()</tt> method generates an image pyramid, which stores a source image, first resized if necessary to have power-of-two resolution in each dimension, at its base. Higher levels of the pyramid are successively found by downsampling the next lower level by a factor of two in each dimension. Image pyramids are widely used for accelerating image filtering operations and are a cornerstone of MIP mapping, which is implemented in <tt>pbrt</tt>&rsquo;s <a href="../Textures_and_Materials/Image_Texture.html#MIPMap"><tt>MIPMap</tt></a> class, defined in Section&nbsp;<a href="../Textures_and_Materials/Image_Texture.html#sec:mipmap">10.4.3</a>. </p>
+
+[utilimage-u75] <p>Implementation of an image pyramid is easier if the resolution of the original image is an exact power of two in each direction; this ensures that there is a direct relationship between the level of the pyramid and the number of texels at that level. If the user has provided an image where the resolution in one or both of the dimensions is not a power of two, then the <tt>GeneratePyramid()</tt> method calls <tt>FloatResizeUp()</tt> to resize the image up to the next power-of-two resolution greater than the original resolution before constructing the pyramid. (Exercise&nbsp;B.1 at the end of the chapter describes an approach for building image pyramids with non-power-of-two resolutions.) </p>
+
+[utilimage-u76] <p>Otherwise, if the provided image does not use 32-bit <tt>float</tt>s for its in-memory format, it is converted to that representation. This helps avoid errors in the image pyramid due to insufficient precision being used for the inputs to the filtering computations. (In the end, however, the returned pyramid will have images in the format of the original image so that memory use is not unnecessarily increased.) </p>
+
+[utilimage-u77] <p>These two operations motivate taking the <a href="#Image"><tt>Image</tt></a> as a parameter to a <tt>static</tt> method, as <tt>GeneratePyramid()</tt> is, rather than being a non-<tt>static</tt> member function. Thus, a new image can easily be reassigned to <tt>image</tt> as necessary. </p>
+
+[utilimage-u78] <p>Once we have a floating-point image with resolutions that are powers of two, the levels of the MIP map can be initialized, starting from the bottom (finest) level. Each higher level is found by filtering the texels from the previous level. </p>
+
+[utilimage-u79] <p>Each time through this loop, <tt>image</tt> starts out as the already-filtered image for the {0}th level that will be downsampled to generate the image for the {1}st level. A new entry is added to the image pyramid for <tt>image</tt>, though using the original pixel format. </p>
+      {0}: math: i
+      {1}: math: i plus 1
+
+[utilimage-u80] <p>For non-square images, the resolution in one direction must be clamped to&nbsp;1 for the upper levels of the image pyramid, where there is still downsampling to do in the larger of the two resolutions. This is handled by the following <tt>std::max()</tt> calls: </p>

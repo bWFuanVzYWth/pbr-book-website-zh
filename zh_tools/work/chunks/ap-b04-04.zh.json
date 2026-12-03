@@ -1,0 +1,12 @@
+{
+ "containers-u61": "<h3>B.4.6 高效分配临时内存</h3>",
+ "containers-u62": "<p>对生命周期短的小对象，C++ 传统的 <tt>new</tt> 和 <tt>delete</tt> 内存分配运算符可能因维护内部数据结构而产生额外开销。此时可以用<em>内存区域分配</em>技术，从一大块连续内存中为对象分配空间。这种方案不显式释放单个对象的内存，而在所有已分配对象的生命周期结束后，一次释放整个内存区域。 </p>",
+ "containers-u63": "<p><a href=\"#ScratchBuffer\"><tt>ScratchBuffer</tt></a> 类实现了这种方法。它用来在场景中追踪光线时为 <a href=\"../Reflection_Models/BSDF_Representation.html#BxDF\"><tt>BxDF</tt></a>、<tt>BSSRDF</tt> 和 <a href=\"../Volume_Scattering/Media.html#RayMajorantIterator\"><tt>RayMajorantIterator</tt></a> 动态分配空间。它之所以高效，部分是因为多个线程不会同时使用同一个 <a href=\"#ScratchBuffer\"><tt>ScratchBuffer</tt></a> 实例。需要缓冲区的各线程都应通过 <tt>pbrt</tt> 的 <a href=\"../Utilities/Parallelism.html#ThreadLocal\"><tt>ThreadLocal</tt></a> 功能分配各自的 <a href=\"#ScratchBuffer\"><tt>ScratchBuffer</tt></a>。 </p>",
+ "containers-u64": "<p>定义中的一个重要细节是使用 <tt>alignas</tt>，通过避免多个线程访问同一缓存行来提高 CPU 缓存性能。详情见第&nbsp;<a href=\"../Utilities/Parallelism.html#sec:multi-thread-memory-perf\">B.6.3</a>&nbsp;节关于伪共享的讨论。 </p>",
+ "containers-u65": "<p><a href=\"#ScratchBuffer\"><tt>ScratchBuffer</tt></a> 从一个预分配的内存块中发放内存指针。如果该块不够大，就换成更大的内存块。因此，可以采用较小的默认块。调用方若知道默认块太小，也可以指定更大的块。 </p>",
+ "containers-u66": "<p><tt>offset</tt> 记录从 <tt>ptr</tt> 到空闲内存起点的偏移量。 </p>",
+ "containers-u67": "<p>处理分配请求时，分配函数先根据需要增大 <tt>offset</tt>，使返回的地址达到指定的内存对齐要求。这也要求 <tt>ptr</tt> 的对齐至少满足该要求。若这次分配将超过当前缓冲区的末尾，<tt>Realloc()</tt> 会分配一个新的、更大的缓冲区。对于通常生命周期较长的 <tt>ScratchBuffer</tt>，这种情况应该很少发生。如果空间足够，就可以返回指针，并增加 <tt>offset</tt> 来计入本次分配。 </p>",
+ "containers-u68": "<p><tt>ScratchBuffer</tt> 还提供两个 <tt>Alloc()</tt> 方法，这里省略。它们都以要分配的对象类型作模板参数。一个为单个对象分配空间，并将提供的参数传给构造函数。另一个为指定长度的对象数组分配空间，并调用各对象的默认构造函数。 </p>",
+ "containers-u69": "<p>若需要更大的缓冲区，<tt>Realloc()</tt> 会把当前缓冲区的指针和大小保留在 <tt>smallBuffers</tt> 中。当前缓冲区不能立即释放，要等用户调用 <tt>ScratchBuffer</tt> 的 <tt>Reset()</tt> 方法时再归还给系统，因为此后 <tt>ScratchBuffer</tt> 不再使用它。 </p>",
+ "containers-u70": "<p><tt>Reset()</tt> 的开销很低，通常只需把 <tt>offset</tt> 重置为&nbsp;0。注意，由于没有执行析构所需的类型信息，它不会调用已分配对象的析构函数。 </p>"
+}

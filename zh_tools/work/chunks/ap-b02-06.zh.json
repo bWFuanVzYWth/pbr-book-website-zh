@@ -1,0 +1,22 @@
+{
+  "mathinfra-u101": "<h3>B.2.11 稳健方差估计</h3>",
+  "mathinfra-u102": "<p>使用式 (<a href=\"../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:sample-variance-basic\">2.11</a>) 计算样本方差的一个问题是，需要存储所有样本 {0}。这种存储需求可能无法接受，例如 <tt>Film</tt> 实现要用每像素数千个样本来估计方差时。式 (<a href=\"../Monte_Carlo_Integration/Monte_Carlo_Basics.html#eq:variance\">2.9</a>) 提供了另一种可能：如果同时累积 {1} 和 {2} 的估计值，就可以按以下方式估计样本方差： </p>",
+  "mathinfra-u103": "<p>这样只需存储两个值。不过，由于 {0} 的数量级远大于 {1}，该方法在数值上不稳定。因此，下面的 <tt>VarianceEstimator</tt> 类使用数值稳定的 <em>Welford 算法</em>，无需存储所有样本即可在线估计方差。<tt>pbrt</tt> 中的实现以浮点类型作为模板参数，例如，即使 <tt>pbrt</tt> 构建为使用单精度 <a href=\"../Introduction/pbrt_System_Overview.html#Float\"><tt>Float</tt></a>，仍可使用双精度。 </p>",
+  "mathinfra-u104": "<p>Welford 算法计算两个量：样本均值 {0}，以及样本与样本均值之差的平方和 {1}。进而，{2} 给出样本方差。 </p>",
+  "mathinfra-u105": "<p>这两个量都可以增量计算。首先，若 {0} 是前 {1} 个样本的样本均值，那么再给定一个样本 {2}，更新后的样本均值 {3} 为 </p>",
+  "mathinfra-u106": "<p>接下来，设 {0} 是相对于当前均值的差值平方和， </p>",
+  "mathinfra-u107": "<p>再考虑差值 {0}；将它加到 {1} 上便会得到 {2}： </p>",
+  "mathinfra-u108": "<p>经过一些代数变换，可以得到以下等价表达式： </p>",
+  "mathinfra-u109": "<p>其中包含的量都很容易获得。因此，<a href=\"#VarianceEstimator\"><tt>VarianceEstimator</tt></a> 的 <tt>Add()</tt> 方法只需应用式&nbsp;(<a href=\"#eq:welford-mean\">B.18</a>) 和 (<a href=\"#eq:welford-S\">B.18</a>) 即可实现。 </p>",
+  "mathinfra-u110": "<p>有了这两个量，<a href=\"#VarianceEstimator\"><tt>VarianceEstimator</tt></a> 就能提供若干有用的统计量。 </p>",
+  "mathinfra-u111": "<p>也可以合并两个 <a href=\"#VarianceEstimator\"><tt>VarianceEstimator</tt></a>，使结果保存的均值与方差估计（忽略微小的浮点舍入误差）与单个 <a href=\"#VarianceEstimator\"><tt>VarianceEstimator</tt></a> 处理二者所见全部数值时相同。这一能力对于并行实现尤其有用，因为不同线程可以分别计算样本统计量，稍后再将其合并。 </p>",
+  "mathinfra-u112": "<p><tt>Merge()</tt><span class=\"anchor\" id=\"VarianceEstimator::Merge\"></span> 方法实现了这一操作，这里不再列出；其推导细节见“延伸阅读”部分。 </p>",
+  "mathinfra-u113": "<h3>B.2.12 方阵</h3>",
+  "mathinfra-u114": "<p><a href=\"#SquareMatrix\"><tt>SquareMatrix</tt></a> 类提供方阵表示，其维度通过模板参数 <tt>N</tt> 在编译期确定。它既是 <a href=\"../Geometry_and_Transformations/Transformations.html#Transform\"><tt>Transform</tt></a> 类的重要组成部分，也用于 <tt>pbrt</tt> 的色彩空间转换代码。 </p>",
+  "mathinfra-u115": "<p>默认构造函数会初始化为单位矩阵。其他构造函数（此处未列出）允许直接提供矩阵值，或通过二维值数组提供。也可以使用 <tt>Zero()</tt> 获得零矩阵，或传入 <tt>N</tt> 个值调用 <tt>Diag()</tt><span class=\"anchor\" id=\"SquareMatrix::Diag\"></span>，以获得相应的对角矩阵。 </p>",
+  "mathinfra-u116": "<p>矩阵之间支持所有基本算术运算，包括相乘以及除以标量。下面给出两个矩阵相加的方法实现。 </p>",
+  "mathinfra-u117": "<p><tt>IsIdentity()</tt> 通过简单遍历矩阵元素，检查矩阵是否为单位矩阵。 </p>",
+  "mathinfra-u118": "<p>此外还提供索引运算符。由于这些方法返回 <tt>span</tt>，多维索引的语法与常规 C++ 数组相同：<tt>m[i][j]</tt>。 </p>",
+  "mathinfra-u119": "<p><a href=\"#SquareMatrix\"><tt>SquareMatrix</tt></a> 类提供矩阵-向量乘法函数，并基于模板类定义所操作的向量类型和结果类型。该函数只要求结果类型具有默认构造函数，并且两种类型都支持通过 <tt>operator[]</tt> 对元素进行索引。例如，在 <tt>pbrt</tt> 的色彩空间转换代码中，可调用 <tt>Mul&lt;XYZ&gt;(m, rgb)</tt> 将 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGB\"><tt>RGB</tt></a> 转换为 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#XYZ\"><tt>XYZ</tt></a>；其中 <tt>m</tt> 是一个 {0} <tt>SquareMatrix</tt>，而 <tt>rgb</tt> 的类型为&nbsp;<tt>RGB</tt>。 </p>",
+  "mathinfra-u120": "<p><tt>Determinant()</tt> 函数使用标准公式返回矩阵的行列式。针对 {0} 和 {1} 方阵的特化经过仔细编写，在计算矩阵子式的中间结果时使用 <a href=\"#DifferenceOfProducts\"><tt>DifferenceOfProducts()</tt></a>，以提高这些常见情形下的结果精度。 </p>"
+}

@@ -1,0 +1,93 @@
+== Page: Utilities/Parallelism.html
+== Chunk ap-b06-01: 20 units, ~1414 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[parallel-u1] <h2>B.6 Parallelism</h2>
+
+[parallel-u2] <p>As improvements in the performance of single processing cores have slowed over the past fifteen years, it has become increasingly important to write parallel programs in order to reach the full computational capabilities of a system. Fortunately, ray tracing offers abundant independent work, which makes it easier to distribute work across processing cores. This section discusses some important principles of parallelism, focusing on CPUs, and introduces assorted classes and functions that <tt>pbrt</tt> uses for parallelism. (See Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#sec:mapping-path-tracing-to-gpu">15.1</a> for discussion of parallelism on GPUs and how <tt>pbrt</tt> is parallelized on those processors.) </p>
+
+[parallel-u3] <p>One of the biggest challenges with parallel ray tracing is the impact of nonparallel phases of computation. For example, it is not as easy to effectively parallelize the construction of many types of acceleration structure while the scene is being constructed as it is to parallelize rendering. While this may seem like a minor issue, <em>Amdahl&rsquo;s law</em>, which describes the speedup of a workload that has both serial and parallel phases, points to the challenge. Given {0} cores performing computation and a workload where the fraction {1} of its overall computation is inherently serial, the maximum speedup then possible is </p>
+      {0}: math: n
+      {1}: math: s
+
+[parallel-u4] <p> Thus, even with an infinite number of cores, the maximum speedup is {0}. If, for example, a seemingly innocuous {1} of the run time is spent in a serial phase of parsing the scene file and building acceleration structures, the maximum speedup possible is {2}, no matter how quickly the parallel phase executes. </p>
+      {0}: math: 1 slash s
+      {1}: math: 5 percent-sign
+      {2}: math: 1 slash 0.05 equals 20 times
+
+[parallel-u5] <p>We experienced the impact of Amdahl&rsquo;s law as we brought <tt>pbrt</tt>&rsquo;s GPU rendering path to life: it was often the case that it took longer to parse the scene description and to prepare the scene for rendering than it took to render the image, even at high sampling rates! This led to more attention to parallelizing parsing and creating the objects that represent the scene. (See Section&nbsp;<a href="../Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a> for further discussion of this topic.) </p>
+
+[parallel-u6] <h3>B.6.1 Data Races and Coordination</h3>
+
+[parallel-u7] <p>When <tt>pbrt</tt> is running on the CPU, we assume that the computation is running on processors that provide <em>coherent shared memory</em>. The main idea of coherent shared memory is that all threads can read and write to a common set of memory locations and that changes to memory made by one thread will eventually be seen by other threads. These properties greatly simplify the implementation of the system, as there is no need to explicitly communicate data between cores. </p>
+
+[parallel-u8] <p>Although coherent shared memory relieves the need for separate threads to explicitly communicate data with each other, they still need to <em>coordinate</em> their access to shared data; a danger of coherent shared memory is <em>data races</em>. If two threads modify the same memory location without coordination between the two of them, the program will almost certainly compute incorrect results or even crash. Consider the example of two processors simultaneously running the following innocuous-looking code, where <tt>globalCounter</tt> starts with a value of two: </p>
+
+[parallel-u9] <p>Because the two threads do not coordinate their reading and writing of <tt>globalCounter</tt>, it is possible that &ldquo;done&rdquo; will be printed zero, one, or even two times. For example, if both threads simultaneously load <tt>globalCounter</tt>, decrement it in a local register, and then write the result simultaneously, both will write a value of&nbsp;1 and &ldquo;done&rdquo; will never be printed.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[parallel-u10] <p>Two main mechanisms are used for this type of synchronization: mutual exclusion and atomic operations. Mutual exclusion is implemented with <tt>std::mutex</tt> objects in <tt>pbrt</tt>. A <tt>std::mutex</tt> can be used to protect access to some resource, ensuring that only one thread can access it at a time: </p>
+
+[parallel-u11] <p><em>Atomic memory operations</em> (or <em>atomics</em>) are the other option for correctly performing this type of memory update with multiple threads. Atomics are machine instructions that guarantee that their respective memory updates will be performed in a single transaction. (<em>Atomic</em> in this case refers to the notion that the memory updates are indivisible.) The implementations of atomic operations in <tt>pbrt</tt> are from the C++ standard library. Using atomics, the computation above could be written to use the <tt>std::atomic&lt;int&gt;</tt> type, which has overloaded add, subtract, increment, and decrement operations, as below: </p>
+
+[parallel-u12] <p>The <tt>std::atomic</tt> <tt>&ndash;</tt> operator subtracts one from the given variable, <tt>globalCounter</tt>, and returns the new value of the variable. Using an atomic operation ensures that if two threads simultaneously try to update the variable, then not only will the final value of the variable be the expected value, but each thread will be returned the value of the variable after its update alone. In this example, then, <tt>globalCounter</tt> will end up with a value of zero, as expected, with one thread guaranteed to have the value one returned from the atomic subtraction and the other thread guaranteed to have zero returned. </p>
+
+[parallel-u13] <p>Another useful atomic operation is &ldquo;compare and swap,&rdquo; which is also provided by the C++ standard library. It takes a memory location and the value that the caller believes the location currently stores. If the memory location still holds that value when the atomic compare and swap executes, then a new value is stored and <tt>true</tt> is returned; otherwise, memory is left unchanged and <tt>false</tt> is returned. </p>
+
+[parallel-u14] <p>Compare and swap is a building block that can be used to build many other atomic operations. For example, the code below could be executed by multiple threads to compute the maximum of values computed by all the threads. (For this particular case, the specialized atomic maximum function would be a better choice, but this example helps convey the usage.) </p>
+
+[parallel-u15] <p> If only a single thread is trying to update the memory location and the local value is larger, the loop is successful the first time through; the value loaded into <tt>currentMax</tt> is still the value stored by <tt>maxValue</tt> when <tt>compare_exchange_weak()</tt> executes and so <tt>localMax</tt> is successfully stored and <tt>true</tt> is returned.{0} If multiple threads are executing concurrently, then another thread may update the value in <tt>maxValue</tt> between the thread&rsquo;s read of <tt>maxValue</tt> and the execution of <tt>compare_exchange_weak()</tt>. In that case, the compare and swap fails, memory is not updated, and another pass is taken through the loop to try again. In the case of a failure, <tt>compare_exchange_weak()</tt> updates <tt>currentMax</tt> with the new value of <tt>maxValue</tt>. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[parallel-u16] <p>An important application of atomic compare and swap is for the construction of data structures. Consider, for example, a tree data structure where each node has child node pointers initially set to <tt>nullptr</tt>. If code traversing the tree wants to create a new child at a node, code could be written like: </p>
+
+[parallel-u17] <p>The idea is that if the child has the value <tt>nullptr</tt>, the thread speculatively creates and fully initializes the child node into a local variable, not yet visible to the other threads. Atomic compare and swap is then used to try to initialize the child pointer; if it still has the value <tt>nullptr</tt>, then the new child is stored and made available to all threads. If the child pointer no longer has the value <tt>nullptr</tt>, then another thread has initialized the child in the time between the current thread first seeing that it was <tt>nullptr</tt> and later trying to update it. In this case, the work done in the current thread turns out to have been wasted, but it can delete the locally created child node and continue execution, using the node created by the other thread. </p>
+
+[parallel-u18] <p>This method of tree construction is an example of a <em>lock-free</em> algorithm. This approach has a few advantages compared to, for example, using a single mutex to manage updating the tree. First, there is no overhead of acquiring the mutex for regular tree traversal. Second, multiple threads can naturally concurrently update different parts of the tree. The &ldquo;Further Reading&rdquo; section at the end of this appendix has pointers to more information about lock-free algorithms. </p>
+
+[parallel-u19] <h3>B.6.2 Atomic Floating-Point Values</h3>
+
+[parallel-u20] <p>The <tt>std::atomic</tt> template cannot be used with floating-point types. One of the main reasons that atomic operations are not supported with it is that floating-point operations are generally not associative: as discussed in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a>, when computed in floating-point, the value of the sum <tt>(a+b)+c</tt> is not necessarily equal to the sum <tt>a+(b+c)</tt>. In turn, if a multi-threaded computation used atomic floating-point addition operations to compute some value, then the result computed would not be the same across multiple program executions. (In contrast, with integer types all the supported operations are associative, and so atomic operations give consistent results no matter which order threads perform them in.) </p>

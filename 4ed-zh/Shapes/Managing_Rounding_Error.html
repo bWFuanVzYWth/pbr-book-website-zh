@@ -4049,7 +4049,7 @@ return <a href="#BitsToFloat" class="code">BitsToFloat</a>(ui);</div><p>
 </p>
 <p>计算其值的函数声明为 <tt>constexpr</tt>，因此在编译期常量调用时，会被替换为对应的浮点返回值。</p>
 <p></p>
-<span class="anchor" id="fragment-Floating-pointInlineFunctions-12"></span><div class="fragmentname">&lt;&lt;Floating-point Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-Floating-pointInlineFunctions-11"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#fragment-Floating-pointInlineFunctions-13"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">inline constexpr Float <span class="anchor" id="gamma"></span>gamma(int n) {
+<span class="anchor" id="fragment-Floating-pointInlineFunctions-12"></span><div class="fragmentname">&lt;&lt;Floating-point Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-Floating-pointInlineFunctions-11"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#fragment-Floating-pointInlineFunctions-13"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">inline constexpr Float <span class="anchor" id="gamma"></span>gamma(int n) {
     return (n * <a href="#MachineEpsilon" class="code">MachineEpsilon</a>) / (1 - n * <a href="#MachineEpsilon" class="code">MachineEpsilon</a>);
 }</div><p>
 
@@ -5009,7 +5009,7 @@ return <a href="#BitsToFloat" class="code">BitsToFloat</a>(ui);</div><p>
 
 </p>
 <p>除了用代数方法推导误差界，我们也可以在执行计算时让计算机为我们完成这项工作。这种方法称为<em>运行时误差分析</em>。其思路很简单：每次执行浮点运算时，都根据式&nbsp;(<a href="#eq:fp-add-error-bounds">6.20</a>) 计算界定其真实值的区间。</p>
-<p><a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类在第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:interval-arithmetic">B.2.15</a> 节定义，可提供这一功能。<tt>Interval</tt> 类还会跟踪浮点算术中的舍入误差；即使初始值都不是区间，使用它也很有帮助。与使用可直接给出误差界的推导表达式相比，这种方式计算误差界的运行时开销更大，但在推导过程变得繁琐时更方便。</p>
+<p><a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类在第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:interval-arithmetic">B.2.15</a> 节定义，可提供这一功能。<tt>Interval</tt> 类还会跟踪浮点算术中的舍入误差；即使初始值都不是区间，使用它也很有帮助。与使用可直接给出误差界的推导表达式相比，这种方式计算误差界的运行时开销更大，但在推导过程变得繁琐时更方便。</p>
 <p>
 
 </p>
@@ -6375,16 +6375,16 @@ Jeri.renderViewer(document.getElementById('xa_Traditional_discriminant17'), {
 </g>
 </svg> 减小中间值的大小，从而进一步降低误差。</p>
 <p></p>
-<span class="anchor" id="fragment-Computespherequadraticdiscriminantmonodiscrim-0"></span><div class="fragmentname">&lt;&lt;Compute sphere quadratic discriminant <tt>discrim</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> v(oi - b / (2 * a) * di);
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> length = <a href="../Geometry_and_Transformations/Vectors.html#Length" class="code">Length</a>(v);
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> discrim = 4 * a * (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) + length) *
-                           (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) - length);
-if (discrim.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::LowerBound" class="code">LowerBound</a>() &lt; 0)
+<span class="anchor" id="fragment-Computespherequadraticdiscriminantmonodiscrim-0"></span><div class="fragmentname">&lt;&lt;Compute sphere quadratic discriminant <tt>discrim</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#Vector3fi" class="code">Vector3fi</a> v(oi - b / (2 * a) * di);
+<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> length = <a href="../Geometry_and_Transformations/Vectors.html#Length" class="code">Length</a>(v);
+<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> discrim = 4 * a * (<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) + length) *
+                           (<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) - length);
+if (discrim.<a href="../Utilities/Mathematical_Infrastructure.html#Interval::LowerBound" class="code">LowerBound</a>() &lt; 0)
     return {};</div><p>
 
 
 </p>
-<p>你可能会问，既然可以使用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 函数计算判别式，想必误差也很小，为什么还要如此费力？因为这并非等效的替代方法：值 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.23ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 529.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>你可能会问，既然可以使用 <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 函数计算判别式，想必误差也很小，为什么还要如此费力？因为这并非等效的替代方法：值 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.23ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 529.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">a</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D44E" d="M498 143c0 0 -13 -63 -30 -99c-16 -32 -39 -55 -74 -55c-48 0 -83 33 -91 75c-60 -71 -110 -75 -130 -75c-78 0 -133 66 -133 160c0 146 124 293 241 293c45 0 74 -27 92 -64c3 22 18 44 42 44c17 0 29 -10 29 -27c0 -4 0 -6 -7 -34l-36 -140l-22 -90 c-11 -44 -13 -52 -13 -74c0 -20 3 -46 30 -46c41 0 59 59 76 124c3 14 4 18 14 18c3 0 12 0 12 -10zM361 332c0 6 -14 88 -79 88c-40 0 -85 -37 -116 -96c-23 -46 -55 -169 -55 -219c0 -39 14 -94 64 -94c28 0 69 16 113 71c15 17 15 19 20 37l50 196c1 5 3 11 3 17Z"></path>
@@ -6451,12 +6451,12 @@ if (discrim.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::L
 </svg> 尤其棘手，因为它是两个正值之差，容易发生灾难性消去。</p>
 <p>类似的推导也能得到圆柱体更准确的判别式。</p>
 <p></p>
-<span class="anchor" id="fragment-Computecylinderquadraticdiscriminantmonodiscrim-0"></span><div class="fragmentname">&lt;&lt;Compute cylinder quadratic discriminant <tt>discrim</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> f = b / (2 * a);
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> vx = oi.x - f * di.x, vy = oi.y - f * di.y;
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> length = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::Sqrt" class="code">Sqrt</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::Sqr" class="code">Sqr</a>(vx) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::Sqr" class="code">Sqr</a>(vy));
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> discrim = 4 * a * (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) + length) *
-                           (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) - length);
-if (discrim.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::LowerBound" class="code">LowerBound</a>() &lt; 0)
+<span class="anchor" id="fragment-Computecylinderquadraticdiscriminantmonodiscrim-0"></span><div class="fragmentname">&lt;&lt;Compute cylinder quadratic discriminant <tt>discrim</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> f = b / (2 * a);
+<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> vx = oi.x - f * di.x, vy = oi.y - f * di.y;
+<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> length = <a href="../Utilities/Mathematical_Infrastructure.html#Interval::Sqrt" class="code">Sqrt</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Interval::Sqr" class="code">Sqr</a>(vx) + <a href="../Utilities/Mathematical_Infrastructure.html#Interval::Sqr" class="code">Sqr</a>(vy));
+<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a> discrim = 4 * a * (<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) + length) *
+                           (<a href="../Utilities/Mathematical_Infrastructure.html#Interval" class="code">Interval</a>(radius) - length);
+if (discrim.<a href="../Utilities/Mathematical_Infrastructure.html#Interval::LowerBound" class="code">LowerBound</a>() &lt; 0)
     return {};</div><p>
 
 
@@ -8127,7 +8127,7 @@ if (discrim.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval::L
 </g>
 </svg> 倍。</p>
 <p></p>
-<span class="anchor" id="fragment-Refinecylinderintersectionpoint-0"></span><div class="fragmentname">&lt;&lt;Refine cylinder intersection point&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float hitRad = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
+<span class="anchor" id="fragment-Refinecylinderintersectionpoint-0"></span><div class="fragmentname">&lt;&lt;Refine cylinder intersection point&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float hitRad = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pHit.y));
 pHit.x *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radius</a> / hitRad;
 pHit.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radius</a> / hitRad;</div><p>
 
@@ -8170,7 +8170,7 @@ pHit.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radiu
 </p>
 <p>对圆柱体采样也有同样的问题，也可以采用相同的解决方法。</p>
 <p></p>
-<span class="anchor" id="fragment-ReprojectmonopObjtocylindersurfaceandcomputemonopObjError-0"></span><div class="fragmentname">&lt;&lt;Reproject <tt>pObj</tt> to cylinder surface and compute <tt>pObjError</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float hitRad = std::sqrt(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
+<span class="anchor" id="fragment-ReprojectmonopObjtocylindersurfaceandcomputemonopObjError-0"></span><div class="fragmentname">&lt;&lt;Reproject <tt>pObj</tt> to cylinder surface and compute <tt>pObjError</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float hitRad = std::sqrt(<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(pObj.y));
 pObj.x *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radius</a> / hitRad;
 pObj.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radius</a> / hitRad;
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pObjError = <a href="#gamma" class="code">gamma</a>(3) * <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pObj.x, pObj.y, 0));</div><p>
@@ -9714,7 +9714,7 @@ pObj.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radiu
 <p>有条件时，应尽量避免对光线和交点做坐标变换。例如，可以把三角形顶点事先变换到渲染空间，在该空间直接求交。相比先把光线变换到物体空间、再把交点变回渲染空间，这样更合适。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="例如，把三角形顶点变换到渲染空间时会引入舍入误差，但计算交点时无须另外处理这一误差。变换后的顶点可能表示一个略受扰动的场景，但在给定变换下，它们已经是能得到的最准确的表示。">
       <sup>&dagger;</sup>
     </button> 不过，二次曲面求交和物体实例化等场合仍需要变换，下面说明怎样为它们引入的误差确定界限。</p>
-<p>以下用 <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> 中接收 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> 的 <tt>operator()</tt> 方法为例。该类型是 <a href="../Geometry_and_Transformations/Points.html#Point3"><tt>Point3</tt></a> 的变体，用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 表示每个坐标。</p>
+<p>以下用 <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> 中接收 <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> 的 <tt>operator()</tt> 方法为例。该类型是 <a href="../Geometry_and_Transformations/Points.html#Point3"><tt>Point3</tt></a> 的变体，用 <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 表示每个坐标。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformPublicMethods-9"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#fragment-TransformPublicMethods-8"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Point3fi operator()(const Point3fi &amp;p) const {
     Float x = Float(p.x), y = Float(p.y), z = Float(p.z);
@@ -9723,7 +9723,7 @@ pObj.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radiu
        Float zp = (m[2][0] * x + m[2][1] * y) + (m[2][2] * z + m[2][3]);
        Float wp = (m[3][0] * x + m[3][1] * y) + (m[3][2] * z + m[3][3]);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeabsoluteerrorfortransformedpointmonopError-0">Compute absolute error for transformed point, <tt>pError</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-954" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-954"><i></i></a><div id="fragbit-954" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pError;
-       if (p.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
+       if (p.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeerrorfortransformedexactmonop-0">Compute error for transformed exact <tt>p</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-955" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-955"><i></i></a><div id="fragbit-955" class="collapse"><div class="fragmentcode">              pError.x = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[0][0] * x) + std::abs(m[0][1] * y) +
                                      std::abs(m[0][2] * z) + std::abs(m[0][3]));
               pError.y = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[1][0] * x) + std::abs(m[1][1] * y) +
@@ -9782,7 +9782,7 @@ pObj.y *= <a href="../Shapes/Cylinders.html#Cylinder::radius" class="code">radiu
 <p>接着计算误差界，同时考虑应用变换时的舍入误差，以及 <tt>p</tt> 不精确时各非退化区间带来的误差。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputeabsoluteerrorfortransformedpointmonopError-0"></span><div class="fragmentname">&lt;&lt;Compute absolute error for transformed point, <tt>pError</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pError;
-if (p.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
+if (p.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeerrorfortransformedexactmonop-0">Compute error for transformed exact <tt>p</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-957" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-957"><i></i></a><div id="fragbit-957" class="collapse"><div class="fragmentcode">       pError.x = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[0][0] * x) + std::abs(m[0][1] * y) +
                               std::abs(m[0][2] * z) + std::abs(m[0][3]));
        pError.y = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[1][0] * x) + std::abs(m[1][1] * y) +
@@ -10868,7 +10868,7 @@ pError.z = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[2][0] * x) +
 
 
 </p>
-<p>如果直接用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类自动计算误差界，实现会容易得多。测试发现，这样得到的误差界宽度通常是这里的 3&ndash;6<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.808ex" height="1.509ex" style="vertical-align: 0.019ex; margin-bottom: -0.19ex;" viewBox="0 -576.1 778.5 649.8" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>如果直接用 <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类自动计算误差界，实现会容易得多。测试发现，这样得到的误差界宽度通常是这里的 3&ndash;6<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.808ex" height="1.509ex" style="vertical-align: 0.019ex; margin-bottom: -0.19ex;" viewBox="0 -576.1 778.5 649.8" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">times</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-D7" d="M624 15c-7 -8 -20 -8 -28 0l-207 207l-207 -207c-8 -8 -21 -8 -28 0c-8 7 -8 20 0 28l207 207l-207 207c-8 8 -8 21 0 28c7 8 20 8 28 0l207 -207l207 207c8 8 21 8 28 0c8 -7 8 -20 0 -28l-207 -207l207 -207c8 -8 8 -21 0 -28Z"></path>
@@ -11226,8 +11226,8 @@ pError.z = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[2][0] * x) +
 <p>以这种方式沿表面法线偏移来计算派生光线原点有几个优点：假设表面局部平坦（这是合理的假设，特别是在交点误差界非常小的尺度上），沿法线移动就能以最短距离从表面一侧到达另一侧。一般而言，应尽量减小光线原点的偏移距离，以保留阴影和反射细节。</p>
 <p><tt>OffsetRayOrigin()</tt> 是实现这一计算的简短函数。</p>
 <p></p>
-<span class="anchor" id="fragment-RayInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;=&nbsp;<a href="#fragment-RayInlineFunctions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <span class="anchor" id="OffsetRayOrigin"></span>OffsetRayOrigin(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Findvectormonooffsettocorneroferrorboundsandcomputeinitialmonopo-0">Find vector <tt>offset</tt> to corner of error bounds and compute initial <tt>po</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-959" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-959"><i></i></a><div id="fragbit-959" class="collapse"><div class="fragmentcode">       Float d = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(n), pi.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>());
+<span class="anchor" id="fragment-RayInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;=&nbsp;<a href="#fragment-RayInlineFunctions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <span class="anchor" id="OffsetRayOrigin"></span>OffsetRayOrigin(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w) {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Findvectormonooffsettocorneroferrorboundsandcomputeinitialmonopo-0">Find vector <tt>offset</tt> to corner of error bounds and compute initial <tt>po</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-959" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-959"><i></i></a><div id="fragbit-959" class="collapse"><div class="fragmentcode">       Float d = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(n), pi.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>());
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> offset = d * <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(n);
        if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(w, n) &lt; 0)
            offset = -offset;
@@ -11242,7 +11242,7 @@ pError.z = <a href="#gamma" class="code">gamma</a>(3) * (std::abs(m[2][0] * x) +
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-Findvectormonooffsettocorneroferrorboundsandcomputeinitialmonopo-0"></span><div class="fragmentname">&lt;&lt;Find vector <tt>offset</tt> to corner of error bounds and compute initial <tt>po</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float d = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(n), pi.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>());
+<span class="anchor" id="fragment-Findvectormonooffsettocorneroferrorboundsandcomputeinitialmonopo-0"></span><div class="fragmentname">&lt;&lt;Find vector <tt>offset</tt> to corner of error bounds and compute initial <tt>po</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float d = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(n), pi.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>());
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> offset = d * <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(n);
 if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(w, n) &lt; 0)
     offset = -offset;
@@ -11301,14 +11301,14 @@ if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot<
 </p>
 <p><a href="../Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a> 类还提供了一些辅助函数，用于生成从交点出发、并考虑这些偏移的光线。</p>
 <p></p>
-<span class="anchor" id="fragment-RayInlineFunctions-1"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RayInlineFunctions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="SpawnRay"></span>SpawnRay(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d) {
+<span class="anchor" id="fragment-RayInlineFunctions-1"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RayInlineFunctions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="SpawnRay"></span>SpawnRay(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pi, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d) {
     return <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a>(<a href="#OffsetRayOrigin" class="code">OffsetRayOrigin</a>(pi, n, d), d, time);
 }</div><p>
 
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-RayInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RayInlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="SpawnRayTo"></span>SpawnRayTo(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pFrom, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time, <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pTo) {
+<span class="anchor" id="fragment-RayInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RayInlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="SpawnRayTo"></span>SpawnRayTo(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pFrom, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time, <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pTo) {
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> d = pTo - <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(pFrom);
     return <a href="#SpawnRay" class="code">SpawnRay</a>(pFrom, n, time, d);
 }</div><p>
@@ -11317,7 +11317,7 @@ if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot<
 </p>
 <p>要生成连接两点的光线，必须先偏移两个端点，再计算它们之间的向量。</p>
 <p></p>
-<span class="anchor" id="fragment-RayInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> SpawnRayTo(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pFrom, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nFrom, Float time, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pTo,
+<span class="anchor" id="fragment-RayInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Ray Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-RayInlineFunctions-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> SpawnRayTo(<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pFrom, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nFrom, Float time, <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi" class="code">Point3fi</a> pTo,
                <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nTo) {
     <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pf = <a href="#OffsetRayOrigin" class="code">OffsetRayOrigin</a>(pFrom, nFrom,
                                  <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(pTo) - <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(pFrom));
@@ -11351,7 +11351,7 @@ if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot<
 <p><a href="../Shapes/Basic_Shape_Interface.html#ShapeSampleContext"><tt>ShapeSampleContext</tt></a> 类也提供了 <tt>OffsetRayOrigin()</tt><span class="anchor" id="ShapeSampleContext::OffsetRayOrigin"></span> 和 <tt>SpawnRay()</tt><span class="anchor" id="ShapeSampleContext::SpawnRay"></span> 辅助方法，与这里为 <a href="../Geometry_and_Transformations/Interactions.html#Interaction"><tt>Interaction</tt></a> 添加的方法相对应。它们的实现基本相同，因此这里不再列出。</p>
 <p>目前提出的方法处理了离开表面的光线原点处浮点误差的影响；面向面光源的阴影光线还存在一个相关问题：我们希望检测到靠近光源、确实会遮挡它的形状交点，同时避免错误地报告与光源表面的交点。遗憾的是，我们的实现没有解决这个问题，因此将阴影光线的 <tt>tMax</tt> 设为略小于 1，使其在到达光源表面前停止。</p>
 <p></p>
-<span class="anchor" id="fragment-MathematicalConstants-0"></span><div class="fragmentname">&lt;&lt;Mathematical Constants&gt;&gt;=&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#fragment-MathematicalConstants-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">constexpr Float <span class="anchor" id="ShadowEpsilon"></span>ShadowEpsilon = 0.0001f;</div><p>
+<span class="anchor" id="fragment-MathematicalConstants-0"></span><div class="fragmentname">&lt;&lt;Mathematical Constants&gt;&gt;=&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#fragment-MathematicalConstants-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">constexpr Float <span class="anchor" id="ShadowEpsilon"></span>ShadowEpsilon = 0.0001f;</div><p>
 
 
 </p>
@@ -11359,7 +11359,7 @@ if (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot<
 <p>因此，每当通过 <tt>Transform::operator()</tt> 的 <tt>Ray</tt> 变体变换光线时（该变体在第&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:transform-rays">3.10.4</a> 节实现），都会将其原点推进到变换所引入误差界的边缘。这样可以保守地确保原点仍处于其出发表面的正确一侧（如果有表面的话）。</p>
 <p></p>
 <span class="anchor" id="fragment-OffsetrayorigintoedgeoferrorboundsandcomputemonotMax-0"></span><div class="fragmentname">&lt;&lt;Offset ray origin to edge of error bounds and compute <tt>tMax</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (Float lengthSquared = <a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>(d); lengthSquared &gt; 0) {
-    Float dt = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(d), o.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>()) / lengthSquared;
+    Float dt = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::Abs" class="code">Abs</a>(d), o.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::Error" class="code">Error</a>()) / lengthSquared;
     o += d * dt;
     if (tMax)
         *tMax -= dt;

@@ -1,0 +1,22 @@
+{
+  "userio-u1": "<h2>B.3 用户交互</h2>",
+  "userio-u2": "<p>一些函数和类有助于与用户交流信息。除了集中处理打印进度条等功能，将用户通信封装在此处这样的小型 API 后面，也便于修改通信机制。例如，如果<tt>pbrt</tt>嵌入到带图形用户界面的应用程序中，就可以通过对话框或父应用程序提供的例程报告错误。如果系统各处散布着<tt>printf()</tt>调用，就很难让两个系统良好协作。 </p>",
+  "userio-u3": "<h3>B.3.1 文件操作</h3>",
+  "userio-u4": "<p>一些实用例程可以方便地读写磁盘文件。<tt>ReadFileContents()</tt>将文件内容作为字符串返回；<tt>ReadDecompressedFileContents()</tt>则对使用<em>gzip</em>算法压缩的文件进行解压后，再以同样方式返回其内容。<tt>WriteFileContents()</tt>将字符串内容写入文件。注意，使用<tt>std::string</tt>并不意味着文件内容必须是文本：二进制数据（包括空字符）也可以存储在<tt>std::string</tt>中。 </p>",
+  "userio-u5": "<p><tt>pbrt</tt>的多个部分需要读取存储浮点值的文本文件，例如读取测量得到的光谱分布的代码。此类用途可以使用<tt>ReadFloatFile()</tt>函数：它解析由空白符分隔数字的文本文件，并将读到的值放入<tt>vector</tt>返回。解析代码会忽略井号（<tt>#</tt>）之后直到行尾的所有文本，以便支持注释。 </p>",
+  "userio-u6": "<h3>B.3.2 字符编码与 Unicode</h3>",
+  "userio-u7": "<p>作为一个渲染系统，<tt>pbrt</tt>对文本处理并不十分关注。不过，场景描述以文本形式提供，用户也可以通过指定文本形式的命令行参数来配置系统，其中包括要解析的场景描述文件以及最终渲染图像的文件名。以前版本的<tt>pbrt</tt>默认所有文本都采用 ASCII 编码，每个字符由一个字节表示。ASCII 中有 95 个可打印字符。用十六进制表示，它们的取值从{0}（空格）到{1}（波浪号）。 </p>",
+  "userio-u8": "<p>采用 ASCII 意味着文本中只能使用 A 到 Z 的拉丁字母，不支持带重音符号的字母，也不支持中文、日文或印地语使用的天城文。（同样也无法使用表情符号；不过，我们不确定能否直接渲染一个名为&#128658;.exr的图像是否值得专门投入精力。） </p>",
+  "userio-u9": "<p>此版本的<tt>pbrt</tt>使用 Unicode（<a href=\"Further_Reading.html#cite:Unicode2020\">Unicode 联盟，2020</a>）表示文本。撰写本书时，Unicode 可以表示近 15 万个字符，涵盖多种语言所用的文字系统。（在 Unicode 中，<em>文字系统</em>是一套用于某种语言书写系统的字母和符号。）幸运的是，Unicode 改动对<tt>pbrt</tt>中大多数文本处理代码影响很小；不过，要阅读或修改<tt>pbrt</tt>中处理字符串的代码，理解其基本原理仍然很重要。 </p>",
+  "userio-u10": "<p>Unicode 为每个字符分配一个唯一的数值<em>码点</em>；码点记作 U+{0}，其中{1}是一个十六进制整数。{2}ASCII 字符的码点与 ASCII 编码相同，因此“<tt>~</tt>”既对应 ASCII {3}，也对应 U+007e。字母 ü 表示为 U+00fc，汉字“光”表示为 U+5149。 </p>",
+  "userio-u11": "<p>Unicode 还定义了多种<em>编码方式</em>，用于将码点映射为字节序列。最简单的是 UTF-32，它用 4 个字节（32 位）表示每个码点。UTF-32 的优点是所有码点占用相同的存储空间，因此容易执行诸如查找字符串中第{0}个码点的操作；但它表示 ASCII 字符时所需存储空间是 ASCII 编码的四倍。若文本主要由 ASCII 字符组成，这就是缺点。 </p>",
+  "userio-u12": "<p>UTF-8 使用可变数量的字节表示每个码点。ASCII 字符用一个字节表示，其值等于对应码点的值，因此纯 ASCII 文本天然也是 UTF-8 编码。U+007f 之后的码点根据数值大小使用 2、3 或 4 个字节编码。因此，若没有辅助数据结构，要找到第{0}个码点就必须从字符串开头开始扫描。（不过，<tt>pbrt</tt>并不需要执行此操作。） </p>",
+  "userio-u13": "<p>UTF-16处于一个不太理想的折中位置：大多数码点用两个字节编码，但无法放入两个字节的码点需要四个字节。它具有 UTF-32 的缺点（文本主要为 ASCII 时会浪费空间），却几乎没有相应优势。不过，Windows API 使用 UTF-16，因此我们必须了解它。 </p>",
+  "userio-u14": "<p><tt>pbrt</tt>不支持多种编码，而是统一使用 UTF-8。它用<tt>std::string</tt>表示 UTF-8 编码的字符串，这没有问题，因为在 C++ 中，<tt>std::string</tt>只是字节数组。不过要记住，索引<tt>std::string</tt>中的第{0}个元素，不一定会返回字符串中的第{1}个字符；而且<tt>size()</tt>方法返回的是字符串所存储的字节数，不一定是其中的字符数。 </p>",
+  "userio-u15": "<p>既然选择了 UTF-8，就必须确保将用户输入的其他编码转换为 UTF-8，并且在调用系统库函数时，将字符串转换成它们所用的字符编码。例如，OSX 和大多数版本的 Linux 现在都将系统区域设置为 UTF-8 编码，因此命令行 shell 会将传给程序的命令行参数编码为 UTF-8。在这些系统上，<tt>pbrt</tt>因而假设传给<tt>main()</tt>函数的<tt>argv</tt>参数已经是 UTF-8 编码。不过在 Windows 上，命令行参数以 ASCII 或 UTF-16 编码提供；<tt>pbrt</tt>会选择后者并将其转换为 UTF-8。 </p>",
+  "userio-u16": "<p><tt>GetCommandLineArguments()</tt>函数负责处理这些细节，并将给定的命令行参数以<tt>std::string</tt>向量返回，其中的字符串均采用 UTF-8 编码。 </p>",
+  "userio-u17": "<p><tt>pbrt</tt>提供了两个函数，分别将 UTF-8 编码转换为 UTF-16 编码，以及反向转换；UTF-16 字符串使用 16 位值构成的<tt>std::u16string</tt>表示。这两个函数都只是对 C++ 标准库所提供功能的薄封装。 </p>",
+  "userio-u18": "<p>Windows 还带来了一个额外问题：UTF-16 编码字符串的元素使用<tt>std::wchar_t</tt>类型。在 Windows 上，该类型为 16 位，但 C++ 标准没有规定其大小。因此，<tt>pbrt</tt>还在 Windows 上提供了额外函数，用于转换使用<tt>std::wchar_t</tt>存储元素的 UTF-16 编码<tt>std::wstring</tt>。 </p>",
+  "userio-u19": "<p>文件名也需要特别处理。在 Linux 上，文件名可以是任意字节字符串，但不能包含正斜杠“/”（它用于分隔路径组成部分）或 U+0000（它是 C 语言中的字符串结束标记）。因此，无需额外处理即可支持 UTF-8 编码的文件名（正斜杠除外），但也允许使用不是有效 UTF-8 字符串的文件名。OSX 和 Windows 都使用 Unicode 表示文件名，分别采用 UTF-8 和 UTF-16 编码。 </p>",
+  "userio-u20": "<p>因此，前文介绍的<a href=\"#ReadFileContents\"><tt>ReadFileContents()</tt></a>和<a href=\"#WriteFileContents\"><tt>WriteFileContents()</tt></a>函数会在 Windows 上将文件名转换为 UTF-16，使调用方可以直接传入 UTF-8 编码的字符串。<tt>pbrt</tt>还提供了<tt>FOpenRead()</tt><span class=\"anchor\" id=\"FOpenRead\"></span>和<tt>FOpenWrite()</tt><span class=\"anchor\" id=\"FOpenWrite\"></span>函数，对<tt>fopen()</tt>的功能进行封装。在 Windows 上，它们会先将文件名转换为 UTF-16，然后调用<tt>_wfopen()</tt>代替<tt>fopen()</tt>。 </p>"
+}

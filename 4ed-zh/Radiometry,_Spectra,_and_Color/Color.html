@@ -1549,7 +1549,7 @@ return <a href="#XYZ" class="code">XYZ</a>(<a href="../Radiometry,_Spectra,_and_
 
 </p>
 <p>在渲染应用中，RGB 颜色比 XYZ 更常用。在 RGB 色彩空间中，颜色由分别对应红、绿、蓝的三个值表示，通常称为 <em>RGB</em>。然而，单独一个 RGB 三元组没有明确含义；必须相对于特定的 RGB 色彩空间来定义它。</p>
-<p>要理解其中原因，可以考虑 RGB 颜色在显示器上呈现时的情形：显示出的光谱是三条光谱发射曲线的加权和，分别对应显示器发出的红、绿、蓝光。发光元件可以是荧光粉、LED 或 LCD 元件，也可以是等离子体单元。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="这个简化模型忽略了显示设备所做的额外处理。很多显示设备会对显示值做非线性重映射，详见第&nbsp;<a href="/4ed/Utilities/Images.html#sec:color-encodings">B.5.6</a> 节。">
+<p>要理解其中原因，可以考虑 RGB 颜色在显示器上呈现时的情形：显示出的光谱是三条光谱发射曲线的加权和，分别对应显示器发出的红、绿、蓝光。发光元件可以是荧光粉、LED 或 LCD 元件，也可以是等离子体单元。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="这个简化模型忽略了显示设备所做的额外处理。很多显示设备会对显示值做非线性重映射，详见第&nbsp;<a href="../Utilities/Images.html#sec:color-encodings">B.5.6</a> 节。">
  <sup>&dagger;</sup>
     </button> 图&nbsp;<a href="#fig:display-rgb-plots">4.21</a> 绘出了 LCD 显示器和 LED 显示器发出的红、绿、蓝光分布，两者相差甚远。图&nbsp;<a href="#fig:display-rgb-result">4.22</a> 则展示了在这两种显示器上显示 RGB 颜色 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="12.792ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 5507.8 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis 0.6 comma 0.3 comma 0.2 right-parenthesis</title>
@@ -2416,7 +2416,7 @@ return <a href="#XYZ" class="code">XYZ</a>(<a href="../Radiometry,_Spectra,_and_
        
        &lt;&lt;<span class="fragmentname"><a href="#fragment-RGBColorSpacePublicMembers-0">RGBColorSpace Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-174" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-174"><i></i></a><div id="fragbit-174" class="collapse"><div class="fragmentcode">          <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> r, g, b, w;
           DenselySampledSpectrum illuminant;
-          <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; XYZFromRGB, RGBFromXYZ;
+          <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; XYZFromRGB, RGBFromXYZ;
           static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *sRGB, *DCI_P3, *Rec2020, *ACES2065_1;</div></div>
        
        PBRT_CPU_GPU
@@ -2434,8 +2434,8 @@ return <a href="#XYZ" class="code">XYZ</a>(<a href="../Radiometry,_Spectra,_and_
        <a href="#RGB" class="code">RGB</a> LuminanceVector() const {
            return <a href="#RGB" class="code">RGB</a>(XYZFromRGB[1][0], XYZFromRGB[1][1], XYZFromRGB[1][2]);
        }
-       <a href="#RGB" class="code">RGB</a> ToRGB(<a href="#XYZ" class="code">XYZ</a> xyz) const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#RGB" class="code">RGB</a>&gt;(RGBFromXYZ, xyz); }
-       <a href="#XYZ" class="code">XYZ</a> ToXYZ(<a href="#RGB" class="code">RGB</a> rgb) const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#XYZ" class="code">XYZ</a>&gt;(XYZFromRGB, rgb); }
+       <a href="#RGB" class="code">RGB</a> ToRGB(<a href="#XYZ" class="code">XYZ</a> xyz) const { return <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#RGB" class="code">RGB</a>&gt;(RGBFromXYZ, xyz); }
+       <a href="#XYZ" class="code">XYZ</a> ToXYZ(<a href="#RGB" class="code">RGB</a> rgb) const { return <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#XYZ" class="code">XYZ</a>&gt;(XYZFromRGB, rgb); }
        static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *GetNamed(std::string name);
        static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *Lookup(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> r, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> g, <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> b,
                                           <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> w);</div></div>
@@ -2482,12 +2482,12 @@ return <a href="#XYZ" class="code">XYZ</a>(<a href="../Radiometry,_Spectra,_and_
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputewhitepointprimariesandXYZcoordinates-0">Compute whitepoint primaries and XYZ coordinates</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-176" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-176"><i></i></a><div id="fragbit-176" class="collapse"><div class="fragmentcode">       <a href="#XYZ" class="code">XYZ</a> W = <a href="#SpectrumToXYZ" class="code">SpectrumToXYZ</a>(illuminant);
        <a href="#RGBColorSpace::w" class="code">w</a> = W.<a href="#XYZ::xy" class="code">xy</a>();
        <a href="#XYZ" class="code">XYZ</a> R = <a href="#XYZ" class="code">XYZ</a>::FromxyY(r), G = <a href="#XYZ" class="code">XYZ</a>::FromxyY(g), B = <a href="#XYZ" class="code">XYZ</a>::FromxyY(b);</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializeXYZcolorspaceconversionmatrices-0">Initialize XYZ color space conversion matrices</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-177" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-177"><i></i></a><div id="fragbit-177" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; rgb(R.X, G.X, B.X,
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializeXYZcolorspaceconversionmatrices-0">Initialize XYZ color space conversion matrices</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-177" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-177"><i></i></a><div id="fragbit-177" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; rgb(R.X, G.X, B.X,
                            R.Y, G.Y, B.Y,
                            R.Z, G.Z, B.Z);
-       <a href="#XYZ" class="code">XYZ</a> C = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(rgb) * W;
-       XYZFromRGB = rgb * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt;::<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Diag" class="code">Diag</a>(C[0], C[1], C[2]);
-       RGBFromXYZ = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(XYZFromRGB);</div></div>
+       <a href="#XYZ" class="code">XYZ</a> C = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(rgb) * W;
+       XYZFromRGB = rgb * <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt;::<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Diag" class="code">Diag</a>(C[0], C[1], C[2]);
+       RGBFromXYZ = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(XYZFromRGB);</div></div>
 }</div><p>
 
 
@@ -3105,17 +3105,17 @@ DenselySampledSpectrum <span class="anchor" id="RGBColorSpace::illuminant"></spa
 </g>
 </svg> 是未知数。将白点 XYZ 坐标乘以其余矩阵的逆即可求出它们。再求此矩阵的逆，就得到从 XYZ 转换到 RGB 的矩阵。</p>
 <p></p>
-<span class="anchor" id="fragment-InitializeXYZcolorspaceconversionmatrices-0"></span><div class="fragmentname">&lt;&lt;Initialize XYZ color space conversion matrices&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; rgb(R.X, G.X, B.X,
+<span class="anchor" id="fragment-InitializeXYZcolorspaceconversionmatrices-0"></span><div class="fragmentname">&lt;&lt;Initialize XYZ color space conversion matrices&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; rgb(R.X, G.X, B.X,
                     R.Y, G.Y, B.Y,
                     R.Z, G.Z, B.Z);
-<a href="#XYZ" class="code">XYZ</a> C = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(rgb) * W;
-XYZFromRGB = rgb * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt;::<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Diag" class="code">Diag</a>(C[0], C[1], C[2]);
-RGBFromXYZ = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(XYZFromRGB);</div><p>
+<a href="#XYZ" class="code">XYZ</a> C = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(rgb) * W;
+XYZFromRGB = rgb * <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt;::<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Diag" class="code">Diag</a>(C[0], C[1], C[2]);
+RGBFromXYZ = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(XYZFromRGB);</div><p>
 
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-RGBColorSpacePublicMembers-1"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Public Members&gt;&gt;+=&nbsp;<a href="#fragment-RGBColorSpacePublicMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RGBColorSpacePublicMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; <span class="anchor" id="RGBColorSpace::XYZFromRGB"></span>XYZFromRGB, <span class="anchor" id="RGBColorSpace::RGBFromXYZ"></span>RGBFromXYZ;</div><p>
+<span class="anchor" id="fragment-RGBColorSpacePublicMembers-1"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Public Members&gt;&gt;+=&nbsp;<a href="#fragment-RGBColorSpacePublicMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RGBColorSpacePublicMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; <span class="anchor" id="RGBColorSpace::XYZFromRGB"></span>XYZFromRGB, <span class="anchor" id="RGBColorSpace::RGBFromXYZ"></span>RGBFromXYZ;</div><p>
 
 
 </p>
@@ -3124,14 +3124,14 @@ RGBFromXYZ = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatr
 </p>
 <p>给定色彩空间的 XYZ/RGB 转换矩阵，只需进行一次矩阵与向量相乘，就能将任意 XYZ 三元组转换到该色彩空间，或将其中任意 RGB 转换为 XYZ。</p>
 <p></p>
-<span class="anchor" id="fragment-RGBColorSpacePublicMethods-0"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Public Methods&gt;&gt;=&nbsp;<a href="#fragment-RGBColorSpacePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#RGB" class="code">RGB</a> <span class="anchor" id="RGBColorSpace::ToRGB"></span>ToRGB(<a href="#XYZ" class="code">XYZ</a> xyz) const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#RGB" class="code">RGB</a>&gt;(RGBFromXYZ, xyz); }
-<a href="#XYZ" class="code">XYZ</a> <span class="anchor" id="RGBColorSpace::ToXYZ"></span>ToXYZ(<a href="#RGB" class="code">RGB</a> rgb) const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#XYZ" class="code">XYZ</a>&gt;(XYZFromRGB, rgb); }</div><p>
+<span class="anchor" id="fragment-RGBColorSpacePublicMethods-0"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Public Methods&gt;&gt;=&nbsp;<a href="#fragment-RGBColorSpacePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#RGB" class="code">RGB</a> <span class="anchor" id="RGBColorSpace::ToRGB"></span>ToRGB(<a href="#XYZ" class="code">XYZ</a> xyz) const { return <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#RGB" class="code">RGB</a>&gt;(RGBFromXYZ, xyz); }
+<a href="#XYZ" class="code">XYZ</a> <span class="anchor" id="RGBColorSpace::ToXYZ"></span>ToXYZ(<a href="#RGB" class="code">RGB</a> rgb) const { return <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Mul" class="code">Mul</a>&lt;<a href="#XYZ" class="code">XYZ</a>&gt;(XYZFromRGB, rgb); }</div><p>
 
 
 </p>
 <p>此外，利用这些矩阵并经由 XYZ 颜色转换，可以轻松计算从一个色彩空间到另一个色彩空间的转换矩阵。</p>
 <p></p>
-<span class="anchor" id="fragment-RGBColorSpaceMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-RGBColorSpaceMethodDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RGBColorSpaceMethodDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; <span class="anchor" id="RGBColorSpace::ConvertRGBColorSpace"></span>ConvertRGBColorSpace(const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> &amp;from,
+<span class="anchor" id="fragment-RGBColorSpaceMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;RGBColorSpace Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-RGBColorSpaceMethodDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RGBColorSpaceMethodDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;3&gt; <span class="anchor" id="RGBColorSpace::ConvertRGBColorSpace"></span>ConvertRGBColorSpace(const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> &amp;from,
                                      const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> &amp;to) {
     if (from == to) return {};
     return to.<a href="#RGBColorSpace::RGBFromXYZ" class="code">RGBFromXYZ</a> * from.<a href="#RGBColorSpace::XYZFromRGB" class="code">XYZFromRGB</a>;
@@ -4248,7 +4248,7 @@ static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *<span clas
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RGBSigmoidPolynomialPublicMethods-0">RGBSigmoidPolynomial Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-178" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-178"><i></i></a><div id="fragbit-178" class="collapse"><div class="fragmentcode">       RGBSigmoidPolynomial(Float <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>, Float <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>, Float <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>)
            : <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>(<a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>), <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>(<a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>), <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>(<a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>) {}
        Float operator()(Float lambda) const {
-           return <a href="#RGBSigmoidPolynomial::s" class="code">s</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluatePolynomial" class="code">EvaluatePolynomial</a>(lambda, <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>, <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>, <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>));
+           return <a href="#RGBSigmoidPolynomial::s" class="code">s</a>(<a href="../Utilities/Mathematical_Infrastructure.html#EvaluatePolynomial" class="code">EvaluatePolynomial</a>(lambda, <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>, <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>, <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>));
        }
        Float MaxValue() const {
            Float result = std::max((*this)(360), (*this)(830));
@@ -4260,7 +4260,7 @@ static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *<span clas
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RGBSigmoidPolynomialPrivateMethods-0">RGBSigmoidPolynomial Private Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-179" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-179"><i></i></a><div id="fragbit-179" class="collapse"><div class="fragmentcode">       static Float s(Float x) {
            if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(x)) return x &gt; 0 ? 1 : 0;
-           return .5f + x / (2 * std::sqrt(1 + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(x)));
+           return .5f + x / (2 * std::sqrt(1 + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(x)));
        };</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RGBSigmoidPolynomialPrivateMembers-0">RGBSigmoidPolynomial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-180" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-180"><i></i></a><div id="fragbit-180" class="collapse"><div class="fragmentcode">       Float c0, c1, c2;</div></div>
 };</div><p>
@@ -4283,7 +4283,7 @@ static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *<span clas
 <p>给定系数值后，就可以轻松计算指定波长处的光谱函数值。</p>
 <p></p>
 <span class="anchor" id="fragment-RGBSigmoidPolynomialPublicMethods-1"></span><div class="fragmentname">&lt;&lt;RGBSigmoidPolynomial Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-RGBSigmoidPolynomialPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-RGBSigmoidPolynomialPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="RGBSigmoidPolynomial::operator"></span>operator()(Float lambda) const {
-    return <a href="#RGBSigmoidPolynomial::s" class="code">s</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EvaluatePolynomial" class="code">EvaluatePolynomial</a>(lambda, <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>, <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>, <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>));
+    return <a href="#RGBSigmoidPolynomial::s" class="code">s</a>(<a href="../Utilities/Mathematical_Infrastructure.html#EvaluatePolynomial" class="code">EvaluatePolynomial</a>(lambda, <a href="#RGBSigmoidPolynomial::c2" class="code">c2</a>, <a href="#RGBSigmoidPolynomial::c1" class="code">c1</a>, <a href="#RGBSigmoidPolynomial::c0" class="code">c0</a>));
 }</div><p>
 
 
@@ -4292,7 +4292,7 @@ static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *<span clas
 <p></p>
 <span class="anchor" id="fragment-RGBSigmoidPolynomialPrivateMethods-0"></span><div class="fragmentname">&lt;&lt;RGBSigmoidPolynomial Private Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode">static Float <span class="anchor" id="RGBSigmoidPolynomial::s"></span>s(Float x) {
     if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(x)) return x &gt; 0 ? 1 : 0;
-    return .5f + x / (2 * std::sqrt(1 + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(x)));
+    return .5f + x / (2 * std::sqrt(1 + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(x)));
 };</div><p>
 
 
@@ -4864,7 +4864,7 @@ static const <a href="#RGBColorSpace" class="code">RGBColorSpace</a> *<span clas
        float x = rgb[(maxc + 1) % 3] * (<a href="#RGBToSpectrumTable::res" class="code">res</a> - 1) / z;
        float y = rgb[(maxc + 2) % 3] * (<a href="#RGBToSpectrumTable::res" class="code">res</a> - 1) / z;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeintegerindicesandoffsetsforcoefficientinterpolation-0">Compute integer indices and offsets for coefficient interpolation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-186" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-186"><i></i></a><div id="fragbit-186" class="collapse"><div class="fragmentcode">       int xi = std::min((int)x, res - 2), yi = std::min((int)y, res - 2),
-           zi = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(res, [&amp;](int i) { return <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[i] &lt; z; });
+           zi = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(res, [&amp;](int i) { return <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[i] &lt; z; });
        Float dx = x - xi, dy = y - yi,
              dz = (z - <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi]) / (<a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi + 1] - <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi]);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Trilinearlyinterpolatesigmoidpolynomialcoefficientsmonoc-0">Trilinearly interpolate sigmoid polynomial coefficients <tt>c</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-187" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-187"><i></i></a><div id="fragbit-187" class="collapse"><div class="fragmentcode">       pstd::array&lt;Float, 3&gt; c;
@@ -5255,7 +5255,7 @@ float y = rgb[(maxc + 2) % 3] * (<a href="#RGBToSpectrumTable::res" class="code"
 </svg>，则需要在 <tt>zNodes</tt> 中进行二分查找。得到这些坐标后，再计算相对于它们的浮点偏移量，以供插值使用。</p>
 <p></p>
 <span class="anchor" id="fragment-Computeintegerindicesandoffsetsforcoefficientinterpolation-0"></span><div class="fragmentname">&lt;&lt;Compute integer indices and offsets for coefficient interpolation&gt;&gt;=&nbsp;</div><div class="fragmentcode">int xi = std::min((int)x, res - 2), yi = std::min((int)y, res - 2),
-    zi = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(res, [&amp;](int i) { return <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[i] &lt; z; });
+    zi = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(res, [&amp;](int i) { return <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[i] &lt; z; });
 Float dx = x - xi, dy = y - yi,
       dz = (z - <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi]) / (<a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi + 1] - <a href="#RGBToSpectrumTable::zNodes" class="code">zNodes</a>[zi]);</div><p>
 

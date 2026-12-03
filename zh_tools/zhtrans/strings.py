@@ -336,6 +336,14 @@ CHROME = {
     "Sampling 1D Functions": "一维函数采样",
     "Sampling Multidimensional Functions": "多维函数采样",
     "Utilities": "实用工具",
+    "System Startup, Cleanup, and Options": "系统启动、清理与选项",
+    "Mathematical Infrastructure": "数学基础设施",
+    "User Interaction": "用户交互",
+    "Containers and Memory Management": "容器与内存管理",
+    "Images": "图像",
+    "Parallelism": "并行计算",
+    "Statistics": "统计",
+    "Processing the Scene Description": "处理场景描述",
     "(a)_pbrt-v1_reference60": "pbrt-v1 与 pbrt-v4 渲染结果对比",
     "(a) pbrt-v1 reference": "（a）pbrt-v1 参考图像",
     "(b) pbrt-v1": "（b）pbrt-v1",
@@ -449,6 +457,49 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "Newton&rsquo;s method can exhibit oscillatory or divergent behavior and is only guaranteed to "
+    "converge when started sufficiently close to the solution. In practice, it is usually hard to "
+    "provide such a guarantee; hence we prefer the unconditionally safe combination with bisection search.":
+        "Newton 法可能发生振荡或发散，只有初始点足够接近解时才能保证收敛。实践中通常难以保证这一点，"
+        "因此这里将 Newton 法与二分搜索结合，确保求根过程始终保持在括住根的区间内。",
+    "For those already familiar with Unicode, we admit that our use of the word &ldquo;character&rdquo; "
+    "in this section is informal; Unicode differentiates between <em>abstract characters</em>, "
+    "<em>coded characters</em>, and <em>user-perceived characters</em>, each with distinct definitions, "
+    "and none of them the same as a <em>glyph</em>, which is a shape defined by a font for display. "
+    "We will generally equate code points with characters here, with the caveat that this equivalence is not always so.":
+        "对熟悉 Unicode 的读者而言，本节使用「字符」一词并不严谨。Unicode 区分<em>抽象字符</em>、"
+        "<em>编码字符</em>与<em>用户感知字符</em>，它们各有定义，也不同于<em>字形</em>，"
+        "后者是字体为显示所定义的形状。这里通常把码点当作字符，但两者并不总是等同。",
+    "Thomas M&uuml;ller&rsquo;s <tt>tev</tt> image viewer, available from <em>https://github.com/Tom94/tev</em>, "
+    "supports this protocol.":
+        "Thomas M&uuml;ller 的 <tt>tev</tt> 图像查看器支持这一协议，"
+        "可从 <em>https://github.com/Tom94/tev</em> 下载。",
+    "Our <tt>TaggedPointer</tt> implementation is derived from <tt>DiscriminatedPtr</tt> in Facebook&rsquo;s "
+    "open source <em>folly</em> library.":
+        "我们的 <tt>TaggedPointer</tt> 实现源自 Facebook 开源库 <em>folly</em> 中的 <tt>DiscriminatedPtr</tt>。",
+    "About the <tt>decltype(auto)</tt> specifying <tt>Dispatch()</tt>&rsquo;s return type: this syntax is "
+    "unfortunately necessary in C++ for <em>perfect forwarding</em>, which ensures that reference types "
+    "are returned as references and not converted to their underlying value type if a plain <tt>auto</tt> was used.":
+        "<tt>Dispatch()</tt> 的返回类型写作 <tt>decltype(auto)</tt>，是因为 C++ 用这一语法实现<em>完美转发</em>，"
+        "以保留引用类型。若仅使用 <tt>auto</tt>，引用就会按其底层值类型返回。",
+    "<tt>pbrt</tt>&rsquo;s PNG support is provided by Lode Vandevenne&rsquo;s <em>lodepng</em> library, "
+    "PFM support is thanks to code from Jiawen Chen, and JPG, TGA, BMP, GIF, and HDR are thanks to Sean "
+    "Barrett&rsquo;s <em>stb_image.h</em> library.":
+        "<tt>pbrt</tt> 通过 Lode Vandevenne 的 <em>lodepng</em> 库支持 PNG，通过 Jiawen Chen 的代码支持 PFM，"
+        "并通过 Sean Barrett 的 <em>stb_image.h</em> 库支持 JPG、TGA、BMP、GIF 和 HDR。",
+    "More generally, C++ defines such uncoordinated access to be &ldquo;undefined behavior,&rdquo; "
+    "which in turn means that what happens in subsequent program execution is completely undefined.":
+        "更一般地说，C++ 把这种未经协调的访问定义为「未定义行为」，此后程序如何运行没有任何保证。",
+    "The &ldquo;weak&rdquo; in the compare/exchange instruction refers to the shared memory model required "
+    "of the underlying hardware. For our purposes, the lesser requirement of &ldquo;weak&rdquo; is fine, "
+    "as it can be much more efficient than a strongly ordered memory model on some architectures. In return "
+    "for this choice, the compare and exchange may occasionally fail incorrectly, so it requires a retry loop "
+    "as we have implemented here.":
+        "「弱」比较交换允许偶发失败，即当前值恰好等于预期值时也可能报告失败。"
+        "这一语义在某些硬件架构上可能有更高的效率。由于这里能接受偶发失败，因此使用弱版本，并用循环重试。",
+    "Our implementation is based on the parallel <tt>for</tt> loop implementation in <em>Halide</em> "
+    "written by Jonathan Ragan-Kelley, Andrew Adams, and Zalman Stern.":
+        "我们的实现基于 Jonathan Ragan-Kelley、Andrew Adams 和 Zalman Stern 为 <em>Halide</em> 编写的并行 <tt>for</tt> 循环。",
     "Note that the use of &ldquo;alias&rdquo; in this context is unrelated to the aliasing in images "
     'that is discussed in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:aliasing">8.1.3</a>.':
         '这里的「别名」与第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:aliasing">8.1.3</a>&nbsp;'
@@ -1065,6 +1116,8 @@ WRAPPED_FOOTNOTES = {
 
 
 MARKED_FOOTNOTES = {
+    "The following argument applies equivalently to computing the value as {0}.":
+        "若按 {0} 的形式求值，下面的论证同样适用。",
     "Note that these are coefficients to the equation {0} and not {1}, {2}, and {3} plane coefficients.":
         "这些是方程 {0} 的系数，与平面系数 {1}、{2} 和 {3} 含义不同。",
     "Note that this is a different usage of {0} than in earlier chapters when it was used for the "

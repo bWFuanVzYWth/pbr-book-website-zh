@@ -90,16 +90,16 @@
 <p>介绍了多种可用纹理后，我们现在转向材质：先介绍材质接口，再介绍几种材质实现。<tt>pbrt</tt> 的材质形式大致相同：评估纹理以获取参数值，再用这些值初始化相应的 BSDF 模型。因此，正文中只介绍其中几种实现。</p>
 <p><tt>Material</tt> 类定义了 <tt>Material</tt> 接口，相关代码位于文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/material.h"><tt>base/material.h</tt></a> 中。<tt>pbrt</tt> 共实现了 11 种材质；由于类型较多，所有类型名被汇总在一个正文中未列出的代码片段中。</p>
 <p></p>
-<span class="anchor" id="fragment-MaterialDefinition-0"></span><div class="fragmentname">&lt;&lt;Material Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Material"></span>Material : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;&lt;&lt;<span class="fragmentname">Material Types</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1517" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1517"><i></i></a><div id="fragbit-1517" class="collapse"><div class="fragmentcode">        CoatedDiffuseMaterial, CoatedConductorMaterial,
+<span class="anchor" id="fragment-MaterialDefinition-0"></span><div class="fragmentname">&lt;&lt;Material Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Material"></span>Material : public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;&lt;&lt;<span class="fragmentname">Material Types</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1517" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1517"><i></i></a><div id="fragbit-1517" class="collapse"><div class="fragmentcode">        CoatedDiffuseMaterial, CoatedConductorMaterial,
         ConductorMaterial, DielectricMaterial,
         DiffuseMaterial, DiffuseTransmissionMaterial, HairMaterial,
         MeasuredMaterial, SubsurfaceMaterial,
         ThinDielectricMaterial, MixMaterial</div></div>&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-MaterialInterface-0">Material Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1518" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1518"><i></i></a><div id="fragbit-1518" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-MaterialInterface-0">Material Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1518" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1518"><i></i></a><div id="fragbit-1518" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#Material" class="code">Material</a> Create(
-           const std::string &amp;name, const TextureParameterDictionary &amp;parameters, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap, 
+           const std::string &amp;name, const TextureParameterDictionary &amp;parameters, <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap, 
            /*const */ std::map&lt;std::string, <a href="#Material" class="code">Material</a>&gt; &amp;namedMaterials,
            const FileLoc *loc, Allocator alloc);
        
@@ -107,13 +107,13 @@
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        inline
        <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> GetBSDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
-                    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;
+                    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        BSSRDF GetBSSRDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
-                        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;
+                        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        bool CanEvaluateTextures(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval) const;
-       const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const;
+       const <a href="../Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> GetDisplacement() const;
        bool HasSubsurfaceScattering() const;</div></div>
 };</div><p>
@@ -145,24 +145,24 @@ ConcreteBxDF GetBxDF(TextureEvaluator texEval, MaterialEvalContext ctx,
 
 </p>
 <p><a href="#Material"><tt>Material</tt></a> 类提供了 <tt>GetBSDF()</tt> 方法，用于处理各材质返回的不同 <tt>BxDF</tt> 类型。这需要一些 C++ 技巧，不过它将处理 <tt>GetBxDF()</tt> 方法多种返回类型的复杂性集中在一处。</p>
-<p><tt>Material::GetBSDF()</tt> 的总体结构与 <tt>pbrt</tt> 中大多数动态分派方法实现相同。（正文中略去了几乎所有这类实现，因为它们大多是样板代码。）这里定义了一个 lambda 函数 <tt>getBSDF</tt>，并调用 <a href="#Material"><tt>Material</tt></a> 从 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 继承的 <tt>Dispatch()</tt> 方法。回顾一下，<tt>Dispatch()</tt> 会使用编码在 64 位指针中的类型信息，确定 <a href="#Material"><tt>Material</tt></a> 指向的具体材质类型，然后将指针转换为该类型并传给 lambda 函数。</p>
+<p><tt>Material::GetBSDF()</tt> 的总体结构与 <tt>pbrt</tt> 中大多数动态分派方法实现相同。（正文中略去了几乎所有这类实现，因为它们大多是样板代码。）这里定义了一个 lambda 函数 <tt>getBSDF</tt>，并调用 <a href="#Material"><tt>Material</tt></a> 从 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 继承的 <tt>Dispatch()</tt> 方法。回顾一下，<tt>Dispatch()</tt> 会使用编码在 64 位指针中的类型信息，确定 <a href="#Material"><tt>Material</tt></a> 指向的具体材质类型，然后将指针转换为该类型并传给 lambda 函数。</p>
 <p></p>
 <span class="anchor" id="fragment-MaterialInlineMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;Material Inline Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
 <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> <span class="anchor" id="Material::GetBSDF"></span><a href="#Material" class="code">Material</a>::GetBSDF(
         <a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
-        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer) const {
+        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-DefinemonogetBSDFlambdafunctionformonoMaterial::GetBSDF-0">Define <tt>getBSDF</tt> lambda function for <tt>Material::GetBSDF()</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1519" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1519"><i></i></a><div id="fragbit-1519" class="collapse"><div class="fragmentcode">       auto getBSDF = [&amp;](auto mtl) -&gt; <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> {
            using ConcreteMtl = typename std::remove_reference_t&lt;decltype(*mtl)&gt;;
            using ConcreteBxDF = typename ConcreteMtl::<a href="../Reflection_Models/BSDF_Representation.html#BxDF" class="code">BxDF</a>;
            if constexpr (std::is_same_v&lt;ConcreteBxDF, void&gt;)
                return <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>();
            else {
-               &lt;&lt;<span class="fragmentname"><a href="#fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0">Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1520" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1520"><i></i></a><div id="fragbit-1520" class="collapse"><div class="fragmentcode">                  ConcreteBxDF *bxdf = scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
+               &lt;&lt;<span class="fragmentname"><a href="#fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0">Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1520" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1520"><i></i></a><div id="fragbit-1520" class="collapse"><div class="fragmentcode">                  ConcreteBxDF *bxdf = scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
                   *bxdf = mtl-&gt;GetBxDF(texEval, ctx, lambda);
                   return <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(ctx.<a href="#MaterialEvalContext::ns" class="code">ns</a>, ctx.<a href="#MaterialEvalContext::dpdus" class="code">dpdus</a>, bxdf);</div></div>
            }
        };</div></div>
-    return <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(getBSDF);
+    return <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(getBSDF);
 }</div><p>
 
 
@@ -175,7 +175,7 @@ ConcreteBxDF GetBxDF(TextureEvaluator texEval, MaterialEvalContext ctx,
     if constexpr (std::is_same_v&lt;ConcreteBxDF, void&gt;)
         return <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>();
     else {
-        &lt;&lt;<span class="fragmentname"><a href="#fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0">Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1521" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1521"><i></i></a><div id="fragbit-1521" class="collapse"><div class="fragmentcode">           ConcreteBxDF *bxdf = scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0">Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1521" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1521"><i></i></a><div id="fragbit-1521" class="collapse"><div class="fragmentcode">           ConcreteBxDF *bxdf = scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
            *bxdf = mtl-&gt;GetBxDF(texEval, ctx, lambda);
            return <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(ctx.<a href="#MaterialEvalContext::ns" class="code">ns</a>, ctx.<a href="#MaterialEvalContext::dpdus" class="code">dpdus</a>, bxdf);</div></div>
     }
@@ -183,9 +183,9 @@ ConcreteBxDF GetBxDF(TextureEvaluator texEval, MaterialEvalContext ctx,
 
 
 </p>
-<p>提供的 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 用于分配足够空间来存储材质的 <tt>BxDF</tt>；在此处使用它比 C++ 的 <tt>new</tt> 和 <tt>delete</tt> 运算符高效得多。随后使用材质 <tt>GetBxDF()</tt> 方法返回的值初始化该内存，再将完整的 <tt>BSDF</tt> 返回给调用者。</p>
+<p>提供的 <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 用于分配足够空间来存储材质的 <tt>BxDF</tt>；在此处使用它比 C++ 的 <tt>new</tt> 和 <tt>delete</tt> 运算符高效得多。随后使用材质 <tt>GetBxDF()</tt> 方法返回的值初始化该内存，再将完整的 <tt>BSDF</tt> 返回给调用者。</p>
 <p></p>
-<span class="anchor" id="fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0"></span><div class="fragmentname">&lt;&lt;Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material&gt;&gt;=&nbsp;</div><div class="fragmentcode">ConcreteBxDF *bxdf = scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
+<span class="anchor" id="fragment-AllocatememoryformonoConcreteBxDFandreturnmonoBSDFformaterial-0"></span><div class="fragmentname">&lt;&lt;Allocate memory for <tt>ConcreteBxDF</tt> and return <tt>BSDF</tt> for material&gt;&gt;=&nbsp;</div><div class="fragmentcode">ConcreteBxDF *bxdf = scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;ConcreteBxDF&gt;();
 *bxdf = mtl-&gt;GetBxDF(texEval, ctx, lambda);
 return <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(ctx.<a href="#MaterialEvalContext::ns" class="code">ns</a>, ctx.<a href="#MaterialEvalContext::dpdus" class="code">dpdus</a>, bxdf);</div><p>
 
@@ -203,7 +203,7 @@ ConcreteBSSRDF GetBSSRDF(TextureEvaluator texEval, MaterialEvalContext ctx,
 <p></p>
 <span class="anchor" id="fragment-MaterialInterface-0"></span><div class="fragmentname">&lt;&lt;Material Interface&gt;&gt;=&nbsp;<a href="#fragment-MaterialInterface-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
 BSSRDF <span class="anchor" id="Material::GetBSSRDF"></span>GetBSSRDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
-                 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;</div><p>
+                 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;buf) const;</div><p>
 
 
 </p>
@@ -285,7 +285,7 @@ bool <span class="anchor" id="Material::CanEvaluateTextures"></span>CanEvaluateT
 <p>材质还可以修改其所绑定对象的着色法线，通常是为了营造几何细节比实际更丰富的外观。<a href="#Material"><tt>Material</tt></a> 接口提供了两种修改方式：法线贴图和凹凸贴图。</p>
 <p><tt>pbrt</tt> 的法线贴图代码将在第&nbsp;<a href="#sec:normal-mapping">10.5.3</a> 节介绍，它读取指定着色法线的图像。如果材质没有法线贴图，该接口方法应返回 <tt>nullptr</tt>。</p>
 <p></p>
-<span class="anchor" id="fragment-MaterialInterface-2"></span><div class="fragmentname">&lt;&lt;Material Interface&gt;&gt;+=&nbsp;<a href="#fragment-MaterialInterface-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-MaterialInterface-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="Material::GetNormalMap"></span>GetNormalMap() const;</div><p>
+<span class="anchor" id="fragment-MaterialInterface-2"></span><div class="fragmentname">&lt;&lt;Material Interface&gt;&gt;+=&nbsp;<a href="#fragment-MaterialInterface-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-MaterialInterface-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="../Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="Material::GetNormalMap"></span>GetNormalMap() const;</div><p>
 
 
 </p>
@@ -354,10 +354,10 @@ bool <span class="anchor" id="Material::CanEvaluateTextures"></span>CanEvaluateT
        PBRT_CPU_GPU
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> GetDisplacement() const { return displacement; }
        PBRT_CPU_GPU
-       const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const { return normalMap; }
+       const <a href="../Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const { return normalMap; }
        
        static <a href="#TextureEvaluator::operator" class="code">DiffuseMaterial</a> *Create(const TextureParameterDictionary &amp;parameters,
-                                      <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap, const FileLoc *loc, Allocator alloc);
+                                      <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap, const FileLoc *loc, Allocator alloc);
        
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        PBRT_CPU_GPU void GetBSSRDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
@@ -369,7 +369,7 @@ bool <span class="anchor" id="Material::CanEvaluateTextures"></span>CanEvaluateT
        
        std::string ToString() const;
        <a href="#TextureEvaluator::operator" class="code">DiffuseMaterial</a>(<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture" class="code">SpectrumTexture</a> reflectance,
-                       <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap)
+                       <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement, <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap)
            : normalMap(normalMap), displacement(displacement), reflectance(reflectance) {}
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        bool CanEvaluateTextures(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval) const {
@@ -378,11 +378,11 @@ bool <span class="anchor" id="Material::CanEvaluateTextures"></span>CanEvaluateT
        template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
        <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a> GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                            <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
-           <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(texEval(reflectance, ctx, lambda), 0, 1);
+           <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(texEval(reflectance, ctx, lambda), 0, 1);
            return <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>(r);
        }</div></div>
   private:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-DiffuseMaterialPrivateMembers-0">DiffuseMaterial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1526" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1526"><i></i></a><div id="fragbit-1526" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-DiffuseMaterialPrivateMembers-0">DiffuseMaterial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1526" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1526"><i></i></a><div id="fragbit-1526" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture" class="code">SpectrumTexture</a> reflectance;</div></div>
 };</div><p>
@@ -404,7 +404,7 @@ using BSSRDF = void;</div><p>
 </p>
 <p>构造函数使用所提供的值初始化以下成员变量，因此此处不再列出。</p>
 <p></p>
-<span class="anchor" id="fragment-DiffuseMaterialPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;DiffuseMaterial Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="DiffuseMaterial::normalMap"></span>normalMap;
+<span class="anchor" id="fragment-DiffuseMaterialPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;DiffuseMaterial Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="DiffuseMaterial::normalMap"></span>normalMap;
 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> <span class="anchor" id="DiffuseMaterial::displacement"></span>displacement;
 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture" class="code">SpectrumTexture</a> <span class="anchor" id="DiffuseMaterial::reflectance"></span>reflectance;</div><p>
 
@@ -424,7 +424,7 @@ bool <span class="anchor" id="DiffuseMaterial::CanEvaluateTextures"></span>CanEv
 <span class="anchor" id="fragment-DiffuseMaterialPublicMethods-1"></span><div class="fragmentname">&lt;&lt;DiffuseMaterial Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-DiffuseMaterialPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
 <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a> <span class="anchor" id="DiffuseMaterial::GetBxDF"></span>GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                     <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
-    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(texEval(reflectance, ctx, lambda), 0, 1);
+    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(texEval(reflectance, ctx, lambda), 0, 1);
     return <a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>(r);
 }</div><p>
 
@@ -463,7 +463,7 @@ bool <span class="anchor" id="DiffuseMaterial::CanEvaluateTextures"></span>CanEv
        using BSSRDF = void;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-DielectricMaterialPublicMethods-0">DielectricMaterial Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1528" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1528"><i></i></a><div id="fragbit-1528" class="collapse"><div class="fragmentcode">       DielectricMaterial(<a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> uRoughness, <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> vRoughness,
                           <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum" class="code">Spectrum</a> eta,
-                          <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap,
+                          <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement, <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap,
                           bool remapRoughness)
            : normalMap(normalMap), displacement(displacement), 
              uRoughness(uRoughness),
@@ -482,10 +482,10 @@ bool <span class="anchor" id="DiffuseMaterial::CanEvaluateTextures"></span>CanEv
        PBRT_CPU_GPU
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> GetDisplacement() const { return displacement; }
        PBRT_CPU_GPU
-       const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const { return normalMap; }
+       const <a href="../Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const { return normalMap; }
        
        static DielectricMaterial *Create(const TextureParameterDictionary &amp;parameters,
-                                         <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap, const FileLoc *loc, Allocator alloc);
+                                         <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap, const FileLoc *loc, Allocator alloc);
        
        std::string ToString() const;
        
@@ -499,7 +499,7 @@ bool <span class="anchor" id="DiffuseMaterial::CanEvaluateTextures"></span>CanEv
        <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF" class="code">DielectricBxDF</a> GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                               <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeindexofrefractionfordielectricmaterial-0">Compute index of refraction for dielectric material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1529" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1529"><i></i></a><div id="fragbit-1529" class="collapse"><div class="fragmentcode">              Float sampledEta = <a href="#DielectricMaterial::eta" class="code">eta</a>(lambda[0]);
-              if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
+              if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
                   lambda.<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary" class="code">TerminateSecondary</a>();
 </div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Createmicrofacetdistributionfordielectricmaterial-0">Create microfacet distribution for dielectric material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1530" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1530"><i></i></a><div id="fragbit-1530" class="collapse"><div class="fragmentcode">              Float urough = texEval(<a href="#DielectricMaterial::uRoughness" class="code">uRoughness</a>, ctx), vrough = texEval(<a href="#DielectricMaterial::vRoughness" class="code">vRoughness</a>, ctx);
@@ -511,7 +511,7 @@ bool <span class="anchor" id="DiffuseMaterial::CanEvaluateTextures"></span>CanEv
            &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnBSDFfordielectricmaterial-0">Return BSDF for dielectric material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1531" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1531"><i></i></a><div id="fragbit-1531" class="collapse"><div class="fragmentcode">              return <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF" class="code">DielectricBxDF</a>(sampledEta, distrib);</div></div>
        }</div></div>
   private:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-DielectricMaterialPrivateMembers-0">DielectricMaterial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1532" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1532"><i></i></a><div id="fragbit-1532" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-DielectricMaterialPrivateMembers-0">DielectricMaterial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1532" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1532"><i></i></a><div id="fragbit-1532" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement;
        <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> uRoughness, vRoughness;
        bool remapRoughness;
@@ -532,7 +532,7 @@ using BSSRDF = void;</div><p>
 </p>
 <p><tt>DielectricMaterial</tt> 比 <tt>DiffuseMaterial</tt> 多几个参数。折射率由 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a> 指定，因此可以随波长变化。还要注意，它存储了两个粗糙度值，从而能够指定各向异性微表面分布。如果分布是各向同性的，这会造成少量存储开销，以及稍后纹理评估时的少量低效，因为无论如何都会评估这两个值。</p>
 <p></p>
-<span class="anchor" id="fragment-DielectricMaterialPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;DielectricMaterial Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="DielectricMaterial::normalMap"></span>normalMap;
+<span class="anchor" id="fragment-DielectricMaterialPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;DielectricMaterial Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Images.html#Image" class="code">Image</a> *<span class="anchor" id="DielectricMaterial::normalMap"></span>normalMap;
 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> <span class="anchor" id="DielectricMaterial::displacement"></span>displacement;
 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> <span class="anchor" id="DielectricMaterial::uRoughness"></span>uRoughness, <span class="anchor" id="DielectricMaterial::vRoughness"></span>vRoughness;
 bool <span class="anchor" id="DielectricMaterial::remapRoughness"></span>remapRoughness;
@@ -546,7 +546,7 @@ bool <span class="anchor" id="DielectricMaterial::remapRoughness"></span>remapRo
 <a href="../Reflection_Models/Dielectric_BSDF.html#DielectricBxDF" class="code">DielectricBxDF</a> <span class="anchor" id="DielectricMaterial::GetBxDF"></span>GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computeindexofrefractionfordielectricmaterial-0">Compute index of refraction for dielectric material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1533" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1533"><i></i></a><div id="fragbit-1533" class="collapse"><div class="fragmentcode">       Float sampledEta = <a href="#DielectricMaterial::eta" class="code">eta</a>(lambda[0]);
-       if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
+       if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
            lambda.<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary" class="code">TerminateSecondary</a>();
 </div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Createmicrofacetdistributionfordielectricmaterial-0">Create microfacet distribution for dielectric material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1534" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1534"><i></i></a><div id="fragbit-1534" class="collapse"><div class="fragmentcode">       Float urough = texEval(<a href="#DielectricMaterial::uRoughness" class="code">uRoughness</a>, ctx), vrough = texEval(<a href="#DielectricMaterial::vRoughness" class="code">vRoughness</a>, ctx);
@@ -564,7 +564,7 @@ bool <span class="anchor" id="DielectricMaterial::remapRoughness"></span>remapRo
 <p>因此，除非已知折射率为常数，否则<a href="#DielectricMaterial"><tt>DielectricMaterial</tt></a>会调用<tt>TerminateSecondary()</tt>。它通过检查<tt>eta</tt>的<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a>类型是否为<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum"><tt>ConstantSpectrum</tt></a>来判断。此检查无法发现所有采样光谱值都相同的情况，但在实践中能捕捉大多数情况；不必要地终止次级波长会影响性能，却不影响正确性。这里实现的一个更大缺陷是：光线在表面反射而不发生折射时，不会产生色散。在这种情况下，本来仍可跟踪所有波长。然而，在程序执行到这一处时，尚无法知道表面处将如何采样光线路径。</p>
 <p></p>
 <span class="anchor" id="fragment-Computeindexofrefractionfordielectricmaterial-0"></span><div class="fragmentname">&lt;&lt;Compute index of refraction for dielectric material&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sampledEta = <a href="#DielectricMaterial::eta" class="code">eta</a>(lambda[0]);
-if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
+if (!<a href="#DielectricMaterial::eta" class="code">eta</a>.template <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#ConstantSpectrum" class="code">ConstantSpectrum</a>&gt;())
     lambda.<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary" class="code">TerminateSecondary</a>();
 </div><p>
 
@@ -663,7 +663,7 @@ public:
          Float amt = texEval(<a href="#MixMaterial::amount" class="code">amount</a>, ctx);
          if (amt &lt;= 0) return <a href="#MixMaterial::materials" class="code">materials</a>[0];
          if (amt &gt;= 1) return <a href="#MixMaterial::materials" class="code">materials</a>[1];
-         Float u = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(ctx.<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::p" class="code">p</a>, ctx.<a href="#MaterialEvalContext::wo" class="code">wo</a>, <a href="#MixMaterial::materials" class="code">materials</a>[0], <a href="#MixMaterial::materials" class="code">materials</a>[1]);
+         Float u = <a href="../Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(ctx.<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::p" class="code">p</a>, ctx.<a href="#MaterialEvalContext::wo" class="code">wo</a>, <a href="#MixMaterial::materials" class="code">materials</a>[0], <a href="#MixMaterial::materials" class="code">materials</a>[1]);
          return (amt &lt; u) ? <a href="#MixMaterial::materials" class="code">materials</a>[0] : <a href="#MixMaterial::materials" class="code">materials</a>[1];
      }
      <a href="#Material" class="code">Material</a> GetMaterial(int i) const { return <a href="#MixMaterial::materials" class="code">materials</a>[i]; }
@@ -672,15 +672,15 @@ public:
      PBRT_CPU_GPU
      <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> GetDisplacement() const {
      #ifndef PBRT_IS_GPU_CODE
-         <a href="/4ed/Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
+         <a href="../Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
      #endif
          return nullptr;
      }
      
      PBRT_CPU_GPU
-     const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const {
+     const <a href="../Utilities/Images.html#Image" class="code">Image</a> *GetNormalMap() const {
      #ifndef PBRT_IS_GPU_CODE
-         <a href="/4ed/Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
+         <a href="../Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
      #endif
          return nullptr;
      }
@@ -693,7 +693,7 @@ public:
      PBRT_CPU_GPU void GetBSSRDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                                          <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
      #ifndef PBRT_IS_GPU_CODE
-         <a href="/4ed/Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
+         <a href="../Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("Shouldn't be called");
      #endif
      }
      
@@ -707,7 +707,7 @@ public:
      template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
      void GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
                   <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
-         <a href="/4ed/Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("MixMaterial::GetBxDF() shouldn't be called");
+         <a href="../Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("MixMaterial::GetBxDF() shouldn't be called");
      }</div></div>
 private:
   &lt;&lt;<span class="fragmentname"><a href="#fragment-MixMaterialPrivateMembers-0">MixMaterial Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1538" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1538"><i></i></a><div id="fragbit-1538" class="collapse"><div class="fragmentcode">     <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> amount;
@@ -738,7 +738,7 @@ private:
     Float amt = texEval(<a href="#MixMaterial::amount" class="code">amount</a>, ctx);
     if (amt &lt;= 0) return <a href="#MixMaterial::materials" class="code">materials</a>[0];
     if (amt &gt;= 1) return <a href="#MixMaterial::materials" class="code">materials</a>[1];
-    Float u = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(ctx.<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::p" class="code">p</a>, ctx.<a href="#MaterialEvalContext::wo" class="code">wo</a>, <a href="#MixMaterial::materials" class="code">materials</a>[0], <a href="#MixMaterial::materials" class="code">materials</a>[1]);
+    Float u = <a href="../Utilities/Mathematical_Infrastructure.html#HashFloat" class="code">HashFloat</a>(ctx.<a href="../Textures_and_Materials/Texture_Coordinate_Generation.html#TextureEvalContext::p" class="code">p</a>, ctx.<a href="#MaterialEvalContext::wo" class="code">wo</a>, <a href="#MixMaterial::materials" class="code">materials</a>[0], <a href="#MixMaterial::materials" class="code">materials</a>[1]);
     return (amt &lt; u) ? <a href="#MixMaterial::materials" class="code">materials</a>[0] : <a href="#MixMaterial::materials" class="code">materials</a>[1];
 }</div><p>
 
@@ -786,7 +786,7 @@ Jeri.renderViewer(document.getElementById('xa_1_sample_per_pixel37'), {
 <span class="anchor" id="fragment-MixMaterialPublicMethods-2"></span><div class="fragmentname">&lt;&lt;MixMaterial Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-MixMaterialPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename <a href="#TextureEvaluator" class="code">TextureEvaluator</a>&gt;
 void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#TextureEvaluator" class="code">TextureEvaluator</a> texEval, <a href="#MaterialEvalContext" class="code">MaterialEvalContext</a> ctx,
              <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
-    <a href="/4ed/Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("MixMaterial::GetBxDF() shouldn't be called");
+    <a href="../Utilities/User_Interaction.html#LOG_FATAL" class="code">LOG_FATAL</a>("MixMaterial::GetBxDF() shouldn't be called");
 }</div><p>
 
 
@@ -825,7 +825,7 @@ void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#Tex
 <p></p>
 <span class="anchor" id="fragment-SurfaceInteractionMethodDefinitions-3"></span><div class="fragmentname">&lt;&lt;SurfaceInteraction Method Definitions&gt;&gt;+=&nbsp;<a href="Texture_Sampling_and_Antialiasing.html#fragment-SurfaceInteractionMethodDefinitions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Light_Sources/Area_Lights.html#fragment-SurfaceInteractionMethodDefinitions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> <span class="anchor" id="SurfaceInteraction::GetBSDF"></span><a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction" class="code">SurfaceInteraction</a>::GetBSDF(
         const <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> &amp;ray, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda,
-        <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler) {
+        <a href="../Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera, <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Estimateuvandpositiondifferentialsatintersectionpoint-0">Estimate <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.301ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2282.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis u comma v right-parenthesis</title>
 <defs aria-hidden="true">
@@ -843,14 +843,14 @@ void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#Tex
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1892" y="0"></use>
 </g>
 </svg> and position differentials at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1539" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1539"><i></i></a><div id="fragbit-1539" class="collapse"><div class="fragmentcode">       <a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::ComputeDifferentials" class="code">ComputeDifferentials</a>(ray, camera, sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::SamplesPerPixel" class="code">SamplesPerPixel</a>());</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ResolvemonoMixMaterialifnecessary-0">Resolve <tt>MixMaterial</tt> if necessary</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1540" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1540"><i></i></a><div id="fragbit-1540" class="collapse"><div class="fragmentcode">       while (<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;()) {
-           <a href="#MixMaterial" class="code">MixMaterial</a> *mix = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Cast" class="code">Cast</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;();
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ResolvemonoMixMaterialifnecessary-0">Resolve <tt>MixMaterial</tt> if necessary</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1540" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1540"><i></i></a><div id="fragbit-1540" class="collapse"><div class="fragmentcode">       while (<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;()) {
+           <a href="#MixMaterial" class="code">MixMaterial</a> *mix = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Cast" class="code">Cast</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;();
            <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a> = mix-&gt;<a href="#MixMaterial::ChooseMaterial" class="code">ChooseMaterial</a>(UniversalTextureEvaluator(), *this);
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnunsetmonoBSDFifsurfacehasanullmaterial-0">Return unset <tt>BSDF</tt> if surface has a null material</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1541" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1541"><i></i></a><div id="fragbit-1541" class="collapse"><div class="fragmentcode">       if (!<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>)
            return {};</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Evaluatenormalorbumpmapifpresent-0">Evaluate normal or bump map, if present</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1542" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1542"><i></i></a><div id="fragbit-1542" class="collapse"><div class="fragmentcode">       <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetDisplacement" class="code">GetDisplacement</a>();
-       const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetNormalMap" class="code">GetNormalMap</a>();
+       const <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetNormalMap" class="code">GetNormalMap</a>();
        if (displacement || normalMap) {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Getshadingdpduanddpdvusingnormalorbumpmap-0">Get shading <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2802.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">partial-differential normal p slash partial-differential u</title>
@@ -892,10 +892,10 @@ void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#Tex
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnBSDFforsurfaceinteraction-0">Return BSDF for surface interaction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1544" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1544"><i></i></a><div id="fragbit-1544" class="collapse"><div class="fragmentcode">       <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> bsdf = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetBSDF" class="code">GetBSDF</a>(UniversalTextureEvaluator(), *this, lambda,
                                     scratchBuffer);
-       if (bsdf &amp;&amp; <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::forceDiffuse" class="code">forceDiffuse</a>) {
+       if (bsdf &amp;&amp; <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::forceDiffuse" class="code">forceDiffuse</a>) {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Overridemonobsdfwithdiffuseequivalent-0">Override <tt>bsdf</tt> with diffuse equivalent</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1545" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1545"><i></i></a><div id="fragbit-1545" class="collapse"><div class="fragmentcode">              <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = bsdf.<a href="../Reflection_Models/BSDF_Representation.html#BSDF::rho" class="code">rho</a>(wo, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get1D" class="code">Get1D</a>()}, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get2D" class="code">Get2D</a>()});
               bsdf = <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::n" class="code">n</a>, shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::dpdu" class="code">dpdu</a>,
-                          scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div></div>
+                          scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div></div>
        }
        return bsdf;</div></div>
 }</div><p>
@@ -926,8 +926,8 @@ void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#Tex
 </p>
 <p>如第&nbsp;<a href="#sec:mix-material">10.5.1</a>节所述，如果交点处存在<a href="#MixMaterial"><tt>MixMaterial</tt></a>，就必须将它解析为常规材质。这里使用<tt>while</tt>循环，确保能正确处理嵌套的<tt>MixMaterial</tt>。</p>
 <p></p>
-<span class="anchor" id="fragment-ResolvemonoMixMaterialifnecessary-0"></span><div class="fragmentname">&lt;&lt;Resolve <tt>MixMaterial</tt> if necessary&gt;&gt;=&nbsp;</div><div class="fragmentcode">while (<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;()) {
-    <a href="#MixMaterial" class="code">MixMaterial</a> *mix = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Cast" class="code">Cast</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;();
+<span class="anchor" id="fragment-ResolvemonoMixMaterialifnecessary-0"></span><div class="fragmentname">&lt;&lt;Resolve <tt>MixMaterial</tt> if necessary&gt;&gt;=&nbsp;</div><div class="fragmentcode">while (<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is" class="code">Is</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;()) {
+    <a href="#MixMaterial" class="code">MixMaterial</a> *mix = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Cast" class="code">Cast</a>&lt;<a href="#MixMaterial" class="code">MixMaterial</a>&gt;();
     <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a> = mix-&gt;<a href="#MixMaterial::ChooseMaterial" class="code">ChooseMaterial</a>(UniversalTextureEvaluator(), *this);
 }</div><p>
 
@@ -943,7 +943,7 @@ void <span class="anchor" id="MixMaterial::GetBxDF"></span>GetBxDF(<a href="#Tex
 <p>否则，在创建<a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a>之前，会执行法线贴图或凹凸贴图。</p>
 <p></p>
 <span class="anchor" id="fragment-Evaluatenormalorbumpmapifpresent-0"></span><div class="fragmentname">&lt;&lt;Evaluate normal or bump map, if present&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture" class="code">FloatTexture</a> displacement = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetDisplacement" class="code">GetDisplacement</a>();
-const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> *normalMap = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetNormalMap" class="code">GetNormalMap</a>();
+const <a href="../Utilities/Images.html#Image" class="code">Image</a> *normalMap = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetNormalMap" class="code">GetNormalMap</a>();
 if (displacement || normalMap) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Getshadingdpduanddpdvusingnormalorbumpmap-0">Get shading <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2802.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">partial-differential normal p slash partial-differential u</title>
@@ -1030,10 +1030,10 @@ else
 <p></p>
 <span class="anchor" id="fragment-ReturnBSDFforsurfaceinteraction-0"></span><div class="fragmentname">&lt;&lt;Return BSDF for surface interaction&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> bsdf = <a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#SurfaceInteraction::material" class="code">material</a>.<a href="#Material::GetBSDF" class="code">GetBSDF</a>(UniversalTextureEvaluator(), *this, lambda,
                              scratchBuffer);
-if (bsdf &amp;&amp; <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::forceDiffuse" class="code">forceDiffuse</a>) {
+if (bsdf &amp;&amp; <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::forceDiffuse" class="code">forceDiffuse</a>) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Overridemonobsdfwithdiffuseequivalent-0">Override <tt>bsdf</tt> with diffuse equivalent</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1547" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1547"><i></i></a><div id="fragbit-1547" class="collapse"><div class="fragmentcode">       <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = bsdf.<a href="../Reflection_Models/BSDF_Representation.html#BSDF::rho" class="code">rho</a>(wo, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get1D" class="code">Get1D</a>()}, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get2D" class="code">Get2D</a>()});
        bsdf = <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::n" class="code">n</a>, shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::dpdu" class="code">dpdu</a>,
-                   scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div></div>
+                   scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div></div>
 }
 return bsdf;</div><p>
 
@@ -1043,7 +1043,7 @@ return bsdf;</div><p>
 <p></p>
 <span class="anchor" id="fragment-Overridemonobsdfwithdiffuseequivalent-0"></span><div class="fragmentname">&lt;&lt;Override <tt>bsdf</tt> with diffuse equivalent&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> r = bsdf.<a href="../Reflection_Models/BSDF_Representation.html#BSDF::rho" class="code">rho</a>(wo, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get1D" class="code">Get1D</a>()}, {sampler.<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get2D" class="code">Get2D</a>()});
 bsdf = <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a>(shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::n" class="code">n</a>, shading.<a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::dpdu" class="code">dpdu</a>,
-            scratchBuffer.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div><p>
+            scratchBuffer.<a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer::Alloc" class="code">Alloc</a>&lt;<a href="../Reflection_Models/Diffuse_Reflection.html#DiffuseBxDF" class="code">DiffuseBxDF</a>&gt;(r));</div><p>
 
 
 </p>
@@ -1152,15 +1152,15 @@ bsdf = <a href="../Reflection_Models/BSDF_Representation.html#BSDF" class="code"
 </svg> 分量幅度最大。（见图&nbsp;<a href="#fig:normal-map">10.21</a>。）</p>
 <p>这种 RGB 编码使本版 <tt>pbrt</tt> 采用光谱渲染后不得不舍弃一项功能：过去 <tt>pbrt</tt> 的 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a> 返回 RGB 颜色，而现在返回点采样的光谱值。如果光谱纹理使用 RGB 图像映射，就无法精确重建原始 RGB 颜色；为求出 RGB，不可避免地会在蒙特卡洛估计量中引入误差。表面法线的朝向出现噪声是不可接受的，因为这会导致渲染图像产生系统性偏差。设想一个凹凸不平的闪亮物体：表面法线的误差会导致散射光线与本不会在正确法线下相交的物体相交，从而可能产生任意大的误差。</p>
 <p>我们可以扩展 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a> 接口，加入一个返回 RGB 颜色的方法；也可以引入独立的 <tt>RGBTexture</tt> 接口及纹理实现，或新增直接返回法线的 <tt>NormalTexture</tt>。这些方案都能干净地支持法线贴图，但都需要大量额外代码。</p>
-<p>由于只有法线贴图需要直接查找 RGB 值，<tt>NormalMap()</tt> 函数因此接收一个 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 来指定法线贴图。它假设图像的前三个通道表示红、绿、蓝。采用这种方法，我们失去了缩放和混合纹理的能力，也无法应用各种映射函数来计算纹理坐标。虽然这有些遗憾，但与其他纹理类型相比，法线贴图较少使用这些功能，因此我们不希望仅为了法线贴图而增加 <tt>Texture</tt> 接口的复杂度。</p>
+<p>由于只有法线贴图需要直接查找 RGB 值，<tt>NormalMap()</tt> 函数因此接收一个 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 来指定法线贴图。它假设图像的前三个通道表示红、绿、蓝。采用这种方法，我们失去了缩放和混合纹理的能力，也无法应用各种映射函数来计算纹理坐标。虽然这有些遗憾，但与其他纹理类型相比，法线贴图较少使用这些功能，因此我们不希望仅为了法线贴图而增加 <tt>Texture</tt> 接口的复杂度。</p>
 <p></p>
-<span class="anchor" id="fragment-NormalMappingFunctionDefinitions-0"></span><div class="fragmentname">&lt;&lt;Normal Mapping Function Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">void <span class="anchor" id="NormalMap"></span>NormalMap(const <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> &amp;normalMap, const <a href="#NormalBumpEvalContext" class="code">NormalBumpEvalContext</a> &amp;ctx,
+<span class="anchor" id="fragment-NormalMappingFunctionDefinitions-0"></span><div class="fragmentname">&lt;&lt;Normal Mapping Function Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">void <span class="anchor" id="NormalMap"></span>NormalMap(const <a href="../Utilities/Images.html#Image" class="code">Image</a> &amp;normalMap, const <a href="#NormalBumpEvalContext" class="code">NormalBumpEvalContext</a> &amp;ctx,
                <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdu, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdv) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Getnormalizednormalvectorfromnormalmap-0">Get normalized normal vector from normal map</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1548" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1548"><i></i></a><div id="fragbit-1548" class="collapse"><div class="fragmentcode">       WrapMode2D wrap(WrapMode::Repeat);
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <a href="#NormalBumpEvalContext::uv" class="code">uv</a>(ctx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a>[0], 1 - ctx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a>[1]);
-       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> ns(2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 0, wrap) - 1,
-                   2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 1, wrap) - 1,
-                   2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 2, wrap) - 1);
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> ns(2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 0, wrap) - 1,
+                   2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 1, wrap) - 1,
+                   2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 2, wrap) - 1);
        ns = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(ns);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Transformtangent-spacenormaltorenderingspace-0">Transform tangent-space normal to rendering space</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1549" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1549"><i></i></a><div id="fragbit-1549" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a> frame = <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a>::FromZ(ctx.shading.<a href="#NormalBumpEvalContext::shading::n" class="code">n</a>);
        ns = frame.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromLocal" class="code">FromLocal</a>(ns);</div></div>
@@ -1294,9 +1294,9 @@ Float <span class="anchor" id="NormalBumpEvalContext::dudx"></span>dudx = 0, <sp
 <p></p>
 <span class="anchor" id="fragment-Getnormalizednormalvectorfromnormalmap-0"></span><div class="fragmentname">&lt;&lt;Get normalized normal vector from normal map&gt;&gt;=&nbsp;</div><div class="fragmentcode">WrapMode2D wrap(WrapMode::Repeat);
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <a href="#NormalBumpEvalContext::uv" class="code">uv</a>(ctx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a>[0], 1 - ctx.<a href="#NormalBumpEvalContext::uv" class="code">uv</a>[1]);
-<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> ns(2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 0, wrap) - 1,
-            2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 1, wrap) - 1,
-            2 * normalMap.<a href="/4ed/Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 2, wrap) - 1);
+<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> ns(2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 0, wrap) - 1,
+            2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 1, wrap) - 1,
+            2 * normalMap.<a href="../Utilities/Images.html#Image::BilerpChannel" class="code">BilerpChannel</a>(<a href="#NormalBumpEvalContext::uv" class="code">uv</a>, 2, wrap) - 1);
 ns = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(ns);</div><p>
 
 

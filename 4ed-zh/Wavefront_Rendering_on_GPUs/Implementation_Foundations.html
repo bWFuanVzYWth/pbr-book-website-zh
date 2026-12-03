@@ -137,7 +137,7 @@
 </p>
 <p><tt>pbrt</tt>还提供了一些函数，用于抽象在 GPU 上启动内核时的平台专用细节。这些函数都定义在文件<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.h"><tt>gpu/util.h</tt></a>和<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/gpu/util.cpp"><tt>gpu/util.cpp</tt></a>中。</p>
 <p>其中最重要的是<tt>GPUParallelFor()</tt>：它会启动指定数量的 GPU 线程，并为每个线程调用提供的内核函数，同时传入从零到线程总数之间的一个索引。所有线程组中各线程收到的索引值总是构成一个连续区间。这个性质很重要，例如，使用这些索引访问<tt>float</tt>数组时就会产生连续的内存访问。</p>
-<p>该函数相当于 GPU 版本的<a href="/4ed/Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>，但有两处不同：它总是从零开始迭代，而不是接收一维范围；另外，它还接收一个描述内核功能的字符串。其实现会跟踪每个内核在 GPU 上执行的总时间，因此渲染结束后可以根据提供的描述字符串打印性能细分结果。</p>
+<p>该函数相当于 GPU 版本的<a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>，但有两处不同：它总是从零开始迭代，而不是接收一维范围；另外，它还接收一个描述内核功能的字符串。其实现会跟踪每个内核在 GPU 上执行的总时间，因此渲染结束后可以根据提供的描述字符串打印性能细分结果。</p>
 <p></p>
 <span class="anchor" id="fragment-GPULaunchFunctionDeclarations-0"></span><div class="fragmentname">&lt;&lt;GPU Launch Function Declarations&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename F&gt;
 void <span class="anchor" id="GPUParallelFor"></span>GPUParallelFor(const char *description, int nItems, F func);</div><p>
@@ -158,7 +158,7 @@ GPUParallelFor("Initialize array", 100,
 
 
 </p>
-<p>我们没有提供类似<a href="/4ed/Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a>的变体来遍历二维数组，尽管实现起来很简单；<tt>pbrt</tt>目前并不需要此功能。</p>
+<p>我们没有提供类似<a href="../Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a>的变体来遍历二维数组，尽管实现起来很简单；<tt>pbrt</tt>目前并不需要此功能。</p>
 <p>尽管连续的<tt>GPUParallelFor()</tt>调用之间会按序执行，但要注意，CPU 与 GPU 的执行彼此解耦。CPU 上的<tt>GPUParallelFor()</tt>调用返回时，GPU 上对应的线程往往还没有启动，更不用说执行完毕了。GPU 上的工作是异步进行的。这种执行模型需要在两个处理器之间显式同步操作，但对实现高性能至关重要。考虑图&nbsp;<a href="#fig:cpu-gpu-sync-async">15.3</a>所示的两种方案：若两个处理器的执行自动同步，就意味着任一时刻只能有一个处理器运行。</p>
 <p></p>
 <span class="anchor" id="fig:cpu-gpu-sync-async"></span><div class="card outerfigure"><div class="card-body figure"><p>
@@ -476,7 +476,7 @@ void <span class="anchor" id="WorkQueue::Reset"></span>Reset() {
 <span class="anchor" id="fragment-WorkQueueInlineFunctions-0"></span><div class="fragmentname">&lt;&lt;WorkQueue Inline Functions&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename F, typename WorkItem&gt;
 void <span class="anchor" id="ForAllQueued"></span>ForAllQueued(const char *desc, const WorkQueue&lt;WorkItem&gt; *q,
                   int maxQueued, F &amp;&amp;func) {
-    if (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a>) {
+    if (<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a>) {
         &lt;&lt;<span class="fragmentname"><a href="#fragment-LaunchGPUthreadstoprocessmonoqusingmonofunc-0">Launch GPU threads to process <tt>q</tt> using <tt>func</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2418" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2418"><i></i></a><div id="fragbit-2418" class="collapse"><div class="fragmentcode">           <a href="#GPUParallelFor" class="code">GPUParallelFor</a>(desc, maxQueued, [=] PBRT_GPU (int index) mutable {
                if (index &gt;= q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>())
                    return;
@@ -484,7 +484,7 @@ void <span class="anchor" id="ForAllQueued"></span>ForAllQueued(const char *desc
            });
 </div></div>
     } else {
-        &lt;&lt;<span class="fragmentname"><a href="#fragment-ProcessmonoqusingmonofuncwithCPUthreads-0">Process <tt>q</tt> using <tt>func</tt> with CPU threads</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2419" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2419"><i></i></a><div id="fragbit-2419" class="collapse"><div class="fragmentcode">           <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div></div>
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ProcessmonoqusingmonofuncwithCPUthreads-0">Process <tt>q</tt> using <tt>func</tt> with CPU threads</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2419" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2419"><i></i></a><div id="fragbit-2419" class="collapse"><div class="fragmentcode">           <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div></div>
     }
 }</div><p>
 
@@ -502,9 +502,9 @@ void <span class="anchor" id="ForAllQueued"></span>ForAllQueued(const char *desc
 
 
 </p>
-<p>对于 CPU 处理，读取<tt>size</tt>字段没有问题，因此可以将恰好需要处理的项数传给<a href="/4ed/Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>。</p>
+<p>对于 CPU 处理，读取<tt>size</tt>字段没有问题，因此可以将恰好需要处理的项数传给<a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a>。</p>
 <p></p>
-<span class="anchor" id="fragment-ProcessmonoqusingmonofuncwithCPUthreads-0"></span><div class="fragmentname">&lt;&lt;Process <tt>q</tt> using <tt>func</tt> with CPU threads&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div><p>
+<span class="anchor" id="fragment-ProcessmonoqusingmonofuncwithCPUthreads-0"></span><div class="fragmentname">&lt;&lt;Process <tt>q</tt> using <tt>func</tt> with CPU threads&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, q-&gt;<a href="#WorkQueue::Size" class="code">Size</a>(), [&amp;](int index) { func((*q)[index]); });</div><p>
 
 
 </p>
@@ -514,9 +514,9 @@ void <span class="anchor" id="ForAllQueued"></span>ForAllQueued(const char *desc
 
 
 </p>
-<p>该类定义为一个<em>可变参数模板</em>特化，通过<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a>接收它要管理的所有类型<tt>Ts</tt>。</p>
+<p>该类定义为一个<em>可变参数模板</em>特化，通过<a href="../Utilities/Containers_and_Memory_Management.html#TypePack"><tt>TypePack</tt></a>接收它要管理的所有类型<tt>Ts</tt>。</p>
 <p></p>
-<span class="anchor" id="fragment-MultiWorkQueueDefinition-1"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Definition&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueueDefinition-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename... Ts&gt; class MultiWorkQueue&lt;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TypePack" class="code">TypePack</a>&lt;Ts...&gt;&gt; {
+<span class="anchor" id="fragment-MultiWorkQueueDefinition-1"></span><div class="fragmentname">&lt;&lt;MultiWorkQueue Definition&gt;&gt;+=&nbsp;<a href="#fragment-MultiWorkQueueDefinition-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename... Ts&gt; class MultiWorkQueue&lt;<a href="../Utilities/Containers_and_Memory_Management.html#TypePack" class="code">TypePack</a>&lt;Ts...&gt;&gt; {
 public:
   &lt;&lt;<span class="fragmentname"><a href="#fragment-MultiWorkQueuePublicMethods-0">MultiWorkQueue Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2420" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2420"><i></i></a><div id="fragbit-2420" class="collapse"><div class="fragmentcode">     template &lt;typename T&gt;
      WorkQueue&lt;T&gt; *<a href="#MultiWorkQueue::Get" class="code">Get</a>() {

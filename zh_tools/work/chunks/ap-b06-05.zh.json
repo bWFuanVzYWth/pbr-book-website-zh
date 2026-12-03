@@ -1,0 +1,22 @@
+{
+ "parallel-u81": "<p>添加作业后，调用 <tt>ParallelFor()</tt> 的线程（可能是主线程，也可能是工作线程）开始执行循环。实现要求提交作业的线程先完成循环，才能处理其他工作。这样既限制了排队工作的数量，也使调用方的后续代码可以依赖一项保证：<tt>ParallelFor()</tt> 返回时，循环的工作已经完成。 </p>",
+ "parallel-u82": "<p>调用 <tt>AddToJobList()</tt> 时返回了已经持有的 <tt>ThreadPool</tt> 的 <tt>mutex</tt> 锁，因此可以安全地调用 <tt>Finished()</tt> 和 <tt>WorkOrWait()</tt>。 </p>",
+ "parallel-u83": "<p><tt>ParallelFor()</tt> 还有第二个版本，它调用只接受单个循环索引的回调函数。对于不必关心工作块 <tt>[start, end)</tt> 范围的实现，这能省去一两行代码。 </p>",
+ "parallel-u84": "<p>这里省略的 <tt>ParallelFor2D()</tt><span class=\"anchor\" id=\"ParallelFor2D\"></span> 函数用一个 <a href=\"../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i\"><tt>Bounds2i</tt></a> 指定循环的迭代范围，再调用参数类型为 <tt>Bounds2i</tt> 或 <tt>Point2i</tt> 的函数，分别对应 <tt>ParallelFor()</tt> 的两个版本。 </p>",
+ "parallel-u85": "<h3>B.6.6 异步作业</h3>",
+ "parallel-u86": "<p>并行工作容易表达成由独立迭代组成的循环时，并行 <tt>for</tt> 循环很有用。只改几行代码就能将已有的 <tt>for</tt> 循环并行化。<tt>ParallelFor()</tt> 和 <tt>ParallelFor2D()</tt> 还保证返回前所有循环迭代都已完成，因此后续代码可以直接使用循环中设置的任何值。不过，有些工作不适合这种形式。有时一个执行线程会产生能由另一线程并发执行的独立任务。此时，我们希望把任务交给线程池，让当前线程继续运行，并在稍后取得独立任务的结果。因此，<tt>pbrt</tt> 还提供了<em>异步作业</em>这种并行执行机制，用来执行给定的函数，通常是 lambda 函数。下面的代码展示了其用法。 </p>",
+ "parallel-u87": "<p><tt>RunAsync()</tt> 函数的首个参数是要执行的函数，其余参数传给该函数。它向调用方返回一个 <tt>AsyncJob</tt>，调用方就可继续执行。随后调用 <tt>AsyncJob</tt> 的 <tt>GetResult()</tt> 方法时，该调用会等到异步函数执行完毕才返回，无论函数由线程池中的其他线程还是调用线程执行。异步函数返回的值随后交给调用方。 </p>",
+ "parallel-u88": "<p><tt>AsyncJob</tt> 类实现 <a href=\"#ParallelJob\"><tt>ParallelJob</tt></a> 接口，以所管理函数的返回类型作模板参数。 </p>",
+ "parallel-u89": "<p>这里省略的构造函数接受异步函数，并将其保存在成员变量 <tt>func</tt> 中。<tt>started</tt> 用来记录是否已有线程开始执行该函数。 </p>",
+ "parallel-u90": "<p>一个 <tt>AsyncJob</tt> 只代表一项工作，只能由一个线程执行。因此，一旦某个线程开始运行函数，其他线程就无事可做。下面是 <a href=\"#ParallelJob\"><tt>ParallelJob</tt></a> 接口中 <tt>HaveWork()</tt> 方法的实现。 </p>",
+ "parallel-u91": "<p><tt>RunStep()</tt> 方法在调用提供的函数之前先做少量记录工作。此时便可以从作业列表中移除 <tt>AsyncJob</tt>，因为其他线程遍历列表时已无须考虑它。 </p>",
+ "parallel-u92": "<p>调用异步函数时不持有 <tt>AsyncJob</tt> 的互斥锁，避免阻塞其他只想快速检查函数是否已执行完的线程。只有在有值可存入 <tt>result</tt> 时才获取互斥锁。还要注意，设置 <tt>result</tt> 后会通知条件变量。等待结果的其他线程在该变量上等待，必须通知它们。 </p>",
+ "parallel-u93": "<p>用 <tt>optional</tt> 保存函数的结果，就容易判断函数是否已经执行。 </p>",
+ "parallel-u94": "<p>也很容易实现一个便捷的 <tt>IsReady()</tt> 方法，指示函数是否已执行并且结果是否可用。 </p>",
+ "parallel-u95": "<p><tt>GetResult()</tt> 方法先调用 <tt>Wait()</tt>，后者只有在函数的返回值可用时才返回。因此，之后无须进一步检查，即可返回 <tt>*result</tt> 的值。 </p>",
+ "parallel-u96": "<p><tt>AsyncJob</tt> 还提供 <tt>TryGetResult()</tt><span class=\"anchor\" id=\"AsyncJob::TryGetResult\"></span> 方法，以已持有的 <tt>std::mutex</tt> 锁为参数。如果异步函数的返回值已经可用，方法会返回这一值，同时继续持有锁。否则，方法先释放锁，调用 <a href=\"#DoParallelWork\"><tt>DoParallelWork()</tt></a> 做一些工作，再重新锁住互斥量。这里省略了 <tt>DoParallelWork()</tt><span class=\"anchor\" id=\"DoParallelWork\"></span> 的定义，它从并行作业队列中取一个工作项，执行相应的工作后返回。多个线程等待同一个异步函数的返回值时，这个版本很有用，因为它们在等待期间可以做其他工作。 </p>",
+ "parallel-u97": "<p>只要异步函数尚未完成，<tt>Wait()</tt> 就会调用 <tt>DoParallelWork()</tt>，帮助处理线程池队列中的工作。如果还没有其他线程处理当前的 <tt>AsyncJob</tt>，也可能在某一时刻领到它。如果结果尚不可用，又没有工作可执行，那么一定是另一个线程正在执行该异步作业。当前线程便等待条件变量通知它。 </p>",
+ "parallel-u98": "<p>为了让 <tt>AsyncJob</tt> 的实现保持简单，创建 <a href=\"#AsyncJob\"><tt>AsyncJob</tt></a> 并将其交给线程池的 <tt>RunAsync()</tt> 函数就多了一些复杂性。首先，它用可变参数模板捕获被调用函数的实参值。 </p>",
+ "parallel-u99": "<p><tt>AsyncJob</tt> 类假定要执行的函数不接受任何参数，但 <tt>RunAsync()</tt> 允许用户提供有参数的函数。因此，先用 <tt>std::bind()</tt> 绑定实参，创建一个无剩余参数的可调用对象。另一种设计是推广 <tt>AsyncJob</tt> 以接受参数，不过这样会增加复杂度，我们认为交给 <tt>std::bind</tt> 更合适。给定新函数 <tt>fvoid</tt> 后，就能确定其返回类型 <tt>R</tt>，并创建正确类型的 <tt>AsyncJob</tt>。此处必须动态分配 <tt>AsyncJob</tt>，因为它在 <tt>RunAsync()</tt> 返回后仍需要存在。 </p>",
+ "parallel-u100": "<p>如果没有线程池，例如用户指定不使用额外线程，就通过调用 <tt>DoWork()</tt><span class=\"anchor\" id=\"AsyncJob::DoWork\"></span> 立即执行作业。该方法的实现未在此列出，它会立刻调用函数，并将结果保存到 <a href=\"#AsyncJob::result\"><tt>AsyncJob::result</tt></a>。如果有线程池，就把作业加到作业列表中。 </p>"
+}

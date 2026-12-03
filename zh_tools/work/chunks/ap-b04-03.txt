@@ -1,0 +1,88 @@
+== Page: Utilities/Containers_and_Memory_Management.html
+== Chunk ap-b04-03: 20 units, ~1019 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[containers-u41] <p><tt>Tag()</tt> returns a <tt>TaggedPointer</tt>&rsquo;s tag by extracting the relevant bits. In turn, the <tt>Is()</tt> method performs a runtime check of whether a <tt>TaggedPointer</tt> represents a particular type. </p>
+
+[containers-u42] <p>The maximum value of a tag is equal to the number of represented types. </p>
+
+[containers-u43] <p>A pointer of a specified type is returned by <tt>CastOrNullptr()</tt>. As the name suggests, it returns <tt>nullptr</tt> if the <tt>TaggedPointer</tt> does not in fact hold an object of type <tt>T</tt>. In addition to this method, <tt>TaggedPointer</tt> also provides a <tt>const</tt> variant that returns a <tt>const T *</tt> as well as unsafe <tt>Cast()</tt><span class="anchor" id="TaggedPointer::Cast"></span> methods that always return a pointer of the given type. Those should only be used when there is no question about the underlying type held by a <tt>TaggedPointer</tt>. </p>
+
+[containers-u44] <p>For cases where the original pointer is needed but <tt>void</tt> pointer will suffice, the <tt>ptr()</tt> method is available. It has a <tt>const</tt> variant as well. </p>
+
+[containers-u45] <p>The most interesting <tt>TaggedPointer</tt> method is <tt>Dispatch()</tt>, which is at the heart of <tt>pbrt</tt>&rsquo;s dynamic dispatch mechanism for polymorphic types. Its task is to determine which type of object a <tt>TaggedPointer</tt> points to and then call the provided function, passing it the object&rsquo;s pointer, cast to the correct type. (See the <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::operator"><tt>Spectrum::operator()</tt></a> method, which calls <tt>TaggedPointer::Dispatch()</tt>; details about the operation of the function that is provided to <tt>Dispatch()</tt> are discussed with its implementation.) </p>
+
+[containers-u46] <p>Most of the work is done by standalone <tt>Dispatch()</tt> functions that are defined in a <tt>detail</tt> namespace, signifying that although they are defined in a header file, they should not be used by code outside of the header. Those functions require the return type of the provided function, which is determined by the <tt>ReturnType</tt> helper template. We will not include <tt>ReturnType</tt>&rsquo;s implementation here; it uses C++ template pack expansion to find the return type of <tt>func</tt> when called with each of the types that the <tt>TaggedPointer</tt> can hold, issues a compile time error if they are not all the same, and provides the return type via its definition of <tt>type</tt>.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[containers-u47] <p><tt>detail::Dispatch()</tt><span class="anchor" id="detail::Dispatch"></span> may be called with an arbitrary number of types to handle, depending on how many a <tt>TaggedPointer</tt> manages. This is handled by providing a number of template specializations for different numbers of such types. </p>
+
+[containers-u48] <p>Early in the development of this version of <tt>pbrt</tt>, we implemented a dispatch mechanism that applied binary search, making a series of recursive function calls based on the type index until the corresponding type was found. That had equivalent performance to the approach implemented here and entailed fewer lines of code. However, we found that it cluttered call stacks, which was a nuisance when debugging. With the current approach, dynamic dispatch only imposes a single function call. </p>
+
+[containers-u49] <p>As an example of a <tt>Dispatch()</tt> function, here is the implementation of the one that handles three types; it is parameterized by the type of the callback function <tt>F</tt> and its return type <tt>R</tt> as well. All that there is to it is a <tt>switch</tt> statement to call the function with the appropriate pointer type based on the index passed in from <a href="#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a>. </p>
+
+[containers-u50] <p>There are implementations of <tt>detail::Dispatch()</tt> for up to 8&nbsp;types. If more are provided, a fallback implementation handles the first&nbsp;8 and then makes a recursive call to <tt>detail::Dispatch()</tt> with the rest of them for larger indices. For <tt>pbrt</tt>&rsquo;s uses, where there are at most 10 or so types, this approach works well. </p>
+
+[containers-u51] <p><tt>TaggedPointer</tt> also includes a <tt>const</tt>-qualified dispatch method as well as <tt>DispatchCPU()</tt><span class="anchor" id="TaggedPointer::DispatchCPU"></span>, which is necessary for methods that are only able to run on the CPU. (The default <tt>Dispatch()</tt> method requires that the method be callable from both CPU or GPU code, which is the most common use case in <tt>pbrt</tt>.) These both have corresponding dispatch functions in the <tt>detail</tt> namespace. </p>
+
+[containers-u52] <h3>B.4.5 3D Sampled Data</h3>
+
+[containers-u53] <p><tt>SampledGrid</tt> represents a point-sampled function over the {0} domain. It is in a sense the 3D generalization of the <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> class, though it offers far fewer capabilities. Its main use in <tt>pbrt</tt> is as a representation for the <a href="../Volume_Scattering/Media.html#GridMedium"><tt>GridMedium</tt></a> used to represent volumetric media. It is templated on a type <tt>T</tt> that represents the point-sampled values. </p>
+      {0}: math: [ 0 , 1 ] cubed
+
+[containers-u54] <p>It offsets a few constructors, not included here, that initialize a vector of values at specified sampling rates <tt>nx</tt>, <tt>ny</tt>, and <tt>nz</tt> in each dimension. </p>
+
+[containers-u55] <p><tt>Lookup()</tt> takes a point and a function that can be used to convert from the type stored in memory to another type that is returned from the method. (This capability is used, for example, by the <a href="../Volume_Scattering/Media.html#RGBGridMedium"><tt>RGBGridMedium</tt></a>, which stores a grid of RGB values that are represented using the <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum"><tt>RGBUnboundedSpectrum</tt></a> class but then wants a corresponding <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> at specific wavelengths to be returned from <tt>Lookup()</tt>.) </p>
+
+[containers-u56] <p>For the convenience of cases where the in-memory type <tt>T</tt> is the one that should be returned, a second implementation of <tt>Lookup()</tt>, not included here, provides a default identity implementation of the conversion function. </p>
+
+[containers-u57] <p><tt>SampledGrid</tt> follows the same conventions as were used for discrete and continuous coordinates for pixel indexing, defined in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>. Here the discrete coordinates for the lower corner of the 8&nbsp;samples are computed. </p>
+
+[containers-u58] <p>A sequence of linear interpolations gives the trilinearly interpolated sample value. They use a second <tt>Lookup()</tt> method, not included here, that returns a voxel sample given integer coordinates. Out-of-bounds indices result in a default-initialized value being returned, which is generally the zero value for the type. </p>
+
+[containers-u59] <p>Note that <tt>SampledGrid</tt> is able to represent any class for which an appropriate <tt>Lerp()</tt> function is defined for the type returned by the conversion function. Further, note the use of <tt>auto</tt>, which allows this method to be implemented without worrying about what type is returned by <tt>convert</tt>. </p>
+
+[containers-u60] <p>Finally, the <tt>MaxValue()</tt><span class="anchor" id="SampledGrid::MaxValue"></span> method, also not included here, returns a bound on the maximum value of the interpolated function over the given bounds, computed by looping over all of the sample values that contribute to grid lookups inside those bounds. It takes a function that converts the in-memory type to a <tt>Float</tt>; the maximum of all such <tt>Float</tt>s is then returned. </p>

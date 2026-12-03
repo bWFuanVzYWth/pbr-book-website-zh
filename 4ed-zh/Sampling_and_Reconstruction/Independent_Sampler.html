@@ -97,17 +97,17 @@
        static constexpr const char *Name() { return "IndependentSampler"; }
        int SamplesPerPixel() const { return <a href="#IndependentSampler::samplesPerPixel" class="code">samplesPerPixel</a>; }
        void StartPixelSample(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> p, int sampleIndex, int dimension) {
-           <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(p, seed));
-           <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::Advance" class="code">Advance</a>(sampleIndex * 65536ull + dimension);
+           <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(p, seed));
+           <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::Advance" class="code">Advance</a>(sampleIndex * 65536ull + dimension);
        }
-       Float Get1D() { return <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(); }
-       <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <a href="#IndependentSampler::Get2D" class="code">Get2D</a>() { return {<a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(), <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;()}; }
+       Float Get1D() { return <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(); }
+       <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <a href="#IndependentSampler::Get2D" class="code">Get2D</a>() { return {<a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(), <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;()}; }
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> GetPixel2D() { return <a href="#IndependentSampler::Get2D" class="code">Get2D</a>(); }
        <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> Clone(Allocator alloc);
        std::string ToString() const;</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-IndependentSamplerPrivateMembers-0">IndependentSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1135" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1135"><i></i></a><div id="fragbit-1135" class="collapse"><div class="fragmentcode">       int samplesPerPixel, seed;
-       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> rng;</div></div>
+       <a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> rng;</div></div>
 };</div><p>
 
 
@@ -119,10 +119,10 @@
 
 
 </p>
-<p>用一个 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 类实例生成样本坐标。</p>
+<p>用一个 <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 类实例生成样本坐标。</p>
 <p></p>
 <span class="anchor" id="fragment-IndependentSamplerPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;IndependentSampler Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">int <span class="anchor" id="IndependentSampler::samplesPerPixel"></span>samplesPerPixel, <span class="anchor" id="IndependentSampler::seed"></span>seed;
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> <span class="anchor" id="IndependentSampler::rng"></span>rng;</div><p>
+<a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> <span class="anchor" id="IndependentSampler::rng"></span>rng;</div><p>
 
 
 </p>
@@ -132,7 +132,7 @@
 <p>
 
 </p>
-<p>为使 <a href="#IndependentSampler"><tt>IndependentSampler</tt></a> 对给定像素样本总是返回同样的值，必须把 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 重置到确定的状态，避免受到上一个像素样本结束时留下的状态影响。为此，利用 <tt>pbrt</tt> 的 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 支持在 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.039ex" height="2.676ex" style="vertical-align: -0.338ex;" viewBox="0 -1006.6 1308.3 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>为使 <a href="#IndependentSampler"><tt>IndependentSampler</tt></a> 对给定像素样本总是返回同样的值，必须把 <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 重置到确定的状态，避免受到上一个像素样本结束时留下的状态影响。为此，利用 <tt>pbrt</tt> 的 <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> 支持在 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.039ex" height="2.676ex" style="vertical-align: -0.338ex;" viewBox="0 -1006.6 1308.3 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">2 Superscript 64</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
@@ -149,16 +149,16 @@
 </svg> 个伪随机序列中选取一个，并可指定序列内的偏移量这一性质。下面的实现根据像素坐标和种子确定序列，再按样本索引求出起始偏移，使同一像素的不同样本从序列中相隔很远的位置开始。若指定了非零起始维度，则用附加偏移跳过前面的维度。</p>
 <p></p>
 <span class="anchor" id="fragment-IndependentSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;IndependentSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-IndependentSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-IndependentSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="IndependentSampler::StartPixelSample"></span>StartPixelSample(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> p, int sampleIndex, int dimension) {
-    <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(p, seed));
-    <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::Advance" class="code">Advance</a>(sampleIndex * 65536ull + dimension);
+    <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(p, seed));
+    <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::Advance" class="code">Advance</a>(sampleIndex * 65536ull + dimension);
 }</div><p>
 
 
 </p>
-<p>给定已经设好种子的 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>，返回一维和二维样本的方法都很简单。注意 <tt>Get2D()</tt> 采用 C++ 的统一初始化语法，保证两次 <tt>Uniform()</tt> 调用遵循确定的顺序，从而在不同编译器下也能得到一致的结果。</p>
+<p>给定已经设好种子的 <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>，返回一维和二维样本的方法都很简单。注意 <tt>Get2D()</tt> 采用 C++ 的统一初始化语法，保证两次 <tt>Uniform()</tt> 调用遵循确定的顺序，从而在不同编译器下也能得到一致的结果。</p>
 <p></p>
-<span class="anchor" id="fragment-IndependentSamplerPublicMethods-2"></span><div class="fragmentname">&lt;&lt;IndependentSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-IndependentSamplerPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="IndependentSampler::Get1D"></span>Get1D() { return <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(); }
-<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="IndependentSampler::Get2D"></span><a href="#IndependentSampler::Get2D" class="code">Get2D</a>() { return {<a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(), <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;()}; }
+<span class="anchor" id="fragment-IndependentSamplerPublicMethods-2"></span><div class="fragmentname">&lt;&lt;IndependentSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-IndependentSamplerPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="IndependentSampler::Get1D"></span>Get1D() { return <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(); }
+<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="IndependentSampler::Get2D"></span><a href="#IndependentSampler::Get2D" class="code">Get2D</a>() { return {<a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;(), <a href="#IndependentSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;()}; }
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="IndependentSampler::GetPixel2D"></span>GetPixel2D() { return <a href="#IndependentSampler::Get2D" class="code">Get2D</a>(); }</div><p>
 
 

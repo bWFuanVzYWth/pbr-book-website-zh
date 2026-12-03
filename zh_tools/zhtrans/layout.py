@@ -175,6 +175,17 @@ PAGE_KEYS = {
     "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": "samplemd",
     "Sampling_Algorithms/Further_Reading.html": "aparead",
     "Sampling_Algorithms/Exercises.html": "apaex",
+    # Utilities
+    "Utilities.html": "utility",
+    "Utilities/System_Startup,_Cleanup,_and_Options.html": "startup",
+    "Utilities/Mathematical_Infrastructure.html": "mathinfra",
+    "Utilities/User_Interaction.html": "userio",
+    "Utilities/Containers_and_Memory_Management.html": "containers",
+    "Utilities/Images.html": "utilimage",
+    "Utilities/Parallelism.html": "parallel",
+    "Utilities/Statistics.html": "statistics",
+    "Utilities/Further_Reading.html": "apbread",
+    "Utilities/Exercises.html": "apbex",
 }
 
 # The mapping preserves the source book order.

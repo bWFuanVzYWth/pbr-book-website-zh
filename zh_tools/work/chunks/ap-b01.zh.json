@@ -1,0 +1,9 @@
+{
+ "startup-u1": "<h2>B.1 系统启动、清理与选项</h2>",
+ "startup-u2": "<p>头文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/options.h\"><tt>options.h</tt></a> 定义的两个结构体表示用户指定的各种选项。这些选项通常不属于场景描述文件，而是通过 <tt>pbrt</tt> 命令行参数指定。<tt>pbrt</tt> 的 <tt>main()</tt> 函数分配结构体，再根据需要覆盖默认值。 </p>",
+ "startup-u3": "<p><tt>BasicPBRTOptions</tt> 保存 CPU 与 GPU 渲染流程都会用到的选项。大部分选项的用法一目了然，不过 <tt>seed</tt> 值得注意。每当 <tt>pbrt</tt> 初始化一个 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 时，都应把选项中的 <tt>seed</tt> 值纳入传给其构造函数的种子。这样，用户在命令行指定不同的 <tt>&ndash;seed</tt> 值时，渲染器会生成统计上独立的图像。 </p>",
+ "startup-u4": "<p><tt>PBRTOptions</tt><span class=\"anchor\" id=\"PBRTOptions\"></span> 结构体（此处未列出）继承 <a href=\"#BasicPBRTOptions\"><tt>BasicPBRTOptions</tt></a>，并增添了许多主要在处理场景描述时使用、渲染时用不到的选项。其中一些选项是 GPU 代码无法访问的 <tt>std::string</tt>。这样拆分后，GPU 代码便可访问一个 <a href=\"#BasicPBRTOptions\"><tt>BasicPBRTOptions</tt></a> 实例，从中取得与自身有关的选项值。 </p>",
+ "startup-u5": "<p>选项传给 <tt>InitPBRT()</tt>。在使用 <tt>pbrt</tt> 的其他任何类或接口前，都应先调用它，以完成整个系统的初始化与配置。渲染完成后，应调用 <tt>CleanupPBRT()</tt>，让系统有序关闭。两个函数都定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.cpp\"><tt>pbrt.cpp</tt></a> 文件中。 </p>",
+ "startup-u6": "<p>只在 CPU 上运行的代码可以通过一个全局变量访问选项。 </p>",
+ "startup-u7": "<p>对于 CPU 与 GPU 上都能运行的代码，必须通过 <tt>GetOptions()</tt> 函数访问选项。该函数根据代码在哪种处理器上运行，返回存储在 CPU 或 GPU 内存中的选项副本。 </p>"
+}

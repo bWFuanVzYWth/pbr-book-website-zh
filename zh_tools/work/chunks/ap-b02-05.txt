@@ -1,0 +1,103 @@
+== Page: Utilities/Mathematical_Infrastructure.html
+== Chunk ap-b02-05: 20 units, ~731 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[mathinfra-u81] <p><tt>pbrt</tt> also provides a <a href="#SumOfProducts"><tt>SumOfProducts()</tt></a><span class="anchor" id="SumOfProducts"></span> function that reliably computes {0} in a similar manner. </p>
+      {0}: math: a times b plus c times d
+
+[mathinfra-u82] <p>Compensation can also be used to compute a sum of numbers more accurately than adding them together directly. An algorithm to do so is implemented in the <tt>CompensatedSum</tt> class. </p>
+
+[mathinfra-u83] <p>The value added to the sum, <tt>delta</tt>, is the difference between the value provided and the accumulated error in <tt>c</tt>. After the addition is performed, the compensation term is updated appropriately. </p>
+
+[mathinfra-u84] <h3>B.2.10 Finding Zeros</h3>
+
+[mathinfra-u85] <p>The <tt>Quadratic()</tt> function finds solutions of the quadratic equation {0}; the Boolean return value indicates whether solutions were found. </p>
+      {0}: math: a t squared plus b t plus c equals 0
+
+[mathinfra-u86] <p>If <tt>a</tt> is zero, then the caller has actually specified a linear function. That case is handled first to avoid not-a-number values being generated via the usual execution path. (Our implementation does not handle the case of all coefficients being equal to zero, in which case there are an infinite number of solutions.) </p>
+
+[mathinfra-u87] <p>The discriminant {0} is computed using <tt>DifferenceOfProducts()</tt>, which improves the accuracy of the computed value compared to computing it directly using floating-point multiplication and subtraction. If the discriminant is negative, then there are no real roots and the function returns <tt>false</tt>. </p>
+      {0}: math: b squared minus 4 a c
+
+[mathinfra-u88] <p>The usual version of the quadratic equation can give poor numerical accuracy when {0} due to cancellation error. It can be rewritten algebraically into a more stable form: </p>
+      {0}: math: b ~= plus-or-minus StartRoot b squared minus 4 a c EndRoot
+
+[mathinfra-u89] <p> where </p>
+
+[mathinfra-u90] <p>The implementation uses <tt>pstd::copysign()</tt> in place of an <tt>if</tt> test for the condition on {0}, setting the sign of the square root of the discriminant to be the same as the sign of {1}, which is equivalent. This micro-optimization does not meaningfully affect <tt>pbrt</tt>&rsquo;s performance, but it is a trick that is worth being aware of. </p>
+      {0}: math: b
+      {1}: math: b
+
+[mathinfra-u91] <p><tt>NewtonBisection()</tt> finds a zero of an arbitrary function {0} over a specified range {1} using an iterative root-finding technique that is guaranteed to converge to the solution so long as {2} brackets a root and {3} and {4} differ in sign. </p>
+      {0}: math: f ( x )
+      {1}: math: [ x 0 , x 1 ]
+      {2}: math: [ x 0 , x 1 ]
+      {3}: math: f ( x 0 )
+      {4}: math: f ( x 1 )
+
+[mathinfra-u92] <p>In each iteration, bisection search splits the interval into two parts and discards the subinterval that does not bracket the solution&mdash;in this way, it can be interpreted as a continuous extension of binary search. The method&rsquo;s robustness is clearly desirable, but its relatively slow (linear) convergence can still be improved. We therefore use <em>Newton-bisection</em>, which is a combination of the quadratically converging but potentially unsafe{0} Newton&rsquo;s method with the safety of bisection search as a fallback. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[mathinfra-u93] <p>The provided function <tt>f</tt> should return a <tt>std::pair&lt;Float, Float&gt;</tt> where the first value is the function&rsquo;s value and the second is its derivative. Two &ldquo;epsilon&rdquo; values control the accuracy of the result: <tt>xEps</tt> gives a minimum distance between the {0} values that bracket the root, and <tt>fEps</tt> specifies how close to zero is sufficient for {1}. </p>
+      {0}: math: x
+      {1}: math: f ( x )
+
+[mathinfra-u94] <p>Before the iteration begins, a check is performed to see if one of the endpoints is a zero. (For example, this case comes up if a zero-valued function is specified.) If so, there is no need to do any further work. </p>
+
+[mathinfra-u95] <p>The number of required Newton-bisection iterations can be reduced by starting the algorithm with a good initial guess. The function uses a heuristic that assumes that the function is linear and finds the zero crossing of the line between the two endpoints. </p>
+
+[mathinfra-u96] <p>The first fragment in the inner loop checks if the current proposed midpoint is inside the bracketing interval {0}. Otherwise, it is reset to the interval center, resulting in a standard bisection step (Figure&nbsp;<a href="#fig:newton-bisection">B.4</a>). </p>
+      {0}: math: [ x 0 , x 1 ]
+
+[mathinfra-u97] <figcaption class="caption">Figure B.4: The Robustness of Newton-Bisection. <span class="legend"> (a)&nbsp;This function increases monotonically and contains a single root on the shown interval, but a naive application of Newton&rsquo;s method diverges. (b)&nbsp;The bisection feature of the robust root-finder enables recovery from the third Newton step, which jumps far away from the root (the bisection interval is highlighted). The method converges a few iterations later.</span> </figcaption>
+
+[mathinfra-u98] <p>The function can now be evaluated and the bracket range can be refined. Either <tt>x0</tt> or <tt>x1</tt> is set to <tt>xMid</tt> in a way that maintains the invariant that the function has different signs at {0} and {1}. </p>
+      {0}: math: f ( x 0 )
+      {1}: math: f ( x 1 )
+
+[mathinfra-u99] <p>The iteration stops either if the function value is close to&nbsp;0 or if the bracketing interval has become sufficiently small. </p>
+
+[mathinfra-u100] <p>If the iteration is to continue, an updated midpoint is computed using a Newton step. The next loop iteration will detect the case of this point being outside the bracket interval. </p>

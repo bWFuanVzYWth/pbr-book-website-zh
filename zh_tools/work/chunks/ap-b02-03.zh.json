@@ -1,0 +1,22 @@
+{
+  "mathinfra-u41": "<p>截断逻辑斯蒂函数是将逻辑斯蒂函数限制在区间 {0} 内，再使用第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-function-over-interval\">A.4.5</a> 节介绍的方法重新归一化得到的。 </p>",
+  "mathinfra-u42": "<p><tt>ErfInv()</tt> 是误差函数 <tt>std:erf()</tt> 的逆函数，通过多项式近似实现。<tt>I0()</tt> 计算第一类修正贝塞尔函数，<tt>LogI0()</tt> 返回其对数。 </p>",
+  "mathinfra-u43": "<h3>B.2.6 区间查找</h3>",
+  "mathinfra-u44": "<p><tt>FindInterval()</tt> 是一个辅助函数，用于模拟 <tt>std::upper_bound()</tt> 的行为；不过，它通过函数对象获取各个索引处的值，而不要求访问实际数组。这样便可以对过程生成的数组进行二分查找，例如由点样本插值得到的数组。 </p>",
+  "mathinfra-u45": "<p>它通常返回满足 {1} 为真且 {2} 为假的索引 {0}。不过，由于该函数主要用于查找线性插值的区间 {3}，因此会应用以下边界条件，以避免越界访问，并处理谓词在整个定义域上始终为真或始终为假的情况： </p>",
+  "mathinfra-u46": "<li>返回的索引 {0} 不大于 <tt>sz-2</tt>，因此总能合法访问元素 {1} 和 {2}。",
+  "mathinfra-u47": "<li>如果不存在使谓词为真的索引，则返回 0&nbsp;。",
+  "mathinfra-u48": "<li>如果不存在使谓词为假的索引，则返回 <tt>sz-2</tt>。 </ul>",
+  "mathinfra-u49": "<h3>B.2.7 位运算</h3>",
+  "mathinfra-u50": "<p>有一些巧妙技巧可以高效判断给定整数是否为 2 的整数次幂，或将整数向上舍入到不小于它的下一个 2 的整数次幂。（不妨花一分钟自己推演一下这两个函数的工作原理。） </p>",
+  "mathinfra-u51": "<p>此外还提供了针对 <tt>int64_t</tt> 的 <tt>RoundUpPow2()</tt> 变体，但正文中没有列出。 </p>",
+  "mathinfra-u52": "<p>通过一系列位运算，可以高效反转整数值的各个位。反转 32 位整数的 <tt>ReverseBits32()</tt> 函数的第一行，会将该值的低 16 位与高 16 位交换。下一行同时交换结果中的前两个 8 位组，以及第三个和第四个 8 位组。如此继续，直到最后一行交换相邻位。要理解这段代码，可以写出各个十六进制常量对应的二进制值。例如，<tt>0xff00ff00</tt> 的二进制表示为 11111111000000001111111100000000；这样就很容易看出，与该值进行按位<span style=\"font-variant: small-caps;\">或</span>运算会屏蔽第一个和第三个 8 位组。 </p>",
+  "mathinfra-u53": "<p>反转 64 位值的各个位时，可以分别反转两个 32 位部分，再交换它们的位置。 </p>",
+  "mathinfra-u54": "<h4>Morton 编码</h4>",
+  "mathinfra-u55": "<p>为了计算第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:hlbvh\">7.3.3</a> 节介绍的三维 Morton 编码，我们先定义一个辅助函数：<tt>LeftShift3()</tt> 接收一个 32 位值，并将第 {0} 位移至第 {1} 位，同时将其他位清零。图&nbsp;<a href=\"#fig:morton-bits-3x\">B.1</a> 展示了这一操作。 </p>",
+  "mathinfra-u56": "<figcaption class=\"caption\">图 B.1：计算三维 Morton 编码时的位移。<span class=\"legend\"><tt>LeftShift3()</tt> 函数接收一个 32 位整数值，对低 10 位，将第 {0} 位移至位置 {1}；换言之，向左移 {2} 位。所有其他位均置零。</span> </figcaption>",
+  "mathinfra-u57": "<p>最直观的实现方法是逐位单独移动，但这并非最高效的做法。（它总共需要 9 次移位，还需要按位<span style=\"font-variant: small-caps;\">或</span>运算来计算最终值。）我们可以将每个位需要移动的距离分解为多个 2 的幂次大小的移位，组合后使该位到达最终位置。这样，所有需要移动相同 2 的幂次距离的位都可以一起移动。<tt>LeftShift3()</tt> 函数实现了这一计算，图&nbsp;<a href=\"#fig:morton-pow2-shifts\">B.2</a> 展示了其工作方式。 </p>",
+  "mathinfra-u58": "<figcaption class=\"caption\">图 B.2：Morton 编码位移的 2 的幂次分解。<span class=\"legend\">计算每个三维坐标的 Morton 编码时，位移操作由一系列距离为 2 的幂次的移位组成。首先将第 8 位和第 9 位左移 16 位，这会将第 8 位放到最终位置。接下来将第 4 至第 7 位左移 8 位。再进行 4 位和 2 位移位（并适当使用掩码，确保每个位最终移动到正确位置）后，所有位都位于正确位置。<a href=\"#LeftShift3\"><tt>LeftShift3()</tt></a> 函数实现了这一计算。</span> </figcaption>",
+  "mathinfra-u59": "<p><tt>EncodeMorton3()</tt> 接收一个三维坐标值，其每个分量都是介于 0 和 {0} 之间的浮点数。它先将这些值转换为整数，再扩展三个量化后的 10 位值，使它们的第 {1} 位处于位置 {2}；随后将 {3} 位再移一位、将 {4} 位再移两位，最后对结果执行按位<span style=\"font-variant: small-caps;\">或</span>运算，得到 Morton 编码（图&nbsp;<a href=\"#fig:morton-final-interleave\">B.3</a>）。 </p>",
+  "mathinfra-u60": "<figcaption class=\"caption\">图 B.3：坐标值的最终交错。<span class=\"legend\">给定由 <tt>LeftShift3()</tt> 计算出的 {0}、{1} 和 {2} 的交错值，最终的 Morton 编码值通过分别将 {3} 和 {4} 再移一位和两位，并对结果执行按位 OR 运算得到。</span> </figcaption>"
+}

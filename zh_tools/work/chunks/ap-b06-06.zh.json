@@ -1,0 +1,7 @@
+{
+ "parallel-u101": "<h3>B.6.7 线程局部变量</h3>",
+ "parallel-u102": "<p>为各执行线程关联一份局部数据常常很有用，线程访问时就无须考虑与其他线程的互斥。例如，第&nbsp;<a href=\"../Introduction/pbrt_System_Overview.html#sec:image-tile-integrator\">1.3.4</a>&nbsp;节的 <a href=\"../Introduction/pbrt_System_Overview.html#ImageTileIntegrator\"><tt>ImageTileIntegrator</tt></a> 用了每线程各自的 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 与 <a href=\"../Utilities/Containers_and_Memory_Management.html#ScratchBuffer\"><tt>ScratchBuffer</tt></a>。<tt>ThreadLocal</tt> 模板类管理此类情况的细节，在各线程需要时按需为其创建受管理对象类型 <tt>T</tt> 的实例。 </p>",
+ "parallel-u103": "<p><tt>ThreadLocal</tt> 用哈希表管理这些对象。它为哈希表分配一个固定大小的数组，避免运行时调整表大小所带来的复杂性。对于运行线程数量固定的 <tt>pbrt</tt>，这是一种合理的简化。如果调用方提供了返回 <tt>T</tt> 类型对象的函数，就用它创建对象，否则调用对象的默认构造函数。 </p>",
+ "parallel-u104": "<p><tt>Get()</tt> 方法返回与调用线程关联的对象实例，需要时负责分配对象并将其插入哈希表。 </p>",
+ "parallel-u105": "<p>有时需要遍历 <tt>ThreadLocal</tt> 所管理的所有线程局部对象。<tt>ForAll()</tt> 方法提供了这一能力。 </p>"
+}

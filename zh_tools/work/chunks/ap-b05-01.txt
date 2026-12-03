@@ -1,0 +1,88 @@
+== Page: Utilities/Images.html
+== Chunk ap-b05-01: 20 units, ~951 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[utilimage-u1] <h2>B.5 Images</h2>
+
+[utilimage-u2] <p>The <tt>Image</tt> class stores a 2D array of pixel values, where each pixel stores a fixed number of scalar-valued <em>channels</em>. (For example, an image storing RGB color would have three channels.) It provides a variety of operations ranging from looking up or interpolating pixel values to image-wide operations like resizing. It is at the core of both the <a href="../Textures_and_Materials/Image_Texture.html#FloatImageTexture"><tt>FloatImageTexture</tt></a> and <a href="../Textures_and_Materials/Image_Texture.html#SpectrumImageTexture"><tt>SpectrumImageTexture</tt></a> classes and is used for lights such as the <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a> and <a href="../Light_Sources/Point_Lights.html#ProjectionLight"><tt>ProjectionLight</tt></a>. Furthermore, both of <tt>pbrt</tt>&rsquo;s <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> implementations make use of its capabilities for writing images to disk in a variety of file formats. </p>
+
+[utilimage-u3] <p><tt>Image</tt> is defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/image.h"><tt>util/image.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/image.cpp"><tt>util/image.cpp</tt></a>. </p>
+
+[utilimage-u4] <p>The <tt>Image</tt> class provides a number of constructors as well as a method (which will be discussed in Section&nbsp;<a href="#sec:image-read-write">B.5.3</a>) that reads an image from a file. We will only describe the operation of its most general-purpose constructor here; see the class definition for the remainder of them. </p>
+
+[utilimage-u5] <p>This <tt>Image</tt> constructor takes the in-memory format to use for storing pixel data, <tt>format</tt>, the overall image resolution, and names for all of the channels. Optionally, both a <a href="#ColorEncoding"><tt>ColorEncoding</tt></a> and an <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a> can be provided; the former specifies a technique for encoding fixed-precision pixel values and will be discussed in Section&nbsp;<a href="#sec:color-encodings">B.5.6</a>. </p>
+
+[utilimage-u6] <p>Three in-memory formats are supported for pixel channel values. Note that <a href="#Image"><tt>Image</tt></a> uses the same encoding for all channels; it is not possible to mix and match. The first of them, <tt>U256</tt>, specifies an unsigned 8-bit encoding of values between&nbsp;0 and&nbsp;1 using integers ranging from 0 to 255. This is a memory-efficient encoding and is widely used in image file formats, but it provides limited range. <tt>Half</tt> uses 16-bit floating-point values (which were described in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a>) to provide much more dynamic range than <tt>U256</tt>, while still being memory efficient. Finally, <tt>Float</tt> specifies full 32-bit <tt>float</tt>s. It would not be difficult to generalize <tt>Image</tt> to also support double-precision floating-point storage, though we have not found a need to do so for <tt>pbrt</tt>&rsquo;s uses of this class. </p>
+
+[utilimage-u7] <p>A few helper functions test whether a given <tt>PixelFormat</tt> uses a specified amount of storage. Isolating these tests in this way makes it easier, for example, to extend <tt>Image</tt> to also provide a 16-bit integer representation without needing to update logic that purely relates to memory allocation. </p>
+
+[utilimage-u8] <p>The size of the provided <tt>channelNames</tt> parameter determines the number of channels the image stores at each pixel. The <tt>Image</tt> class does not impose any semantics on the channels or attempt to interpret their meaning but instead just stores values and performs the operations on them specified by the caller. </p>
+
+[utilimage-u9] <p>Because these values are stored as private member variables, <tt>Image</tt> provides corresponding accessor methods. </p>
+
+[utilimage-u10] <p><tt>Image</tt> allows the specification of an image with no pixels; <tt>operator bool</tt> provides a quick check for whether an image is nonempty. </p>
+
+[utilimage-u11] <p>One of the following member variables stores the pixel values. Which one is used is determined by the specified <a href="#PixelFormat"><tt>PixelFormat</tt></a>. </p>
+
+[utilimage-u12] <p>The <tt>PixelOffset()</tt> method returns the offset into the pixel value array for given integer pixel coordinates. In debug builds, a <a href="../Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> call, not included here, checks that the provided coordinates are between&nbsp;0 and the image resolution in each dimension. </p>
+
+[utilimage-u13] <p>A few factors determine the following indexing computation: first, the coordinate system for images has {0} at the upper left corner of the image; images are then laid out in {1} scanline order, and each pixel&rsquo;s channel values are laid out successively in memory. </p>
+      {0}: math: ( 0 , 0 )
+      {1}: math: x
+
+[utilimage-u14] <p>An alternative memory layout would first store all the pixels&rsquo; first channel values contiguously in memory, then the second channel values, and so forth. In <tt>pbrt</tt>, the most common uses of <tt>Image</tt> involve accessing all the channels in a pixel, so the layout we have chosen gives better memory access coherence, which generally leads to better cache performance. </p>
+
+[utilimage-u15] <h3>B.5.1 Working with Pixel Values</h3>
+
+[utilimage-u16] <p>The <tt>GetChannel()</tt> method returns the floating-point value for a single image channel, taking care of both addressing pixels and converting the in-memory value to a <tt>Float</tt>. Note that if this method is used, it is the caller&rsquo;s responsibility to keep track of what is being stored in each channel. </p>
+
+[utilimage-u17] <p>Like all the upcoming methods that return pixel values, the lookup point <tt>p</tt> that is passed to <tt>GetChannel()</tt> is not required to be inside the image bounds. This is a convenience for code that calls these methods and saves them from all needing to handle boundary conditions themselves. </p>
+
+[utilimage-u18] <p><tt>WrapMode</tt> and <tt>WrapMode2D</tt> specify how out-of-bounds coordinates should be handled. The first three options are widely used in texture mapping, and are respectively to return a black (zero-valued) result, to clamp out-of-bounds coordinates to the valid bounds, and to take them modulus the image resolution, which effectively repeats the image infinitely. The last option, <tt>OctahedralSphere</tt>, accounts for the layout of the octahedron used in the definition of equi-area spherical mapping (see Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>) and should be used when looking up values in images that are based on that parameterization. </p>
+
+[utilimage-u19] <p>The <tt>RemapPixelCoords()</tt><span class="anchor" id="RemapPixelCoords"></span> function handles modifying the pixel coordinates as needed according to the <tt>WrapMode</tt> for each dimension. If an out-of-bounds coordinate has been provided and <a href="#WrapMode::Black"><tt>WrapMode::Black</tt></a> has been specified, it returns a false value, which is handled here by returning&nbsp;0. The implementation of this function is not included here. </p>
+
+[utilimage-u20] <p>Given a valid pixel coordinate, <tt>PixelOffset()</tt> gives the offset to the first channel for that pixel. A further offset by the channel index <tt>c</tt> is all that is left to get to the channel value. For <tt>U256</tt> images, this value is decoded into a <tt>Float</tt> using the specified color encoding (discussed in Section&nbsp;<a href="#sec:color-encodings">B.5.6</a>). </p>

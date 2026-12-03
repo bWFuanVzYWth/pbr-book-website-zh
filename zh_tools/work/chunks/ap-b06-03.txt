@@ -1,0 +1,86 @@
+== Page: Utilities/Parallelism.html
+== Chunk ap-b06-03: 20 units, ~1043 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[parallel-u41] <h3>B.6.4 Thread Pools and Parallel Jobs</h3>
+
+[parallel-u42] <p>Although C++ provides a portable abstraction for CPU threads via its <tt>std::thread</tt> class, creating and then destroying threads each time there is parallel work to do is usually not a good approach. Thread creation requires calls to the operating system, which must allocate and update data structures to account for each thread; this work consumes processing cycles that we would prefer to devote to rendering. Further, unchecked creation of threads can overwhelm the processor with many more threads than it is capable of executing concurrently. Flooding it with more work than it can handle may be detrimental to its ability to get through it. </p>
+
+[parallel-u43] <p>A widely used solution to both of these issues is <em>thread pools</em>. With a thread pool, a fixed number of threads are launched at system startup time. They persist throughout the program&rsquo;s execution, waiting for parallel work to help out with and sleeping when there is no work for them to do. In <tt>pbrt</tt>, the call to <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT"><tt>InitPBRT()</tt></a> creates a pool of worker threads (generally, one for each available CPU core). A further advantage of this implementation approach is that providing work to the threads is a fairly lightweight operation, which encourages the use of the thread pool even for fine-grained tasks. </p>
+
+[parallel-u44] <p><tt>pbrt</tt>&rsquo;s main thread of execution also participates in executing parallel work, so the <tt>ThreadPool</tt> constructor launches one fewer than the requested number of threads. </p>
+
+[parallel-u45] <p>The worker threads all run the <tt>ThreadPool</tt>&rsquo;s <tt>Worker()</tt> method, which acquires a mutex and calls <tt>WorkOrWait()</tt> until system shutdown, at which point <tt>shutdownThreads</tt> will be set to <tt>true</tt> to signal the worker threads to exit. When we get to the implementation of <tt>WorkOrWait()</tt>, we will see that this mutex is only held briefly, until the thread is able to determine whether or not there is more work for it to perform. </p>
+
+[parallel-u46] <p>Before we get to the implementation of the <tt>WorkOrWait()</tt> method, we will discuss the <tt>ParallelJob</tt> class, which specifies an abstract interface for work that is executed by the thread pool and defines a few member variables that the <tt>ThreadPool</tt> will use to keep track of work. Because it is only used for CPU parallelism and is not used on the GPU, we will use regular virtual functions for dynamic dispatch in its implementation. </p>
+
+[parallel-u47] <p>All the parallel work in <tt>pbrt</tt> is handled by a single thread pool managed by <tt>ParallelJob</tt>. </p>
+
+[parallel-u48] <p>Each job may consist of one or more independent tasks. The two key methods that <tt>ParallelJob</tt> implementations must provide are <tt>HaveWork()</tt> and <tt>RunStep()</tt>. The former indicates whether there is any remaining work that has not yet commenced, and when the latter is called, some of the remaining work should be done. The implementation can assume that none of its methods will be called concurrently by multiple threads&mdash;in other words, that the calling code uses a mutex to ensure mutual exclusion. </p>
+
+[parallel-u49] <p><tt>RunStep()</tt> is further passed a pointer to a lock that is already held when the method is called. It should be unlocked at its return. </p>
+
+[parallel-u50] <p><tt>ParallelJob</tt> carries along a few member variables that are purely for the use of the <tt>ThreadPool</tt>. Including them in the <tt>ParallelJob</tt> class here saves the thread pool from needing to dynamically allocate any per-job storage. One is <tt>activeWorkers</tt>, which the thread pool uses to track how many threads are currently working on the job. </p>
+
+[parallel-u51] <p>In turn, a job is only finished if there is no more work to be handed out and if no threads are currently working on it. </p>
+
+[parallel-u52] <p>Returning to the <a href="#ThreadPool"><tt>ThreadPool</tt></a> implementation now, we will consider how work to be done is managed. The <tt>ThreadPool</tt> maintains a doubly linked list of jobs where its <tt>jobList</tt> member variable points to the list&rsquo;s head. <a href="#ThreadPool::mutex"><tt>ThreadPool::mutex</tt></a> must always be held when accessing <tt>jobList</tt> or values stored in the <a href="#ParallelJob"><tt>ParallelJob</tt></a> objects held in it. </p>
+
+[parallel-u53] <p>The link pointers are stored as <a href="#ParallelJob"><tt>ParallelJob</tt></a> member variables that are just for the use of the <tt>ThreadPool</tt> and should not be accessed by the <tt>ParallelJob</tt> implementation. </p>
+
+[parallel-u54] <p><tt>AddToJobList()</tt> acquires the mutex and adds the provided job to the work list before using a condition variable to signal the worker threads so that they wake up and start taking work from the list. The mutex lock is returned to the caller so that it can do any further job-related setup, assured that work will not start until it releases the lock. </p>
+
+[parallel-u55] <p>Jobs are added to the front of the work list. In this way, if some parallel work enqueues additional work, the additional work will be processed before more is done on the initial work. This corresponds to depth-first processing of the work if dependent jobs are considered as a tree, which can avoid an explosion in the number of items in the work list. </p>
+
+[parallel-u56] <p>When there is no available work, worker threads wait on the <tt>jobListCondition</tt> condition variable. </p>
+
+[parallel-u57] <p>We can finally return to the <tt>WorkOrWait()</tt> method that all threads execute. The lock provided to it is of the <tt>mutex</tt> member variable, so it is safe to access other <tt>ThreadPool</tt> members as long as it is held. Its second parameter, <tt>isEnqueuingThread</tt>, is used when the thread pool has been temporarily disabled to ensure that only the thread that submits work performs computation in that case. (That capability is needed for an arcane situation in the implementation of some of <tt>pbrt</tt>&rsquo;s GPU code, so it is not discussed further here.) </p>
+
+[parallel-u58] <p>The method implementation starts by walking through the job list in search of a <tt>ParallelJob</tt> that still has work left. </p>
+
+[parallel-u59] <p>If an unfinished job is found, then its active worker count is incremented and its <tt>RunStep()</tt> method is called with the lock passed along. </p>
+
+[parallel-u60] <p>Recall that <tt>RunStep()</tt> methods should release the lock before they do their actual work, so the lock will not be held by this thread after that call returns. Thus, the lock must be reacquired before this thread can update <tt>activeWorkers</tt> and check to see if the job is completed. If it is, the condition variable must be signaled again: the thread that initially spawned the work may be waiting on the condition variable for other threads to finish their work on the job. </p>

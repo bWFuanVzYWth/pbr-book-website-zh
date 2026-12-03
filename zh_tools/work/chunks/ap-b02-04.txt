@@ -1,0 +1,116 @@
+== Page: Utilities/Mathematical_Infrastructure.html
+== Chunk ap-b02-04: 20 units, ~823 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[mathinfra-u61] <p>Support for 2D Morton encoding is provided by the <tt>EncodeMorton2()</tt><span class="anchor" id="EncodeMorton2"></span> function, which takes a pair of 32-bit integer values and follows an analogous approach. It is not included here. </p>
+
+[mathinfra-u62] <h3>B.2.8 Hashing and Random Permutations</h3>
+
+[mathinfra-u63] <p>A handful of hashing functions are provided. Their implementations are in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/[EntityList: util/cmd: -: hash.h]"><tt>[EntityList: util/cmd: -: hash.h]</tt></a>. </p>
+
+[mathinfra-u64] <p>The first, <tt>MixBits()</tt>, takes an integer value and applies a so-called <em>finalizer</em>, which is commonly found at the end of hash function implementations. A good hash function has the property that flipping a single bit in the input causes each of the bits in the result to flip with probability {0}; a finalizer takes values where this may not be the case and shuffles them around in a way that increases this likelihood. </p>
+      {0}: math: 1 slash 2
+
+[mathinfra-u65] <p><tt>MixBits()</tt> is particularly handy for tasks like computing unique seeds for a pseudo-random number generator at each pixel: depending on the RNG implementation, the naive approach of converting the pixel coordinates into an index and giving the RNG successive integer values as seeds may lead to correlation between values it generates at nearby pixels. Running such an index through <tt>MixBits()</tt> first is good protection against this. </p>
+
+[mathinfra-u66] <p>There are also complete hash functions for arbitrary data. <tt>HashBuffer()</tt> hashes a region of memory of given size using <em>MurmurHash64A</em>, which is an efficient and high-quality hash function. </p>
+
+[mathinfra-u67] <p>For convenience, <tt>pbrt</tt> also provides a <tt>Hash()</tt> function that can be passed an arbitrary sequence of values, all of which are hashed together. </p>
+
+[mathinfra-u68] <p>It is sometimes useful to convert a hash to a floating-point value between&nbsp;0 and&nbsp;1; the <tt>HashFloat()</tt> function handles the details of doing so. </p>
+
+[mathinfra-u69] <p><tt>PermutationElement()</tt> returns the <tt>i</tt>th element of a random permutation of <tt>n</tt> values based on the provided seed. Remarkably, it is able to do so without needing to explicitly represent the permutation. The key idea underlying its implementation is the insight that any invertible hash function of {0} bits represents a permutation of the values from 0 to {1}&mdash;otherwise, it would not be invertible. </p>
+      {0}: math: n
+      {1}: math: 2 Superscript n Baseline minus 1
+
+[mathinfra-u70] <p>Such a hash function can be used to define a permutation over a non-power-of-two number of elements {0} using the permutation for the next power-of-two number of elements and then repermuting any values greater than {1} until a valid one is reached. </p>
+      {0}: math: n
+      {1}: math: n
+
+[mathinfra-u71] <h3>B.2.9 Error-Free Transformations{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[mathinfra-u72] <p>It is possible to increase the accuracy of some floating-point calculations using an approach known as <em>error-free transformations</em> (EFT). The idea of them is to maintain the accumulated error that is in a computed floating-point value and to then make use of that error to correct later computations. For example, we know that the rounded floating-point value {0} is in general not equal to the true product {1}. Using EFTs, we also compute an error term {2} such that </p>
+      {0}: math: a circled-times b
+      {1}: math: a times b
+      {2}: math: e
+
+[mathinfra-u73] <p>A clever use of fused multiply add (FMA) makes it possible to compute {0} without resorting to higher-precision floating-point numbers. Consider the computation <tt>FMA(-a, b, a * b)</tt>: on the face of it, it computes zero, adding the negated product of {1} and {2} to itself. In the context of the FMA operation, however, it gives the rounding error, since the product of {3} and {4} is not rounded before {5}, which is rounded, is added to it. </p>
+      {0}: math: e
+      {1}: math: a
+      {2}: math: b
+      {3}: math: negative a
+      {4}: math: b
+      {5}: math: a circled-times b
+
+[mathinfra-u74] <p><tt>TwoProd()</tt> multiplies two numbers and determines the error, returning both results using the <tt>CompensatedFloat</tt> structure. </p>
+
+[mathinfra-u75] <p><tt>CompensatedFloat</tt> is a small wrapper class that holds the results of EFT-based computations. </p>
+
+[mathinfra-u76] <p>It provides the expected constructor and conversion operators, which are qualified with <tt>explicit</tt> to force callers to express their intent to use them. </p>
+
+[mathinfra-u77] <p>It is also possible to compute a compensation term {0} for floating-point addition of two values: {1}. </p>
+      {0}: math: e
+      {1}: math: a circled-plus b equals ( a plus b ) plus e
+
+[mathinfra-u78] <p>It is not in general possible to compute exact compensation terms for sums or products of more than two values. However, maintaining them anyway, even if they carry some rounding error, makes it possible to implement various algorithms with lower error than if they were not used. </p>
+
+[mathinfra-u79] <p>A similar trick based on FMA can be applied to the difference-of-products calculation of the form {0}. To understand the challenge involved in this computation, consider computing this difference as {1}. There are two rounding operations, one after computing {2} and then another after the FMA.{3} If, for example, all of {4}, {5}, {6}, and {7} are positive and the products {8} and {9} are of similar magnitudes, then catastrophic cancellation may result: the rounding error from {10}, though small with respect to the product {11}, may be large with respect to the final result. </p>
+      {0}: math: a times b minus c times d
+      {1}: math: monospace upper F monospace upper M monospace upper A monospace ( monospace a monospace ,
+      {2}: math: c times d
+      {3}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {4}: math: a
+      {5}: math: b
+      {6}: math: c
+      {7}: math: d
+      {8}: math: a times b
+      {9}: math: c times d
+      {10}: math: c circled-times d
+      {11}: math: c times d
+
+[mathinfra-u80] <p>The following <tt>DifferenceOfProducts()</tt> function uses FMA in a similar manner to <a href="#TwoProd"><tt>TwoProd()</tt></a>, finding an initial value for the difference of products as well as the rounding error from {0}. The rounding error is then added back to the value that is returned, thus fixing up catastrophic cancellation after the fact. It has been shown that this gives a result within 1.5 ulps of the correct value; see the &ldquo;Further Reading&rdquo; section for details. </p>
+      {0}: math: c circled-times d

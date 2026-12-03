@@ -1,0 +1,22 @@
+{
+  "mathinfra-u1": "<h2>B.2 数学基础设施</h2>",
+  "mathinfra-u2": "<p><tt>pbrt</tt> 使用了范围广泛的数学例程。这些功能大多实现在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/math.h\"><tt>util/math.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/math.cpp\"><tt>util/math.cpp</tt></a> 中；本节介绍的内容都可以在这两个文件中找到，少数例外会在提及时说明。 </p>",
+  "mathinfra-u3": "<p>一个全局变量提供了前 1000 个素数的表。<tt>pbrt</tt> 中，该表主要用于确定第&nbsp;<a href=\"../Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a> 章中基于基反演的低差异点所用的基数。 </p>",
+  "mathinfra-u4": "<p><tt>NextPrime()</tt> 返回给定素数之后的下一个素数。 </p>",
+  "mathinfra-u5": "<h3>B.2.1 基本代数函数</h3>",
+  "mathinfra-u6": "<p><a href=\"#Clamp\"><tt>Clamp()</tt></a> 将给定值限制在 <tt>low</tt> 与 <tt>high</tt> 之间。为方便使用，它允许指定范围的值类型与待限制值的类型不同（但其实现要求这些类型之间可以合法地隐式转换）。采用这种实现方式，而不强制所有类型相同，使得诸如 <tt>Clamp(floatValue, 0, 1)</tt> 这样的调用成为可能；若不如此，C++ 的模板类型解析规则会禁止这类调用。 </p>",
+  "mathinfra-u7": "<p><a href=\"#Mod\"><tt>Mod()</tt></a> 计算 {0} 的余数。<tt>pbrt</tt> 没有使用&nbsp;<tt>%</tt>，而是提供了自己的实现，以确保负数取模的结果始终为正数或零。从 C++11 开始，<tt>%</tt> 的行为被规定为此时返回负数或零，从而满足恒等式 <tt>(a/b)*b + a%b == a</tt>。 </p>",
+  "mathinfra-u8": "<p>针对 <tt>Float</tt> 的特化版本会调用对应的标准库函数。 </p>",
+  "mathinfra-u9": "<p>有时需要对双线性插值函数（式&nbsp;(<a href=\"../Monte_Carlo_Integration/Transforming_between_Distributions.html#eq:bilinear-interp\">2.25</a>)）求逆。由于结果中有两个未知数，只有对至少二维的值进行双线性插值，才能求逆。这种情况下，可以列出包含两个未知数的两个方程，进而得到一个二次方程。 </p>",
+  "mathinfra-u10": "<p>有若干常量（其中大多数与 {0} 有关）使用频繁，因此值得将它们定义为方便访问的形式。 </p>",
+  "mathinfra-u11": "<p>下面两个简单函数分别将角度从度转换为弧度，以及从弧度转换为度： </p>",
+  "mathinfra-u12": "<p>我们常常需要使用一条平滑曲线在两个值之间进行混合，以避免线性插值函数的一阶导数不连续。<tt>SmoothStep()</tt> 接受一个范围 {0} 和一个值 {1}：若 {2} 则返回&nbsp;0，若 {3} 则返回&nbsp;1；对于 {4} 的中间值，则使用三次多项式在 0 与 1 之间平滑混合。系统中有多处用途，例如 <a href=\"../Light_Sources/Point_Lights.html#SpotLight\"><tt>SpotLight</tt></a> 使用 <tt>SmoothStep()</tt> 对其边缘处的衰减建模。 </p>",
+  "mathinfra-u13": "<p>最后，<tt>SafeSqrt()</tt> 返回给定值的平方根；若该值因舍入误差而略微小于零，则将其限制为零。针对 <tt>double</tt> 的另一个版本功能基本相同，因此这里不再列出。 </p>",
+  "mathinfra-u14": "<h3>B.2.2 整数次幂与多项式</h3>",
+  "mathinfra-u15": "<p><tt>Sqr()</tt> 对给定值求平方。虽然直接写出这一运算并不费事，但我们发现该函数常能让公式实现更加简洁。 </p>",
+  "mathinfra-u16": "<p>若幂是编译期常量，<tt>Pow()</tt> 可以高效地对值进行乘方。请注意，总乘法运算次数与幂 <tt>n</tt> 的对数成正比。 </p>",
+  "mathinfra-u17": "<p>针对 {0} 和 {1} 的特化版本会终止模板函数递归。 </p>",
+  "mathinfra-u18": "<p><tt>EvaluatePolynomial()</tt> 使用 Horner 方法计算给定多项式；该方法基于以下等价关系： </p>",
+  "mathinfra-u19": "<p>这种形式既有良好的数值精度，也适合使用融合乘加运算。 </p>",
+  "mathinfra-u20": "<h3>B.2.3 三角函数</h3>"
+}

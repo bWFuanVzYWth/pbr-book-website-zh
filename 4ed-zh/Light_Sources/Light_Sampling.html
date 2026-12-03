@@ -228,10 +228,10 @@
     </button> 其定义位于文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/lightsampler.h"><tt>base/lightsampler.h</tt></a> 中。<tt>LightSampler</tt> 的实现位于 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.h"><tt>lightsamplers.h</tt></a> 和 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.cpp"><tt>lightsamplers.cpp</tt></a> 中。</p>
 <p></p>
 <span class="anchor" id="fragment-LightSamplerDefinition-0"></span><div class="fragmentname">&lt;&lt;LightSampler Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="LightSampler"></span>LightSampler :
-    public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#UniformLightSampler" class="code">UniformLightSampler</a>, <a href="#PowerLightSampler" class="code">PowerLightSampler</a>,
+    public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#UniformLightSampler" class="code">UniformLightSampler</a>, <a href="#PowerLightSampler" class="code">PowerLightSampler</a>,
                          <a href="#BVHLightSampler" class="code">BVHLightSampler</a>&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightSamplerInterface-0">LightSampler Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1709" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1709"><i></i></a><div id="fragbit-1709" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-LightSamplerInterface-0">LightSampler Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1709" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1709"><i></i></a><div id="fragbit-1709" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#LightSampler" class="code">LightSampler</a> Create(const std::string &amp;name,
                                         pstd::span&lt;const <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights,
@@ -409,7 +409,7 @@ Float PMF(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Lig
        std::string ToString() const;</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-PowerLightSamplerPrivateMembers-0">PowerLightSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1713" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1713"><i></i></a><div id="fragbit-1713" class="collapse"><div class="fragmentcode">       pstd::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights;
-       <a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, size_t&gt; lightToIndex;
+       <a href="../Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, size_t&gt; lightToIndex;
        <a href="../Sampling_Algorithms/The_Alias_Method.html#AliasTable" class="code">AliasTable</a> aliasTable;</div></div>
 };</div><p>
 
@@ -451,7 +451,7 @@ Float PMF(<a href="../Light_Sources/Light_Interface.html#Light" class="code">Lig
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-PowerLightSamplerPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, size_t&gt; <span class="anchor" id="PowerLightSampler::lightToIndex"></span>lightToIndex;</div><p>
+<span class="anchor" id="fragment-PowerLightSamplerPrivateMembers-1"></span><div class="fragmentname">&lt;&lt;PowerLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PowerLightSamplerPrivateMembers-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, size_t&gt; <span class="anchor" id="PowerLightSampler::lightToIndex"></span>lightToIndex;</div><p>
 
 
 </p>
@@ -966,7 +966,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
           Float cosTheta_w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#LightBounds::w" class="code">w</a>), wi);
           if (<a href="#LightBounds::twoSided" class="code">twoSided</a>)
               cosTheta_w = std::abs(cosTheta_w);
-          Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
+          Float sinTheta_w = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecostheta_romanbforreferencepoint-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 2802.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta Subscript normal b</title>
 <defs aria-hidden="true">
@@ -988,7 +988,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
 </g>
 </g>
 </svg> for reference point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1725" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1725"><i></i></a><div id="fragbit-1725" class="collapse"><div class="fragmentcode">          Float cosTheta_b = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections" class="code">BoundSubtendedDirections</a>(<a href="#LightBounds::bounds" class="code">bounds</a>, p).<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>;
-          Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
+          Float sinTheta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecosthetaandtestagainstcostheta_romane-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.877ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 2530.5 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta prime</title>
 <defs aria-hidden="true">
@@ -1025,7 +1025,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-65" x="663" y="-213"></use>
 </g>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1726" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1726"><i></i></a><div id="fragbit-1726" class="collapse"><div class="fragmentcode">          Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1726" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1726"><i></i></a><div id="fragbit-1726" class="collapse"><div class="fragmentcode">          Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
           Float cosTheta_x =
               cosSubClamped(sinTheta_w, cosTheta_w, sinTheta_o, cosTheta_o);
           Float sinTheta_x =
@@ -1055,7 +1055,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
 </g>
 </svg> in importance at surfaces</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1728" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1728"><i></i></a><div id="fragbit-1728" class="collapse"><div class="fragmentcode">             if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
                  Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-                 Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+                 Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
                  Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                                    sinTheta_b, cosTheta_b);
                  importance *= cosThetap_i;
@@ -1096,7 +1096,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
    Float cosTheta_w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#LightBounds::w" class="code">w</a>), wi);
    if (<a href="#LightBounds::twoSided" class="code">twoSided</a>)
        cosTheta_w = std::abs(cosTheta_w);
-   Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
+   Float sinTheta_w = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecostheta_romanbforreferencepoint-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 2802.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta Subscript normal b</title>
 <defs aria-hidden="true">
@@ -1118,7 +1118,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
 </g>
 </g>
 </svg> for reference point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1732" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1732"><i></i></a><div id="fragbit-1732" class="collapse"><div class="fragmentcode">   Float cosTheta_b = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections" class="code">BoundSubtendedDirections</a>(<a href="#LightBounds::bounds" class="code">bounds</a>, p).<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>;
-   Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
+   Float sinTheta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecosthetaandtestagainstcostheta_romane-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.877ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 2530.5 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta prime</title>
 <defs aria-hidden="true">
@@ -1155,7 +1155,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-65" x="663" y="-213"></use>
 </g>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1733" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1733"><i></i></a><div id="fragbit-1733" class="collapse"><div class="fragmentcode">   Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1733" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1733"><i></i></a><div id="fragbit-1733" class="collapse"><div class="fragmentcode">   Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
    Float cosTheta_x =
        cosSubClamped(sinTheta_w, cosTheta_w, sinTheta_o, cosTheta_o);
    Float sinTheta_x =
@@ -1185,7 +1185,7 @@ Float <a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a> = std::min(
 </g>
 </svg> in importance at surfaces</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1735" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1735"><i></i></a><div id="fragbit-1735" class="collapse"><div class="fragmentcode">      if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
           Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-          Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+          Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
           Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                             sinTheta_b, cosTheta_b);
           importance *= cosThetap_i;
@@ -1616,7 +1616,7 @@ d2 = std::max(d2, <a href="../Geometry_and_Transformations/Vectors.html#Length" 
 Float cosTheta_w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#LightBounds::w" class="code">w</a>), wi);
 if (<a href="#LightBounds::twoSided" class="code">twoSided</a>)
     cosTheta_w = std::abs(cosTheta_w);
-Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div><p>
+Float sinTheta_w = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div><p>
 
 
 </p>
@@ -1655,7 +1655,7 @@ Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Safe
 </g>
 </g>
 </svg> for reference point&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float cosTheta_b = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections" class="code">BoundSubtendedDirections</a>(<a href="#LightBounds::bounds" class="code">bounds</a>, p).<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>;
-Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div><p>
+Float sinTheta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div><p>
 
 
 </p>
@@ -1835,7 +1835,7 @@ Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Safe
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-65" x="663" y="-213"></use>
 </g>
 </g>
-</svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
+</svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
 Float cosTheta_x =
     cosSubClamped(sinTheta_w, cosTheta_w, sinTheta_o, cosTheta_o);
 Float sinTheta_x =
@@ -1888,7 +1888,7 @@ if (cosThetap &lt;= cosTheta_e)
 </g>
 </svg> in importance at surfaces</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1736" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1736"><i></i></a><div id="fragbit-1736" class="collapse"><div class="fragmentcode">   if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
        Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-       Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+       Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
        Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                          sinTheta_b, cosTheta_b);
        importance *= cosThetap_i;
@@ -2030,7 +2030,7 @@ return importance;</div><p>
 </g>
 </svg> in importance at surfaces&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
     Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-    Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+    Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
     Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                       sinTheta_b, cosTheta_b);
     importance *= cosThetap_i;
@@ -2098,9 +2098,9 @@ return importance;</div><p>
 <p></p>
 <span class="anchor" id="fragment-PointLightMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;PointLight Method Definitions&gt;&gt;+=&nbsp;<a href="Point_Lights.html#fragment-PointLightMethodDefinitions-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#LightBounds" class="code">LightBounds</a>&gt; <span class="anchor" id="PointLight::Bounds"></span>PointLight::Bounds() const {
     <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p = <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0));
-    Float phi = 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * <a href="../Light_Sources/Point_Lights.html#PointLight::scale" class="code">scale</a> * <a href="../Light_Sources/Point_Lights.html#PointLight::I" class="code">I</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>();
-    return <a href="#LightBounds" class="code">LightBounds</a>(<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a>(p, p), <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 0, 1), phi, std::cos(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>),
-                       std::cos(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2), false);
+    Float phi = 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * <a href="../Light_Sources/Point_Lights.html#PointLight::scale" class="code">scale</a> * <a href="../Light_Sources/Point_Lights.html#PointLight::I" class="code">I</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>();
+    return <a href="#LightBounds" class="code">LightBounds</a>(<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a>(p, p), <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 0, 1), phi, std::cos(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>),
+                       std::cos(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2), false);
 }</div><p>
 
 
@@ -2134,7 +2134,7 @@ return importance;</div><p>
 <span class="anchor" id="fragment-SpotLightMethodDefinitions-2"></span><div class="fragmentname">&lt;&lt;SpotLight Method Definitions&gt;&gt;+=&nbsp;<a href="Point_Lights.html#fragment-SpotLightMethodDefinitions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#LightBounds" class="code">LightBounds</a>&gt; SpotLight::Bounds() const {
     <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p = <a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0));
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(<a href="../Light_Sources/Light_Interface.html#LightBase::renderFromLight" class="code">renderFromLight</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 0, 1)));
-    Float phi = <a href="../Light_Sources/Point_Lights.html#SpotLight::scale" class="code">scale</a> * <a href="../Light_Sources/Point_Lights.html#SpotLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>() * 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
+    Float phi = <a href="../Light_Sources/Point_Lights.html#SpotLight::scale" class="code">scale</a> * <a href="../Light_Sources/Point_Lights.html#SpotLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>() * 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;
     Float cosTheta_e = std::cos(std::acos(<a href="../Light_Sources/Point_Lights.html#SpotLight::cosFalloffEnd" class="code">cosFalloffEnd</a>) -
                                 std::acos(<a href="../Light_Sources/Point_Lights.html#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a>));
     return <a href="#LightBounds" class="code">LightBounds</a>(<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a>(p, p), w, phi, <a href="../Light_Sources/Point_Lights.html#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a>,
@@ -2196,15 +2196,15 @@ return importance;</div><p>
               phi /= 3 * image.Resolution().x * image.Resolution().y;</div></div>
        } else
            phi = <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::Lemit" class="code">Lemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>();
-       phi *= <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::scale" class="code">scale</a> * <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::area" class="code">area</a> * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;</div></div>
+       phi *= <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::scale" class="code">scale</a> * <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::area" class="code">area</a> * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;</div></div>
     <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone" class="code">DirectionCone</a> nb = <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::shape" class="code">shape</a>.<a href="../Shapes/Basic_Shape_Interface.html#Shape::NormalBounds" class="code">NormalBounds</a>();
     return <a href="#LightBounds" class="code">LightBounds</a>(<a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::shape" class="code">shape</a>.<a href="../Shapes/Basic_Shape_Interface.html#Shape::Bounds" class="code">Bounds</a>(), nb.<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::w" class="code">w</a>, phi, nb.<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>,
-                       std::cos(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2), <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::twoSided" class="code">twoSided</a>);
+                       std::cos(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2), <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::twoSided" class="code">twoSided</a>);
 }</div><p>
 
 
 </p>
-<p><tt>phi</tt> 值通过对光源面积积分得到。对于使用 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 表示空间变化发射的光源，此处未列出的代码片段 &lt;&lt;<span class="fragmentname">Compute average <tt>DiffuseAreaLight</tt> image channel value</span>&gt;&gt; 会计算其平均值。由于 <a href="#LightBounds"><tt>LightBounds</tt></a> 已经考虑了发射体是单面还是双面，因此双面光源的形状面积不能再乘以 2；该因子已计入重要性计算。（这与 <tt>SpotLight</tt> 的 <tt>phi</tt> 值类似。）图&nbsp;<a href="#fig:one-two-sided-lights">12.29</a> 展示了这一细节的影响。</p>
+<p><tt>phi</tt> 值通过对光源面积积分得到。对于使用 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 表示空间变化发射的光源，此处未列出的代码片段 &lt;&lt;<span class="fragmentname">Compute average <tt>DiffuseAreaLight</tt> image channel value</span>&gt;&gt; 会计算其平均值。由于 <a href="#LightBounds"><tt>LightBounds</tt></a> 已经考虑了发射体是单面还是双面，因此双面光源的形状面积不能再乘以 2；该因子已计入重要性计算。（这与 <tt>SpotLight</tt> 的 <tt>phi</tt> 值类似。）图&nbsp;<a href="#fig:one-two-sided-lights">12.29</a> 展示了这一细节的影响。</p>
 <p></p>
 <span class="anchor" id="fig:one-two-sided-lights"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -2240,7 +2240,7 @@ if (image) {
        phi /= 3 * image.Resolution().x * image.Resolution().y;</div></div>
 } else
     phi = <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::Lemit" class="code">Lemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::MaxValue" class="code">MaxValue</a>();
-phi *= <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::scale" class="code">scale</a> * <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::area" class="code">area</a> * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;</div><p>
+phi *= <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::scale" class="code">scale</a> * <a href="../Light_Sources/Area_Lights.html#DiffuseAreaLight::area" class="code">area</a> * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>;</div><p>
 
 
 </p>
@@ -2329,7 +2329,7 @@ public:
                  Float cosTheta_w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#LightBounds::w" class="code">w</a>), wi);
                  if (<a href="#LightBounds::twoSided" class="code">twoSided</a>)
                      cosTheta_w = std::abs(cosTheta_w);
-                 Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
+                 Float sinTheta_w = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecostheta_romanbforreferencepoint-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 2802.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta Subscript normal b</title>
 <defs aria-hidden="true">
@@ -2351,7 +2351,7 @@ public:
 </g>
 </g>
 </svg> for reference point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1746" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1746"><i></i></a><div id="fragbit-1746" class="collapse"><div class="fragmentcode">                 Float cosTheta_b = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections" class="code">BoundSubtendedDirections</a>(<a href="#LightBounds::bounds" class="code">bounds</a>, p).<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>;
-                 Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
+                 Float sinTheta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecosthetaandtestagainstcostheta_romane-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.877ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 2530.5 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta prime</title>
 <defs aria-hidden="true">
@@ -2388,7 +2388,7 @@ public:
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-65" x="663" y="-213"></use>
 </g>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1747" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1747"><i></i></a><div id="fragbit-1747" class="collapse"><div class="fragmentcode">                 Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1747" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1747"><i></i></a><div id="fragbit-1747" class="collapse"><div class="fragmentcode">                 Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
                  Float cosTheta_x =
                      cosSubClamped(sinTheta_w, cosTheta_w, sinTheta_o, cosTheta_o);
                  Float sinTheta_x =
@@ -2418,7 +2418,7 @@ public:
 </g>
 </svg> in importance at surfaces</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1749" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1749"><i></i></a><div id="fragbit-1749" class="collapse"><div class="fragmentcode">                    if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
                         Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-                        Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+                        Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
                         Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                                           sinTheta_b, cosTheta_b);
                         importance *= cosThetap_i;
@@ -2431,7 +2431,7 @@ private:
        }
        static Float QuantizeBounds(Float c, Float min, Float max) {
            if (min == max) return 0;
-           return 65535.f * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((c - min) / (max - min), 0, 1);
+           return 65535.f * <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((c - min) / (max - min), 0, 1);
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-CompactLightBoundsPrivateMembers-0">CompactLightBounds Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1751" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1751"><i></i></a><div id="fragbit-1751" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Spherical_Geometry.html#OctahedralVector" class="code">OctahedralVector</a> w;
        Float phi = 0;
@@ -2589,7 +2589,7 @@ struct {
 <p></p>
 <span class="anchor" id="fragment-CompactLightBoundsPrivateMethods-1"></span><div class="fragmentname">&lt;&lt;CompactLightBounds Private Methods&gt;&gt;+=&nbsp;<a href="#fragment-CompactLightBoundsPrivateMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">static Float <span class="anchor" id="CompactLightBounds::QuantizeBounds"></span>QuantizeBounds(Float c, Float min, Float max) {
     if (min == max) return 0;
-    return 65535.f * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((c - min) / (max - min), 0, 1);
+    return 65535.f * <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>((c - min) / (max - min), 0, 1);
 }</div><p>
 
 
@@ -2657,7 +2657,7 @@ Float <span class="anchor" id="CompactLightBounds::CosTheta_e"></span>CosTheta_e
           Float cosTheta_w = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#LightBounds::w" class="code">w</a>), wi);
           if (<a href="#LightBounds::twoSided" class="code">twoSided</a>)
               cosTheta_w = std::abs(cosTheta_w);
-          Float sinTheta_w = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
+          Float sinTheta_w = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_w));</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecostheta_romanbforreferencepoint-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 2802.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta Subscript normal b</title>
 <defs aria-hidden="true">
@@ -2679,7 +2679,7 @@ Float <span class="anchor" id="CompactLightBounds::CosTheta_e"></span>CosTheta_e
 </g>
 </g>
 </svg> for reference point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1757" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1757"><i></i></a><div id="fragbit-1757" class="collapse"><div class="fragmentcode">          Float cosTheta_b = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections" class="code">BoundSubtendedDirections</a>(<a href="#LightBounds::bounds" class="code">bounds</a>, p).<a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::cosTheta" class="code">cosTheta</a>;
-          Float sinTheta_b = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
+          Float sinTheta_b = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_b));</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Computecosthetaandtestagainstcostheta_romane-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.877ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 2530.5 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">cosine theta prime</title>
 <defs aria-hidden="true">
@@ -2716,7 +2716,7 @@ Float <span class="anchor" id="CompactLightBounds::CosTheta_e"></span>CosTheta_e
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-65" x="663" y="-213"></use>
 </g>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1758" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1758"><i></i></a><div id="fragbit-1758" class="collapse"><div class="fragmentcode">          Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1758" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1758"><i></i></a><div id="fragbit-1758" class="collapse"><div class="fragmentcode">          Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_o));
           Float cosTheta_x =
               cosSubClamped(sinTheta_w, cosTheta_w, sinTheta_o, cosTheta_o);
           Float sinTheta_x =
@@ -2746,7 +2746,7 @@ Float <span class="anchor" id="CompactLightBounds::CosTheta_e"></span>CosTheta_e
 </g>
 </svg> in importance at surfaces</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1760" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1760"><i></i></a><div id="fragbit-1760" class="collapse"><div class="fragmentcode">             if (n != <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a>(0, 0, 0)) {
                  Float cosTheta_i = <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-                 Float sinTheta_i = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
+                 Float sinTheta_i = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta_i));
                  Float cosThetap_i = cosSubClamped(sinTheta_i, cosTheta_i,
                                                    sinTheta_b, cosTheta_b);
                  importance *= cosThetap_i;
@@ -2878,7 +2878,7 @@ Jeri.renderViewer(document.getElementById('xa_PowerLightSampler54'), {
            }
        }
        Float PMF(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-HandleinfinitemonolightPMFcomputation-0">Handle infinite <tt>light</tt> PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1770" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1770"><i></i></a><div id="fragbit-1770" class="collapse"><div class="fragmentcode">              if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-HandleinfinitemonolightPMFcomputation-0">Handle infinite <tt>light</tt> PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1770" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1770"><i></i></a><div id="fragbit-1770" class="collapse"><div class="fragmentcode">              if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="../Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
                   return 1.f / (<a href="#BVHLightSampler::infiniteLights" class="code">infiniteLights</a>.size() + (<a href="#BVHLightSampler::nodes" class="code">nodes</a>.empty() ? 0 : 1));</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializelocalvariablesforBVHtraversalforPMFcomputation-0">Initialize local variables for BVH traversal for PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1771" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1771"><i></i></a><div id="fragbit-1771" class="collapse"><div class="fragmentcode">              uint32_t bitTrail = <a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>[light];
               <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a> = ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>();
@@ -2917,10 +2917,10 @@ Jeri.renderViewer(document.getElementById('xa_PowerLightSampler54'), {
        Float EvaluateCost(const <a href="#LightBounds" class="code">LightBounds</a> &amp;b, const <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> &amp;bounds,
                           int dim) const {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-EvaluatedirectionboundsmeasureformonoLightBounds-0">Evaluate direction bounds measure for <tt>LightBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1777" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1777"><i></i></a><div id="fragbit-1777" class="collapse"><div class="fragmentcode">              Float theta_o = std::acos(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>), theta_e = std::acos(b.<a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a>);
-              Float theta_w = std::min(theta_o + theta_e, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
-              Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
-              Float M_omega = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
-                  <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
+              Float theta_w = std::min(theta_o + theta_e, <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+              Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
+              Float M_omega = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
+                  <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
                             2 * theta_o * sinTheta_o + b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>);</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturncompletecostestimateformonoLightBounds-0">Return complete cost estimate for <tt>LightBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1778" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1778"><i></i></a><div id="fragbit-1778" class="collapse"><div class="fragmentcode">              Float Kr = <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::MaxComponentValue" class="code">MaxComponentValue</a>(<a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Diagonal" class="code">Diagonal</a>()) / <a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Diagonal" class="code">Diagonal</a>()[dim];
               return b.<a href="#LightBounds::phi" class="code">phi</a> * M_omega * Kr * b.<a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::SurfaceArea" class="code">SurfaceArea</a>();</div></div>
@@ -2929,7 +2929,7 @@ Jeri.renderViewer(document.getElementById('xa_PowerLightSampler54'), {
        pstd::vector&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; infiniteLights;
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> allLightBounds;
        pstd::vector&lt;LightBVHNode&gt; nodes;
-       <a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, uint32_t&gt; lightToBitTrail;</div></div>
+       <a href="../Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, uint32_t&gt; lightToBitTrail;</div></div>
 };</div><p>
 
 
@@ -3109,7 +3109,7 @@ struct {
     <a href="#CompactLightBounds" class="code">CompactLightBounds</a> cb(bvhLights[start].second, <a href="#BVHLightSampler::allLightBounds" class="code">allLightBounds</a>);
     int lightIndex = bvhLights[start].first;
     <a href="#BVHLightSampler::nodes" class="code">nodes</a>.push_back(<a href="#LightBVHNode::MakeLeaf" class="code">LightBVHNode</a>::MakeLeaf(lightIndex, cb));
-    <a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap::Insert" class="code">Insert</a>(<a href="#BVHLightSampler::lights" class="code">lights</a>[lightIndex], bitTrail);
+    <a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="../Utilities/Containers_and_Memory_Management.html#HashMap::Insert" class="code">Insert</a>(<a href="#BVHLightSampler::lights" class="code">lights</a>[lightIndex], bitTrail);
     return {nodeIndex, bvhLights[start].second};
 }</div><p>
 
@@ -3117,7 +3117,7 @@ struct {
 </p>
 <p>为了实现 <tt>PMF()</tt> 方法，必须沿 BVH 中的一条路径从根节点向下遍历，直到给定光源对应的叶节点。我们用<em>位轨迹</em>编码这些路径；位轨迹是整数，其中每一位都编码了在树的每一层应访问两个子节点中的哪一个，才能到达该光源的叶节点。最低位表示根节点之后应访问哪个子节点，依此类推。这些值在构建 BVH 时计算，并存储在以 <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 为键的哈希表中。</p>
 <p></p>
-<span class="anchor" id="fragment-BVHLightSamplerPrivateMembers-3"></span><div class="fragmentname">&lt;&lt;BVHLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BVHLightSamplerPrivateMembers-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, uint32_t&gt; <span class="anchor" id="BVHLightSampler::lightToBitTrail"></span>lightToBitTrail;</div><p>
+<span class="anchor" id="fragment-BVHLightSamplerPrivateMembers-3"></span><div class="fragmentname">&lt;&lt;BVHLightSampler Private Members&gt;&gt;+=&nbsp;<a href="#fragment-BVHLightSamplerPrivateMembers-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Utilities/Containers_and_Memory_Management.html#HashMap" class="code">HashMap</a>&lt;<a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a>, uint32_t&gt; <span class="anchor" id="BVHLightSampler::lightToBitTrail"></span>lightToBitTrail;</div><p>
 
 
 </p>
@@ -3129,10 +3129,10 @@ struct {
 <span class="anchor" id="fragment-BVHLightSamplerPrivateMethods-1"></span><div class="fragmentname">&lt;&lt;BVHLightSampler Private Methods&gt;&gt;+=&nbsp;<a href="#fragment-BVHLightSamplerPrivateMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="BVHLightSampler::EvaluateCost"></span>EvaluateCost(const <a href="#LightBounds" class="code">LightBounds</a> &amp;b, const <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> &amp;bounds,
                    int dim) const {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-EvaluatedirectionboundsmeasureformonoLightBounds-0">Evaluate direction bounds measure for <tt>LightBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1785" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1785"><i></i></a><div id="fragbit-1785" class="collapse"><div class="fragmentcode">       Float theta_o = std::acos(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>), theta_e = std::acos(b.<a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a>);
-       Float theta_w = std::min(theta_o + theta_e, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
-       Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
-       Float M_omega = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
-           <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
+       Float theta_w = std::min(theta_o + theta_e, <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+       Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
+       Float M_omega = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
+           <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
                      2 * theta_o * sinTheta_o + b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturncompletecostestimateformonoLightBounds-0">Return complete cost estimate for <tt>LightBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1786" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1786"><i></i></a><div id="fragbit-1786" class="collapse"><div class="fragmentcode">       Float Kr = <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3::MaxComponentValue" class="code">MaxComponentValue</a>(<a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Diagonal" class="code">Diagonal</a>()) / <a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Diagonal" class="code">Diagonal</a>()[dim];
        return b.<a href="#LightBounds::phi" class="code">phi</a> * M_omega * Kr * b.<a href="#LightBounds::bounds" class="code">bounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::SurfaceArea" class="code">SurfaceArea</a>();</div></div>
@@ -3380,10 +3380,10 @@ struct {
 </svg>；第二项有简单的解析形式，由下面 <tt>M_omega</tt> 初始化表达式中的第二项计算。</p>
 <p></p>
 <span class="anchor" id="fragment-EvaluatedirectionboundsmeasureformonoLightBounds-0"></span><div class="fragmentname">&lt;&lt;Evaluate direction bounds measure for <tt>LightBounds</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float theta_o = std::acos(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>), theta_e = std::acos(b.<a href="#LightBounds::cosTheta_e" class="code">cosTheta_e</a>);
-Float theta_w = std::min(theta_o + theta_e, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
-Float sinTheta_o = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
-Float M_omega = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
+Float theta_w = std::min(theta_o + theta_e, <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a>);
+Float sinTheta_o = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>));
+Float M_omega = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * (1 - b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>) +
+    <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> / 2 * (2 * theta_w * sinTheta_o - std::cos(theta_o - 2 * theta_w) -
               2 * theta_o * sinTheta_o + b.<a href="#LightBounds::cosTheta_o" class="code">cosTheta_o</a>);</div><p>
 
 
@@ -3663,7 +3663,7 @@ return {};</div><p>
 <p>求指定光源的采样概率质量，与实际采样的计算类似。若为无限光源，则返回其采样概率，否则遍历 BVH 来计算它的采样概率。这里的 BVH 遍历由该光源对应的位序列确定，不需要随机选择，因为这个序列编码了通往存储该光源的叶节点的路径。</p>
 <p></p>
 <span class="anchor" id="fragment-BVHLightSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;BVHLightSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-BVHLightSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="BVHLightSampler::PMF"></span>PMF(const <a href="../Light_Sources/Light_Interface.html#LightSampleContext" class="code">LightSampleContext</a> &amp;ctx, <a href="../Light_Sources/Light_Interface.html#Light" class="code">Light</a> light) const {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-HandleinfinitemonolightPMFcomputation-0">Handle infinite <tt>light</tt> PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1803" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1803"><i></i></a><div id="fragbit-1803" class="collapse"><div class="fragmentcode">       if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-HandleinfinitemonolightPMFcomputation-0">Handle infinite <tt>light</tt> PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1803" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1803"><i></i></a><div id="fragbit-1803" class="collapse"><div class="fragmentcode">       if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="../Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
            return 1.f / (<a href="#BVHLightSampler::infiniteLights" class="code">infiniteLights</a>.size() + (<a href="#BVHLightSampler::nodes" class="code">nodes</a>.empty() ? 0 : 1));</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializelocalvariablesforBVHtraversalforPMFcomputation-0">Initialize local variables for BVH traversal for PMF computation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1804" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1804"><i></i></a><div id="fragbit-1804" class="collapse"><div class="fragmentcode">       uint32_t bitTrail = <a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>[light];
        <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a> = ctx.<a href="../Light_Sources/Light_Interface.html#LightSampleContext::p" class="code">p</a>();
@@ -3690,7 +3690,7 @@ return {};</div><p>
 </p>
 <p>若给定光源不在位序列哈希表中，说明它没有存入 BVH，因而一定是无限光源。采样到它的概率为无限光源总数的倒数。如果存在光源 BVH，分母还须再加 1。</p>
 <p></p>
-<span class="anchor" id="fragment-HandleinfinitemonolightPMFcomputation-0"></span><div class="fragmentname">&lt;&lt;Handle infinite <tt>light</tt> PMF computation&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
+<span class="anchor" id="fragment-HandleinfinitemonolightPMFcomputation-0"></span><div class="fragmentname">&lt;&lt;Handle infinite <tt>light</tt> PMF computation&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (!<a href="#BVHLightSampler::lightToBitTrail" class="code">lightToBitTrail</a>.<a href="../Utilities/Containers_and_Memory_Management.html#HashMap::HasKey" class="code">HasKey</a>(light))
     return 1.f / (<a href="#BVHLightSampler::infiniteLights" class="code">infiniteLights</a>.size() + (<a href="#BVHLightSampler::nodes" class="code">nodes</a>.empty() ? 0 : 1));</div><p>
 
 

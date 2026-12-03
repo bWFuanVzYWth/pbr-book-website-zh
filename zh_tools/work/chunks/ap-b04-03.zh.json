@@ -1,0 +1,22 @@
+{
+  "containers-u41": "<p><tt>Tag()</tt>通过提取相应位，返回<tt>TaggedPointer</tt>的标签。<tt>Is()</tt>方法则在运行时检查<tt>TaggedPointer</tt>是否表示某种特定类型。 </p>",
+  "containers-u42": "<p>标签的最大值等于所表示的类型数量。 </p>",
+  "containers-u43": "<p><tt>CastOrNullptr()</tt>返回指定类型的指针。顾名思义，如果<tt>TaggedPointer</tt>实际并未持有类型<tt>T</tt>的对象，它就返回<tt>nullptr</tt>。除了此方法，<tt>TaggedPointer</tt>还提供一个返回<tt>const T *</tt>的<tt>const</tt>变体，以及不安全的<tt>Cast()</tt><span class=\"anchor\" id=\"TaggedPointer::Cast\"></span>方法；后者总会返回给定类型的指针。只有在确定<tt>TaggedPointer</tt>所持对象的底层类型无疑时，才应使用这些方法。 </p>",
+  "containers-u44": "<p>如果需要原始指针，但<tt>void</tt>指针就足够，则可以使用<tt>ptr()</tt>方法。它也有<tt>const</tt>变体。 </p>",
+  "containers-u45": "<p><tt>TaggedPointer</tt>最有意思的方法是<tt>Dispatch()</tt>，它是<tt>pbrt</tt>多态类型动态分派机制的核心。该方法会确定<tt>TaggedPointer</tt>所指对象的类型，然后调用给定函数，并将对象指针转换为正确类型后传给它。（例如，可参见<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum::operator\"><tt>Spectrum::operator()</tt></a>方法，它会调用<tt>TaggedPointer::Dispatch()</tt>；关于传给<tt>Dispatch()</tt>函数的具体操作细节，将在该函数的实现部分讨论。） </p>",
+  "containers-u46": "<p>大部分工作由独立的<tt>Dispatch()</tt>函数完成，这些函数定义在<tt>detail</tt>命名空间中，表示虽然它们定义在头文件里，但头文件之外的代码不应使用它们。这些函数需要知道所提供函数的返回类型，该类型由辅助模板<tt>ReturnType</tt>确定。此处不列出<tt>ReturnType</tt>的实现；它使用 C++ 模板参数包展开，找出<tt>func</tt>分别接收<tt>TaggedPointer</tt>可能持有的每种类型时的返回类型，若这些返回类型不完全相同，就会产生编译错误，并通过其<tt>type</tt>定义提供返回类型。{0} </p>",
+  "containers-u47": "<p><tt>detail::Dispatch()</tt><span class=\"anchor\" id=\"detail::Dispatch\"></span>可接收任意数量的待处理类型，具体取决于<tt>TaggedPointer</tt>管理的类型数量。为此，针对不同数量的类型提供了多个模板特化。 </p>",
+  "containers-u48": "<p>在此版本<tt>pbrt</tt>开发早期，我们曾实现一种分派机制：使用二分查找，根据类型索引递归调用一系列函数，直到找到对应类型。它的性能与当前实现相当，代码行数也更少。不过，我们发现它会使调用栈变得杂乱，给调试带来麻烦。采用当前方法后，动态分派只需一次函数调用。 </p>",
+  "containers-u49": "<p>以下是一个<tt>Dispatch()</tt>函数的例子：这是处理三种类型的实现，同时以回调函数类型<tt>F</tt>和其返回类型<tt>R</tt>为参数。它的全部工作就是使用<tt>switch</tt>语句，根据从<a href=\"#TaggedPointer::Dispatch\"><tt>TaggedPointer::Dispatch()</tt></a>传入的索引，以适当的指针类型调用函数。 </p>",
+  "containers-u50": "<p><tt>detail::Dispatch()</tt>最多有处理 8&nbsp;种类型的实现。如果提供的类型更多，备用实现会先处理前&nbsp;8 种，然后针对更大的索引递归调用<tt>detail::Dispatch()</tt>处理剩余类型。对于<tt>pbrt</tt>的用途（类型最多大约 10 种），这种方法效果很好。 </p>",
+  "containers-u51": "<p><tt>TaggedPointer</tt>还包含一个带<tt>const</tt>限定的分派方法，以及<tt>DispatchCPU()</tt><span class=\"anchor\" id=\"TaggedPointer::DispatchCPU\"></span>；对于只能在 CPU 上运行的方法，后者是必需的。（默认的<tt>Dispatch()</tt>方法要求目标方法既能从 CPU 代码调用，也能从 GPU 代码调用；这在<tt>pbrt</tt>中是最常见的情况。）这两种方法在<tt>detail</tt>命名空间中也都有对应的分派函数。 </p>",
+  "containers-u52": "<h3>B.4.5 三维采样数据</h3>",
+  "containers-u53": "<p><tt>SampledGrid</tt>表示定义在{0}区域上的点采样函数。从某种意义上说，它是<a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a>类在三维空间中的推广，但提供的功能少得多。它在<tt>pbrt</tt>中的主要用途是表示<a href=\"../Volume_Scattering/Media.html#GridMedium\"><tt>GridMedium</tt></a>，后者用于表示体积介质。它以类型<tt>T</tt>为模板参数，该类型表示点采样值。 </p>",
+  "containers-u54": "<p>此外还有几个此处未列出的构造函数，用于以各维采样率<tt>nx</tt>、<tt>ny</tt>和<tt>nz</tt>初始化一个值向量。 </p>",
+  "containers-u55": "<p><tt>Lookup()</tt>接收一个点和一个函数，该函数用于将内存中存储的类型转换为此方法返回的另一种类型。（例如，<a href=\"../Volume_Scattering/Media.html#RGBGridMedium\"><tt>RGBGridMedium</tt></a>就使用了这一功能：它用<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBUnboundedSpectrum\"><tt>RGBUnboundedSpectrum</tt></a>类存储 RGB 值网格，但希望<tt>Lookup()</tt>在指定波长处返回相应的<a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a>。） </p>",
+  "containers-u56": "<p>若内存中的类型<tt>T</tt>就是应返回的类型，还提供了另一个此处未列出的<tt>Lookup()</tt>实现；为方便起见，它提供了一个默认的恒等转换函数。 </p>",
+  "containers-u57": "<p><tt>SampledGrid</tt>遵循第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a>节中像素索引离散坐标和连续坐标所采用的相同约定。此处会计算 8&nbsp;个样本所在位置中较低角点的离散坐标。 </p>",
+  "containers-u58": "<p>依次进行线性插值即可得到三线性插值后的样本值。插值时会使用另一个此处未列出的<tt>Lookup()</tt>方法，它根据整数坐标返回体素样本。若索引超出边界，则返回默认初始化的值；通常，这就是该类型的零值。 </p>",
+  "containers-u59": "<p>注意，只要转换函数返回的类型定义了适当的<tt>Lerp()</tt>函数，<tt>SampledGrid</tt>就能表示相应类型。此外，还要注意这里使用了<tt>auto</tt>，因此实现该方法时无需关心<tt>convert</tt>返回什么类型。 </p>",
+  "containers-u60": "<p>最后，<tt>MaxValue()</tt><span class=\"anchor\" id=\"SampledGrid::MaxValue\"></span>方法（此处未列出）会返回给定边界范围内插值函数最大值的一个上界；它通过遍历范围内网格查找所涉及的所有样本值来计算。该方法接收一个转换函数，将内存中的类型转换为<tt>Float</tt>，然后返回所有此类<tt>Float</tt>值中的最大值。 </p>"
+}

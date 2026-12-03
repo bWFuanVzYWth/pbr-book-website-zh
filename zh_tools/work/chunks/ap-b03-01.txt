@@ -1,0 +1,96 @@
+== Page: Utilities/User_Interaction.html
+== Chunk ap-b03-01: 20 units, ~1235 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[userio-u1] <h2>B.3 User Interaction</h2>
+
+[userio-u2] <p>A number of functions and classes are useful to mediate communicating information to the user. In addition to consolidating functionality like printing progress bars, hiding user communication behind a small API like the one here also permits easy modification of the communication mechanisms. For example, if <tt>pbrt</tt> were embedded in an application that had a graphical user interface, errors might be reported via a dialog box or a routine provided by the parent application. If <tt>printf()</tt> calls were strewn throughout the system, it would be more difficult to make the two systems work together well. </p>
+
+[userio-u3] <h3>B.3.1 Working with Files</h3>
+
+[userio-u4] <p>A few utility routines make it easy to read and write files from disk. <tt>ReadFileContents()</tt> returns the contents of a file as a string and <tt>ReadDecompressedFileContents()</tt> does the same for files that are compressed using the <em>gzip</em> algorithm, decompressing them before returning their contents. <tt>WriteFileContents()</tt> writes the contents of a string to a file. Note that the use of <tt>std::string</tt> does not impose the requirement that the file contents be text: binary data, including null characters, can be stored in a <tt>std::string</tt>. </p>
+
+[userio-u5] <p>A number of parts of <tt>pbrt</tt> need to read text files that store floating-point values. Examples include the code that reads measured spectral distributions. The <tt>ReadFloatFile()</tt> function is available for such uses; it parses text files of white space-separated numbers, returning the values found in a <tt>vector</tt>. The parsing code ignores all text after a hash mark (<tt>#</tt>) to the end of its line to allow comments. </p>
+
+[userio-u6] <h3>B.3.2 Character Encoding and Unicode</h3>
+
+[userio-u7] <p>As a rendering system, <tt>pbrt</tt> is relatively unconcerned with text processing. Yet the scene description is provided as text and the user can configure the system by specifying text command-line arguments, including those that specify scene description files to be parsed and the filename for the final rendered image. Previous versions of <tt>pbrt</tt> have implicitly assumed that all text is encoded in ASCII, where each character is represented using a single byte. There are 95 printable ASCII characters. In hexadecimal, their values range from {0}, a blank space, to {1}, a tilde. </p>
+      {0}: math: 20 Subscript 16
+      {1}: math: 7 e Subscript 16
+
+[userio-u8] <p>Adopting ASCII implied that the only letters that can be used in this text are the Latin letters from A to Z. No accented letters were allowed, nor was text written in Chinese, Japanese, or the Devanagari script used for Hindi. (Emoji were also not possible, though we are unsure whether being able to directly render an image named &#128658;.exr is a feature worth devoting attention to.) </p>
+
+[userio-u9] <p>This version of <tt>pbrt</tt> uses Unicode&nbsp;(<a href="Further_Reading.html#cite:Unicode2020">Unicode Consortium 2020</a>) to represent text. At writing, Unicode allows the representation of nearly 150,000 characters, drawn from scripts that cover a wide variety of languages. (In Unicode, a <em>script</em> is a collection of letters and symbols used in the writing system for a language.) Fortunately, most of the code that handles text in <tt>pbrt</tt> was minimally affected by the change to Unicode, though it is important to understand the underlying principles if one is to read or modify code in <tt>pbrt</tt> that works with character strings. </p>
+
+[userio-u10] <p>Unicode associates a unique numeric <em>code point</em> with each character; code points are denoted by U+{0}, where {1} is a hexadecimal integer.{2} The code points for ASCII characters match the ASCII encoding, so &ldquo;<tt>~</tt>&rdquo; corresponds to both ASCII {3} and U+007e. The letter &uuml; is represented by U+00fc, and the Chinese character &#x5149; is U+5149. </p>
+      {0}: math: n
+      {1}: math: n
+      {2}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {3}: math: 7 e Subscript 16
+
+[userio-u11] <p>Unicode also defines a number of <em>encodings</em> that map code points to sequences of byte values. The simplest is UTF-32, which uses 4 bytes (32 bits) to represent each code point. UTF-32 has the advantage that all code points use the same amount of storage, which makes it easy to perform operations like finding the {0}th code point in a string, though it uses four times more storage for ASCII characters than ASCII does, which is a disadvantage if text is mostly ASCII. </p>
+      {0}: math: n
+
+[userio-u12] <p>UTF-8 uses a variable number of bytes to represent each code point. ASCII characters are represented with a single byte equal to their code point&rsquo;s value and thus pure ASCII text is by construction UTF-8 encoded. Code points after U+007f are encoded using 2, 3, or 4 bytes depending on their magnitude. Therefore, finding the {0}th code point requires scanning from the start of a string in the absence of auxiliary data structures. (That operation is not important in <tt>pbrt</tt>, however.) </p>
+      {0}: math: n
+
+[userio-u13] <p>UTF-16 occupies an awkward middle ground; it uses two bytes to encode most code points, though it requires four for the ones that cannot fit in two. It offers the disadvantages of UTF-32 (wasted space if text is primarily ASCII), with few advantages in return. UTF-16 is used in the Windows APIs, however, which requires us to be aware of it. </p>
+
+[userio-u14] <p>Rather than supporting multiple encodings, <tt>pbrt</tt> standardizes on UTF-8. It uses <tt>std::string</tt>s to represent UTF-8-encoded strings, which poses no problems since, in C++, <tt>std::string</tt>s are just arrays of bytes. It is, however, important to keep in mind that indexing to the {0}th element in a <tt>std::string</tt> does not necessarily return the {1}th character of the string and that the <tt>size()</tt> method returns the number of bytes stored in the string and not necessarily the number of characters it holds. </p>
+      {0}: math: n
+      {1}: math: n
+
+[userio-u15] <p>Given the choice of UTF-8, we must ensure that any input from the user in a different encoding is converted to UTF-8 and that any use of strings in calls to system library functions is converted to the character encoding they use. For example, OSX and most versions of Linux now set the system locale to use a UTF-8 encoding. This causes command shells to encode programs&rsquo; command-line arguments as UTF-8. On those systems, <tt>pbrt</tt> therefore assumes that the <tt>argv</tt> parameters passed to the <tt>main()</tt> function are already UTF-8 encoded. On Windows, however, command-line arguments are available in ASCII or UTF-16; <tt>pbrt</tt> takes the latter and converts them to UTF-8. </p>
+
+[userio-u16] <p>The <tt>GetCommandLineArguments()</tt> function handles these details, returning the provided command-line arguments in a vector of <tt>std::string</tt>s that use the UTF-8 encoding. </p>
+
+[userio-u17] <p><tt>pbrt</tt> provides two functions that convert both ways between the UTF-8 and UTF-16 encodings, where strings of 16-bit values, <tt>std::u16string</tt>, are used for UTF-16. These are both thin wrappers around functionality provided by the C++ standard library. </p>
+
+[userio-u18] <p>Windows introduces the additional complication of using the type <tt>std::wchar_t</tt> for the elements of UTF-16-encoded strings. On Windows, this type is 16 bits, though the C++ standard does not specify its size. Therefore, <tt>pbrt</tt> provides additional functions on Windows to convert to and from UTF-16-encoded <tt>std::wstring</tt>s, which store elements using <tt>std::wchar_t</tt>. </p>
+
+[userio-u19] <p>Filenames also require attention. On Linux, filenames can be any string of bytes, other than the forward slash &ldquo;/&rdquo;, which separates path components, and U+0000, which is the end of string marker in C. Thus, UTF-8 encoded filenames (slash notwithstanding) are supported with no further effort, though filenames that are not valid UTF-8 strings are also allowed. Both OSX and Windows use Unicode for filenames, with the UTF-8 and UTF-16 encodings, respectively. </p>
+
+[userio-u20] <p>Both the <a href="#ReadFileContents"><tt>ReadFileContents()</tt></a> and <a href="#WriteFileContents"><tt>WriteFileContents()</tt></a> functions introduced earlier therefore handle converting filenames to UTF-16 on Windows, allowing callers to directly pass UTF-8 encoded strings to them. <tt>pbrt</tt> further provides <tt>FOpenRead()</tt><span class="anchor" id="FOpenRead"></span> and <tt>FOpenWrite()</tt><span class="anchor" id="FOpenWrite"></span> functions that wrap the functionality of <tt>fopen()</tt>. On Windows, they perform the UTF-16 filename conversion and then call <tt>_wfopen()</tt> in place of <tt>fopen()</tt>. </p>

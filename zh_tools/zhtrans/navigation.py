@@ -165,11 +165,20 @@ SECTION_TITLES = {
     "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": "A.5 多维函数采样",
     "Sampling_Algorithms/Further_Reading.html": "延伸阅读",
     "Sampling_Algorithms/Exercises.html": "习题",
+    "Utilities.html": "B 实用工具",
+    "Utilities/System_Startup,_Cleanup,_and_Options.html": "B.1 系统启动、清理与选项",
+    "Utilities/Mathematical_Infrastructure.html": "B.2 数学基础设施",
+    "Utilities/User_Interaction.html": "B.3 用户交互",
+    "Utilities/Containers_and_Memory_Management.html": "B.4 容器与内存管理",
+    "Utilities/Images.html": "B.5 图像",
+    "Utilities/Parallelism.html": "B.6 并行计算",
+    "Utilities/Statistics.html": "B.7 统计",
+    "Utilities/Further_Reading.html": "延伸阅读",
+    "Utilities/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Utilities.html", "B Utilities"),
     ("/4ed/Processing_the_Scene_Description.html", "C Processing the Scene Description"),
     ("/4ed/References.html", "References"),
 ]

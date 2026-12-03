@@ -1345,8 +1345,8 @@
        
        std::string ToString() const;
        <a href="#Transform" class="code">Transform</a>() = default;
-       <a href="#Transform" class="code">Transform</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::m" class="code">m</a>) : <a href="#Transform::m" class="code">m</a>(<a href="#Transform::m" class="code">m</a>) {
-           pstd::optional&lt;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;&gt; inv = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Inverse" class="code">Inverse</a>(<a href="#Transform::m" class="code">m</a>);
+       <a href="#Transform" class="code">Transform</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::m" class="code">m</a>) : <a href="#Transform::m" class="code">m</a>(<a href="#Transform::m" class="code">m</a>) {
+           pstd::optional&lt;<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;&gt; inv = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Inverse" class="code">Inverse</a>(<a href="#Transform::m" class="code">m</a>);
            if (inv)
                <a href="#Transform::mInv" class="code">mInv</a> = *inv;
            else {
@@ -1358,14 +1358,14 @@
                           <a href="#Transform::mInv" class="code">mInv</a>[i][j] = NaN;</div></div>
            }
        }
-       <a href="#Transform" class="code">Transform</a>(const Float mat[4][4]) : <a href="#Transform" class="code">Transform</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;(mat)) {}
-       <a href="#Transform" class="code">Transform</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::m" class="code">m</a>, const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::mInv" class="code">mInv</a>)
+       <a href="#Transform" class="code">Transform</a>(const Float mat[4][4]) : <a href="#Transform" class="code">Transform</a>(<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;(mat)) {}
+       <a href="#Transform" class="code">Transform</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::m" class="code">m</a>, const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<a href="#Transform::mInv" class="code">mInv</a>)
            : <a href="#Transform::m" class="code">m</a>(<a href="#Transform::m" class="code">m</a>), <a href="#Transform::mInv" class="code">mInv</a>(<a href="#Transform::mInv" class="code">mInv</a>) {}
-       const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;GetMatrix() const { return <a href="#Transform::m" class="code">m</a>; }
-       const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;GetInverseMatrix() const { return <a href="#Transform::mInv" class="code">mInv</a>; }
+       const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;GetMatrix() const { return <a href="#Transform::m" class="code">m</a>; }
+       const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;GetInverseMatrix() const { return <a href="#Transform::mInv" class="code">mInv</a>; }
        bool operator==(const <a href="#Transform" class="code">Transform</a> &amp;t) const { return t.<a href="#Transform::m" class="code">m</a> == <a href="#Transform::m" class="code">m</a>; }
        bool operator!=(const <a href="#Transform" class="code">Transform</a> &amp;t) const { return t.<a href="#Transform::m" class="code">m</a> != <a href="#Transform::m" class="code">m</a>; }
-       bool <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>() const { return <a href="#Transform::m" class="code">m</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>(); }
+       bool <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>() const { return <a href="#Transform::m" class="code">m</a>.<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>(); }
        bool HasScale(Float tolerance = 1e-3f) const {
            Float la2 = <a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>((*this)(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(1, 0, 0)));
            Float lb2 = <a href="../Geometry_and_Transformations/Vectors.html#LengthSquared" class="code">LengthSquared</a>((*this)(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 1, 0)));
@@ -1395,7 +1395,7 @@
        explicit <a href="#Transform" class="code">Transform</a>(const <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a> &amp;frame);
        explicit <a href="#Transform" class="code">Transform</a>(Quaternion q);
        explicit operator Quaternion() const;
-       void Decompose(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *T, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; *R, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; *S) const;
+       void Decompose(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *T, <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; *R, <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; *S) const;
        PBRT_CPU_GPU
        <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> operator()(const <a href="../Geometry_and_Transformations/Interactions.html#Interaction" class="code">Interaction</a> &amp;in) const;
        PBRT_CPU_GPU
@@ -1411,7 +1411,7 @@
               Float zp = (m[2][0] * x + m[2][1] * y) + (m[2][2] * z + m[2][3]);
               Float wp = (m[3][0] * x + m[3][1] * y) + (m[3][2] * z + m[3][3]);</div></div>
            &lt;&lt;<span class="fragmentname"><a href="../Shapes/Managing_Rounding_Error.html#fragment-ComputeabsoluteerrorfortransformedpointmonopError-0">Compute absolute error for transformed point, <tt>pError</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-112" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-112"><i></i></a><div id="fragbit-112" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> pError;
-              if (p.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
+              if (p.<a href="../Utilities/Mathematical_Infrastructure.html#Point3fi::IsExact" class="code">IsExact</a>()) {
                   &lt;&lt;<span class="fragmentname"><a href="../Shapes/Managing_Rounding_Error.html#fragment-Computeerrorfortransformedexactmonop-0">Compute error for transformed exact <tt>p</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-113" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-113"><i></i></a><div id="fragbit-113" class="collapse"><div class="fragmentcode">                     pError.x = <a href="../Shapes/Managing_Rounding_Error.html#gamma" class="code">gamma</a>(3) * (std::abs(m[0][0] * x) + std::abs(m[0][1] * y) +
                                             std::abs(m[0][2] * z) + std::abs(m[0][3]));
                      pError.y = <a href="../Shapes/Managing_Rounding_Error.html#gamma" class="code">gamma</a>(3) * (std::abs(m[1][0] * x) + std::abs(m[1][1] * y) +
@@ -1445,7 +1445,7 @@
        PBRT_CPU_GPU
        Point3fi ApplyInverse(const Point3fi &amp;p) const;</div></div>
   private:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-TransformPrivateMembers-0">Transform Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-115" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-115"><i></i></a><div id="fragbit-115" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m, mInv;</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-TransformPrivateMembers-0">Transform Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-115" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-115"><i></i></a><div id="fragbit-115" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m, mInv;</div></div>
 };</div><p>
 
 
@@ -1453,7 +1453,7 @@
 <p>
 
 </p>
-<p>变换矩阵由 <tt>SquareMatrix&lt;4&gt;</tt> 对象 <tt>m</tt> 中的元素表示。（<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix"><tt>SquareMatrix</tt></a> 类定义于第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:square-matrix">B.2.12</a> 节。）矩阵 <tt>m</tt> 按<em>行优先</em>顺序存储，因此元素 <tt>m[i][j]</tt> 对应 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.975ex" height="2.343ex" style="vertical-align: -1.005ex;" viewBox="0 -576.1 1711.4 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>变换矩阵由 <tt>SquareMatrix&lt;4&gt;</tt> 对象 <tt>m</tt> 中的元素表示。（<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix"><tt>SquareMatrix</tt></a> 类定义于第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:square-matrix">B.2.12</a> 节。）矩阵 <tt>m</tt> 按<em>行优先</em>顺序存储，因此元素 <tt>m[i][j]</tt> 对应 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="3.975ex" height="2.343ex" style="vertical-align: -1.005ex;" viewBox="0 -576.1 1711.4 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">m Subscript i comma j</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45A" d="M848 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 20 4 31 13 55c20 53 62 167 62 224c0 36 -11 70 -54 70c-109 0 -162 -120 -165 -133l-60 -241c-8 -32 -14 -57 -45 -57c-15 0 -29 9 -29 27c0 5 9 39 13 59c9 33 10 39 20 76l28 116c8 30 15 58 15 83 c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43l58 231c13 52 16 63 16 84c0 38 -15 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23 c0 0 -12 0 -12 10c0 3 13 62 31 97c9 18 28 57 74 57c45 0 87 -30 92 -87c17 23 66 87 156 87c25 0 57 -5 82 -26c28 -24 31 -58 32 -71c37 53 88 97 163 97s115 -42 115 -107c0 -57 -42 -168 -61 -220c-9 -22 -18 -46 -18 -71c0 -23 7 -33 24 -33c55 0 87 71 102 124 c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
@@ -1487,11 +1487,11 @@
 </g>
 </svg> 是列号。为方便使用，<a href="#Transform"><tt>Transform</tt></a> 还在成员变量 <a href="#Transform::mInv"><tt>Transform::mInv</tt></a> 中存储 <tt>m</tt> 的逆矩阵。对于 <tt>pbrt</tt> 的使用场景，直接取用逆矩阵比反复按需计算更合适。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;Transform Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; <span class="anchor" id="Transform::m"></span>m, <span class="anchor" id="Transform::mInv"></span>mInv;</div><p>
+<span class="anchor" id="fragment-TransformPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;Transform Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; <span class="anchor" id="Transform::m"></span>m, <span class="anchor" id="Transform::mInv"></span>mInv;</div><p>
 
 
 </p>
-<p>这种变换表示方式相当占用内存：假设每个 <tt>Float</tt> 值占 4 字节，一个 <a href="#Transform"><tt>Transform</tt></a> 就需要 128 字节。若不加考虑地使用，这种做法可能造成浪费；如果场景有数百万个形状，却只有几千种不同的变换，就没有理由重复存储相同的矩阵。因此，<tt>pbrt</tt> 中的 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 会存储指向 <tt>Transform</tt> 的指针，而第&nbsp;<a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:managing-xforms">C.2.3</a> 节定义的场景描述代码会使用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> 缓存 <a href="#Transform"><tt>Transform</tt></a>，确保共享同一变换的所有形状都指向内存中的同一个变换实例。</p>
+<p>这种变换表示方式相当占用内存：假设每个 <tt>Float</tt> 值占 4 字节，一个 <a href="#Transform"><tt>Transform</tt></a> 就需要 128 字节。若不加考虑地使用，这种做法可能造成浪费；如果场景有数百万个形状，却只有几千种不同的变换，就没有理由重复存储相同的矩阵。因此，<tt>pbrt</tt> 中的 <a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 会存储指向 <tt>Transform</tt> 的指针，而第&nbsp;<a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:managing-xforms">C.2.3</a> 节定义的场景描述代码会使用 <a href="../Utilities/Containers_and_Memory_Management.html#InternCache"><tt>InternCache</tt></a> 缓存 <a href="#Transform"><tt>Transform</tt></a>，确保共享同一变换的所有形状都指向内存中的同一个变换实例。</p>
 <p>
 
 </p>
@@ -1594,7 +1594,7 @@
 
 
 </p>
-<p>这里的实现依赖 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix"><tt>SquareMatrix</tt></a> 的默认构造函数，为 <tt>m</tt> 和 <tt>mInv</tt> 填入单位矩阵。</p>
+<p>这里的实现依赖 <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix"><tt>SquareMatrix</tt></a> 的默认构造函数，为 <tt>m</tt> 和 <tt>mInv</tt> 填入单位矩阵。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;=&nbsp;<a href="#fragment-TransformPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a>() = default;</div><p>
 
@@ -1602,8 +1602,8 @@
 </p>
 <p>也可以根据给定矩阵创建 <a href="#Transform"><tt>Transform</tt></a>。此时必须显式求出该矩阵的逆。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><span class="anchor" id="Transform::Transform"></span><a href="#Transform" class="code">Transform</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;m) : m(m) {
-    pstd::optional&lt;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;&gt; inv = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Inverse" class="code">Inverse</a>(m);
+<span class="anchor" id="fragment-TransformPublicMethods-1"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><span class="anchor" id="Transform::Transform"></span><a href="#Transform" class="code">Transform</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;m) : m(m) {
+    pstd::optional&lt;<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;&gt; inv = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Inverse" class="code">Inverse</a>(m);
     if (inv)
         mInv = *inv;
     else {
@@ -1631,7 +1631,7 @@ for (int i = 0; i &lt; 4; ++i)
 </p>
 <p>另一个构造函数允许使用常规二维数组指定矩阵元素。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformPublicMethods-2"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a>(const Float mat[4][4]) : <a href="#Transform" class="code">Transform</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;(mat)) {}</div><p>
+<span class="anchor" id="fragment-TransformPublicMethods-2"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a>(const Float mat[4][4]) : <a href="#Transform" class="code">Transform</a>(<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt;(mat)) {}</div><p>
 
 
 </p>
@@ -1648,15 +1648,15 @@ for (int i = 0; i &lt; 4; ++i)
 </g>
 </svg> 矩阵逆时的开销和潜在数值精度损失。当然，这也意味着调用者有责任确保提供的逆矩阵正确。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformPublicMethods-3"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a>(const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;m, const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;mInv)
+<span class="anchor" id="fragment-TransformPublicMethods-3"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a>(const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;m, const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;mInv)
     : m(m), mInv(mInv) {}</div><p>
 
 
 </p>
 <p>调用者可以直接访问矩阵及其逆矩阵。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformPublicMethods-4"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<span class="anchor" id="Transform::GetMatrix"></span>GetMatrix() const { return <a href="#Transform::m" class="code">m</a>; }
-const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<span class="anchor" id="Transform::GetInverseMatrix"></span>GetInverseMatrix() const { return <a href="#Transform::mInv" class="code">mInv</a>; }</div><p>
+<span class="anchor" id="fragment-TransformPublicMethods-4"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<span class="anchor" id="Transform::GetMatrix"></span>GetMatrix() const { return <a href="#Transform::m" class="code">m</a>; }
+const <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; &amp;<span class="anchor" id="Transform::GetInverseMatrix"></span>GetInverseMatrix() const { return <a href="#Transform::mInv" class="code">mInv</a>; }</div><p>
 
 
 </p>
@@ -1670,9 +1670,9 @@ const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" cla
 </p>
 <p>对变换中的两个矩阵进行转置以计算新的变换，有时也很有用。</p>
 <p></p>
-<span class="anchor" id="fragment-TransformInlineFunctions-1"></span><div class="fragmentname">&lt;&lt;Transform Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-TransformInlineFunctions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformInlineFunctions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="Transform::Transpose"></span><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(const <a href="#Transform" class="code">Transform</a> &amp;t) {
-    return <a href="#Transform" class="code">Transform</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(t.<a href="#Transform::GetMatrix" class="code">GetMatrix</a>()),
-                     <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(t.<a href="#Transform::GetInverseMatrix" class="code">GetInverseMatrix</a>()));
+<span class="anchor" id="fragment-TransformInlineFunctions-1"></span><div class="fragmentname">&lt;&lt;Transform Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-TransformInlineFunctions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformInlineFunctions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="Transform::Transpose"></span><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(const <a href="#Transform" class="code">Transform</a> &amp;t) {
+    return <a href="#Transform" class="code">Transform</a>(<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(t.<a href="#Transform::GetMatrix" class="code">GetMatrix</a>()),
+                     <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(t.<a href="#Transform::GetInverseMatrix" class="code">GetInverseMatrix</a>()));
 }</div><p>
 
 
@@ -1681,7 +1681,7 @@ const <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" cla
 <p></p>
 <span class="anchor" id="fragment-TransformPublicMethods-5"></span><div class="fragmentname">&lt;&lt;Transform Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TransformPublicMethods-4"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformPublicMethods-6"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">bool operator==(const <a href="#Transform" class="code">Transform</a> &amp;t) const { return t.<a href="#Transform::m" class="code">m</a> == <a href="#Transform::m" class="code">m</a>; }
 bool operator!=(const <a href="#Transform" class="code">Transform</a> &amp;t) const { return t.<a href="#Transform::m" class="code">m</a> != <a href="#Transform::m" class="code">m</a>; }
-bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>() const { return <a href="#Transform::m" class="code">m</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>(); }</div><p>
+bool <span class="anchor" id="Transform::IsIdentity"></span><a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>() const { return <a href="#Transform::m" class="code">m</a>.<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::IsIdentity" class="code">IsIdentity</a>(); }</div><p>
 
 
 </p>
@@ -2604,11 +2604,11 @@ bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilit
 </p>
 <p></p>
 <span class="anchor" id="fragment-TransformFunctionDefinitions-0"></span><div class="fragmentname">&lt;&lt;Transform Function Definitions&gt;&gt;=&nbsp;<a href="#fragment-TransformFunctionDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="Translate"></span>Translate(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> delta) {
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(1, 0, 0, delta.x,
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(1, 0, 0, delta.x,
                       0, 1, 0, delta.y,
                       0, 0, 1, delta.z,
                       0, 0, 0, 1);
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; minv(1, 0, 0, -delta.x,
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; minv(1, 0, 0, -delta.x,
                          0, 1, 0, -delta.y,
                          0, 0, 1, -delta.z,
                          0, 0, 0, 1);
@@ -3079,11 +3079,11 @@ bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilit
 </p>
 <p></p>
 <span class="anchor" id="fragment-TransformFunctionDefinitions-1"></span><div class="fragmentname">&lt;&lt;Transform Function Definitions&gt;&gt;+=&nbsp;<a href="#fragment-TransformFunctionDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformFunctionDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="Scale"></span>Scale(Float x, Float y, Float z) {
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(x, 0, 0, 0,
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(x, 0, 0, 0,
                       0, y, 0, 0,
                       0, 0, z, 0,
                       0, 0, 0, 1);
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; minv(1 / x,     0,     0, 0,
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; minv(1 / x,     0,     0, 0,
                              0, 1 / y,     0, 0,
                              0,     0, 1 / z, 0,
                              0,     0,     0, 1);
@@ -3877,9 +3877,9 @@ bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilit
 <p><a href="#RotateX"><tt>RotateX()</tt></a> 函数的实现很直接。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformFunctionDefinitions-2"></span><div class="fragmentname">&lt;&lt;Transform Function Definitions&gt;&gt;+=&nbsp;<a href="#fragment-TransformFunctionDefinitions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformFunctionDefinitions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="RotateX"></span>RotateX(Float theta) {
-    Float sinTheta = std::sin(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
-    Float cosTheta = std::cos(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(1,        0,         0, 0,
+    Float sinTheta = std::sin(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
+    Float cosTheta = std::cos(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m(1,        0,         0, 0,
                       0, cosTheta, -sinTheta, 0,
                       0, sinTheta,  cosTheta, 0,
                       0,        0,         0, 1);
@@ -4735,7 +4735,7 @@ bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilit
 <p></p>
 <span class="anchor" id="fragment-TransformInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Transform Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-TransformInlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformInlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="Rotate"></span>Rotate(Float sinTheta, Float cosTheta, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> axis) {
     <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> a = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(axis);
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m;
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; m;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computerotationoffirstbasisvector-0">Compute rotation of first basis vector</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-117" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-117"><i></i></a><div id="fragbit-117" class="collapse"><div class="fragmentcode">       m[0][0] = a.x * a.x + (1 - a.x * a.x) * cosTheta;
        m[0][1] = a.x * a.y * (1 - cosTheta) - a.z * sinTheta;
        m[0][2] = a.x * a.z * (1 - cosTheta) + a.y * sinTheta;
@@ -4749,7 +4749,7 @@ bool <span class="anchor" id="Transform::IsIdentity"></span><a href="/4ed/Utilit
        m[2][1] = a.y * a.z * (1 - cosTheta) + a.x * sinTheta;
        m[2][2] = a.z * a.z + (1 - a.z * a.z) * cosTheta;
        m[2][3] = 0;</div></div>
-    return <a href="#Transform" class="code">Transform</a>(m, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(m));
+    return <a href="#Transform" class="code">Transform</a>(m, <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(m));
 }</div><p>
 
 
@@ -4777,8 +4777,8 @@ m[0][3] = 0;</div><p>
 </svg>，计算其正弦和余弦，然后调用第一个变体。</p>
 <p></p>
 <span class="anchor" id="fragment-TransformInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Transform Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-TransformInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-TransformInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <a href="#Rotate" class="code">Rotate</a>(Float theta, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> axis) {
-    Float sinTheta = std::sin(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
-    Float cosTheta = std::cos(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
+    Float sinTheta = std::sin(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
+    Float cosTheta = std::cos(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(theta));
     return <a href="#Rotate" class="code">Rotate</a>(sinTheta, cosTheta, axis);
 }</div><p>
 
@@ -5072,14 +5072,14 @@ m[0][3] = 0;</div><p>
        else
            refl = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 0, 1);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Initializematrixmonorforrotation-0">Initialize matrix <tt>r</tt> for rotation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-120" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-120"><i></i></a><div id="fragbit-120" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> u = refl - from, v = refl - to;
-       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; r;
+       <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; r;
        for (int i = 0; i &lt; 3; ++i)
            for (int j = 0; j &lt; 3; ++j)
                &lt;&lt;<span class="fragmentname"><a href="#fragment-Initializematrixelementmonorij-0">Initialize matrix element <tt>r[i][j]</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-121" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-121"><i></i></a><div id="fragbit-121" class="collapse"><div class="fragmentcode">                  r[i][j] = ((i == j) ? 1 : 0) -
                             2 / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(u, u) * u[i] * u[j] -
                             2 / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(v, v) * v[i] * v[j] +
                             4 * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(u, v) / (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(u, u) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(v, v)) * v[i] * u[j];</div></div></div></div>
-    return <a href="#Transform" class="code">Transform</a>(r, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(r));
+    return <a href="#Transform" class="code">Transform</a>(r, <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::Transpose" class="code">Transpose</a>(r));
 }</div><p>
 
 
@@ -5141,7 +5141,7 @@ else
 <p>给定反射轴后，可以直接初始化矩阵元素。</p>
 <p></p>
 <span class="anchor" id="fragment-Initializematrixmonorforrotation-0"></span><div class="fragmentname">&lt;&lt;Initialize matrix <tt>r</tt> for rotation&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> u = refl - from, v = refl - to;
-<a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; r;
+<a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; r;
 for (int i = 0; i &lt; 3; ++i)
     for (int j = 0; j &lt; 3; ++j)
         &lt;&lt;<span class="fragmentname"><a href="#fragment-Initializematrixelementmonorij-0">Initialize matrix element <tt>r[i][j]</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-122" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-122"><i></i></a><div id="fragbit-122" class="collapse"><div class="fragmentcode">           r[i][j] = ((i == j) ? 1 : 0) -
@@ -5390,7 +5390,7 @@ for (int i = 0; i &lt; 3; ++i)
 </p>
 <p></p>
 <span class="anchor" id="fragment-TransformFunctionDefinitions-3"></span><div class="fragmentname">&lt;&lt;Transform Function Definitions&gt;&gt;+=&nbsp;<a href="#fragment-TransformFunctionDefinitions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Cameras_and_Film/Projective_Camera_Models.html#fragment-TransformFunctionDefinitions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#Transform" class="code">Transform</a> <span class="anchor" id="LookAt"></span>LookAt(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pos, <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> look, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> up) {
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; worldFromCamera;
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; worldFromCamera;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Initializefourthcolumnofviewingmatrix-0">Initialize fourth column of viewing matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-123" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-123"><i></i></a><div id="fragbit-123" class="collapse"><div class="fragmentcode">       worldFromCamera[0][3] = pos.x;
        worldFromCamera[1][3] = pos.y;
        worldFromCamera[2][3] = pos.z;
@@ -5410,7 +5410,7 @@ for (int i = 0; i &lt; 3; ++i)
        worldFromCamera[1][2] = dir.y;
        worldFromCamera[2][2] = dir.z;
        worldFromCamera[3][2] = 0.;</div></div>
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; cameraFromWorld = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(worldFromCamera);
+    <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix" class="code">SquareMatrix</a>&lt;4&gt; cameraFromWorld = <a href="../Utilities/Mathematical_Infrastructure.html#SquareMatrix::InvertOrExit" class="code">InvertOrExit</a>(worldFromCamera);
     return <a href="#Transform" class="code">Transform</a>(cameraFromWorld, worldFromCamera);
 }</div><p>
 

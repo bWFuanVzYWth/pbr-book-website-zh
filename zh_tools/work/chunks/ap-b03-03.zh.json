@@ -1,0 +1,22 @@
+{
+  "userio-u41": "<h3>B.3.6 断言与运行时错误检查</h3>",
+  "userio-u42": "<p>一些功能可用于在运行时检查意外值，都定义在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/check.h\"><tt>util/check.h</tt></a>中。<tt>pbrt</tt>使用这些功能代替系统提供的<tt>assert()</tt>宏，因为它们会提供更多信息，说明断言失败时涉及哪些值，以及失败发生的时机。这些功能只应在系统无法恢复的错误情况下使用，并且只用于系统实现本身导致的错误：用户输入错误等情况应通过更友好的<a href=\"#Warning\"><tt>Warning()</tt></a>和<a href=\"#Error\"><tt>Error()</tt></a>函数检测并报告。 </p>",
+  "userio-u43": "<p>首先，<tt>CHECK()</tt>取代<tt>assert()</tt>，在指定条件不成立时发出致命错误。还有一个此处未列出的<tt>DCHECK()</tt><span class=\"anchor\" id=\"DCHECK\"></span>宏，功能类似，但仅在调试版本中启用。 </p>",
+  "userio-u44": "<p>断言的常见用途是检查两个值之间的关系（例如，二者相等，或一个严格小于另一个）。以下宏用于这些操作，它们都会分派给一个共同的宏。（仅供调试版本使用的类似宏则以<tt>D</tt>为前缀。） </p>",
+  "userio-u45": "<p><tt>CHECK_IMPL()</tt>有三点值得注意。第一，它会仔细地只计算一次传入表达式，并将值存储在<tt>va</tt>和<tt>vb</tt>变量中。这样，如果表达式包含副作用（例如<tt>var++</tt>），就不会产生意外行为。第二，检查失败时，错误消息不仅包含检查表达式的源代码形式，还包含导致失败的值。仅这些额外信息有时就足以帮助调试问题。最后，它通过只迭代一次的<tt>do</tt>/<tt>while</tt>循环实现，因此它是单条 C++ 语句，可以不加花括号地用于<tt>if</tt>语句。 </p>",
+  "userio-u46": "<p><tt>CHECK</tt>失败时，<tt>pbrt</tt>不仅会打印错误消息，还会打印堆栈跟踪，显示程序在该时刻的执行状态上下文。此外，<tt>CheckCallbackScope</tt><span class=\"anchor\" id=\"CheckCallbackScope\"></span>类可用于提供有关当前程序状态的额外信息，这些信息会在<tt>CHECK</tt>失败时打印。 </p>",
+  "userio-u47": "<p>错误处理系统会维护一个处于活动状态的<tt>CheckCallbackScope</tt>对象列表。若<tt>CHECK</tt>失败，系统会逐一调用对象提供的回调，以获取错误字符串。 </p>",
+  "userio-u48": "<p>例如，可以这样使用： </p>",
+  "userio-u49": "<p>将当前像素坐标包含在错误输出中。通常，<tt>CheckCallbackScope</tt>对象会在栈上分配；例如，函数返回时，它声明的<tt>CheckCallbackScope</tt>对象就会离开作用域，随后由析构函数将其从活动回调作用域中移除。 </p>",
+  "userio-u50": "<p>尤其是在大量使用随机采样的系统中，某些异常情况虽然允许偶尔发生，但若频繁发生则表示存在错误。（微表面分布的实现中就有一个例子：入射方向与出射方向恰好相反时，半角向量会退化。渲染器需要处理这种情况，但它应该很少发生。）因此，<tt>pbrt</tt>还提供了<tt>CHECK_RARE(freq, cond)</tt><span class=\"anchor\" id=\"CHECK_RARE\"></span>宏，接收允许的最大失败频率以及要检查的条件。如果条件发生得过于频繁，程序执行结束时就会报告错误。 </p>",
+  "userio-u51": "<h3>B.3.7 显示图像</h3>",
+  "userio-u52": "<p><tt>pbrt</tt>支持一种基于套接字的简单协议，使它能够与外部图像显示程序通信；这些程序既可以运行在同一台机器上，也可以运行在运行<tt>pbrt</tt>的远程机器上。{0}在命令行中提供选项<tt>&ndash;display-server</tt>时，就会启用这一机制。 </p>",
+  "userio-u53": "<p>若已连接到此类显示程序，就可以使用若干函数方便地将任意图像数据可视化。这对调试或理解<tt>pbrt</tt>的运行过程尤其有用。 </p>",
+  "userio-u54": "<p><tt>DisplayStatic()</tt>会显示指定尺寸的图像。指定的图像通道名称数量决定图像的通道数。提供的回调函数会针对整幅图像的各个图块反复调用，每次调用都会为指定的每个图像通道提供一个单独的缓冲区。应按照扫描线顺序，将给定图块边界内的值填入这些缓冲区。 </p>",
+  "userio-u55": "<p><tt>DisplayDynamic()</tt>与此类似，但程序运行期间会反复调用回调函数，以获取动态数据的最新值。 </p>",
+  "userio-u56": "<p>此外，还有一些便捷函数，既支持静态显示，也支持动态显示，并接收<a href=\"../Utilities/Images.html#Image\"><tt>Image</tt></a>作为输入。它们的实现会负责提供必要的回调例程，将图像数据复制到指定缓冲区中。 </p>",
+  "userio-u57": "<h3>B.3.8 报告进度</h3>",
+  "userio-u58": "<p><a href=\"#ProgressReporter\"><tt>ProgressReporter</tt></a>类会向用户反馈任务已完成的进度，以及预计还需多长时间。例如，各种<a href=\"../Introduction/pbrt_System_Overview.html#Integrator::Render\"><tt>Integrator::Render()</tt></a>方法的实现通常都会使用<a href=\"#ProgressReporter\"><tt>ProgressReporter</tt></a>显示渲染进度。实现会打印一行加号、已用时间和预计剩余时间。 </p>",
+  "userio-u59": "<p>构造函数接收待完成工作的总单位数（例如将要追踪的相机光线总数），以及描述当前任务的简短字符串。若<tt>gpu</tt>参数为<tt>true</tt>，就会跟踪 GPU 上的执行进度。此时，由于 CPU 与 GPU 的操作是异步的，实现必须对此作相应处理：每次调用<tt>Update()</tt>时，都会向 GPU 命令流添加事件，然后定期检查哪些事件已完成，据此报告适当的进度。详情请参见源代码。 </p>",
+  "userio-u60": "<p>创建<tt>ProgressReporter</tt>后，每次调用其<tt>Update()</tt>方法都表示完成了一个工作单位。也可以传入一个可选整数，表示已完成多个单位。调用<tt>Done()</tt>表示所有工作均已完成。最后，还可以通过<tt>ElapsedSeconds()</tt>方法获取自创建<tt>ProgressReporter</tt>以来经过的时间。进度更新需要跟踪这一数值，而且通常也很有用。 </p>"
+}

@@ -356,7 +356,7 @@ title="本节包含进阶内容，初读时可以跳过。">
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
 </g>
-</svg> 是位数。（参见第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a> 节 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ReverseBits32"><tt>ReverseBits32()</tt></a> 的实现。）</p>
+</svg> 是位数。（参见第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a> 节 <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32"><tt>ReverseBits32()</tt></a> 的实现。）</p>
 <p>虽然可以针对第一维 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.258ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2264.1 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">b equals 2</title>
 <defs aria-hidden="true">
@@ -2031,13 +2031,13 @@ title="本节包含进阶内容，初读时可以跳过。">
 <span class="anchor" id="fragment-FastOwenScramblerDefinition-0"></span><div class="fragmentname">&lt;&lt;FastOwenScrambler Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="FastOwenScrambler"></span>FastOwenScrambler {
     FastOwenScrambler(uint32_t seed) : seed(seed) {}
     &lt;&lt;<span class="fragmentname"><a href="#fragment-FastOwenScramblerPublicMethods-0">FastOwenScrambler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1158" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1158"><i></i></a><div id="fragbit-1158" class="collapse"><div class="fragmentcode">       uint32_t operator()(uint32_t v) const {
-           v = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
+           v = <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
            v ^= v * 0x3d20adea;
            v += <a href="#FastOwenScrambler::seed" class="code">seed</a>;
            v *= (<a href="#FastOwenScrambler::seed" class="code">seed</a> &gt;&gt; 16) | 1;
            v ^= v * 0x05526c56;
            v ^= v * 0x53a22864;
-           return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
+           return <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
        }</div></div>
     uint32_t <span class="anchor" id="FastOwenScrambler::seed"></span>seed;
 };</div><p>
@@ -2243,13 +2243,13 @@ title="本节包含进阶内容，初读时可以跳过。">
 </svg>。接着可以应用式&nbsp;(<a href="#eq:binary-mult-even">8.25</a>) 展示的性质：和 <a href="#BinaryPermuteScrambler"><tt>BinaryPermuteScrambler</tt></a> 所用的方法相同，偶数与样本值 <tt>v</tt> 的乘积可解释为对各位施加的置换，因此可以用<span style="font-variant: small-caps;">异或</span>置换所有位。执行几轮这项操作，并通过若干操作混入种子值后，再次反转位序，随后返回结果。</p>
 <p></p>
 <span class="anchor" id="fragment-FastOwenScramblerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;FastOwenScrambler Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint32_t <span class="anchor" id="FastOpenScrambler::operator"></span>operator()(uint32_t v) const {
-    v = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
+    v = <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
     v ^= v * 0x3d20adea;
     v += <a href="#FastOwenScrambler::seed" class="code">seed</a>;
     v *= (<a href="#FastOwenScrambler::seed" class="code">seed</a> &gt;&gt; 16) | 1;
     v ^= v * 0x05526c56;
     v ^= v * 0x53a22864;
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
+    return <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32" class="code">ReverseBits32</a>(v);
 }</div><p>
 
 
@@ -2263,7 +2263,7 @@ title="本节包含进阶内容，初读时可以跳过。">
                v ^= 1u &lt;&lt; 31;
            for (int b = 1; b &lt; 32; ++b) {
                &lt;&lt;<span class="fragmentname"><a href="#fragment-ApplyOwenscramblingtobinarydigitmonobinmonov-0">Apply Owen scrambling to binary digit <tt>b</tt> in <tt>v</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1160" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1160"><i></i></a><div id="fragbit-1160" class="collapse"><div class="fragmentcode">                  uint32_t mask = (~0u) &lt;&lt; (32 - b);
-                  if ((uint32_t)<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
+                  if ((uint32_t)<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
                       v ^= 1u &lt;&lt; (31 - b);</div></div> 
            }
            return v;
@@ -2292,7 +2292,7 @@ title="本节包含进阶内容，初读时可以跳过。">
         v ^= 1u &lt;&lt; 31;
     for (int b = 1; b &lt; 32; ++b) {
         &lt;&lt;<span class="fragmentname"><a href="#fragment-ApplyOwenscramblingtobinarydigitmonobinmonov-0">Apply Owen scrambling to binary digit <tt>b</tt> in <tt>v</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1161" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1161"><i></i></a><div id="fragbit-1161" class="collapse"><div class="fragmentcode">           uint32_t mask = (~0u) &lt;&lt; (32 - b);
-           if ((uint32_t)<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
+           if ((uint32_t)<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
                v ^= 1u &lt;&lt; (31 - b);</div></div> 
     }
     return v;
@@ -2303,7 +2303,7 @@ title="本节包含进阶内容，初读时可以跳过。">
 <p>对于后续各位，需要计算一个位掩码，使它与数值作按位<span style="font-variant: small-caps;">与</span>后得到 <tt>b</tt> 以上的各位，因为这些位的值应该决定当前位所用的置换。将这些位传入 <tt>MixBits()</tt> 得到哈希值，然后据此决定是否翻转当前位。</p>
 <p></p>
 <span class="anchor" id="fragment-ApplyOwenscramblingtobinarydigitmonobinmonov-0"></span><div class="fragmentname">&lt;&lt;Apply Owen scrambling to binary digit <tt>b</tt> in <tt>v</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint32_t mask = (~0u) &lt;&lt; (32 - b);
-if ((uint32_t)<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
+if ((uint32_t)<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((v &amp; mask) ^ <a href="#OwenScrambler::seed" class="code">seed</a>) &amp; (1u &lt;&lt; b))
     v ^= 1u &lt;&lt; (31 - b);</div><p>
 
 
@@ -2475,7 +2475,7 @@ return std::min(v * 0x1p-32f, <a href="../Sampling_and_Reconstruction/Sampling_I
     &lt;&lt;<span class="fragmentname"><a href="#fragment-SobolSamplerPublicMethods-0">SobolSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1164" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1164"><i></i></a><div id="fragbit-1164" class="collapse"><div class="fragmentcode">       SobolSampler(int <a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution,
                     <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy" class="code">RandomizeStrategy</a> <a href="#SobolSampler::randomize" class="code">randomize</a>, int <a href="#SobolSampler::seed" class="code">seed</a> = 0)
            : <a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>(<a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>), <a href="#SobolSampler::seed" class="code">seed</a>(<a href="#SobolSampler::seed" class="code">seed</a>), <a href="#SobolSampler::randomize" class="code">randomize</a>(<a href="#SobolSampler::randomize" class="code">randomize</a>) {
-           <a href="#SobolSampler::scale" class="code">scale</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
+           <a href="#SobolSampler::scale" class="code">scale</a> = <a href="../Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
        }
        PBRT_CPU_GPU
        static constexpr const char *Name() { return "SobolSampler"; }
@@ -2514,7 +2514,7 @@ return std::min(v * 0x1p-32f, <a href="../Sampling_and_Reconstruction/Sampling_I
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
 </svg> dimensions used for pixel samples</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1165" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1165"><i></i></a><div id="fragbit-1165" class="collapse"><div class="fragmentcode">              for (int dim = 0; dim &lt; 2; ++dim)
-                  u[dim] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
+                  u[dim] = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
 </div></div>
            return u;
        }
@@ -2540,7 +2540,7 @@ return std::min(v * 0x1p-32f, <a href="../Sampling_and_Reconstruction/Sampling_I
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample using <tt>randomize</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1168" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1168"><i></i></a><div id="fragbit-1168" class="collapse"><div class="fragmentcode">              uint32_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
+</svg> sample using <tt>randomize</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1168" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1168"><i></i></a><div id="fragbit-1168" class="collapse"><div class="fragmentcode">              uint32_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
               if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::PermuteDigits)
                   return <a href="#SobolSample" class="code">SobolSample</a>(<a href="#SobolSampler::sobolIndex" class="code">sobolIndex</a>, <a href="#SobolSampler::dimension" class="code">dimension</a>, BinaryPermuteScrambler(hash));
               else if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::FastOwen)
@@ -2582,7 +2582,7 @@ return std::min(v * 0x1p-32f, <a href="../Sampling_and_Reconstruction/Sampling_I
 <span class="anchor" id="fragment-SobolSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;SobolSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-SobolSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">SobolSampler(int <a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution,
              <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy" class="code">RandomizeStrategy</a> <a href="#SobolSampler::randomize" class="code">randomize</a>, int <a href="#SobolSampler::seed" class="code">seed</a> = 0)
     : <a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>(<a href="#SobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>), <a href="#SobolSampler::seed" class="code">seed</a>(<a href="#SobolSampler::seed" class="code">seed</a>), <a href="#SobolSampler::randomize" class="code">randomize</a>(<a href="#SobolSampler::randomize" class="code">randomize</a>) {
-    <a href="#SobolSampler::scale" class="code">scale</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
+    <a href="#SobolSampler::scale" class="code">scale</a> = <a href="../Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
 }</div><p>
 
 
@@ -2849,7 +2849,7 @@ int64_t <span class="anchor" id="SobolSampler::sobolIndex"></span>sobolIndex;</d
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample using <tt>randomize</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1171" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1171"><i></i></a><div id="fragbit-1171" class="collapse"><div class="fragmentcode">       uint32_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
+</svg> sample using <tt>randomize</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1171" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1171"><i></i></a><div id="fragbit-1171" class="collapse"><div class="fragmentcode">       uint32_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
        if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::PermuteDigits)
            return <a href="#SobolSample" class="code">SobolSample</a>(<a href="#SobolSampler::sobolIndex" class="code">sobolIndex</a>, <a href="#SobolSampler::dimension" class="code">dimension</a>, BinaryPermuteScrambler(hash));
        else if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::FastOwen)
@@ -2884,7 +2884,7 @@ int64_t <span class="anchor" id="SobolSampler::sobolIndex"></span>sobolIndex;</d
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample using <tt>randomize</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint32_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
+</svg> sample using <tt>randomize</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint32_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#SobolSampler::dimension" class="code">dimension</a>, <a href="#SobolSampler::seed" class="code">seed</a>);
 if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::PermuteDigits)
     return <a href="#SobolSample" class="code">SobolSample</a>(<a href="#SobolSampler::sobolIndex" class="code">sobolIndex</a>, <a href="#SobolSampler::dimension" class="code">dimension</a>, BinaryPermuteScrambler(hash));
 else if (<a href="#SobolSampler::randomize" class="code">randomize</a> == <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy::FastOwen" class="code">RandomizeStrategy</a>::FastOwen)
@@ -2920,7 +2920,7 @@ else
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
 </svg> dimensions used for pixel samples</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1172" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1172"><i></i></a><div id="fragbit-1172" class="collapse"><div class="fragmentcode">       for (int dim = 0; dim &lt; 2; ++dim)
-           u[dim] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
+           u[dim] = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
 </div></div>
     return u;
 }</div><p>
@@ -2938,7 +2938,7 @@ else
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
 </svg> dimensions used for pixel samples&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (int dim = 0; dim &lt; 2; ++dim)
-    u[dim] = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
+    u[dim] = <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(u[dim] * <a href="#SobolSampler::scale" class="code">scale</a> - <a href="#SobolSampler::pixel" class="code">pixel</a>[dim], 0, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
 </div><p>
 
 
@@ -3055,14 +3055,14 @@ else
            <a href="#PaddedSobolSampler::dimension" class="code">dimension</a> = dim;
        }
        Float Get1D() {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1174" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1174"><i></i></a><div id="fragbit-1174" class="collapse"><div class="fragmentcode">              uint64_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
-              int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1174" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1174"><i></i></a><div id="fragbit-1174" class="collapse"><div class="fragmentcode">              uint64_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
+              int index = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
            int dim = <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>++;
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnrandomized1DvanderCorputsamplefordimensionmonodim-0">Return randomized 1D van der Corput sample for dimension <tt>dim</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1175" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1175"><i></i></a><div id="fragbit-1175" class="collapse"><div class="fragmentcode">              return <a href="#PaddedSobolSampler::SampleDimension" class="code">SampleDimension</a>(0, index, hash &gt;&gt; 32);</div></div>
        }
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <a href="#PaddedSobolSampler::Get2D" class="code">Get2D</a>() {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1176" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1176"><i></i></a><div id="fragbit-1176" class="collapse"><div class="fragmentcode">              uint64_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
-              int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1176" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1176"><i></i></a><div id="fragbit-1176" class="collapse"><div class="fragmentcode">              uint64_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
+              int index = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
            int dim = <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>;
            <a href="#PaddedSobolSampler::dimension" class="code">dimension</a> += 2;
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnrandomized2DSobolsample-0">Return randomized 2D Sobol <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="0.902ex" height="2.176ex" style="vertical-align: -0.171ex;" viewBox="0 -863.1 388.1 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
@@ -3124,8 +3124,8 @@ int <span class="anchor" id="PaddedSobolSampler::sampleIndex"></span>sampleIndex
 <p>一维样本通过随机打乱的 van der Corput 序列生成。</p>
 <p></p>
 <span class="anchor" id="fragment-PaddedSobolSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;PaddedSobolSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-PaddedSobolSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="PaddedSobolSampler::Get1D"></span>Get1D() {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1180" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1180"><i></i></a><div id="fragbit-1180" class="collapse"><div class="fragmentcode">       uint64_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
-       int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1180" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1180"><i></i></a><div id="fragbit-1180" class="collapse"><div class="fragmentcode">       uint64_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
+       int index = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
     int dim = <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>++;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnrandomized1DvanderCorputsamplefordimensionmonodim-0">Return randomized 1D van der Corput sample for dimension <tt>dim</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1181" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1181"><i></i></a><div id="fragbit-1181" class="collapse"><div class="fragmentcode">       return <a href="#PaddedSobolSampler::SampleDimension" class="code">SampleDimension</a>(0, index, hash &gt;&gt; 32);</div></div>
 }</div><p>
@@ -3134,15 +3134,15 @@ int <span class="anchor" id="PaddedSobolSampler::sampleIndex"></span>sampleIndex
 </p>
 <p>此处用于填充的置换取决于当前像素和维度。它不能依赖样本索引，因为给定像素的某一维度中，所有样本索引都应使用同一个置换。</p>
 <p></p>
-<span class="anchor" id="fragment-Getpermutedindexforcurrentpixelsample-0"></span><div class="fragmentname">&lt;&lt;Get permuted index for current pixel sample&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint64_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
-int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div><p>
+<span class="anchor" id="fragment-Getpermutedindexforcurrentpixelsample-0"></span><div class="fragmentname">&lt;&lt;Get permuted index for current pixel sample&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint64_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
+int index = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div><p>
 
 
 </p>
 <p>
 
 </p>
-<p>给定置换后的样本索引值 <tt>index</tt>，另一个方法 <tt>SampleDimension()</tt> 会负责生成对应的 Sobol&rsquo; 样本。哈希值的高位会重复用于样本随机化；这应该是安全的，因为 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 使用传入的哈希值的方式，与任何样本随机化方案都完全不同。</p>
+<p>给定置换后的样本索引值 <tt>index</tt>，另一个方法 <tt>SampleDimension()</tt> 会负责生成对应的 Sobol&rsquo; 样本。哈希值的高位会重复用于样本随机化；这应该是安全的，因为 <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> 使用传入的哈希值的方式，与任何样本随机化方案都完全不同。</p>
 <p></p>
 <span class="anchor" id="fragment-Returnrandomized1DvanderCorputsamplefordimensionmonodim-0"></span><div class="fragmentname">&lt;&lt;Return randomized 1D van der Corput sample for dimension <tt>dim</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">return <a href="#PaddedSobolSampler::SampleDimension" class="code">SampleDimension</a>(0, index, hash &gt;&gt; 32);</div><p>
 
@@ -3166,8 +3166,8 @@ int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Permutation
 <p>填充式二维样本也从类似的样本索引置换开始生成。</p>
 <p></p>
 <span class="anchor" id="fragment-PaddedSobolSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;PaddedSobolSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-PaddedSobolSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-PaddedSobolSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="PaddedSobolSampler::Get2D"></span>Get2D() {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1182" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1182"><i></i></a><div id="fragbit-1182" class="collapse"><div class="fragmentcode">       uint64_t hash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
-       int index = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Getpermutedindexforcurrentpixelsample-0">Get permuted index for current pixel sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1182" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1182"><i></i></a><div id="fragbit-1182" class="collapse"><div class="fragmentcode">       uint64_t hash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#PaddedSobolSampler::pixel" class="code">pixel</a>, <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>, <a href="#PaddedSobolSampler::seed" class="code">seed</a>);
+       int index = <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement" class="code">PermutationElement</a>(<a href="#PaddedSobolSampler::sampleIndex" class="code">sampleIndex</a>, <a href="#PaddedSobolSampler::samplesPerPixel" class="code">samplesPerPixel</a>, hash);</div></div>
     int dim = <a href="#PaddedSobolSampler::dimension" class="code">dimension</a>;
     <a href="#PaddedSobolSampler::dimension" class="code">dimension</a> += 2;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnrandomized2DSobolsample-0">Return randomized 2D Sobol <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="0.902ex" height="2.176ex" style="vertical-align: -0.171ex;" viewBox="0 -863.1 388.1 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
@@ -3259,10 +3259,10 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ZSobolSamplerPublicMethods-0">ZSobolSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1184" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1184"><i></i></a><div id="fragbit-1184" class="collapse"><div class="fragmentcode">       ZSobolSampler(int samplesPerPixel, <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution,
                      <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy" class="code">RandomizeStrategy</a> <a href="#ZSobolSampler::randomize" class="code">randomize</a>, int <a href="#ZSobolSampler::seed" class="code">seed</a> = 0)
            : <a href="#ZSobolSampler::randomize" class="code">randomize</a>(<a href="#ZSobolSampler::randomize" class="code">randomize</a>), <a href="#ZSobolSampler::seed" class="code">seed</a>(<a href="#ZSobolSampler::seed" class="code">seed</a>) {
-           <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(samplesPerPixel);
-           int res = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
+           <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(samplesPerPixel);
+           int res = <a href="../Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
            int log4SamplesPerPixel = (<a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> + 1) / 2;
-           <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(res) + log4SamplesPerPixel;
+           <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(res) + log4SamplesPerPixel;
        }
        PBRT_CPU_GPU
        static constexpr const char *Name() { return "ZSobolSampler"; }
@@ -3275,7 +3275,7 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
        int SamplesPerPixel() const { return 1 &lt;&lt; <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a>; }
        void StartPixelSample(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> p, int index, int dim) {
            <a href="#ZSobolSampler::dimension" class="code">dimension</a> = dim;
-           <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton2" class="code">EncodeMorton2</a>(p.x, p.y) &lt;&lt; <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a>) | index;
+           <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> = (<a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton2" class="code">EncodeMorton2</a>(p.x, p.y) &lt;&lt; <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a>) | index;
        }
        Float Get1D() {
            uint64_t sampleIndex = <a href="#ZSobolSampler::GetSampleIndex" class="code">GetSampleIndex</a>();
@@ -3288,7 +3288,7 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1185" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1185"><i></i></a><div id="fragbit-1185" class="collapse"><div class="fragmentcode">              uint32_t sampleHash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
+</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1185" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1185"><i></i></a><div id="fragbit-1185" class="collapse"><div class="fragmentcode">              uint32_t sampleHash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
               if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::None)
                   return <a href="#SobolSample" class="code">SobolSample</a>(sampleIndex, 0, NoRandomizer());
               else if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::PermuteDigits)
@@ -3309,7 +3309,7 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1186" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1186"><i></i></a><div id="fragbit-1186" class="collapse"><div class="fragmentcode">              uint64_t bits = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
+</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1186" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1186"><i></i></a><div id="fragbit-1186" class="collapse"><div class="fragmentcode">              uint64_t bits = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
               uint32_t sampleHash[2] = {uint32_t(bits), uint32_t(bits &gt;&gt; 32)};
               if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::None)
                   return {<a href="#SobolSample" class="code">SobolSample</a>(sampleIndex, 0, NoRandomizer()),
@@ -3351,14 +3351,14 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
 </svg>th base-4 digit in <tt>mortonIndex</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1190" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1190"><i></i></a><div id="fragbit-1190" class="collapse"><div class="fragmentcode">                     int digitShift = 2 * i - (pow2Samples ? 1 : 0);
                      int digit = (<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; digitShift) &amp; 3;
                      &lt;&lt;<span class="fragmentname"><a href="#fragment-Choosepermutationmonoptouseformonodigit-0">Choose permutation <tt>p</tt> to use for <tt>digit</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1191" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1191"><i></i></a><div id="fragbit-1191" class="collapse"><div class="fragmentcode">                        uint64_t higherDigits = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; (digitShift + 2);
-                        int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
+                        int p = (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
                      digit = permutations[p][digit];
                      sampleIndex |= uint64_t(digit) &lt;&lt; digitShift;</div></div>
               }</div></div>
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlepower-of-2butnot4samplecount-0">Handle power-of-2 (but not 4) sample count</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1192" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1192"><i></i></a><div id="fragbit-1192" class="collapse"><div class="fragmentcode">              if (pow2Samples) {
                   int digit = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &amp; 1;
                   sampleIndex |= digit ^
-                      (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
+                      (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
               }</div></div>
            return sampleIndex;
        }</div></div>
@@ -3653,10 +3653,10 @@ Jeri.renderViewer(document.getElementById('xa_PaddedSobolSampler22'), {
 <span class="anchor" id="fragment-ZSobolSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;ZSobolSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-ZSobolSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">ZSobolSampler(int samplesPerPixel, <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution,
               <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RandomizeStrategy" class="code">RandomizeStrategy</a> <a href="#ZSobolSampler::randomize" class="code">randomize</a>, int <a href="#ZSobolSampler::seed" class="code">seed</a> = 0)
     : <a href="#ZSobolSampler::randomize" class="code">randomize</a>(<a href="#ZSobolSampler::randomize" class="code">randomize</a>), <a href="#ZSobolSampler::seed" class="code">seed</a>(<a href="#ZSobolSampler::seed" class="code">seed</a>) {
-    <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(samplesPerPixel);
-    int res = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
+    <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(samplesPerPixel);
+    int res = <a href="../Utilities/Mathematical_Infrastructure.html#RoundUpPow2" class="code">RoundUpPow2</a>(std::max(fullResolution.x, fullResolution.y));
     int log4SamplesPerPixel = (<a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a> + 1) / 2;
-    <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a> = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(res) + log4SamplesPerPixel;
+    <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a> = <a href="../Utilities/Mathematical_Infrastructure.html#Log2Int" class="code">Log2Int</a>(res) + log4SamplesPerPixel;
 }</div><p>
 
 
@@ -3674,7 +3674,7 @@ int <span class="anchor" id="ZSobolSampler::seed"></span>seed, <span class="anch
 <p></p>
 <span class="anchor" id="fragment-ZSobolSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;ZSobolSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-ZSobolSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-ZSobolSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="ZSobolSampler::StartPixelSample"></span>StartPixelSample(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> p, int index, int dim) {
     <a href="#ZSobolSampler::dimension" class="code">dimension</a> = dim;
-    <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton2" class="code">EncodeMorton2</a>(p.x, p.y) &lt;&lt; <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a>) | index;
+    <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> = (<a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton2" class="code">EncodeMorton2</a>(p.x, p.y) &lt;&lt; <a href="#ZSobolSampler::log2SamplesPerPixel" class="code">log2SamplesPerPixel</a>) | index;
 }</div><p>
 
 
@@ -3706,7 +3706,7 @@ int <span class="anchor" id="ZSobolSampler::dimension"></span>dimension;</div><p
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1194" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1194"><i></i></a><div id="fragbit-1194" class="collapse"><div class="fragmentcode">       uint32_t sampleHash = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
+</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1194" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1194"><i></i></a><div id="fragbit-1194" class="collapse"><div class="fragmentcode">       uint32_t sampleHash = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
        if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::None)
            return <a href="#SobolSample" class="code">SobolSample</a>(sampleIndex, 0, NoRandomizer());
        else if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::PermuteDigits)
@@ -3735,7 +3735,7 @@ int <span class="anchor" id="ZSobolSampler::dimension"></span>dimension;</div><p
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="0" y="513"></use>
 </g>
-</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1195" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1195"><i></i></a><div id="fragbit-1195" class="collapse"><div class="fragmentcode">       uint64_t bits = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
+</svg> sample at <tt>sampleIndex</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1195" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1195"><i></i></a><div id="fragbit-1195" class="collapse"><div class="fragmentcode">       uint64_t bits = <a href="../Utilities/Mathematical_Infrastructure.html#Hash" class="code">Hash</a>(<a href="#ZSobolSampler::dimension" class="code">dimension</a>, <a href="#ZSobolSampler::seed" class="code">seed</a>);
        uint32_t sampleHash[2] = {uint32_t(bits), uint32_t(bits &gt;&gt; 32)};
        if (<a href="#ZSobolSampler::randomize" class="code">randomize</a> == RandomizeStrategy::None)
            return {<a href="#SobolSample" class="code">SobolSample</a>(sampleIndex, 0, NoRandomizer()),
@@ -3791,14 +3791,14 @@ int <span class="anchor" id="ZSobolSampler::dimension"></span>dimension;</div><p
 </svg>th base-4 digit in <tt>mortonIndex</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1199" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1199"><i></i></a><div id="fragbit-1199" class="collapse"><div class="fragmentcode">              int digitShift = 2 * i - (pow2Samples ? 1 : 0);
               int digit = (<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; digitShift) &amp; 3;
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Choosepermutationmonoptouseformonodigit-0">Choose permutation <tt>p</tt> to use for <tt>digit</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1200" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1200"><i></i></a><div id="fragbit-1200" class="collapse"><div class="fragmentcode">                 uint64_t higherDigits = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; (digitShift + 2);
-                 int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
+                 int p = (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
               digit = permutations[p][digit];
               sampleIndex |= uint64_t(digit) &lt;&lt; digitShift;</div></div>
        }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlepower-of-2butnot4samplecount-0">Handle power-of-2 (but not 4) sample count</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1201" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1201"><i></i></a><div id="fragbit-1201" class="collapse"><div class="fragmentcode">       if (pow2Samples) {
            int digit = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &amp; 1;
            sampleIndex |= digit ^
-               (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
+               (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
        }</div></div>
     return sampleIndex;
 }</div><p>
@@ -3854,7 +3854,7 @@ for (int i = <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a
 </svg>th base-4 digit in <tt>mortonIndex</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1203" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1203"><i></i></a><div id="fragbit-1203" class="collapse"><div class="fragmentcode">       int digitShift = 2 * i - (pow2Samples ? 1 : 0);
        int digit = (<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; digitShift) &amp; 3;
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Choosepermutationmonoptouseformonodigit-0">Choose permutation <tt>p</tt> to use for <tt>digit</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1204" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1204"><i></i></a><div id="fragbit-1204" class="collapse"><div class="fragmentcode">          uint64_t higherDigits = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; (digitShift + 2);
-          int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
+          int p = (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
        digit = permutations[p][digit];
        sampleIndex |= uint64_t(digit) &lt;&lt; digitShift;</div></div>
 }</div><p>
@@ -3874,7 +3874,7 @@ for (int i = <a href="#ZSobolSampler::nBase4Digits" class="code">nBase4Digits</a
 </svg>th base-4 digit in <tt>mortonIndex</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">int digitShift = 2 * i - (pow2Samples ? 1 : 0);
 int digit = (<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; digitShift) &amp; 3;
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Choosepermutationmonoptouseformonodigit-0">Choose permutation <tt>p</tt> to use for <tt>digit</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1205" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1205"><i></i></a><div id="fragbit-1205" class="collapse"><div class="fragmentcode">   uint64_t higherDigits = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; (digitShift + 2);
-   int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
+   int p = (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div></div>
 digit = permutations[p][digit];
 sampleIndex |= uint64_t(digit) &lt;&lt; digitShift;</div><p>
 
@@ -3883,7 +3883,7 @@ sampleIndex |= uint64_t(digit) &lt;&lt; digitShift;</div><p>
 <p>使用哪种置换由高位数字和当前样本维度共同哈希决定。这样，不同维度会以不同方式对索引进行哈希，从而在填充过程中随机化不同维度样本之间的对应关系。由于使用高位数字，这种方法有些类似 Owen 扰码，不过这里置换的是样本索引而非样本值。其结果是对 Morton 曲线进行自顶向下的分层随机化。</p>
 <p></p>
 <span class="anchor" id="fragment-Choosepermutationmonoptouseformonodigit-0"></span><div class="fragmentname">&lt;&lt;Choose permutation <tt>p</tt> to use for <tt>digit</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">uint64_t higherDigits = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; (digitShift + 2);
-int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div><p>
+int p = (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>(higherDigits ^ (0x55555555u * dimension)) &gt;&gt; 24) % 24;</div><p>
 
 
 </p>
@@ -3892,7 +3892,7 @@ int p = (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class
 <span class="anchor" id="fragment-Handlepower-of-2butnot4samplecount-0"></span><div class="fragmentname">&lt;&lt;Handle power-of-2 (but not 4) sample count&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (pow2Samples) {
     int digit = <a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &amp; 1;
     sampleIndex |= digit ^
-        (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
+        (<a href="../Utilities/Mathematical_Infrastructure.html#MixBits" class="code">MixBits</a>((<a href="#ZSobolSampler::mortonIndex" class="code">mortonIndex</a> &gt;&gt; 1) ^ (0x55555555u * <a href="#ZSobolSampler::dimension" class="code">dimension</a>)) &amp; 1);
 }</div><p>
 
 

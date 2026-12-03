@@ -1,0 +1,98 @@
+== Page: Utilities/Images.html
+== Chunk ap-b05-05: 20 units, ~1043 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[utilimage-u81] <p><tt>GeneratePyramid()</tt> uses a simple box filter to average four texels from the previous level to find the value at the current texel. Using the Lanczos filter here would give a slightly better result for this computation, although this modification is left for Exercise&nbsp;B.2 at the end of the chapter. </p>
+
+[utilimage-u82] <p>With the box filter, each pixel {0} in <tt>nextImage</tt> is given by the average of the pixels {1}, {2}, {3}, and {4}. Here we compute the corresponding offsets from a pixel in the source image to those four pixels; doing this here saves some math in pixel indexing when downsampling. These offsets are based on the scanline-based layout of <a href="#Image"><tt>Image</tt></a> data in memory; referring to the implementation of <a href="#Image::PixelOffset"><tt>Image::PixelOffset()</tt></a> may make their operation more clear. </p>
+      {0}: math: ( x , y )
+      {1}: math: ( 2 x , 2 y )
+      {2}: math: ( 2 x plus 1 , 2 y )
+      {3}: math: ( 2 x , 2 y plus 1 )
+      {4}: math: ( 2 x plus 1 , 2 y plus 1 )
+
+[utilimage-u83] <p>Here is also a good chance to handle images with single pixel resolution in one dimension; in that case the offsets are set so that valid pixels are used twice, and the downsampling loop can be written to always assume four values. </p>
+
+[utilimage-u84] <p>The work for the current level is performed in parallel since each output pixel&rsquo;s value is independent of the others. For scenes with many textures, MIP map generation may be a meaningful amount of <tt>pbrt</tt>&rsquo;s startup time, so it is worthwhile to try to optimize this work done by this method so that rendering can begin more quickly. When the work for each level is finished, the image for the next level is assigned to <tt>image</tt> so that the loop can proceed once again. </p>
+
+[utilimage-u85] <p>The following fragment computes a scanline&rsquo;s worth of downsampled pixel values in <tt>nextImage</tt>. It makes extensive use of the fact that the channels for each pixel are laid out consecutively in memory and that pixels are stored in scanline order in memory. Thus, it can compute offsets into the pixel arrays for the {0} scanline starting at {1} and efficiently incrementally update them for each image channel and each pixel. Note also that the offsets to the neighboring pixels from <tt>srcDeltas</tt> are used to efficiently find the necessary pixel values from <tt>image</tt>. </p>
+      {0}: math: y
+      {1}: math: x equals 0
+
+[utilimage-u86] <p>We will take advantage of the fact that processing is happening in parallel here to also copy pixel values from <tt>image</tt> into their place in the pyramid. Doing so here has the added benefit that the pixel values should already be in the cache from their use as inputs to the downsampling computation. </p>
+
+[utilimage-u87] <p>Because the <tt>ParallelFor()</tt> loop is over scanlines in the lower-resolution image, two scanlines from <tt>image</tt> are copied here except in the edge case of a single-scanline-high image from a non-square-input image. The <a href="#Image"><tt>Image</tt></a> <tt>CopyRectIn()</tt> method copies the pixels inside the provided bounds, taking care of converting them to the format of the destination image pixels if necessary. </p>
+
+[utilimage-u88] <p>After the loop terminates, we are left with a {0} image to copy into the top level of the image pyramid before it can be returned. </p>
+      {0}: math: 1 times 1
+
+[utilimage-u89] <h3>B.5.6 Color Encodings</h3>
+
+[utilimage-u90] <p>Color spaces often define a <em>transfer function</em> that is used to encode color component values that are stored in the color space. Transfer functions date to cathode ray tube (CRT) displays, which had a nonlinear relationship between display intensity and the voltage {0} of the electron gun, which was modeled with a gamma curve {1}. With CRTs, doubling the RGB color components stored at a pixel did not lead to a doubling of displayed intensity, an undesirable nonlinearity at the end of a rendering process that is built on an assumption of linearity. It was therefore necessary to apply <em>gamma correction</em> to image pixels using the inverse of the gamma curve so that the image on the screen had a linear relationship between intensity and pixel values. </p>
+      {0}: math: upper V
+      {1}: math: upper V Superscript gamma
+
+[utilimage-u91] <p>While modern displays no longer use electron guns, it is still worthwhile to use a nonlinear mapping with colors that are stored in quantized representations (e.g., 8-bit pixel components). One reason to do so is suggested by <em>Weber&rsquo;s law</em>, which is based on the observation that an increase of 1% of a stimulus value (e.g., displayed color) is generally required before a human observer notices a change&mdash;this is the <em>just noticeable difference</em>. In turn, a pixel encoding that allocates multiple values to invisible differences is inefficient, at least for display. Weber&rsquo;s law also suggests a power law&ndash;based encoding, along the lines of gamma correction. </p>
+
+[utilimage-u92] <p><tt>pbrt</tt> does most of its computation using floating-point color values, for which there is no need to apply a color encoding. (And indeed, such an encoding would need to be inverted any time a computation was performed with such a color value.) However, it is necessary to support color encodings to decode color values from non-floating-point image formats like PNG as well as to encode them before writing images in such formats. </p>
+
+[utilimage-u93] <p>The <tt>ColorEncoding</tt> class defines the <tt>ColorEncoding</tt> interface, which handles both encoding and decoding color in various ways. </p>
+
+[utilimage-u94] <p>The two main methods that <tt>ColorEncoding</tt>s must provide are <tt>ToLinear()</tt>, which takes a set of encoded 8-bit color values and converts them to linear <tt>Float</tt>s, and <tt>FromLinear()</tt>, which does the reverse. Both of these take buffers of potentially many values to convert at once, which saves dynamic dispatch overhead compared to invoking them for each value independently. </p>
+
+[utilimage-u95] <p>It is sometimes useful to decode values with greater than 8-bit precision (e.g., some image formats like PNG are able to store 16-bit color channels). Such cases are handled by <tt>ToFloatLinear()</tt>, which takes a single encoded value stored as a <tt>Float</tt> and decodes it. </p>
+
+[utilimage-u96] <p>The <tt>LinearColorEncoding</tt><span class="anchor" id="LinearColorEncoding"></span> class is trivial: it divides 8-bit values by 255 to convert them to <tt>Float</tt>s and does the reverse to convert back. <tt>pbrt</tt> also provides <tt>GammaColorEncoding</tt><span class="anchor" id="GammaColorEncoding"></span>, which applies a plain gamma curve of specified exponent. Neither of these are included in the text here. </p>
+
+[utilimage-u97] <p><tt>sRGBColorEncoding</tt> implements the encoding specified by the sRGB color space. It combines a linear segment for small values with a power curve for larger ones. </p>
+
+[utilimage-u98] <p>A linear value {0} is converted to an sRGB-encoded value {1} by </p>
+      {0}: math: x
+      {1}: math: x Subscript e
+
+[utilimage-u99] <p>The work of conversion is handled by the <tt>LinearToSRGB8()</tt><span class="anchor" id="LinearToSRGB8"></span> function, which is not included here. It uses a rational polynomial approximation to avoid the cost of a <tt>std::pow()</tt> call in computing the encoded value. </p>
+
+[utilimage-u100] <p>The inverse transformation is </p>

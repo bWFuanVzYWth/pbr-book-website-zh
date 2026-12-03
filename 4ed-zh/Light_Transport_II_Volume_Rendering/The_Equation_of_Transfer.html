@@ -4042,11 +4042,11 @@
 <p></p>
 <span class="anchor" id="fragment-MediumSamplingFunctions-0"></span><div class="fragmentname">&lt;&lt;Medium Sampling Functions&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename F&gt;
 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="SampleT_maj"></span>SampleT_maj(<a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray, Float tMax, Float u,
-    <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, F callback);</div><p>
+    <a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, F callback);</div><p>
 
 
 </p>
-<p>除光线和由 <tt>tMax</tt> 指定的光线端点外，<tt>SampleT_maj()</tt> 还接收一个均匀样本和一个用于生成所需额外样本的 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>。这样，它可以使用 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 提供的分布良好的数值，作为沿光线进行的第一次采样决策，同时避免在需要更多样本时消耗数量可变且无界的样本维度（回想第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#sec:sampling-interface">8.3</a> 节关于保持样本维度消耗一致性的重要性）。</p>
+<p>除光线和由 <tt>tMax</tt> 指定的光线端点外，<tt>SampleT_maj()</tt> 还接收一个均匀样本和一个用于生成所需额外样本的 <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>。这样，它可以使用 <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 提供的分布良好的数值，作为沿光线进行的第一次采样决策，同时避免在需要更多样本时消耗数量可变且无界的样本维度（回想第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Interface.html#sec:sampling-interface">8.3</a> 节关于保持样本维度消耗一致性的重要性）。</p>
 <p>提供的 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> 仍发挥通常作用，不过其中第一个波长另有用途：对于散射性质随波长变化的介质，采样时使用第一个波长处的上界。另一种办法是分别采样每个波长，但在路径追踪等算法中，这会导致求值样本数量暴增。如果使用多重重要性采样（MIS），只采样单个波长也能有效估计所有波长的贡献；第&nbsp;<a href="../Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators.html#sec:volpath-improving-sampling">14.2.2</a> 节会进一步讨论这一主题。</p>
 <p>传给 <tt>SampleT_maj()</tt> 的最后一个参数是回调函数。这与 <tt>pbrt</tt> 的其他采样方法有显著区别：那些方法每次调用只生成一个样本（有时不生成样本）。然而，对含有零散射的介质进行采样时，通常需要沿同一条光线连续生成多个样本。（第&nbsp;<a href="../Volume_Scattering/Transmittance.html#sec:null-scattering">11.2.1</a> 节介绍的 delta 追踪就是这类算法。）因此，每次取得样本时，<tt>SampleT_maj()</tt> 都会调用提供的回调函数。回调处理样本后，应返回一个布尔值，表示是否应从给定样本处继续采样。采用这种实现方式，<tt>SampleT_maj()</tt> 可以在同一条光线的多次采样之间保持 <tt>RayMajorantIterator</tt> 等状态，从而提高效率。</p>
 <p>回调函数的签名应如下：</p>
@@ -4158,7 +4158,7 @@
 
 
 </p>
-<p>似乎复杂性还不够高，<tt>SampleT_maj()</tt> 的实现一开始就要处理一些棘手的 C++ 代码。我们很快会介绍 <tt>SampleT_maj()</tt> 的第二个变体，它会根据所采样 <tt>Medium</tt> 的具体类型进行模板特化。为了调用适当的模板特化版本，必须确定光线穿过的是哪种 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>。概念上，我们希望使用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is"><tt>TaggedPointer::Is()</tt></a> 方法完成类似以下操作：</p>
+<p>似乎复杂性还不够高，<tt>SampleT_maj()</tt> 的实现一开始就要处理一些棘手的 C++ 代码。我们很快会介绍 <tt>SampleT_maj()</tt> 的第二个变体，它会根据所采样 <tt>Medium</tt> 的具体类型进行模板特化。为了调用适当的模板特化版本，必须确定光线穿过的是哪种 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>。概念上，我们希望使用 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Is"><tt>TaggedPointer::Is()</tt></a> 方法完成类似以下操作：</p>
 <p></p>
 <div class="fragmentcode">if (ray.medium.Is&lt;HomogeneousMedium&gt;())
    SampleT_maj&lt;HomogeneousMedium&gt;(ray, tMax, u,rng, lambda, func);
@@ -4170,16 +4170,16 @@ else if (ray.medium.Is&lt;UniformGridMedium&gt;())
 <p>
 
 </p>
-<p>然而，在 <tt>SampleT_maj()</tt> 函数中枚举 <tt>pbrt</tt> 已实现的所有介质并不理想：这会给希望通过新增 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 来扩展系统的用户增加一个意料之外且令人困惑的步骤。因此，第一个 <tt>SampleT_maj()</tt> 函数使用 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的动态分派能力，配合泛型 lambda 函数 <tt>sample</tt> 来确定 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的类型。<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> 最终会将 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 指针传回 <tt>sample</tt>；由于参数声明为 <tt>auto</tt>，调用时它就会采用介质的实际类型。因此，以下函数与上面的代码功能等价，但可以自然处理 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 类声明中列出的所有介质，无需进一步修改。</p>
+<p>然而，在 <tt>SampleT_maj()</tt> 函数中枚举 <tt>pbrt</tt> 已实现的所有介质并不理想：这会给希望通过新增 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 来扩展系统的用户增加一个意料之外且令人困惑的步骤。因此，第一个 <tt>SampleT_maj()</tt> 函数使用 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的动态分派能力，配合泛型 lambda 函数 <tt>sample</tt> 来确定 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 的类型。<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch"><tt>TaggedPointer::Dispatch()</tt></a> 最终会将 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 指针传回 <tt>sample</tt>；由于参数声明为 <tt>auto</tt>，调用时它就会采用介质的实际类型。因此，以下函数与上面的代码功能等价，但可以自然处理 <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 类声明中列出的所有介质，无需进一步修改。</p>
 <p></p>
 <span class="anchor" id="fragment-MediumSamplingFunctionDefinitions-1"></span><div class="fragmentname">&lt;&lt;Medium Sampling Function Definitions&gt;&gt;+=&nbsp;<a href="../Volume_Scattering/Media.html#fragment-MediumSamplingFunctionDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-MediumSamplingFunctionDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename F&gt;
-<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> SampleT_maj(<a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray, Float tMax, Float u, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng,
+<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> SampleT_maj(<a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray, Float tMax, Float u, <a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng,
                             const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, F callback) {
     auto sample = [&amp;](auto <a href="../Geometry_and_Transformations/Rays.html#Ray::medium" class="code">medium</a>) {
         using M = typename std::remove_reference_t&lt;decltype(*<a href="../Geometry_and_Transformations/Rays.html#Ray::medium" class="code">medium</a>)&gt;;
         return SampleT_maj&lt;M&gt;(ray, tMax, u, rng, lambda, callback);
     };
-    return ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::medium" class="code">medium</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(sample);
+    return ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::medium" class="code">medium</a>.<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer::Dispatch" class="code">Dispatch</a>(sample);
 }</div><p>
 
 
@@ -4187,7 +4187,7 @@ else if (ray.medium.Is&lt;UniformGridMedium&gt;())
 <p>已知介质的具体类型后，就可以继续使用 <tt>SampleTmaj()</tt> 的第二个实例，它现在可以根据该类型进行特化。</p>
 <p></p>
 <span class="anchor" id="fragment-MediumSamplingFunctionDefinitions-2"></span><div class="fragmentname">&lt;&lt;Medium Sampling Function Definitions&gt;&gt;+=&nbsp;<a href="#fragment-MediumSamplingFunctionDefinitions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename ConcreteMedium, typename F&gt;
-<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> SampleT_maj(<a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray, Float tMax, Float u, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng,
+<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> SampleT_maj(<a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> ray, Float tMax, Float u, <a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> &amp;rng,
                             const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, F callback) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-NormalizeraydirectionandupdatemonotMaxaccordingly-0">Normalize ray direction and update <tt>tMax</tt> accordingly</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1918" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1918"><i></i></a><div id="fragbit-1918" class="collapse"><div class="fragmentcode">       tMax *= <a href="../Geometry_and_Transformations/Vectors.html#Length" class="code">Length</a>(ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>);
        ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(ray.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>);</div></div>
@@ -4204,15 +4204,15 @@ else if (ray.medium.Is&lt;UniformGridMedium&gt;())
                      Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
                      &lt;&lt;<span class="fragmentname"><a href="#fragment-Handleinfinitemonodtforraymajorantsegment-0">Handle infinite <tt>dt</tt> for ray majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1923" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1923"><i></i></a><div id="fragbit-1923" class="collapse"><div class="fragmentcode">                        if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(dt))
                             dt = std::numeric_limits&lt;Float&gt;::max();</div></div>
-                     T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                     T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                      continue;
                  }</div></div>
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Generatesamplesalongcurrentmajorantsegment-0">Generate samples along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1924" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1924"><i></i></a><div id="fragbit-1924" class="collapse"><div class="fragmentcode">                 Float <a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a> = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
                  while (true) {
                      &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogeneratesamplealongcurrentmajorantsegment-0">Try to generate sample along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1925" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1925"><i></i></a><div id="fragbit-1925" class="collapse"><div class="fragmentcode">                        Float t = tMin + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential" class="code">SampleExponential</a>(u, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>[0]);
-                        u = rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
+                        u = rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
                         if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a>) {
-                            &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1926" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1926"><i></i></a><div id="fragbit-1926" class="collapse"><div class="fragmentcode">                               T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                            &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1926" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1926"><i></i></a><div id="fragbit-1926" class="collapse"><div class="fragmentcode">                               T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                                <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
                                if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
                                    done = true;
@@ -4222,7 +4222,7 @@ else if (ray.medium.Is&lt;UniformGridMedium&gt;())
                                tMin = t;</div></div>
                         } else {
                             &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlesamplepastendofmajorantsegment-0">Handle sample past end of majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1927" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1927"><i></i></a><div id="fragbit-1927" class="collapse"><div class="fragmentcode">                               Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-                               T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                               T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                                break;</div></div>
                         }</div></div>
                  }</div></div></div></div>
@@ -4258,15 +4258,15 @@ while (!done) {
               Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Handleinfinitemonodtforraymajorantsegment-0">Handle infinite <tt>dt</tt> for ray majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1930" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1930"><i></i></a><div id="fragbit-1930" class="collapse"><div class="fragmentcode">                 if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(dt))
                      dt = std::numeric_limits&lt;Float&gt;::max();</div></div>
-              T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+              T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
               continue;
           }</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Generatesamplesalongcurrentmajorantsegment-0">Generate samples along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1931" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1931"><i></i></a><div id="fragbit-1931" class="collapse"><div class="fragmentcode">          Float <a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a> = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
           while (true) {
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogeneratesamplealongcurrentmajorantsegment-0">Try to generate sample along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1932" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1932"><i></i></a><div id="fragbit-1932" class="collapse"><div class="fragmentcode">                 Float t = tMin + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential" class="code">SampleExponential</a>(u, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>[0]);
-                 u = rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
+                 u = rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
                  if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a>) {
-                     &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1933" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1933"><i></i></a><div id="fragbit-1933" class="collapse"><div class="fragmentcode">                        T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                     &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1933" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1933"><i></i></a><div id="fragbit-1933" class="collapse"><div class="fragmentcode">                        T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                         <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
                         if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
                             done = true;
@@ -4276,7 +4276,7 @@ while (!done) {
                         tMin = t;</div></div>
                  } else {
                      &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlesamplepastendofmajorantsegment-0">Handle sample past end of majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1934" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1934"><i></i></a><div id="fragbit-1934" class="collapse"><div class="fragmentcode">                        Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-                        T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                        T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                         break;</div></div>
                  }</div></div>
           }</div></div></div></div>
@@ -4294,15 +4294,15 @@ if (!seg)
        Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Handleinfinitemonodtforraymajorantsegment-0">Handle infinite <tt>dt</tt> for ray majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1936" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1936"><i></i></a><div id="fragbit-1936" class="collapse"><div class="fragmentcode">          if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(dt))
               dt = std::numeric_limits&lt;Float&gt;::max();</div></div>
-       T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+       T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
        continue;
    }</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Generatesamplesalongcurrentmajorantsegment-0">Generate samples along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1937" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1937"><i></i></a><div id="fragbit-1937" class="collapse"><div class="fragmentcode">   Float <a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a> = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
    while (true) {
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogeneratesamplealongcurrentmajorantsegment-0">Try to generate sample along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1938" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1938"><i></i></a><div id="fragbit-1938" class="collapse"><div class="fragmentcode">          Float t = tMin + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential" class="code">SampleExponential</a>(u, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>[0]);
-          u = rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
+          u = rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
           if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a>) {
-              &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1939" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1939"><i></i></a><div id="fragbit-1939" class="collapse"><div class="fragmentcode">                 T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+              &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1939" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1939"><i></i></a><div id="fragbit-1939" class="collapse"><div class="fragmentcode">                 T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                  <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
                  if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
                      done = true;
@@ -4312,7 +4312,7 @@ if (!seg)
                  tMin = t;</div></div>
           } else {
               &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlesamplepastendofmajorantsegment-0">Handle sample past end of majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1940" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1940"><i></i></a><div id="fragbit-1940" class="collapse"><div class="fragmentcode">                 Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-                 T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+                 T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
                  break;</div></div>
           }</div></div>
    }</div></div></div><p>
@@ -4325,13 +4325,13 @@ if (!seg)
     Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Handleinfinitemonodtforraymajorantsegment-0">Handle infinite <tt>dt</tt> for ray majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1941" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1941"><i></i></a><div id="fragbit-1941" class="collapse"><div class="fragmentcode">       if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(dt))
            dt = std::numeric_limits&lt;Float&gt;::max();</div></div>
-    T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+    T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
     continue;
 }</div><p>
 
 
 </p>
-<p>调用指数函数之前还需处理一个边缘情形。如果 <tt>tMax</tt> 为 IEEE 浮点无穷大，那么 <tt>dt</tt> 也会是无穷大；此时必须将它减小到最大有限 <tt>Float</tt> 值。这是因为在浮点运算中，零乘以无穷大会得到非数值（而任何非零值乘以无穷大都会得到无穷大）。否则，对于 <tt>sigma_maj</tt> 为零的波长，非数值就会传给 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp"><tt>FastExp()</tt></a>。</p>
+<p>调用指数函数之前还需处理一个边缘情形。如果 <tt>tMax</tt> 为 IEEE 浮点无穷大，那么 <tt>dt</tt> 也会是无穷大；此时必须将它减小到最大有限 <tt>Float</tt> 值。这是因为在浮点运算中，零乘以无穷大会得到非数值（而任何非零值乘以无穷大都会得到无穷大）。否则，对于 <tt>sigma_maj</tt> 为零的波长，非数值就会传给 <a href="../Utilities/Mathematical_Infrastructure.html#FastExp"><tt>FastExp()</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-Handleinfinitemonodtforraymajorantsegment-0"></span><div class="fragmentname">&lt;&lt;Handle infinite <tt>dt</tt> for ray majorant segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (<a href="../Shapes/Managing_Rounding_Error.html#IsInf" class="code">IsInf</a>(dt))
     dt = std::numeric_limits&lt;Float&gt;::max();</div><p>
@@ -4343,9 +4343,9 @@ if (!seg)
 <span class="anchor" id="fragment-Generatesamplesalongcurrentmajorantsegment-0"></span><div class="fragmentname">&lt;&lt;Generate samples along current majorant segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float <a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a> = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMin" class="code">tMin</a>;
 while (true) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogeneratesamplealongcurrentmajorantsegment-0">Try to generate sample along current majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1942" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1942"><i></i></a><div id="fragbit-1942" class="collapse"><div class="fragmentcode">       Float t = tMin + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential" class="code">SampleExponential</a>(u, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>[0]);
-       u = rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
+       u = rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
        if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a>) {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1943" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1943"><i></i></a><div id="fragbit-1943" class="collapse"><div class="fragmentcode">              T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1943" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1943"><i></i></a><div id="fragbit-1943" class="collapse"><div class="fragmentcode">              T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
               <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
               if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
                   done = true;
@@ -4355,7 +4355,7 @@ while (true) {
               tMin = t;</div></div>
        } else {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlesamplepastendofmajorantsegment-0">Handle sample past end of majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1944" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1944"><i></i></a><div id="fragbit-1944" class="collapse"><div class="fragmentcode">              Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-              T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+              T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
               break;</div></div>
        }</div></div>
 }</div><p>
@@ -4400,9 +4400,9 @@ while (true) {
 <p>这段代码有一点值得注意：一旦均匀样本 <tt>u</tt> 被使用，就会立即利用给定的 <tt>RNG</tt> 生成替代样本。这样，该方法始终保证 <tt>u</tt> 是有效的独立样本值。虽然每次调用 <tt>SampleT_maj()</tt> 时，这可能导致多调用一次 <tt>RNG::Uniform()</tt>，但它确保传给该方法的初始 <tt>u</tt> 值只使用一次。</p>
 <p></p>
 <span class="anchor" id="fragment-Trytogeneratesamplealongcurrentmajorantsegment-0"></span><div class="fragmentname">&lt;&lt;Try to generate sample along current majorant segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float t = tMin + <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleExponential" class="code">SampleExponential</a>(u, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>[0]);
-u = rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
+u = rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;();
 if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a>) {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1945" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1945"><i></i></a><div id="fragbit-1945" class="collapse"><div class="fragmentcode">       T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Callcallbackfunctionforsamplewithinsegment-0">Call callback function for sample within segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1945" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1945"><i></i></a><div id="fragbit-1945" class="collapse"><div class="fragmentcode">       T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
        <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
        if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
            done = true;
@@ -4412,7 +4412,7 @@ if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::
        tMin = t;</div></div>
 } else {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Handlesamplepastendofmajorantsegment-0">Handle sample past end of majorant segment</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1946" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1946"><i></i></a><div id="fragbit-1946" class="collapse"><div class="fragmentcode">       Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-       T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+       T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
        break;</div></div>
 }</div><p>
 
@@ -4421,7 +4421,7 @@ if (t &lt; seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::
 <p>如果样本落在区段范围内，则通过累积从 <tt>tMin</tt> 到样本点的透射率，求得传给回调的最终上界透射率。其余所需的介质属性可以通过 <tt>SamplePoint()</tt> 获取。如果回调函数返回 <tt>false</tt>，表示应结束采样，那么我们需要跳出双重嵌套的 <tt>while</tt> 循环：使用 <tt>break</tt> 语句跳出内层循环，并将 <tt>done</tt> 设为 <tt>true</tt> 以终止外层循环。</p>
 <p>如果回调返回 <tt>true</tt>，表示应从刚生成的样本处重新开始采样，则将累积透射率重设为 1，并将 <tt>tMin</tt> 更新为刚采样位置。</p>
 <p></p>
-<span class="anchor" id="fragment-Callcallbackfunctionforsamplewithinsegment-0"></span><div class="fragmentname">&lt;&lt;Call callback function for sample within segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+<span class="anchor" id="fragment-Callcallbackfunctionforsamplewithinsegment-0"></span><div class="fragmentname">&lt;&lt;Call callback function for sample within segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-(t - tMin) * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
 <a href="../Volume_Scattering/Media.html#MediumProperties" class="code">MediumProperties</a> mp = medium-&gt;<a href="../Volume_Scattering/Media.html#Medium::SamplePoint" class="code">SamplePoint</a>(ray(t), lambda);
 if (!callback(ray(t), mp, seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>, T_maj)) {
     done = true;
@@ -4443,7 +4443,7 @@ tMin = t;</div><p>
 </svg> 超过区段终点，则该区段内没有介质相互作用，接下来会处理下一段（如果存在）。此时必须将到区段末端为止的上界透射率累积到 <tt>T_maj</tt> 中，以便在下一个有效样本（如果有）处提供沿光线的完整上界透射率。</p>
 <p></p>
 <span class="anchor" id="fragment-Handlesamplepastendofmajorantsegment-0"></span><div class="fragmentname">&lt;&lt;Handle sample past end of majorant segment&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float dt = seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::tMax" class="code">tMax</a> - tMin;
-T_maj *= <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
+T_maj *= <a href="../Utilities/Mathematical_Infrastructure.html#FastExp" class="code">FastExp</a>(-dt * seg-&gt;<a href="../Volume_Scattering/Media.html#RayMajorantSegment::sigma_maj" class="code">sigma_maj</a>);
 break;</div><p>
 
 

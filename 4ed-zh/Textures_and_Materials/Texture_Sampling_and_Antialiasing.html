@@ -1203,7 +1203,7 @@ Float <span class="anchor" id="SurfaceInteraction::dudx"></span>dudx = 0, <span 
 </g>
 </svg> and its determinant</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1422" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1422"><i></i></a><div id="fragbit-1422" class="collapse"><div class="fragmentcode">          Float ata00 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdu), ata01 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdv);
           Float ata11 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdv, dpdv);
-          Float invDet = 1 / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
+          Float invDet = 1 / <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
           invDet = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(invDet) ? invDet : 0.f;</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputetransposeXFORMAVECbforxandy-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.894ex" height="2.676ex" style="vertical-align: -0.338ex;" viewBox="0 -1006.6 2107.2 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">bold upper A Superscript upper T Baseline bold b</title>
@@ -1267,10 +1267,10 @@ Float <span class="anchor" id="SurfaceInteraction::dudx"></span>dudx = 0, <span 
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1424" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1424"><i></i></a><div id="fragbit-1424" class="collapse"><div class="fragmentcode">          dudx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
-          dvdx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
-          dudy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
-          dvdy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div></div>
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1424" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1424"><i></i></a><div id="fragbit-1424" class="collapse"><div class="fragmentcode">          dudx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
+          dvdx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
+          dudy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
+          dvdy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-Clampderivativesofuandvtoreasonablevalues-0">Clamp derivatives of <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">u</title>
 <defs aria-hidden="true">
@@ -1287,10 +1287,10 @@ Float <span class="anchor" id="SurfaceInteraction::dudx"></span>dudx = 0, <span 
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="0" y="0"></use>
 </g>
-</svg> to reasonable values</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1425" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1425"><i></i></a><div id="fragbit-1425" class="collapse"><div class="fragmentcode">          dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
-          dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
-          dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
-          dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div></div></div></div>
+</svg> to reasonable values</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1425" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1425"><i></i></a><div id="fragbit-1425" class="collapse"><div class="fragmentcode">          dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
+          dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
+          dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
+          dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div></div></div></div>
 }</div><p>
 
 
@@ -1916,7 +1916,7 @@ Float ty = (-<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="c
  <use xlink:href="#E1-LATINMODERNMAIN-2202" x="1643" y="0"></use>
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="2230" y="0"></use>
 </g>
-</svg> in tangent plane at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1429" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1429"><i></i></a><div id="fragbit-1429" class="collapse"><div class="fragmentcode">       Float sppScale = <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
+</svg> in tangent plane at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1429" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1429"><i></i></a><div id="fragbit-1429" class="collapse"><div class="fragmentcode">       Float sppScale = <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
            std::max&lt;Float&gt;(.125, 1 / std::sqrt((Float)samplesPerPixel));
        *dpdx = sppScale *
            <a href="../Cameras_and_Film/Camera_Interface.html#CameraBase::RenderFromCamera" class="code">RenderFromCamera</a>(DownZFromCamera.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(px - pDownZ), time);
@@ -2269,7 +2269,7 @@ minPosDifferentialY = <a href="../Cameras_and_Film/Projective_Camera_Models.html
  <use xlink:href="#E1-LATINMODERNMAIN-2202" x="1643" y="0"></use>
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="2230" y="0"></use>
 </g>
-</svg> in tangent plane at intersection point&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sppScale = <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
+</svg> in tangent plane at intersection point&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sppScale = <a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="../Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
     std::max&lt;Float&gt;(.125, 1 / std::sqrt((Float)samplesPerPixel));
 *dpdx = sppScale *
     <a href="../Cameras_and_Film/Camera_Interface.html#CameraBase::RenderFromCamera" class="code">RenderFromCamera</a>(DownZFromCamera.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(px - pDownZ), time);
@@ -3069,7 +3069,7 @@ minPosDifferentialY = <a href="../Cameras_and_Film/Projective_Camera_Models.html
 </g>
 </svg> and its determinant</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1430" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1430"><i></i></a><div id="fragbit-1430" class="collapse"><div class="fragmentcode">   Float ata00 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdu), ata01 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdv);
    Float ata11 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdv, dpdv);
-   Float invDet = 1 / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
+   Float invDet = 1 / <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
    invDet = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(invDet) ? invDet : 0.f;</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputetransposeXFORMAVECbforxandy-0">Compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.894ex" height="2.676ex" style="vertical-align: -0.338ex;" viewBox="0 -1006.6 2107.2 1152.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">bold upper A Superscript upper T Baseline bold b</title>
@@ -3133,10 +3133,10 @@ minPosDifferentialY = <a href="../Cameras_and_Film/Projective_Camera_Models.html
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1432" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1432"><i></i></a><div id="fragbit-1432" class="collapse"><div class="fragmentcode">   dudx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
-   dvdx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
-   dudy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
-   dvdy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div></div>
+</svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1432" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1432"><i></i></a><div id="fragbit-1432" class="collapse"><div class="fragmentcode">   dudx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
+   dvdx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
+   dudy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
+   dvdy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-Clampderivativesofuandvtoreasonablevalues-0">Clamp derivatives of <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">u</title>
 <defs aria-hidden="true">
@@ -3153,10 +3153,10 @@ minPosDifferentialY = <a href="../Cameras_and_Film/Projective_Camera_Models.html
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="0" y="0"></use>
 </g>
-</svg> to reasonable values</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1433" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1433"><i></i></a><div id="fragbit-1433" class="collapse"><div class="fragmentcode">   dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
-   dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
-   dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
-   dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div></div></div><p>
+</svg> to reasonable values</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1433" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1433"><i></i></a><div id="fragbit-1433" class="collapse"><div class="fragmentcode">   dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
+   dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
+   dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
+   dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div></div></div><p>
 
 
 </p>
@@ -3451,7 +3451,7 @@ minPosDifferentialY = <a href="../Cameras_and_Film/Projective_Camera_Models.html
 </g>
 </svg> and its determinant&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float ata00 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdu), ata01 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdu, dpdv);
 Float ata11 = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dpdv, dpdv);
-Float invDet = 1 / <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
+Float invDet = 1 / <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, ata11, ata01, ata01);
 invDet = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(invDet) ? invDet : 0.f;</div><p>
 
 
@@ -3639,10 +3639,10 @@ Float atb0y = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">dudx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
-dvdx = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
-dudy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
-dvdy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div><p>
+</svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">dudx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0x, ata01, atb1x) * invDet;
+dvdx = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1x, ata01, atb0x) * invDet;
+dudy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata11, atb0y, ata01, atb1y) * invDet;
+dvdy = <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(ata00, atb1y, ata01, atb0y) * invDet;</div><p>
 
 
 </p>
@@ -3683,10 +3683,10 @@ dvdy = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProd
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D463" x="0" y="0"></use>
 </g>
-</svg> to reasonable values&gt;&gt;=&nbsp;</div><div class="fragmentcode">dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
-dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
-dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
-dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div><p>
+</svg> to reasonable values&gt;&gt;=&nbsp;</div><div class="fragmentcode">dudx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudx, -1e8f, 1e8f) : 0.f;
+dvdx = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdx) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdx, -1e8f, 1e8f) : 0.f;
+dudy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dudy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dudy, -1e8f, 1e8f) : 0.f;
+dvdy = <a href="../Shapes/Managing_Rounding_Error.html#IsFinite" class="code">IsFinite</a>(dvdy) ? <a href="../Utilities/Mathematical_Infrastructure.html#Clamp" class="code">Clamp</a>(dvdy, -1e8f, 1e8f) : 0.f;</div><p>
 
 
 </p>
@@ -3910,8 +3910,8 @@ Jeri.renderViewer(document.getElementById('xa_With_ray_differentials35'), {
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1441" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1441"><i></i></a><div id="fragbit-1441" class="collapse"><div class="fragmentcode">                     Float dwoDotn_dx = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwodx, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndx);
                      Float dwoDotn_dy = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwody, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndy);
                      Float mu = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / eta - <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-                     Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
-                     Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
+                     Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
+                     Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
                   rd.rxDirection = wi - eta * dwodx + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndx + dmudx * n);
                   rd.ryDirection = wi - eta * dwody + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndy + dmudy * n);</div></div>
            }</div></div>
@@ -3962,8 +3962,8 @@ if (flags == <a href="../Reflection_Models/BSDF_Representation.html#BxDFFlags" c
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1449" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1449"><i></i></a><div id="fragbit-1449" class="collapse"><div class="fragmentcode">          Float dwoDotn_dx = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwodx, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndx);
           Float dwoDotn_dy = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwody, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndy);
           Float mu = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / eta - <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-          Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
-          Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
+          Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
+          Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
        rd.rxDirection = wi - eta * dwodx + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndx + dmudx * n);
        rd.ryDirection = wi - eta * dwody + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndy + dmudy * n);</div></div>
 }</div><p>
@@ -4859,8 +4859,8 @@ rd.ryDirection = wi - dwody +
 </svg></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1451" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1451"><i></i></a><div id="fragbit-1451" class="collapse"><div class="fragmentcode">   Float dwoDotn_dx = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwodx, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndx);
    Float dwoDotn_dy = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwody, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndy);
    Float mu = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / eta - <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-   Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
-   Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
+   Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
+   Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div></div>
 rd.rxDirection = wi - eta * dwodx + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndx + dmudx * n);
 rd.ryDirection = wi - eta * dwody + <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(mu * dndy + dmudy * n);</div><p>
 
@@ -5643,8 +5643,8 @@ rd.ryDirection = wi - eta * dwody + <a href="../Geometry_and_Transformations/Vec
 </svg>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float dwoDotn_dx = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwodx, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndx);
 Float dwoDotn_dy = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(dwody, n) + <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, dndy);
 Float mu = <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / eta - <a href="../Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wi, n);
-Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
-Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div><p>
+Float dmudx = dwoDotn_dx * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));
+Float dmudy = dwoDotn_dy * (1/eta + 1/<a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(eta) * <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wo, n) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(wi, n));</div><p>
 
 
 </p>

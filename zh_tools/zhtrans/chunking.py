@@ -238,6 +238,16 @@ SPLITS = {
     "Sampling_Algorithms/Sampling_Multidimensional_Functions.html": _fixed_spans("ap-a05", 107),
     "Sampling_Algorithms/Further_Reading.html": [("ap-a06", (0, 11)), ("ap-a06-bib", (11, None))],
     "Sampling_Algorithms/Exercises.html": [("ap-a07", None)],
+    "Utilities.html": [("ap-b00", None)],
+    "Utilities/System_Startup,_Cleanup,_and_Options.html": [("ap-b01", None)],
+    "Utilities/Mathematical_Infrastructure.html": _fixed_spans("ap-b02", 182),
+    "Utilities/User_Interaction.html": _fixed_spans("ap-b03", 60),
+    "Utilities/Containers_and_Memory_Management.html": _fixed_spans("ap-b04", 70),
+    "Utilities/Images.html": _fixed_spans("ap-b05", 102),
+    "Utilities/Parallelism.html": _fixed_spans("ap-b06", 105),
+    "Utilities/Statistics.html": [("ap-b07", None)],
+    "Utilities/Further_Reading.html": [("ap-b08", (0, 15)), ("ap-b08-bib", (15, None))],
+    "Utilities/Exercises.html": [("ap-b09", None)],
 }
 
 GLOSSARY = """\
@@ -473,6 +483,19 @@ Sampling Algorithms terminology:
 """
 
 
+UTILITIES_GLOSSARY = """\
+Utilities terminology:
+  allocator 分配器                          memory resource 内存资源
+  tagged pointer 带标签指针                   interned object 驻留对象
+  rounding error 舍入误差                    compensated summation 补偿求和
+  interval arithmetic 区间算术                random number generator 随机数生成器
+  thread pool 线程池                        condition variable 条件变量
+  data race 数据竞争                        false sharing 伪共享
+  compare and swap 比较交换                   thread-local variable 线程局部变量
+  image channel 图像通道                     image pyramid 图像金字塔
+"""
+
+
 def describe_tag(tag):
     """One-line human description of a placeholder payload."""
     t = tag.strip()
@@ -542,6 +565,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + GPU_GLOSSARY
     elif page.startswith("Sampling_Algorithms"):
         glossary += "\n" + SAMPLING_ALGORITHMS_GLOSSARY
+    elif page.startswith("Utilities"):
+        glossary += "\n" + UTILITIES_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

@@ -137,7 +137,7 @@
 <p>GPU 包含一组相互独立的处理器；撰写本书时，其数量从几十个到接近一百个不等。后续通常无需关注这些处理器，但需要提及时会称之为<em>处理器</em>。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="它们对应 AMD GPU 的<em>计算单元</em>、Intel GPU 的<em>执行单元</em>以及 NVIDIA GPU 的<em>流式多处理器</em>。">
       <sup>&dagger;</sup>
     </button>每个处理器通常会并发执行 32 或 64 个线程，并且最多可有一千个线程等待调度。</p>
-<p>GPU 执行模型的核心概念是<em>内核</em>：面向 GPU、由指定数量线程执行的函数。传给内核的参数会转发给每个线程；<em>线程索引</em>提供区分不同线程所需的信息。<em>启动</em>内核是指通知 GPU 并发执行某个内核函数的操作。这不同于普通函数调用，因为内核会在之后某个时刻异步完成。CUDA 等框架提供了丰富的 API，可用于等待这类异步计算结束，或对多个独立内核启动施加顺序约束。在 GPU 上启动海量线程的效率极高，因此无需像 <tt>pbrt</tt> 的 <a href="/4ed/Utilities/Parallelism.html#ThreadPool"><tt>ThreadPool</tt></a> 类为 CPU 并行处理那样，使用线程池来分摊这项开销。</p>
+<p>GPU 执行模型的核心概念是<em>内核</em>：面向 GPU、由指定数量线程执行的函数。传给内核的参数会转发给每个线程；<em>线程索引</em>提供区分不同线程所需的信息。<em>启动</em>内核是指通知 GPU 并发执行某个内核函数的操作。这不同于普通函数调用，因为内核会在之后某个时刻异步完成。CUDA 等框架提供了丰富的 API，可用于等待这类异步计算结束，或对多个独立内核启动施加顺序约束。在 GPU 上启动海量线程的效率极高，因此无需像 <tt>pbrt</tt> 的 <a href="../Utilities/Parallelism.html#ThreadPool"><tt>ThreadPool</tt></a> 类为 CPU 并行处理那样，使用线程池来分摊这项开销。</p>
 <p>内核既可以由 CPU 启动，也可以由 GPU 启动，不过 <tt>pbrt</tt> 只使用前一种方式。与普通函数调用不同，内核启动不能向调用方返回值，因此内核必须在退出前将结果写入内存。</p>
 <p>区分 CPU 和 GPU 的一项重要硬件简化，是 GPU 将多个线程捆绑成我们所称的<em>线程组</em>。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="这个术语对应 OpenCL 和 Vulkan 中的<em>子组</em>、CUDA 模型中的<em>线程束</em>，以及 AMD GPU 中的<em>波前</em>。">
       <sup>&dagger;</sup>

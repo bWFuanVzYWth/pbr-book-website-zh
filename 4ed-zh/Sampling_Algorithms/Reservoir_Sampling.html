@@ -317,11 +317,11 @@ class <span class="anchor" id="WeightedReservoirSampler"></span>WeightedReservoi
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-WeightedReservoirSamplerPublicMethods-0">WeightedReservoirSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2646" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2646"><i></i></a><div id="fragbit-2646" class="collapse"><div class="fragmentcode">       WeightedReservoirSampler() = default;
        WeightedReservoirSampler(uint64_t rngSeed) : <a href="#WeightedReservoirSampler::rng" class="code">rng</a>(rngSeed) {}
-       void Seed(uint64_t seed) { <a href="#WeightedReservoirSampler::rng" class="code">rng</a>.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(seed); }
+       void Seed(uint64_t seed) { <a href="#WeightedReservoirSampler::rng" class="code">rng</a>.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(seed); }
        void <a href="#WeightedReservoirSampler::Add" class="code">Add</a>(const T &amp;sample, Float weight) {
            <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a> += weight;
            &lt;&lt;<span class="fragmentname"><a href="#fragment-Randomlyaddmonosampletoreservoir-0">Randomly add <tt>sample</tt> to reservoir</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2647" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2647"><i></i></a><div id="fragbit-2647" class="collapse"><div class="fragmentcode">              Float p = weight / <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a>;
-              if (rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
+              if (rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
                   <a href="#WeightedReservoirSampler::reservoir" class="code">reservoir</a> = sample;
                   <a href="#WeightedReservoirSampler::reservoirWeight" class="code">reservoirWeight</a> = weight;
               }</div></div>
@@ -356,7 +356,7 @@ class <span class="anchor" id="WeightedReservoirSampler"></span>WeightedReservoi
                                <a href="#WeightedReservoirSampler::rng" class="code">rng</a>, <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a>, <a href="#WeightedReservoirSampler::reservoir" class="code">reservoir</a>, <a href="#WeightedReservoirSampler::reservoirWeight" class="code">reservoirWeight</a>);
        }</div></div>
   private:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-WeightedReservoirSamplerPrivateMembers-0">WeightedReservoirSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2649" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2649"><i></i></a><div id="fragbit-2649" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> rng;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-WeightedReservoirSamplerPrivateMembers-0">WeightedReservoirSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2649" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2649"><i></i></a><div id="fragbit-2649" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> rng;
        Float weightSum = 0;
        Float reservoirWeight = 0;
        T reservoir;</div></div>
@@ -364,7 +364,7 @@ class <span class="anchor" id="WeightedReservoirSampler"></span>WeightedReservoi
 
 
 </p>
-<p><tt>WeightedReservoirSampler</tt>存储一个<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>对象，用于生成随机数，以决定是否将每个样本加入蓄水池。因此，其构造函数接受一个种子值，并将其传递给<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>。</p>
+<p><tt>WeightedReservoirSampler</tt>存储一个<a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>对象，用于生成随机数，以决定是否将每个样本加入蓄水池。因此，其构造函数接受一个种子值，并将其传递给<a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-WeightedReservoirSamplerPublicMethods-0"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Public Methods&gt;&gt;=&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">WeightedReservoirSampler() = default;
 WeightedReservoirSampler(uint64_t rngSeed) : <a href="#WeightedReservoirSampler::rng" class="code">rng</a>(rngSeed) {}</div><p>
@@ -372,13 +372,13 @@ WeightedReservoirSampler(uint64_t rngSeed) : <a href="#WeightedReservoirSampler:
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-WeightedReservoirSamplerPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Private Members&gt;&gt;=&nbsp;<a href="#fragment-WeightedReservoirSamplerPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> <span class="anchor" id="WeightedReservoirSampler::rng"></span>rng;</div><p>
+<span class="anchor" id="fragment-WeightedReservoirSamplerPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Private Members&gt;&gt;=&nbsp;<a href="#fragment-WeightedReservoirSamplerPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Mathematical_Infrastructure.html#RNG" class="code">RNG</a> <span class="anchor" id="WeightedReservoirSampler::rng"></span>rng;</div><p>
 
 
 </p>
-<p>如果分配了一个<tt>WeightedReservoirSampler</tt>数组，就会改为运行默认构造函数。这种情况下，可以通过<tt>Seed()</tt>方法为各个采样器中的<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>设定种子。</p>
+<p>如果分配了一个<tt>WeightedReservoirSampler</tt>数组，就会改为运行默认构造函数。这种情况下，可以通过<tt>Seed()</tt>方法为各个采样器中的<a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>设定种子。</p>
 <p></p>
-<span class="anchor" id="fragment-WeightedReservoirSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="WeightedReservoirSampler::Seed"></span>Seed(uint64_t seed) { rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(seed); }</div><p>
+<span class="anchor" id="fragment-WeightedReservoirSamplerPublicMethods-1"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="WeightedReservoirSampler::Seed"></span>Seed(uint64_t seed) { rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence" class="code">SetSequence</a>(seed); }</div><p>
 
 
 </p>
@@ -387,7 +387,7 @@ WeightedReservoirSampler(uint64_t rngSeed) : <a href="#WeightedReservoirSampler:
 <span class="anchor" id="fragment-WeightedReservoirSamplerPublicMethods-2"></span><div class="fragmentname">&lt;&lt;WeightedReservoirSampler Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-WeightedReservoirSamplerPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="WeightedReservoirSampler::Add"></span>Add(const T &amp;sample, Float weight) {
     <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a> += weight;
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Randomlyaddmonosampletoreservoir-0">Randomly add <tt>sample</tt> to reservoir</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-2650" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-2650"><i></i></a><div id="fragbit-2650" class="collapse"><div class="fragmentcode">       Float p = weight / <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a>;
-       if (rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
+       if (rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
            <a href="#WeightedReservoirSampler::reservoir" class="code">reservoir</a> = sample;
            <a href="#WeightedReservoirSampler::reservoirWeight" class="code">reservoirWeight</a> = weight;
        }</div></div>
@@ -403,7 +403,7 @@ WeightedReservoirSampler(uint64_t rngSeed) : <a href="#WeightedReservoirSampler:
 <p>已知<tt>weightSum</tt>，即可容易地求出将候选样本存入蓄水池的概率<tt>p</tt>。</p>
 <p></p>
 <span class="anchor" id="fragment-Randomlyaddmonosampletoreservoir-0"></span><div class="fragmentname">&lt;&lt;Randomly add <tt>sample</tt> to reservoir&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float p = weight / <a href="#WeightedReservoirSampler::weightSum" class="code">weightSum</a>;
-if (rng.<a href="/4ed/Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
+if (rng.<a href="../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat" class="code">Uniform</a>&lt;Float&gt;() &lt; p) {
     <a href="#WeightedReservoirSampler::reservoir" class="code">reservoir</a> = sample;
     <a href="#WeightedReservoirSampler::reservoirWeight" class="code">reservoirWeight</a> = weight;
 }</div><p>

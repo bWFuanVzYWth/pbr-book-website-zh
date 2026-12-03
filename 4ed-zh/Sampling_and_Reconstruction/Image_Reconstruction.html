@@ -143,10 +143,10 @@ Jeri.renderViewer(document.getElementById('xa_Box_filter24'), {
 <p><tt>Filter</tt> 类定义了 <tt>pbrt</tt> 中像素重建滤波器的接口，定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/filter.h"><tt>base/filter.h</tt></a> 中。</p>
 <p></p>
 <span class="anchor" id="fragment-FilterDefinition-0"></span><div class="fragmentname">&lt;&lt;Filter Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Filter"></span>Filter :
-        public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#BoxFilter" class="code">BoxFilter</a>, <a href="#GaussianFilter" class="code">GaussianFilter</a>, <a href="#MitchellFilter" class="code">MitchellFilter</a>,
+        public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#BoxFilter" class="code">BoxFilter</a>, <a href="#GaussianFilter" class="code">GaussianFilter</a>, <a href="#MitchellFilter" class="code">MitchellFilter</a>,
                              <a href="#LanczosSincFilter" class="code">LanczosSincFilter</a>, <a href="#TriangleFilter" class="code">TriangleFilter</a>&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-FilterInterface-0">Filter Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1206" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1206"><i></i></a><div id="fragbit-1206" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-FilterInterface-0">Filter Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1206" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1206"><i></i></a><div id="fragbit-1206" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#Filter" class="code">Filter</a> Create(const std::string &amp;name,
                                   const ParameterDictionary &amp;parameters, const FileLoc *loc,
@@ -327,7 +327,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
        }</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-FilterSamplerPrivateMembers-0">FilterSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1209" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1209"><i></i></a><div id="fragbit-1209" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> domain;
-       <a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; f;
+       <a href="../Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; f;
        <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a> distrib;</div></div>
 };</div><p>
 
@@ -342,10 +342,10 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
     : domain(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-filter.<a href="#Filter::Radius" class="code">Radius</a>()), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(filter.<a href="#Filter::Radius" class="code">Radius</a>())),
       f(int(32 * filter.<a href="#Filter::Radius" class="code">Radius</a>().x), int(32 * filter.<a href="#Filter::Radius" class="code">Radius</a>().y), alloc),
       distrib(alloc) {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Tabularizeunnormalizedfilterfunctioninmonof-0">Tabularize unnormalized filter function in <tt>f</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1210" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1210"><i></i></a><div id="fragbit-1210" class="collapse"><div class="fragmentcode">       for (int y = 0; y &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>(); ++y)
-           for (int x = 0; x &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(); ++x) {
-               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::domain" class="code">domain</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(),
-                                               (y + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>()));
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Tabularizeunnormalizedfilterfunctioninmonof-0">Tabularize unnormalized filter function in <tt>f</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1210" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1210"><i></i></a><div id="fragbit-1210" class="collapse"><div class="fragmentcode">       for (int y = 0; y &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>(); ++y)
+           for (int x = 0; x &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(); ++x) {
+               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::domain" class="code">domain</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(),
+                                               (y + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>()));
                <a href="#FilterSampler::f" class="code">f</a>(x, y) = filter.<a href="#Filter::Evaluate" class="code">Evaluate</a>(p);
            }</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Computesamplingdistributionforfilter-0">Compute sampling distribution for filter</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1211" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1211"><i></i></a><div id="fragbit-1211" class="collapse"><div class="fragmentcode">       <a href="#FilterSampler::distrib" class="code">distrib</a> = <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D" class="code">PiecewiseConstant2D</a>(<a href="#FilterSampler::f" class="code">f</a>, <a href="#FilterSampler::domain" class="code">domain</a>, alloc);</div></div>
@@ -356,7 +356,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 <p><tt>domain</tt> 给出滤波器的范围，<tt>f</tt> 存储表格化后的滤波函数值。</p>
 <p></p>
 <span class="anchor" id="fragment-FilterSamplerPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;FilterSampler Private Members&gt;&gt;=&nbsp;<a href="#fragment-FilterSamplerPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> <span class="anchor" id="FilterSampler::domain"></span>domain;
-<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; <span class="anchor" id="FilterSampler::f"></span>f;</div><p>
+<a href="../Utilities/Containers_and_Memory_Management.html#Array2D" class="code">Array2D</a>&lt;Float&gt; <span class="anchor" id="FilterSampler::f"></span>f;</div><p>
 
 
 </p>
@@ -372,10 +372,10 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 </g>
 </svg> 象限中对它们进行表格化。此外，它们都可以分离为两个一维函数的乘积。利用这两种性质中的任意一种，都可以减少采样表所需的存储空间。不过，为了允许灵活定义其他滤波函数，<a href="#FilterSampler"><tt>FilterSampler</tt></a> 仍会在整个定义域内以等间距位置计算滤波器值，并初始化 <tt>f</tt> 数组。</p>
 <p></p>
-<span class="anchor" id="fragment-Tabularizeunnormalizedfilterfunctioninmonof-0"></span><div class="fragmentname">&lt;&lt;Tabularize unnormalized filter function in <tt>f</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (int y = 0; y &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>(); ++y)
-    for (int x = 0; x &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(); ++x) {
-        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::domain" class="code">domain</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(),
-                                        (y + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="/4ed/Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>()));
+<span class="anchor" id="fragment-Tabularizeunnormalizedfilterfunctioninmonof-0"></span><div class="fragmentname">&lt;&lt;Tabularize unnormalized filter function in <tt>f</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (int y = 0; y &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>(); ++y)
+    for (int x = 0; x &lt; <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(); ++x) {
+        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p = <a href="#FilterSampler::domain" class="code">domain</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::XSize" class="code">XSize</a>(),
+                                        (y + 0.5f) / <a href="#FilterSampler::f" class="code">f</a>.<a href="../Utilities/Containers_and_Memory_Management.html#Array2D::YSize" class="code">YSize</a>()));
         <a href="#FilterSampler::f" class="code">f</a>(x, y) = filter.<a href="#Filter::Evaluate" class="code">Evaluate</a>(p);
     }</div><p>
 
@@ -829,7 +829,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
            return {<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[0], <a href="#TriangleFilter::radius" class="code">radius</a>.x),
                            <a href="../Sampling_Algorithms/Sampling_1D_Functions.html#SampleTent" class="code">SampleTent</a>(u[1], <a href="#TriangleFilter::radius" class="code">radius</a>.y)), Float(1)};
        }
-       Float Integral() const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.x) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.y); }</div></div>
+       Float Integral() const { return <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.x) * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.y); }</div></div>
   private:
     <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> <span class="anchor" id="TriangleFilter::radius"></span>radius;
 };</div><p>
@@ -885,7 +885,7 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 </p>
 <p>最后，帐篷滤波器的积分也很容易计算。</p>
 <p></p>
-<span class="anchor" id="fragment-TriangleFilterPublicMethods-2"></span><div class="fragmentname">&lt;&lt;TriangleFilter Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TriangleFilterPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="TriangleFilter::Integral"></span>Integral() const { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.x) * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.y); }</div><p>
+<span class="anchor" id="fragment-TriangleFilterPublicMethods-2"></span><div class="fragmentname">&lt;&lt;TriangleFilter Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-TriangleFilterPublicMethods-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="TriangleFilter::Integral"></span>Integral() const { return <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.x) * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(<a href="#TriangleFilter::radius" class="code">radius</a>.y); }</div><p>
 
 
 </p>
@@ -973,8 +973,8 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 <span class="anchor" id="fragment-GaussianFilterDefinition-0"></span><div class="fragmentname">&lt;&lt;GaussianFilter Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="GaussianFilter"></span>GaussianFilter {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-GaussianFilterPublicMethods-0">GaussianFilter Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1214" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1214"><i></i></a><div id="fragbit-1214" class="collapse"><div class="fragmentcode">       GaussianFilter(<a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> <a href="#GaussianFilter::radius" class="code">radius</a>, Float <a href="#GaussianFilter::sigma" class="code">sigma</a> = 0.5f, <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc = {})
-           : <a href="#GaussianFilter::radius" class="code">radius</a>(<a href="#GaussianFilter::radius" class="code">radius</a>), <a href="#GaussianFilter::sigma" class="code">sigma</a>(<a href="#GaussianFilter::sigma" class="code">sigma</a>), <a href="#GaussianFilter::expX" class="code">expX</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(<a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>)),
-             <a href="#GaussianFilter::expY" class="code">expY</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(<a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>)), <a href="#GaussianFilter::sampler" class="code">sampler</a>(this, alloc) {}
+           : <a href="#GaussianFilter::radius" class="code">radius</a>(<a href="#GaussianFilter::radius" class="code">radius</a>), <a href="#GaussianFilter::sigma" class="code">sigma</a>(<a href="#GaussianFilter::sigma" class="code">sigma</a>), <a href="#GaussianFilter::expX" class="code">expX</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(<a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>)),
+             <a href="#GaussianFilter::expY" class="code">expY</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(<a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>)), <a href="#GaussianFilter::sampler" class="code">sampler</a>(this, alloc) {}
        static GaussianFilter *Create(const ParameterDictionary &amp;parameters,
                                      const FileLoc *loc, <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc);
        
@@ -983,13 +983,13 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
        
        std::string ToString() const;
        Float Evaluate(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p) const {
-           return (std::max&lt;Float&gt;(0, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expX" class="code">expX</a>) *
-                   std::max&lt;Float&gt;(0, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expY" class="code">expY</a>));
+           return (std::max&lt;Float&gt;(0, <a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expX" class="code">expX</a>) *
+                   std::max&lt;Float&gt;(0, <a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expY" class="code">expY</a>));
        }
        Float Integral() const {
-           return ((<a href="/4ed/Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.x, <a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
+           return ((<a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.x, <a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
                     2 * <a href="#GaussianFilter::radius" class="code">radius</a>.x * <a href="#GaussianFilter::expX" class="code">expX</a>) *
-                   (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.y, <a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
+                   (<a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.y, <a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
                     2 * <a href="#GaussianFilter::radius" class="code">radius</a>.y * <a href="#GaussianFilter::expY" class="code">expY</a>));
        }
        FilterSample <a href="#FilterSampler::Sample" class="code">Sample</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u) const { return <a href="#GaussianFilter::sampler" class="code">sampler</a>.<a href="#FilterSampler::Sample" class="code">Sample</a>(u); }</div></div>
@@ -1271,8 +1271,8 @@ cs.<a href="../Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight
 </svg> 对应的常数项。</p>
 <p></p>
 <span class="anchor" id="fragment-GaussianFilterPublicMethods-0"></span><div class="fragmentname">&lt;&lt;GaussianFilter Public Methods&gt;&gt;=&nbsp;<a href="#fragment-GaussianFilterPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">GaussianFilter(<a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius, Float sigma = 0.5f, <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc = {})
-    : radius(radius), sigma(sigma), expX(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(radius.x, 0, sigma)),
-      expY(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(radius.y, 0, sigma)), sampler(this, alloc) {}</div><p>
+    : radius(radius), sigma(sigma), expX(<a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(radius.x, 0, sigma)),
+      expY(<a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(radius.y, 0, sigma)), sampler(this, alloc) {}</div><p>
 
 
 </p>
@@ -1289,8 +1289,8 @@ Float <span class="anchor" id="GaussianFilter::sigma"></span>sigma, <span class=
 <p>根据式&nbsp;(<a href="#eq:gaussian-filter-function">8.26</a>)，两个一维 Gaussian 函数的乘积给出整体滤波器值。调用 <tt>std::max()</tt> 可确保滤波器范围之外的点返回&nbsp;0。</p>
 <p></p>
 <span class="anchor" id="fragment-GaussianFilterPublicMethods-1"></span><div class="fragmentname">&lt;&lt;GaussianFilter Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-GaussianFilterPublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-GaussianFilterPublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="GaussianFilter::Evaluate"></span>Evaluate(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> p) const {
-    return (std::max&lt;Float&gt;(0, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expX" class="code">expX</a>) *
-            std::max&lt;Float&gt;(0, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expY" class="code">expY</a>));
+    return (std::max&lt;Float&gt;(0, <a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expX" class="code">expX</a>) *
+            std::max&lt;Float&gt;(0, <a href="../Utilities/Mathematical_Infrastructure.html#Gaussian" class="code">Gaussian</a>(p.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) - <a href="#GaussianFilter::expY" class="code">expY</a>));
 }</div><p>
 
 
@@ -1392,12 +1392,12 @@ Float <span class="anchor" id="GaussianFilter::sigma"></span>sigma, <span class=
  <use xlink:href="#E1-LATINMODERNMAIN-72" x="444" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-66" x="837" y="0"></use>
 </g>
-</svg> 是误差函数。<a href="/4ed/Utilities/Mathematical_Infrastructure.html#GaussianIntegral"><tt>GaussianIntegral()</tt></a> 会计算它在给定范围上的值。计算滤波函数的积分时，可以先计算 Gaussian 函数在滤波器范围内的积分，再减去用于使滤波器在范围边界处降为零的偏移项的积分。</p>
+</svg> 是误差函数。<a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral"><tt>GaussianIntegral()</tt></a> 会计算它在给定范围上的值。计算滤波函数的积分时，可以先计算 Gaussian 函数在滤波器范围内的积分，再减去用于使滤波器在范围边界处降为零的偏移项的积分。</p>
 <p></p>
 <span class="anchor" id="fragment-GaussianFilterPublicMethods-2"></span><div class="fragmentname">&lt;&lt;GaussianFilter Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-GaussianFilterPublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-GaussianFilterPublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="GaussianFilter::Integral"></span>Integral() const {
-    return ((<a href="/4ed/Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.x, <a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
+    return ((<a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.x, <a href="#GaussianFilter::radius" class="code">radius</a>.x, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
              2 * <a href="#GaussianFilter::radius" class="code">radius</a>.x * <a href="#GaussianFilter::expX" class="code">expX</a>) *
-            (<a href="/4ed/Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.y, <a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
+            (<a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral" class="code">GaussianIntegral</a>(-<a href="#GaussianFilter::radius" class="code">radius</a>.y, <a href="#GaussianFilter::radius" class="code">radius</a>.y, 0, <a href="#GaussianFilter::sigma" class="code">sigma</a>) -
              2 * <a href="#GaussianFilter::radius" class="code">radius</a>.y * <a href="#GaussianFilter::expY" class="code">expY</a>));
 }</div><p>
 
@@ -2110,7 +2110,7 @@ Float <span class="anchor" id="MitchellFilter::b"></span>b, <span class="anchor"
 </p>
 <p>它的实现使用了 <tt>Sinc()</tt> 函数，而后者又通过数值上稳健的 <tt>SinXOverX()</tt> 函数实现。</p>
 <p></p>
-<span class="anchor" id="fragment-MathInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Math Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-MathInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#fragment-MathInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="Sinc"></span>Sinc(Float x) { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SinXOverX" class="code">SinXOverX</a>(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * x); }</div><p>
+<span class="anchor" id="fragment-MathInlineFunctions-3"></span><div class="fragmentname">&lt;&lt;Math Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-MathInlineFunctions-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#fragment-MathInlineFunctions-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="Sinc"></span>Sinc(Float x) { return <a href="../Utilities/Mathematical_Infrastructure.html#SinXOverX" class="code">SinXOverX</a>(<a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * x); }</div><p>
 
 
 </p>

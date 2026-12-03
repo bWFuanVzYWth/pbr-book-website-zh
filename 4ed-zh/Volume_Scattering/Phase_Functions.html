@@ -229,11 +229,11 @@
 
 
 </p>
-<p><tt>PhaseFunction</tt> 类定义了 <tt>PhaseFunction</tt> 接口。<tt>pbrt</tt> 目前只提供一个相函数，但采用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 机制，以便轻松添加其他相函数。实现位于文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/medium.h"><tt>base/medium.h</tt></a> 中。</p>
+<p><tt>PhaseFunction</tt> 类定义了 <tt>PhaseFunction</tt> 接口。<tt>pbrt</tt> 目前只提供一个相函数，但采用 <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 机制，以便轻松添加其他相函数。实现位于文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/medium.h"><tt>base/medium.h</tt></a> 中。</p>
 <p></p>
-<span class="anchor" id="fragment-PhaseFunctionDefinition-0"></span><div class="fragmentname">&lt;&lt;PhaseFunction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="PhaseFunction"></span>PhaseFunction : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#HGPhaseFunction" class="code">HGPhaseFunction</a>&gt; {
+<span class="anchor" id="fragment-PhaseFunctionDefinition-0"></span><div class="fragmentname">&lt;&lt;PhaseFunction Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="PhaseFunction"></span>PhaseFunction : public <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="#HGPhaseFunction" class="code">HGPhaseFunction</a>&gt; {
   public:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-PhaseFunctionInterface-0">PhaseFunction Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1559" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1559"><i></i></a><div id="fragbit-1559" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-PhaseFunctionInterface-0">PhaseFunction Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1559" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1559"><i></i></a><div id="fragbit-1559" class="collapse"><div class="fragmentcode">       using <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        std::string ToString() const;
        Float p(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi) const;
@@ -486,8 +486,8 @@
 <p><tt>HenyeyGreenstein()</tt> 函数实现了这一计算。</p>
 <p></p>
 <span class="anchor" id="fragment-ScatteringInlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Scattering Inline Functions&gt;&gt;+=&nbsp;<a href="../Reflection_Models/Specular_Reflection_and_Transmission.html#fragment-ScatteringInlineFunctions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="HenyeyGreenstein"></span>HenyeyGreenstein(Float cosTheta, Float g) {
-    Float denom = 1 + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) + 2 * g * cosTheta;
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Inv4Pi" class="code">Inv4Pi</a> * (1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (denom * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(denom));
+    Float denom = 1 + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) + 2 * g * cosTheta;
+    return <a href="../Utilities/Mathematical_Infrastructure.html#Inv4Pi" class="code">Inv4Pi</a> * (1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (denom * <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(denom));
 }</div><p>
 
 
@@ -1016,9 +1016,9 @@ Jeri.renderViewer(document.getElementById('ganesha-forward-backward-scatter.png4
            cosTheta = 1 - 2 * u[0];
        else
            cosTheta = -1 / (2 * g) *
-                      (1 + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>((1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (1 + g - 2 * g * u[0])));</div></div>
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputedirectionmonowiforHenyey--Greensteinsample-0">Compute direction <tt>wi</tt> for Henyey&ndash;Greenstein sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1563" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1563"><i></i></a><div id="fragbit-1563" class="collapse"><div class="fragmentcode">       Float sinTheta = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta));
-       Float phi = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1];
+                      (1 + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>((1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (1 + g - 2 * g * u[0])));</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputedirectionmonowiforHenyey--Greensteinsample-0">Compute direction <tt>wi</tt> for Henyey&ndash;Greenstein sample</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1563" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1563"><i></i></a><div id="fragbit-1563" class="collapse"><div class="fragmentcode">       Float sinTheta = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta));
+       Float phi = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1];
        <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a> wFrame = <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a>::<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromZ" class="code">FromZ</a>(wo);
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = wFrame.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromLocal" class="code">FromLocal</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#SphericalDirection" class="code">SphericalDirection</a>(sinTheta, cosTheta, phi));</div></div>
     if (pdf) *pdf = <a href="#HenyeyGreenstein" class="code">HenyeyGreenstein</a>(cosTheta, g);
@@ -1239,7 +1239,7 @@ if (std::abs(g) &lt; 1e-3f)
     cosTheta = 1 - 2 * u[0];
 else
     cosTheta = -1 / (2 * g) *
-               (1 + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>((1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (1 + g - 2 * g * u[0])));</div><p>
+               (1 + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g) - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>((1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(g)) / (1 + g - 2 * g * u[0])));</div><p>
 
 
 </p>
@@ -1279,8 +1279,8 @@ else
 </g>
 </svg> 轴的坐标系表示。因此，返回前必须将采样向量变换到 <tt>wo</tt> 所在的坐标系。</p>
 <p></p>
-<span class="anchor" id="fragment-ComputedirectionmonowiforHenyey--Greensteinsample-0"></span><div class="fragmentname">&lt;&lt;Compute direction <tt>wi</tt> for Henyey&ndash;Greenstein sample&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sinTheta = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta));
-Float phi = 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1];
+<span class="anchor" id="fragment-ComputedirectionmonowiforHenyey--Greensteinsample-0"></span><div class="fragmentname">&lt;&lt;Compute direction <tt>wi</tt> for Henyey&ndash;Greenstein sample&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float sinTheta = <a href="../Utilities/Mathematical_Infrastructure.html#SafeSqrt" class="code">SafeSqrt</a>(1 - <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(cosTheta));
+Float phi = 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * u[1];
 <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a> wFrame = <a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame" class="code">Frame</a>::<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromZ" class="code">FromZ</a>(wo);
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wi = wFrame.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Frame::FromLocal" class="code">FromLocal</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#SphericalDirection" class="code">SphericalDirection</a>(sinTheta, cosTheta, phi));</div><p>
 

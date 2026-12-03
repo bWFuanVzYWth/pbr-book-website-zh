@@ -1,0 +1,22 @@
+{
+  "containers-u21": "<p>它还提供了自动转换为<tt>std::string</tt>的运算符，使用者无需自行解引用指针。它也提供与字符串和<tt>const char *</tt>比较的运算符。 </p>",
+  "containers-u22": "<h3>B.4.3 类型集合{0} </h3>",
+  "containers-u23": "<p>在<tt>pbrt</tt>的波前渲染路径中，对类型集合执行各种操作很有用（例如，为每种可能的<a href=\"../Textures_and_Materials/Material_Interface_and_Implementations.html#Material\"><tt>Material</tt></a>类型实例化一个模板函数）。C++ 不直接支持此类操作，但通过一些模板编程技巧可以实现这些功能。 </p>",
+  "containers-u24": "<p>首先定义<tt>TypePack</tt>，这是一个不包含任何非<tt>static</tt>数据的结构体。它的作用是定义一种类型，用来表示一组类型，即模板参数包中提供的类型。它还提供了方便的成员变量<tt>count</tt>，用于给出类型数量。 </p>",
+  "containers-u25": "<p><tt>IndexOf</tt>用于给出某个类型在<tt>TypePack</tt>中的索引。下面是其通用模板对应结构体的声明；只有当给定类型不属于该类型包中的任何类型时，才会实例化这个通用模板。我们可以利用一个 C++ 技巧，确保此时输出合理的错误消息：下面的<tt>static_assert</tt>条件只有在具体类型<tt>T</tt>已知时才能在编译时求值（尽管该条件显然始终为<tt>false</tt>），因此只有实例化此版本的<tt>IndexOf</tt>时，才会输出错误消息。 </p>",
+  "containers-u26": "<p>第一个模板特化处理<tt>TypePack</tt>中的首个类型与给定类型<tt>T</tt>匹配的情况。此时，索引为零。 </p>",
+  "containers-u27": "<p>另一个模板特化处理<tt>T</tt>不是首个类型的情况。最终计数加一，并通过递归实例化模板检查下一个类型。注意，由于所有相关类型在编译时都已确定，最终值也是编译时常量（这可以从<tt>constexpr</tt>限定符看出）。 </p>",
+  "containers-u28": "<p>我们还需要将一个模板类包装到一组类型的每种类型外面。<tt>MapType</tt><span class=\"anchor\" id=\"MapType\"></span>提供了这一操作。基本情形是只包含单个元素的类型包。 </p>",
+  "containers-u29": "<p>更多类型则通过递归处理。此处未列出的<tt>Prepend</tt>会将给定类型添加到其他类型组成的<tt>TypePack</tt>前面，并返回所得的<tt>TypePack</tt>。 </p>",
+  "containers-u30": "<p>最后，我们定义函数<tt>ForEachType()</tt>，它会对<tt>TypePack</tt>中的每种类型调用一次给定函数（假设该函数是模板函数）。一般情况下，它会取出首个类型，调用给定函数，再递归处理<tt>TypePack</tt>中的其余类型。此处递归的表示方式稍有不同：通过一个临时的<tt>TypePack</tt>类型变量来记录尚待处理的类型。 </p>",
+  "containers-u31": "<p>空<tt>TypePack</tt>的基本情形会结束递归。 </p>",
+  "containers-u32": "<h3>B.4.4 带标签指针</h3>",
+  "containers-u33": "<p><tt>TaggedPointer</tt>类是<tt>pbrt</tt>处理多态类型的核心。它接收一个指向已知类型对象的指针，并利用指针中多余的位来编码对象的实际类型（即为它添加<em>标签</em>）。需要动态分派或执行其他特定于类型的操作时，可以从指针中提取对象类型。{0}该类实现在文件<a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/taggedptr.h\"><tt>util/taggedptr.h</tt></a>中。 </p>",
+  "containers-u34": "<p><tt>TaggedPointer</tt>是一个模板类，要求在编译时提供它可能表示的所有类型。因此，这种方法无法在运行时加载新的类定义和类型；而基于虚函数的常规多态方法则可以做到这一点。 </p>",
+  "containers-u35": "<p>带标签指针所有可能表示的类型通过一个公有类型定义提供。 </p>",
+  "containers-u36": "<p>现代处理器普遍使用 64 位指针，可以寻址{0}字节的内存。如今，数十到数百 GB 的内存已很常见，与 64 位指针能够寻址的<em>数十亿</em> GB 相去甚远。因此，处理器会用更少的位数来指定其可寻址的内存空间。直到最近，CPU 上常见的是 48 位地址空间，但近来已增加到 57 位。尽管单个系统拥有{1}字节 RAM 仍不可想象，但较大的地址空间在集群计算中可能很有用：多台机器可以呈现统一地址空间；也可用于映射离线存储中的数据指针。 </p>",
+  "containers-u37": "<p>因此，<tt>TaggedPointer</tt>会占用指针的高位来编码类型。即使地址空间为 57 位，仍剩下 7 位，可表示{0}种类型，远远超过<tt>pbrt</tt>所需的数量。 </p>",
+  "containers-u38": "<p><tt>tagMask</tt>是用于提取类型标签位的位掩码，<tt>ptrMask</tt>则用于提取原始指针。 </p>",
+  "containers-u39": "<p>现在可以实现主要的<tt>TaggedPointer</tt>构造函数。给定一个类型已知的指针<tt>T</tt>，它会使用<tt>TypeIndex()</tt>方法获取该类型的整数索引。随后，将原始指针与上移到指针值中未使用位的整数类型索引组合起来，设置<tt>bits</tt>成员。 </p>",
+  "containers-u40": "<p><tt>TypeIndex()</tt>方法的大部分工作由上一节定义的<a href=\"#IndexOf\"><tt>IndexOf</tt></a>结构体完成。不过，还需要一个额外索引来表示空指针，因此索引 0&nbsp;留给空指针，其余索引都加一。 </p>"
+}

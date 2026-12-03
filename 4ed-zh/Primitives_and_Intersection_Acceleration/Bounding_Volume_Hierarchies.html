@@ -168,7 +168,7 @@
        pstd::optional&lt;ShapeIntersection&gt; Intersect(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;ray, Float tMax) const;
        bool IntersectP(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;ray, Float tMax) const;</div></div>
   private:
-    &lt;&lt;<span class="fragmentname">BVHAggregate Private Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-986" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-986"><i></i></a><div id="fragbit-986" class="collapse"><div class="fragmentcode">       BVHBuildNode *buildRecursive(<a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;Allocator&gt; &amp;threadAllocators,
+    &lt;&lt;<span class="fragmentname">BVHAggregate Private Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-986" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-986"><i></i></a><div id="fragbit-986" class="collapse"><div class="fragmentcode">       BVHBuildNode *buildRecursive(<a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;Allocator&gt; &amp;threadAllocators,
                                     pstd::span&lt;BVHPrimitive&gt; bvhPrimitives,
                                     std::atomic&lt;int&gt; *totalNodes,
                                     std::atomic&lt;int&gt; *orderedPrimsOffset,
@@ -216,7 +216,7 @@
              <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc(&amp;resource);
              using Resource = pstd::pmr::monotonic_buffer_resource;
              std::vector&lt;std::unique_ptr&lt;Resource&gt;&gt; threadBufferResources;
-             <a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
+             <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
                  threadBufferResources.push_back(std::make_unique&lt;Resource&gt;());
                  auto ptr = threadBufferResources.back().get();
                  return <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>(ptr);
@@ -279,7 +279,7 @@ SplitMethod <span class="anchor" id="BVHAggregate::splitMethod"></span>splitMeth
       <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc(&amp;resource);
       using Resource = pstd::pmr::monotonic_buffer_resource;
       std::vector&lt;std::unique_ptr&lt;Resource&gt;&gt; threadBufferResources;
-      <a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
+      <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
           threadBufferResources.push_back(std::make_unique&lt;Resource&gt;());
           auto ptr = threadBufferResources.back().get();
           return <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>(ptr);
@@ -339,7 +339,7 @@ for (size_t i = 0; i &lt; <a href="#BVHAggregate::primitives" class="code">primi
    <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc(&amp;resource);
    using Resource = pstd::pmr::monotonic_buffer_resource;
    std::vector&lt;std::unique_ptr&lt;Resource&gt;&gt; threadBufferResources;
-   <a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
+   <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
        threadBufferResources.push_back(std::make_unique&lt;Resource&gt;());
        auto ptr = threadBufferResources.back().get();
        return <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>(ptr);
@@ -360,13 +360,13 @@ BVHBuildNode *root;
 
 </p>
 <p>初始 BVH 所需内存由以下 <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator"><tt>Allocator</tt></a> 分配器分配。注意，它们都基于 C++ 标准库的 <tt>pmr::monotonic_buffer_resource</tt>，可高效地从较大的缓冲区分配内存。这种方法不仅比通用分配器计算效率更高，而且由于每次分配需要记录的管理信息更少，总内存用量也更低。我们发现，在复杂场景中，以默认内存分配算法替代这些分配器，内存用量约增加 10%，耗时也约增加 10%。</p>
-<p><tt>pmr::monotonic_buffer_resource</tt> 类无法在多个线程间并发使用，除非采用互斥机制。因此，在并行执行的 BVH 构建部分，每个线程都会借助 <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> 类使用各自的分配器。非并行代码则可以直接使用 <tt>alloc</tt>。</p>
+<p><tt>pmr::monotonic_buffer_resource</tt> 类无法在多个线程间并发使用，除非采用互斥机制。因此，在并行执行的 BVH 构建部分，每个线程都会借助 <a href="../Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> 类使用各自的分配器。非并行代码则可以直接使用 <tt>alloc</tt>。</p>
 <p></p>
 <span class="anchor" id="fragment-DeclaremonoAllocatorsusedforBVHconstruction-0"></span><div class="fragmentname">&lt;&lt;Declare <tt>Allocator</tt>s used for BVH construction&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::pmr::monotonic_buffer_resource resource;
 <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc(&amp;resource);
 using Resource = pstd::pmr::monotonic_buffer_resource;
 std::vector&lt;std::unique_ptr&lt;Resource&gt;&gt; threadBufferResources;
-<a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
+<a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; threadAllocators([&amp;threadBufferResources]() {
     threadBufferResources.push_back(std::make_unique&lt;Resource&gt;());
     auto ptr = threadBufferResources.back().get();
     return <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>(ptr);
@@ -485,11 +485,11 @@ if (<a href="#BVHAggregate::splitMethod" class="code">splitMethod</a> == <a href
 <p><tt>orderedPrims</tt> 数组用于在图元存入树的叶节点时保存图元引用。该数组最初分配足够容纳所有图元的空间，但所有条目均为 <tt>nullptr</tt>。创建叶节点时，<tt>buildRecursive()</tt> 会为其中的图元在数组中分配足够的条目；<tt>orderedPrimsOffset</tt> 从&nbsp;0 开始，记录下一个空闲条目的位置。它也是原子变量，因此多个线程可以并发地从数组中分配空间。回顾一下，建树完成后，<a href="#BVHAggregate::primitives"><tt>BVHAggregate::primitives</tt></a> 会替换为这里创建的有序图元数组。</p>
 <p></p>
 <span class="anchor" id="fragment-BVHAggregateMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;BVHAggregate Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-BVHAggregateMethodDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-BVHAggregateMethodDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">BVHBuildNode *<span class="anchor" id="BVHAggregate::buildRecursive"></span>BVHAggregate::buildRecursive(
-        <a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; &amp;threadAllocators,
+        <a href="../Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a>&gt; &amp;threadAllocators,
         pstd::span&lt;BVHPrimitive&gt; bvhPrimitives,
         std::atomic&lt;int&gt; *totalNodes, std::atomic&lt;int&gt; *orderedPrimsOffset,
         std::vector&lt;<a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a>&gt; &amp;orderedPrims) {
-    <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc = threadAllocators.<a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
+    <a href="../Introduction/Using_and_Understanding_the_Code.html#Allocator" class="code">Allocator</a> alloc = threadAllocators.<a href="../Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
     BVHBuildNode *node = alloc.<a href="../Introduction/Using_and_Understanding_the_Code.html#std::pmr::polymorphic_allocator::new_object" class="code">new_object</a>&lt;BVHBuildNode&gt;();
     &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonoBVHBuildNodeforprimitiverange-0">Initialize <tt>BVHBuildNode</tt> for primitive range</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1003" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1003"><i></i></a><div id="fragbit-1003" class="collapse"><div class="fragmentcode">       ++*totalNodes;
        &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeboundsofallprimitivesinBVHnode-0">Compute bounds of all primitives in BVH node</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1004" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1004"><i></i></a><div id="fragbit-1004" class="collapse"><div class="fragmentcode">          <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> <a href="#BVHPrimitive::bounds" class="code">bounds</a>;
@@ -607,7 +607,7 @@ if (<a href="#BVHAggregate::splitMethod" class="code">splitMethod</a> == <a href
                      }</div></div>
                   BVHBuildNode *children[2];
                   &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildBVHsformonochildren-0">Recursively build BVHs for <tt>children</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1024" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1024"><i></i></a><div id="fragbit-1024" class="collapse"><div class="fragmentcode">                     if (bvhPrimitives.size() &gt; 128 * 1024) {
-                         &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1025" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1025"><i></i></a><div id="fragbit-1025" class="collapse"><div class="fragmentcode">                            <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
+                         &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1025" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1025"><i></i></a><div id="fragbit-1025" class="collapse"><div class="fragmentcode">                            <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
                                 if (i == 0)
                                     children[0] =
                                         <a href="#BVHAggregate::buildRecursive" class="code">buildRecursive</a>(threadAllocators, bvhPrimitives.subspan(0, mid),
@@ -751,7 +751,7 @@ if (bounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3:
               }</div></div>
            BVHBuildNode *children[2];
            &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildBVHsformonochildren-0">Recursively build BVHs for <tt>children</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1047" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1047"><i></i></a><div id="fragbit-1047" class="collapse"><div class="fragmentcode">              if (bvhPrimitives.size() &gt; 128 * 1024) {
-                  &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1048" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1048"><i></i></a><div id="fragbit-1048" class="collapse"><div class="fragmentcode">                     <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
+                  &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1048" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1048"><i></i></a><div id="fragbit-1048" class="collapse"><div class="fragmentcode">                     <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
                          if (i == 0)
                              children[0] =
                                  <a href="#BVHAggregate::buildRecursive" class="code">buildRecursive</a>(threadAllocators, bvhPrimitives.subspan(0, mid),
@@ -983,7 +983,7 @@ int dim = centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes
        }</div></div>
     BVHBuildNode *children[2];
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildBVHsformonochildren-0">Recursively build BVHs for <tt>children</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1066" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1066"><i></i></a><div id="fragbit-1066" class="collapse"><div class="fragmentcode">       if (bvhPrimitives.size() &gt; 128 * 1024) {
-           &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1067" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1067"><i></i></a><div id="fragbit-1067" class="collapse"><div class="fragmentcode">              <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1067" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1067"><i></i></a><div id="fragbit-1067" class="collapse"><div class="fragmentcode">              <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
                   if (i == 0)
                       children[0] =
                           <a href="#BVHAggregate::buildRecursive" class="code">buildRecursive</a>(threadAllocators, bvhPrimitives.subspan(0, mid),
@@ -1009,7 +1009,7 @@ int dim = centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes
 <p>两个递归调用访问的数据彼此独立，只有在递增 <tt>orderedPrimsOffset</tt>、为 <tt>orderedPrims</tt> 数组分配空间时例外；前面已经看到该操作是线程安全的。因此，当活跃图元数量足够多时，可以并行执行这两个调用，从而提升 BVH 构建性能。</p>
 <p></p>
 <span class="anchor" id="fragment-RecursivelybuildBVHsformonochildren-0"></span><div class="fragmentname">&lt;&lt;Recursively build BVHs for <tt>children</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (bvhPrimitives.size() &gt; 128 * 1024) {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1069" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1069"><i></i></a><div id="fragbit-1069" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-RecursivelybuildchildBVHsinparallel-0">Recursively build child BVHs in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1069" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1069"><i></i></a><div id="fragbit-1069" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
            if (i == 0)
                children[0] =
                    <a href="#BVHAggregate::buildRecursive" class="code">buildRecursive</a>(threadAllocators, bvhPrimitives.subspan(0, mid),
@@ -1032,7 +1032,7 @@ int dim = centroidBounds.<a href="../Geometry_and_Transformations/Bounding_Boxes
 </p>
 <p>只需对两个元素执行并行 <tt>for</tt> 循环，就足以利用可用的并行能力。在 <tt>pbrt</tt> 的 <tt>ParallelFor()</tt> 实现中，当前线程会处理第一个递归调用；如果有其他线程可用，则由它处理第二个调用。<tt>ParallelFor()</tt> 会等到所有循环迭代完成后才返回，因此返回时可以确保两个 <tt>children</tt> 都已完全初始化。</p>
 <p></p>
-<span class="anchor" id="fragment-RecursivelybuildchildBVHsinparallel-0"></span><div class="fragmentname">&lt;&lt;Recursively build child BVHs in parallel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
+<span class="anchor" id="fragment-RecursivelybuildchildBVHsinparallel-0"></span><div class="fragmentname">&lt;&lt;Recursively build child BVHs in parallel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, 2, [&amp;](int i) {
     if (i == 0)
         children[0] =
             <a href="#BVHAggregate::buildRecursive" class="code">buildRecursive</a>(threadAllocators, bvhPrimitives.subspan(0, mid),
@@ -2638,13 +2638,13 @@ minCost = 1.f / 2.f + minCost / bounds.<a href="../Geometry_and_Transformations/
        for (const BVHPrimitive &amp;prim : bvhPrimitives)
            bounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Union" class="code">Union</a>(bounds, prim.<a href="#BVHPrimitive::Centroid" class="code">Centroid</a>());</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeMortonindicesofprimitives-0">Compute Morton indices of primitives</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1088" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1088"><i></i></a><div id="fragbit-1088" class="collapse"><div class="fragmentcode">       std::vector&lt;MortonPrimitive&gt; mortonPrims(bvhPrimitives.size());
-       <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, bvhPrimitives.size(), [&amp;](int64_t i) {
+       <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, bvhPrimitives.size(), [&amp;](int64_t i) {
            &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonomortonPrimsiformonoithprimitive-0">Initialize <tt>mortonPrims[i]</tt> for <tt>i</tt>th primitive</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1089" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1089"><i></i></a><div id="fragbit-1089" class="collapse"><div class="fragmentcode">              constexpr int mortonBits = 10;
               constexpr int mortonScale = 1 &lt;&lt; mortonBits;
               mortonPrims[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a> = bvhPrimitives[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a>;
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> centroidOffset = bounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Offset" class="code">Offset</a>(bvhPrimitives[i].<a href="#BVHPrimitive::Centroid" class="code">Centroid</a>());
               <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> offset = centroidOffset * mortonScale;
-              mortonPrims[i].mortonCode = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div></div>
+              mortonPrims[i].mortonCode = <a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div></div>
        });</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RadixsortprimitiveMortonindices-0">Radix sort primitive Morton indices</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1090" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1090"><i></i></a><div id="fragbit-1090" class="collapse"><div class="fragmentcode">       <a href="#RadixSort" class="code">RadixSort</a>(&amp;mortonPrims);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateLBVHtreeletsatbottomofBVH-0">Create LBVH treelets at bottom of BVH</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1091" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1091"><i></i></a><div id="fragbit-1091" class="collapse"><div class="fragmentcode">       &lt;&lt;<span class="fragmentname"><a href="#fragment-Findintervalsofprimitivesforeachtreelet-0">Find intervals of primitives for each treelet</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1092" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1092"><i></i></a><div id="fragbit-1092" class="collapse"><div class="fragmentcode">          std::vector&lt;LBVHTreelet&gt; treeletsToBuild;
@@ -2661,7 +2661,7 @@ minCost = 1.f / 2.f + minCost / bounds.<a href="../Geometry_and_Transformations/
               }
           }</div></div>
        &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateLBVHsfortreeletsinparallel-0">Create LBVHs for treelets in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1094" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1094"><i></i></a><div id="fragbit-1094" class="collapse"><div class="fragmentcode">          std::atomic&lt;int&gt; orderedPrimsOffset(0);
-          <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
+          <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
               &lt;&lt;<span class="fragmentname"><a href="#fragment-GeneratemonoithLBVHtreelet-0">Generate <tt>i</tt>th LBVH treelet</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1095" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1095"><i></i></a><div id="fragbit-1095" class="collapse"><div class="fragmentcode">                 int nodesCreated = 0;
                  const int firstBitIndex = 29 - 12;
                  LBVHTreelet &amp;tr = treeletsToBuild[i];
@@ -2692,13 +2692,13 @@ for (const BVHPrimitive &amp;prim : bvhPrimitives)
 <p>有了总范围后，就可以计算每个图元的 Morton 编码。这项计算开销很小，但考虑到图元数量可能达到数百万，仍值得并行执行。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputeMortonindicesofprimitives-0"></span><div class="fragmentname">&lt;&lt;Compute Morton indices of primitives&gt;&gt;=&nbsp;</div><div class="fragmentcode">std::vector&lt;MortonPrimitive&gt; mortonPrims(bvhPrimitives.size());
-<a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, bvhPrimitives.size(), [&amp;](int64_t i) {
+<a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, bvhPrimitives.size(), [&amp;](int64_t i) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonomortonPrimsiformonoithprimitive-0">Initialize <tt>mortonPrims[i]</tt> for <tt>i</tt>th primitive</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1097" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1097"><i></i></a><div id="fragbit-1097" class="collapse"><div class="fragmentcode">       constexpr int mortonBits = 10;
        constexpr int mortonScale = 1 &lt;&lt; mortonBits;
        mortonPrims[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a> = bvhPrimitives[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a>;
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> centroidOffset = bounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Offset" class="code">Offset</a>(bvhPrimitives[i].<a href="#BVHPrimitive::Centroid" class="code">Centroid</a>());
        <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> offset = centroidOffset * mortonScale;
-       mortonPrims[i].mortonCode = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div></div>
+       mortonPrims[i].mortonCode = <a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div></div>
 });</div><p>
 
 
@@ -2766,14 +2766,14 @@ for (const BVHPrimitive &amp;prim : bvhPrimitives)
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-30" x="500" y="0"></use>
 </g>
 </g>
-</svg>，得到适合用 10 位表示的整数坐标。<a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton3"><tt>EncodeMorton3()</tt></a> 函数与其他位操作实用函数一起定义在第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a> 节中，返回给定整数值的三维 Morton 编码。</p>
+</svg>，得到适合用 10 位表示的整数坐标。<a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton3"><tt>EncodeMorton3()</tt></a> 函数与其他位操作实用函数一起定义在第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a> 节中，返回给定整数值的三维 Morton 编码。</p>
 <p></p>
 <span class="anchor" id="fragment-InitializemonomortonPrimsiformonoithprimitive-0"></span><div class="fragmentname">&lt;&lt;Initialize <tt>mortonPrims[i]</tt> for <tt>i</tt>th primitive&gt;&gt;=&nbsp;</div><div class="fragmentcode">constexpr int mortonBits = 10;
 constexpr int mortonScale = 1 &lt;&lt; mortonBits;
 mortonPrims[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a> = bvhPrimitives[i].<a href="#BVHPrimitive::primitiveIndex" class="code">primitiveIndex</a>;
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> centroidOffset = bounds.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::Offset" class="code">Offset</a>(bvhPrimitives[i].<a href="#BVHPrimitive::Centroid" class="code">Centroid</a>());
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> offset = centroidOffset * mortonScale;
-mortonPrims[i].mortonCode = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div><p>
+mortonPrims[i].mortonCode = <a href="../Utilities/Mathematical_Infrastructure.html#EncodeMorton3" class="code">EncodeMorton3</a>(offset.x, offset.y, offset.z);</div><p>
 
 
 </p>
@@ -2917,7 +2917,7 @@ for (int i = 1; i &lt; nBuckets; ++i)
        }
    }</div></div>
 &lt;&lt;<span class="fragmentname"><a href="#fragment-CreateLBVHsfortreeletsinparallel-0">Create LBVHs for treelets in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1110" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1110"><i></i></a><div id="fragbit-1110" class="collapse"><div class="fragmentcode">   std::atomic&lt;int&gt; orderedPrimsOffset(0);
-   <a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
+   <a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
        &lt;&lt;<span class="fragmentname"><a href="#fragment-GeneratemonoithLBVHtreelet-0">Generate <tt>i</tt>th LBVH treelet</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1111" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1111"><i></i></a><div id="fragbit-1111" class="collapse"><div class="fragmentcode">          int nodesCreated = 0;
           const int firstBitIndex = 29 - 12;
           LBVHTreelet &amp;tr = treeletsToBuild[i];
@@ -3035,7 +3035,7 @@ treeletsToBuild.push_back({start, nPrimitives, nodes});</div><p>
 <p>构建 LBVH 的工作线程需要在两个地方彼此协调。第一，需要计算所有 LBVH 的节点总数，并通过传给 <tt>buildHLBVH()</tt> 的 <tt>totalNodes</tt> 指针返回。第二，为 LBVH 创建叶节点时，需要在 <tt>orderedPrims</tt> 数组中取得一段连续区间，以记录叶节点中的图元索引。我们的实现对这两项都使用原子变量。</p>
 <p></p>
 <span class="anchor" id="fragment-CreateLBVHsfortreeletsinparallel-0"></span><div class="fragmentname">&lt;&lt;Create LBVHs for treelets in parallel&gt;&gt;=&nbsp;</div><div class="fragmentcode">std::atomic&lt;int&gt; orderedPrimsOffset(0);
-<a href="/4ed/Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
+<a href="../Utilities/Parallelism.html#ParallelFor" class="code">ParallelFor</a>(0, treeletsToBuild.size(), [&amp;](int i) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-GeneratemonoithLBVHtreelet-0">Generate <tt>i</tt>th LBVH treelet</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1113" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1113"><i></i></a><div id="fragbit-1113" class="collapse"><div class="fragmentcode">       int nodesCreated = 0;
        const int firstBitIndex = 29 - 12;
        LBVHTreelet &amp;tr = treeletsToBuild[i];
@@ -3052,7 +3052,7 @@ treeletsToBuild.push_back({start, nPrimitives, nodes});</div><p>
 <p>
 
 </p>
-<p>请注意，<tt>emitLBVH()</tt> 不会接收指向原子变量 <tt>totalNodes</tt> 的指针来统计创建的节点，而是更新一个非原子的局部变量。此处的代码片段等到每个小型子树构建完成后，才更新一次 <tt>totalNodes</tt>。与另一种做法相比，这种方法的性能提升可测：另一种做法会让工作线程在执行过程中频繁修改 <tt>totalNodes</tt>。（原因可参见附录&nbsp;<a href="/4ed/Utilities/Parallelism.html#sec:multi-thread-memory-perf">B.6.3</a> 关于多核内存一致性模型开销的讨论。）</p>
+<p>请注意，<tt>emitLBVH()</tt> 不会接收指向原子变量 <tt>totalNodes</tt> 的指针来统计创建的节点，而是更新一个非原子的局部变量。此处的代码片段等到每个小型子树构建完成后，才更新一次 <tt>totalNodes</tt>。与另一种做法相比，这种方法的性能提升可测：另一种做法会让工作线程在执行过程中频繁修改 <tt>totalNodes</tt>。（原因可参见附录&nbsp;<a href="../Utilities/Parallelism.html#sec:multi-thread-memory-perf">B.6.3</a> 关于多核内存一致性模型开销的讨论。）</p>
 <p></p>
 <span class="anchor" id="fragment-GeneratemonoithLBVHtreelet-0"></span><div class="fragmentname">&lt;&lt;Generate <tt>i</tt>th LBVH treelet&gt;&gt;=&nbsp;</div><div class="fragmentcode">int nodesCreated = 0;
 const int firstBitIndex = 29 - 12;
@@ -3138,7 +3138,7 @@ tr.<a href="#LBVHTreelet::buildNodes" class="code">buildNodes</a> =
                return <a href="#BVHAggregate::emitLBVH" class="code">emitLBVH</a>(buildNodes, bvhPrimitives, mortonPrims, nPrimitives,
                                totalNodes, orderedPrims, orderedPrimsOffset,
                                bitIndex - 1);</div></div>
-        &lt;&lt;<span class="fragmentname"><a href="#fragment-FindLBVHsplitpointforthisdimension-0">Find LBVH split point for this dimension</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1116" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1116"><i></i></a><div id="fragbit-1116" class="collapse"><div class="fragmentcode">           int splitOffset = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(nPrimitives, [&amp;](int index) {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-FindLBVHsplitpointforthisdimension-0">Find LBVH split point for this dimension</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1116" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1116"><i></i></a><div id="fragbit-1116" class="collapse"><div class="fragmentcode">           int splitOffset = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(nPrimitives, [&amp;](int index) {
                return ((mortonPrims[0].mortonCode &amp; mask) ==
                        (mortonPrims[index].mortonCode &amp; mask));
            });
@@ -3190,7 +3190,7 @@ return node;</div><p>
 </p>
 <p>如果分割平面两侧都有图元，就可以通过二分查找，在当前图元集合中高效找到分界位置：<tt>bitIndex</tt> 位在这里由&nbsp;0 变为&nbsp;1。</p>
 <p></p>
-<span class="anchor" id="fragment-FindLBVHsplitpointforthisdimension-0"></span><div class="fragmentname">&lt;&lt;Find LBVH split point for this dimension&gt;&gt;=&nbsp;</div><div class="fragmentcode">int splitOffset = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(nPrimitives, [&amp;](int index) {
+<span class="anchor" id="fragment-FindLBVHsplitpointforthisdimension-0"></span><div class="fragmentname">&lt;&lt;Find LBVH split point for this dimension&gt;&gt;=&nbsp;</div><div class="fragmentcode">int splitOffset = <a href="../Utilities/Mathematical_Infrastructure.html#FindInterval" class="code">FindInterval</a>(nPrimitives, [&amp;](int index) {
     return ((mortonPrims[0].mortonCode &amp; mask) ==
             (mortonPrims[index].mortonCode &amp; mask));
 });

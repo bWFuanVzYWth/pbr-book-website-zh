@@ -266,7 +266,7 @@ Float <span class="anchor" id="PointLight::scale"></span>scale;</div><p>
 <p><tt>Phi()</tt> 方法返回的是辐射功率，而非可能用于指定光源的光通量。</p>
 <p></p>
 <span class="anchor" id="fragment-PointLightMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;PointLight Method Definitions&gt;&gt;=&nbsp;<a href="Light_Sampling.html#fragment-PointLightMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="PointLight::Phi"></span>PointLight::Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const {
-    return 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * <a href="#PointLight::scale" class="code">scale</a> * <a href="#PointLight::I" class="code">I</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda);
+    return 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> * <a href="#PointLight::scale" class="code">scale</a> * <a href="#PointLight::I" class="code">I</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda);
 }</div><p>
 
 
@@ -551,7 +551,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 </svg>。）</p>
 <p></p>
 <span class="anchor" id="fragment-SpotLightMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;SpotLight Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-SpotLightMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="SpotLight::I"></span>SpotLight::I(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const {
-    return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SmoothStep" class="code">SmoothStep</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w), <a href="#SpotLight::cosFalloffEnd" class="code">cosFalloffEnd</a>, <a href="#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a>) *
+    return <a href="../Utilities/Mathematical_Infrastructure.html#SmoothStep" class="code">SmoothStep</a>(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w), <a href="#SpotLight::cosFalloffEnd" class="code">cosFalloffEnd</a>, <a href="#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a>) *
            <a href="#SpotLight::scale" class="code">scale</a> * <a href="#SpotLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda);
 }</div><p>
 
@@ -666,7 +666,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 </g>
 </svg>
 </div>
-<p>衰减区域的积分很容易求得，部分原因是 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SmoothStep"><tt>SmoothStep()</tt></a> 是多项式。</p>
+<p>衰减区域的积分很容易求得，部分原因是 <a href="../Utilities/Mathematical_Infrastructure.html#SmoothStep"><tt>SmoothStep()</tt></a> 是多项式。</p>
 
 </div> <!-- col-md-10 col-lg-8 -->
 <div class="col-md-1 col-lg-2">
@@ -819,7 +819,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 </p>
 <p></p>
 <span class="anchor" id="fragment-SpotLightMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;SpotLight Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-SpotLightMethodDefinitions-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="Light_Sampling.html#fragment-SpotLightMethodDefinitions-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="SpotLight::Phi"></span>SpotLight::Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const {
-    return <a href="#SpotLight::scale" class="code">scale</a> * <a href="#SpotLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> *
+    return <a href="#SpotLight::scale" class="code">scale</a> * <a href="#SpotLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * 2 * <a href="../Utilities/Mathematical_Infrastructure.html#Pi" class="code">Pi</a> *
            ((1 - <a href="#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a>) + (<a href="#SpotLight::cosFalloffStart" class="code">cosFalloffStart</a> - <a href="#SpotLight::cosFalloffEnd" class="code">cosFalloffEnd</a>) / 2);
 }</div><p>
 
@@ -899,7 +899,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 <p></p>
 <span class="anchor" id="fragment-ProjectionLightDefinition-0"></span><div class="fragmentname">&lt;&lt;ProjectionLight Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="ProjectionLight"></span>ProjectionLight : public <a href="../Light_Sources/Light_Interface.html#LightBase" class="code">LightBase</a> {
   public:
-    &lt;&lt;<span class="fragmentname">ProjectionLight Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1643" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1643"><i></i></a><div id="fragbit-1643" class="collapse"><div class="fragmentcode">       ProjectionLight(<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromLight, <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> medium, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image,
+    &lt;&lt;<span class="fragmentname">ProjectionLight Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1643" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1643"><i></i></a><div id="fragbit-1643" class="collapse"><div class="fragmentcode">       ProjectionLight(<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromLight, <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> medium, <a href="../Utilities/Images.html#Image" class="code">Image</a> image,
                        const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *colorSpace, Float scale, Float fov,
                        Allocator alloc);
        
@@ -938,7 +938,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
        
        std::string ToString() const;</div></div>
   private:
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-ProjectionLightPrivateMembers-0">ProjectionLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1644" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1644"><i></i></a><div id="fragbit-1644" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ProjectionLightPrivateMembers-0">ProjectionLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1644" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1644"><i></i></a><div id="fragbit-1644" class="collapse"><div class="fragmentcode">       <a href="../Utilities/Images.html#Image" class="code">Image</a> image;
        const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace;
        Float scale;
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> screenBounds;
@@ -952,24 +952,24 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 <p>
 
 </p>
-<p>这种光源可以使用 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 表示光投影分布，从而支持程序化投影图案。不过，将投影函数表示为表格更便于按与投影函数成正比的概率进行采样。因此，投影图案由 <a href="/4ed/Utilities/Images.html#Image"><tt>Image</tt></a> 类指定。</p>
+<p>这种光源可以使用 <a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture"><tt>Texture</tt></a> 表示光投影分布，从而支持程序化投影图案。不过，将投影函数表示为表格更便于按与投影函数成正比的概率进行采样。因此，投影图案由 <a href="../Utilities/Images.html#Image"><tt>Image</tt></a> 类指定。</p>
 <p></p>
 <span class="anchor" id="fragment-ProjectionLightMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;ProjectionLight Method Definitions&gt;&gt;=&nbsp;<a href="#fragment-ProjectionLightMethodDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">ProjectionLight::ProjectionLight(
         <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromLight, <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> mediumInterface,
-        <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> im, const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace, Float scale,
+        <a href="../Utilities/Images.html#Image" class="code">Image</a> im, const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *imageColorSpace, Float scale,
         Float fov, Allocator alloc)
     : <a href="../Light_Sources/Light_Interface.html#LightBase" class="code">LightBase</a>(<a href="../Light_Sources/Light_Interface.html#LightType::DeltaPosition" class="code">LightType</a>::DeltaPosition, renderFromLight, mediumInterface),
       image(std::move(im)), imageColorSpace(imageColorSpace), scale(scale),
       distrib(alloc) {
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-monoProjectionLightconstructorimplementation-0"><tt>ProjectionLight</tt> constructor implementation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1645" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1645"><i></i></a><div id="fragbit-1645" class="collapse"><div class="fragmentcode">       &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonoProjectionLightprojectionmatrix-0">Initialize <tt>ProjectionLight</tt> projection matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1646" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1646"><i></i></a><div id="fragbit-1646" class="collapse"><div class="fragmentcode">          Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-monoProjectionLightconstructorimplementation-0"><tt>ProjectionLight</tt> constructor implementation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1645" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1645"><i></i></a><div id="fragbit-1645" class="collapse"><div class="fragmentcode">       &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonoProjectionLightprojectionmatrix-0">Initialize <tt>ProjectionLight</tt> projection matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1646" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1646"><i></i></a><div id="fragbit-1646" class="collapse"><div class="fragmentcode">          Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
           if (aspect &gt; 1)
               <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a> = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-aspect, -1), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(aspect, 1));
           else
               <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a> = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-1, -1/aspect), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(1, 1/aspect));
           <a href="#ProjectionLight::screenFromLight" class="code">screenFromLight</a> = <a href="../Cameras_and_Film/Projective_Camera_Models.html#Perspective" class="code">Perspective</a>(fov, <a href="#ProjectionLight::hither" class="code">hither</a>, 1e30f /* yon */);
           <a href="#ProjectionLight::lightFromScreen" class="code">lightFromScreen</a> = <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(<a href="#ProjectionLight::screenFromLight" class="code">screenFromLight</a>);</div></div>
-       &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeprojectionimageareamonoA-0">Compute projection image area <tt>A</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1647" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1647"><i></i></a><div id="fragbit-1647" class="collapse"><div class="fragmentcode">          Float opposite = std::tan(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
-          <a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div></div>
+       &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeprojectionimageareamonoA-0">Compute projection image area <tt>A</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1647" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1647"><i></i></a><div id="fragbit-1647" class="collapse"><div class="fragmentcode">          Float opposite = std::tan(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
+          <a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div></div>
        &lt;&lt;<span class="fragmentname">Compute sampling distribution for <tt>ProjectionLight</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1648" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1648"><i></i></a><div id="fragbit-1648" class="collapse"><div class="fragmentcode"></div></div></div></div>
 }</div><p>
 
@@ -977,7 +977,7 @@ Float <span class="anchor" id="SpotLight::scale"></span>scale, <span class="anch
 </p>
 <p>图像会存储其颜色空间，以便将图像 RGB 值转换为光谱。</p>
 <p></p>
-<span class="anchor" id="fragment-ProjectionLightPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;ProjectionLight Private Members&gt;&gt;=&nbsp;<a href="#fragment-ProjectionLightPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="ProjectionLight::image"></span>image;
+<span class="anchor" id="fragment-ProjectionLightPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;ProjectionLight Private Members&gt;&gt;=&nbsp;<a href="#fragment-ProjectionLightPrivateMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="ProjectionLight::image"></span>image;
 const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *<span class="anchor" id="ProjectionLight::imageColorSpace"></span>imageColorSpace;
 Float <span class="anchor" id="ProjectionLight::scale"></span>scale;</div><p>
 
@@ -985,15 +985,15 @@ Float <span class="anchor" id="ProjectionLight::scale"></span>scale;</div><p>
 </p>
 <p>与前面看到的构造函数相比，此构造函数还需完成更多工作，包括初始化投影矩阵以及计算投影图像在投影平面上的面积。</p>
 <p></p>
-<span class="anchor" id="fragment-monoProjectionLightconstructorimplementation-0"></span><div class="fragmentname">&lt;&lt;<tt>ProjectionLight</tt> constructor implementation&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonoProjectionLightprojectionmatrix-0">Initialize <tt>ProjectionLight</tt> projection matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1649" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1649"><i></i></a><div id="fragbit-1649" class="collapse"><div class="fragmentcode">   Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+<span class="anchor" id="fragment-monoProjectionLightconstructorimplementation-0"></span><div class="fragmentname">&lt;&lt;<tt>ProjectionLight</tt> constructor implementation&gt;&gt;=&nbsp;</div><div class="fragmentcode">&lt;&lt;<span class="fragmentname"><a href="#fragment-InitializemonoProjectionLightprojectionmatrix-0">Initialize <tt>ProjectionLight</tt> projection matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1649" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1649"><i></i></a><div id="fragbit-1649" class="collapse"><div class="fragmentcode">   Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
    if (aspect &gt; 1)
        <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a> = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-aspect, -1), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(aspect, 1));
    else
        <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a> = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-1, -1/aspect), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(1, 1/aspect));
    <a href="#ProjectionLight::screenFromLight" class="code">screenFromLight</a> = <a href="../Cameras_and_Film/Projective_Camera_Models.html#Perspective" class="code">Perspective</a>(fov, <a href="#ProjectionLight::hither" class="code">hither</a>, 1e30f /* yon */);
    <a href="#ProjectionLight::lightFromScreen" class="code">lightFromScreen</a> = <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(<a href="#ProjectionLight::screenFromLight" class="code">screenFromLight</a>);</div></div>
-&lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeprojectionimageareamonoA-0">Compute projection image area <tt>A</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1650" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1650"><i></i></a><div id="fragbit-1650" class="collapse"><div class="fragmentcode">   Float opposite = std::tan(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
-   <a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div></div>
+&lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeprojectionimageareamonoA-0">Compute projection image area <tt>A</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1650" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1650"><i></i></a><div id="fragbit-1650" class="collapse"><div class="fragmentcode">   Float opposite = std::tan(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
+   <a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div></div>
 &lt;&lt;<span class="fragmentname">Compute sampling distribution for <tt>ProjectionLight</tt></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1651" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1651"><i></i></a><div id="fragbit-1651" class="collapse"><div class="fragmentcode"></div></div></div><p>
 
 
@@ -1011,7 +1011,7 @@ Float <span class="anchor" id="ProjectionLight::scale"></span>scale;</div><p>
  <use xlink:href="#E1-LATINMODERNMAIN-31" x="1801" y="0"></use>
 </g>
 </svg> 平面上的屏幕空间范围。</p>
-<span class="anchor" id="fragment-InitializemonoProjectionLightprojectionmatrix-0"></span><div class="fragmentname">&lt;&lt;Initialize <tt>ProjectionLight</tt> projection matrix&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+<span class="anchor" id="fragment-InitializemonoProjectionLightprojectionmatrix-0"></span><div class="fragmentname">&lt;&lt;Initialize <tt>ProjectionLight</tt> projection matrix&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float aspect = Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x) / Float(<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
 if (aspect &gt; 1)
     <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a> = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(-aspect, -1), <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(aspect, 1));
 else
@@ -1076,8 +1076,8 @@ Float <span class="anchor" id="ProjectionLight::hither"></span>hither = 1e-3f;
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-ComputeprojectionimageareamonoA-0"></span><div class="fragmentname">&lt;&lt;Compute projection image area <tt>A</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float opposite = std::tan(<a href="/4ed/Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
-<a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div><p>
+<span class="anchor" id="fragment-ComputeprojectionimageareamonoA-0"></span><div class="fragmentname">&lt;&lt;Compute projection image area <tt>A</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float opposite = std::tan(<a href="../Utilities/Mathematical_Infrastructure.html#Radians" class="code">Radians</a>(fov) / 2);
+<a href="#ProjectionLight::A" class="code">A</a> = 4 * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(opposite) * (aspect &gt; 1 ? aspect : (1 / aspect));</div><p>
 
 
 </p>
@@ -1105,7 +1105,7 @@ Float <span class="anchor" id="ProjectionLight::hither"></span>hither = 1e-3f;
        <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2::Offset" class="code">Offset</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(ps.x, ps.y)));
        <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
        for (int c = 0; c &lt; 3; ++c)
-           rgb[c] = <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);</div></div>
+           rgb[c] = <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ReturnscaledwavelengthsamplescorrespondingtoRGB-0">Return scaled wavelength samples corresponding to RGB</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1654" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1654"><i></i></a><div id="fragbit-1654" class="collapse"><div class="fragmentcode">       <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> s(*<a href="#ProjectionLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
        return <a href="#ProjectionLight::scale" class="code">scale</a> * s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda);</div></div>
 }</div><p>
@@ -1156,7 +1156,7 @@ if (!<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2::Insid
 <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(<a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2::Offset" class="code">Offset</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(ps.x, ps.y)));
 <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
 for (int c = 0; c &lt; 3; ++c)
-    rgb[c] = <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);</div><p>
+    rgb[c] = <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, c);</div><p>
 
 
 </p>
@@ -1279,20 +1279,20 @@ return <a href="#ProjectionLight::scale" class="code">scale</a> * s.<a href="../
 <p></p>
 <span class="anchor" id="fragment-ProjectionLightMethodDefinitions-2"></span><div class="fragmentname">&lt;&lt;ProjectionLight Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-ProjectionLightMethodDefinitions-1"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="ProjectionLight::Phi"></span>ProjectionLight::Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const {
     <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> sum(0.f);
-    for (int y = 0; y &lt; <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y; ++y)
-        for (int x = 0; x &lt; <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
-            &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputechangeofvariablesfactormonodwdAforprojectionlightpixel-0">Compute change of variables factor <tt>dwdA</tt> for projection light pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1655" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1655"><i></i></a><div id="fragbit-1655" class="collapse"><div class="fragmentcode">               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> ps = <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-                                                      (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y));
+    for (int y = 0; y &lt; <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y; ++y)
+        for (int x = 0; x &lt; <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x) {
+            &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputechangeofvariablesfactormonodwdAforprojectionlightpixel-0">Compute change of variables factor <tt>dwdA</tt> for projection light pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1655" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1655"><i></i></a><div id="fragbit-1655" class="collapse"><div class="fragmentcode">               <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> ps = <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+                                                      (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y));
                <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#ProjectionLight::lightFromScreen" class="code">lightFromScreen</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(ps.x, ps.y, 0)));
                w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(w);
-               Float dwdA = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w));</div></div>
+               Float dwdA = <a href="../Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w));</div></div>
             &lt;&lt;<span class="fragmentname"><a href="#fragment-Updatemonosumforprojectionlightpixel-0">Update <tt>sum</tt> for projection light pixel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1656" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1656"><i></i></a><div id="fragbit-1656" class="collapse"><div class="fragmentcode">               <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
                for (int c = 0; c &lt; 3; ++c)
-                   rgb[c] = image.<a href="/4ed/Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, c);
+                   rgb[c] = image.<a href="../Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, c);
                <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> s(*<a href="#ProjectionLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
                sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda) * dwdA;</div></div>
         }
-    &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnfinalpowerforprojectionlight-0">Return final power for projection light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1657" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1657"><i></i></a><div id="fragbit-1657" class="collapse"><div class="fragmentcode">       return <a href="#ProjectionLight::scale" class="code">scale</a> * <a href="#ProjectionLight::A" class="code">A</a> * sum / (<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnfinalpowerforprojectionlight-0">Return final power for projection light</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1657" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1657"><i></i></a><div id="fragbit-1657" class="collapse"><div class="fragmentcode">       return <a href="#ProjectionLight::scale" class="code">scale</a> * <a href="#ProjectionLight::A" class="code">A</a> * sum / (<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);</div></div>
 }</div><p>
 
 
@@ -1447,11 +1447,11 @@ return <a href="#ProjectionLight::scale" class="code">scale</a> * s.<a href="../
 
 </p>
 <p></p>
-<span class="anchor" id="fragment-ComputechangeofvariablesfactormonodwdAforprojectionlightpixel-0"></span><div class="fragmentname">&lt;&lt;Compute change of variables factor <tt>dwdA</tt> for projection light pixel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> ps = <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
-                                       (y + 0.5f) / image.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y));
+<span class="anchor" id="fragment-ComputechangeofvariablesfactormonodwdAforprojectionlightpixel-0"></span><div class="fragmentname">&lt;&lt;Compute change of variables factor <tt>dwdA</tt> for projection light pixel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> ps = <a href="#ProjectionLight::screenBounds" class="code">screenBounds</a>.<a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>((x + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x,
+                                       (y + 0.5f) / image.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y));
 <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w = <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(<a href="#ProjectionLight::lightFromScreen" class="code">lightFromScreen</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(ps.x, ps.y, 0)));
 w = <a href="../Geometry_and_Transformations/Vectors.html#Normalize" class="code">Normalize</a>(w);
-Float dwdA = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w));</div><p>
+Float dwdA = <a href="../Utilities/Mathematical_Infrastructure.html#Pow" class="code">Pow</a>&lt;3&gt;(<a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta" class="code">CosTheta</a>(w));</div><p>
 
 
 </p>
@@ -1459,7 +1459,7 @@ Float dwdA = <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Pow" class
 <p></p>
 <span class="anchor" id="fragment-Updatemonosumforprojectionlightpixel-0"></span><div class="fragmentname">&lt;&lt;Update <tt>sum</tt> for projection light pixel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> rgb;
 for (int c = 0; c &lt; 3; ++c)
-    rgb[c] = image.<a href="/4ed/Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, c);
+    rgb[c] = image.<a href="../Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, c);
 <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum" class="code">RGBIlluminantSpectrum</a> s(*<a href="#ProjectionLight::imageColorSpace" class="code">imageColorSpace</a>, ClampZero(rgb));
 sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpectrum::Sample" class="code">Sample</a>(lambda) * dwdA;</div><p>
 
@@ -1467,7 +1467,7 @@ sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpec
 </p>
 <p>最终积分值包含所积分区域的面积因子 <tt>A</tt>，并除以像素总数。</p>
 <p></p>
-<span class="anchor" id="fragment-Returnfinalpowerforprojectionlight-0"></span><div class="fragmentname">&lt;&lt;Return final power for projection light&gt;&gt;=&nbsp;</div><div class="fragmentcode">return <a href="#ProjectionLight::scale" class="code">scale</a> * <a href="#ProjectionLight::A" class="code">A</a> * sum / (<a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#ProjectionLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);</div><p>
+<span class="anchor" id="fragment-Returnfinalpowerforprojectionlight-0"></span><div class="fragmentname">&lt;&lt;Return final power for projection light&gt;&gt;=&nbsp;</div><div class="fragmentcode">return <a href="#ProjectionLight::scale" class="code">scale</a> * <a href="#ProjectionLight::A" class="code">A</a> * sum / (<a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#ProjectionLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);</div><p>
 
 
 </p>
@@ -1566,7 +1566,7 @@ sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpec
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-GoniometricLightPublicMethods-0">GoniometricLight Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1658" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1658"><i></i></a><div id="fragbit-1658" class="collapse"><div class="fragmentcode">       GoniometricLight(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
                         const <a href="../Volume_Scattering/Media.html#MediumInterface" class="code">MediumInterface</a> &amp;mediumInterface, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum" class="code">Spectrum</a> I,
-                        Float <a href="#GoniometricLight::scale" class="code">scale</a>, <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <a href="#GoniometricLight::image" class="code">image</a>, Allocator alloc);
+                        Float <a href="#GoniometricLight::scale" class="code">scale</a>, <a href="../Utilities/Images.html#Image" class="code">Image</a> <a href="#GoniometricLight::image" class="code">image</a>, Allocator alloc);
        
        static GoniometricLight *Create(const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;renderFromLight,
                                        <a href="../Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium,
@@ -1603,12 +1603,12 @@ sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpec
        std::string ToString() const;
        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> I(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
            <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);
-           return <a href="#GoniometricLight::scale" class="code">scale</a> * <a href="#GoniometricLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, 0);
+           return <a href="#GoniometricLight::scale" class="code">scale</a> * <a href="#GoniometricLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, 0);
        }</div></div>
   private:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-GoniometricLightPrivateMembers-0">GoniometricLight Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-1659" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-1659"><i></i></a><div id="fragbit-1659" class="collapse"><div class="fragmentcode">       const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> *Iemit;
        Float scale;
-       <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> image;</div></div>
+       <a href="../Utilities/Images.html#Image" class="code">Image</a> image;</div></div>
 };</div><p>
 
 
@@ -1623,7 +1623,7 @@ sum += s.<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBIlluminantSpec
 <p></p>
 <span class="anchor" id="fragment-GoniometricLightPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;GoniometricLight Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum" class="code">DenselySampledSpectrum</a> *<span class="anchor" id="GoniometricLight::Iemit"></span>Iemit;
 Float <span class="anchor" id="GoniometricLight::scale"></span>scale;
-<a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="GoniometricLight::image"></span>image;</div><p>
+<a href="../Utilities/Images.html#Image" class="code">Image</a> <span class="anchor" id="GoniometricLight::image"></span>image;</div><p>
 
 
 </p>
@@ -1634,7 +1634,7 @@ Float <span class="anchor" id="GoniometricLight::scale"></span>scale;
 <p></p>
 <span class="anchor" id="fragment-GoniometricLightPublicMethods-0"></span><div class="fragmentname">&lt;&lt;GoniometricLight Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="GoniometricLight::I"></span>I(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> w, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const {
     <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> uv = <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSphereToSquare" class="code">EqualAreaSphereToSquare</a>(w);
-    return <a href="#GoniometricLight::scale" class="code">scale</a> * <a href="#GoniometricLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, 0);
+    return <a href="#GoniometricLight::scale" class="code">scale</a> * <a href="#GoniometricLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::LookupNearestChannel" class="code">LookupNearestChannel</a>(uv, 0);
 }</div><p>
 
 
@@ -1656,11 +1656,11 @@ Float <span class="anchor" id="GoniometricLight::scale"></span>scale;
 <p></p>
 <span class="anchor" id="fragment-GoniometricLightMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;GoniometricLight Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="GoniometricLight::Phi"></span>GoniometricLight::Phi(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda) const {
     Float sumY = 0;
-    for (int y = 0; y &lt; <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y; ++y)
-        for (int x = 0; x &lt; <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x)
-            sumY += <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, 0);
+    for (int y = 0; y &lt; <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y; ++y)
+        for (int x = 0; x &lt; <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x; ++x)
+            sumY += <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::GetChannel" class="code">GetChannel</a>({x, y}, 0);
     return <a href="#GoniometricLight::scale" class="code">scale</a> * <a href="#GoniometricLight::Iemit" class="code">Iemit</a>-&gt;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#DenselySampledSpectrum::Sample" class="code">Sample</a>(lambda) * 4 * Pi * sumY / 
-           (<a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#GoniometricLight::image" class="code">image</a>.<a href="/4ed/Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
+           (<a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().x * <a href="#GoniometricLight::image" class="code">image</a>.<a href="../Utilities/Images.html#Image::Resolution" class="code">Resolution</a>().y);
 }</div><p>
 
 

@@ -406,7 +406,7 @@ explicit Vector3(Normal3&lt;U&gt; n);</div><p>
 <p>向量长度的平方等于其各分量值的平方和。</p>
 <p></p>
 <span class="anchor" id="fragment-Vector3InlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Vector3 Inline Functions&gt;&gt;=&nbsp;<a href="#fragment-Vector3InlineFunctions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
-T <span class="anchor" id="LengthSquared"></span>LengthSquared(Vector3&lt;T&gt; v) { return <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.x) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.y) + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.z); }</div><p>
+T <span class="anchor" id="LengthSquared"></span>LengthSquared(Vector3&lt;T&gt; v) { return <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.x) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.y) + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v.z); }</div><p>
 
 
 </p>
@@ -436,7 +436,7 @@ auto <span class="anchor" id="Length"></span>Length(Vector3&lt;T&gt; v) -&gt; ty
 
 
 </p>
-<p>这几行代码还涉及一个 C++ 细节：读者可能会问，为什么在 <tt>Length()</tt> 的实现中声明 <tt>using std::sqrt</tt>，之后调用 <tt>sqrt()</tt>，而不直接调用 <tt>std::sqrt()</tt>？这样写是因为我们希望使用某些分量类型 <tt>T</tt>，而这些类型可能没有可用的 <tt>std::sqrt()</tt> 重载。例如，后文会使用 <a href="#Vector3"><tt>Vector3</tt></a>，让每个分量存储一个值区间，并使用即将介绍的 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类。按照这里的写法，如果 <tt>std::sqrt()</tt> 支持类型 <tt>T</tt>，就会调用 <tt>std</tt> 中的函数版本；否则，只要我们定义了一个接受自定义类型的 <tt>sqrt()</tt> 函数，就会调用该版本。</p>
+<p>这几行代码还涉及一个 C++ 细节：读者可能会问，为什么在 <tt>Length()</tt> 的实现中声明 <tt>using std::sqrt</tt>，之后调用 <tt>sqrt()</tt>，而不直接调用 <tt>std::sqrt()</tt>？这样写是因为我们希望使用某些分量类型 <tt>T</tt>，而这些类型可能没有可用的 <tt>std::sqrt()</tt> 重载。例如，后文会使用 <a href="#Vector3"><tt>Vector3</tt></a>，让每个分量存储一个值区间，并使用即将介绍的 <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> 类。按照这里的写法，如果 <tt>std::sqrt()</tt> 支持类型 <tt>T</tt>，就会调用 <tt>std</tt> 中的函数版本；否则，只要我们定义了一个接受自定义类型的 <tt>sqrt()</tt> 函数，就会调用该版本。</p>
 <p>有了这些准备，实现 <tt>Normalize()</tt> 总算变得很简单。将返回类型设为 <tt>auto</tt>，可以确保例如对分量为整数的向量调用 <tt>Normalize()</tt> 时，依据除法运算符的类型转换规则，返回向量的分量类型会是 <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-Vector3InlineFunctions-2"></span><div class="fragmentname">&lt;&lt;Vector3 Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-Vector3InlineFunctions-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Vector3InlineFunctions-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
@@ -881,9 +881,9 @@ T <span class="anchor" id="Dot"></span><a href="#Dot" class="code">Dot</a>(Vecto
 <span class="anchor" id="fragment-Vector3InlineFunctions-4"></span><div class="fragmentname">&lt;&lt;Vector3 Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-Vector3InlineFunctions-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Vector3InlineFunctions-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
 Float <span class="anchor" id="AngleBetween"></span>AngleBetween(Vector3&lt;T&gt; v1, Vector3&lt;T&gt; v2) {
     if (<a href="#Dot" class="code">Dot</a>(v1, v2) &lt; 0)
-        return Pi - 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(<a href="#Length" class="code">Length</a>(v1 + v2) / 2);
+        return Pi - 2 * <a href="../Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(<a href="#Length" class="code">Length</a>(v1 + v2) / 2);
     else
-        return 2 * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(<a href="#Length" class="code">Length</a>(v2 - v1) / 2);
+        return 2 * <a href="../Utilities/Mathematical_Infrastructure.html#SafeASin" class="code">SafeASin</a>(<a href="#Length" class="code">Length</a>(v2 - v1) / 2);
 }</div><p>
 
 
@@ -1497,13 +1497,13 @@ Vector3&lt;T&gt; <span class="anchor" id="GramSchmidt"></span>GramSchmidt(Vector
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="2781" y="0"></use>
 </g>
 </svg>。注意，这个等式只是记忆辅助，并非严谨的数学构造，因为矩阵元素混合了标量和向量。</p>
-<p>这里的叉积实现使用了 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 函数，该函数将在第&nbsp;<a href="/4ed/Utilities/Mathematical_Infrastructure.html#sec:fp-error-free-xforms">B.2.9</a> 节介绍。给定值 <tt>a</tt>、<tt>b</tt>、<tt>c</tt> 和 <tt>d</tt>，它以比直接计算表达式更高的浮点精度计算 <tt>a*b-c*d</tt>。这并非纯粹的理论顾虑：以前版本的 <tt>pbrt</tt> 曾在 <tt>Cross()</tt> 的实现中使用双精度，以避免数值误差在渲染图像中造成伪影。使用 <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 是更好的解决方案，因为它完全可以用单精度运算，同时仍能得到误差较小的结果。</p>
+<p>这里的叉积实现使用了 <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 函数，该函数将在第&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:fp-error-free-xforms">B.2.9</a> 节介绍。给定值 <tt>a</tt>、<tt>b</tt>、<tt>c</tt> 和 <tt>d</tt>，它以比直接计算表达式更高的浮点精度计算 <tt>a*b-c*d</tt>。这并非纯粹的理论顾虑：以前版本的 <tt>pbrt</tt> 曾在 <tt>Cross()</tt> 的实现中使用双精度，以避免数值误差在渲染图像中造成伪影。使用 <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> 是更好的解决方案，因为它完全可以用单精度运算，同时仍能得到误差较小的结果。</p>
 <p></p>
 <span class="anchor" id="fragment-Vector3InlineFunctions-7"></span><div class="fragmentname">&lt;&lt;Vector3 Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-Vector3InlineFunctions-6"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Vector3InlineFunctions-8"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
 Vector3&lt;T&gt; <span class="anchor" id="Cross"></span>Cross(Vector3&lt;T&gt; v, Vector3&lt;T&gt; w) {
-    return {<a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.y, w.z, v.z, w.y),
-            <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.z, w.x, v.x, w.z),
-            <a href="/4ed/Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.x, w.y, v.y, w.x)};
+    return {<a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.y, w.z, v.z, w.y),
+            <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.z, w.x, v.x, w.z),
+            <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts" class="code">DifferenceOfProducts</a>(v.x, w.y, v.y, w.x)};
 }</div><p>
 
 
@@ -2011,8 +2011,8 @@ void <span class="anchor" id="CoordinateSystem"></span>CoordinateSystem(Vector3&
     Float sign = pstd::copysign(Float(1), v1.z);
     Float a = -1 / (sign + v1.z);
     Float b = v1.x * v1.y * a;
-    *v2 = Vector3&lt;T&gt;(1 + sign * <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v1.x) * a, sign * b, -sign * v1.x);
-    *v3 = Vector3&lt;T&gt;(b, sign + <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v1.y) * a, -v1.y);
+    *v2 = Vector3&lt;T&gt;(1 + sign * <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v1.x) * a, sign * b, -sign * v1.x);
+    *v3 = Vector3&lt;T&gt;(b, sign + <a href="../Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(v1.y) * a, -v1.y);
 }</div><p>
 
 
