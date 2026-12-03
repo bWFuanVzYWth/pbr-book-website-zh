@@ -58,6 +58,14 @@ PAGES = [
     "Radiometry,_Spectra,_and_Color/Color.html",
     "Radiometry,_Spectra,_and_Color/Further_Reading.html",
     "Radiometry,_Spectra,_and_Color/Exercises.html",
+    # chapter 5
+    "Cameras_and_Film.html",
+    "Cameras_and_Film/Camera_Interface.html",
+    "Cameras_and_Film/Projective_Camera_Models.html",
+    "Cameras_and_Film/Spherical_Camera.html",
+    "Cameras_and_Film/Film_and_Imaging.html",
+    "Cameras_and_Film/Further_Reading.html",
+    "Cameras_and_Film/Exercises.html",
 ]
 
 # Short stable prefix for the unit ids of each page ("basics-u12").
@@ -103,6 +111,13 @@ PAGE_KEYS = {
     "Radiometry,_Spectra,_and_Color/Color.html": "color",
     "Radiometry,_Spectra,_and_Color/Further_Reading.html": "radread",
     "Radiometry,_Spectra,_and_Color/Exercises.html": "radex",
+    "Cameras_and_Film.html": "cam",
+    "Cameras_and_Film/Camera_Interface.html": "camif",
+    "Cameras_and_Film/Projective_Camera_Models.html": "camproj",
+    "Cameras_and_Film/Spherical_Camera.html": "camsphere",
+    "Cameras_and_Film/Film_and_Imaging.html": "film",
+    "Cameras_and_Film/Further_Reading.html": "camread",
+    "Cameras_and_Film/Exercises.html": "camex",
 }
 
 
@@ -121,3 +136,18 @@ def dst_path(page):
 
 def src_path(page):
     return os.path.join(SRC, page.replace("/", os.sep))
+
+
+def book_pages():
+    """Read the source table of contents for the scope of the translation."""
+    from . import htmlscan, io
+
+    html = io.read_text(src_path("contents.html"))
+    pages = {}
+    for start, end in htmlscan.content_regions(html):
+        for kind, tag in htmlscan.tokenize(html[start:end]):
+            if kind == "tag" and htmlscan.tag_name(tag) == "a":
+                href = htmlscan.get_attr(tag, "href")
+                if href and href.endswith(".html"):
+                    pages[href] = None
+    return list(pages)

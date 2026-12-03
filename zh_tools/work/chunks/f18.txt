@@ -1,0 +1,96 @@
+== Page: Cameras_and_Film/Further_Reading.html
+== Chunk f18: 22 units, ~1531 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camread-u1] <h2>Further Reading</h2>
+
+[camread-u2] <p>In his seminal <em>Sketchpad</em> system, Sutherland (<a href="#cite:Sutherland63">1963</a>) was the first to use projection matrices for computer graphics. Akenine-M&ouml;ller et al. (<a href="#cite:Moller18">2018</a>) have provided a particularly well-written derivation of the orthographic and perspective projection matrices. Other good references for projections are Rogers and Adams&rsquo;s <em>Mathematical Elements for Computer Graphics</em> (<a href="#cite:Rogers90">1990</a>) and Eberly&rsquo;s book (<a href="#cite:Eberly01">2001</a>) on game engine design. See Adams and Levoy (<a href="#cite:Adams2007">2007</a>) for a broad analysis of the types of radiance measurements that can be taken with cameras that have non-pinhole apertures. </p>
+
+[camread-u3] <p>An unusual projection method was used by Greene and Heckbert (<a href="#cite:Greene86ewa">1986</a>) for generating images for OMNIMAX&reg; theaters. </p>
+
+[camread-u4] <p>Potmesil and Chakravarty (<a href="#cite:Potmesil81">1981</a>, <a href="#cite:Potmesil82">1982</a>, <a href="#cite:Potmesil83">1983</a>) did early work on depth of field and motion blur in computer graphics. Cook and collaborators developed a more accurate model for these effects based on the thin lens model; this is the approach used for the depth of field calculations in Section&nbsp;<a href="../Cameras_and_Film/Projective_Camera_Models.html#sec:thin-lens">5.2.3</a> (<a href="#cite:Cook84">Cook et&nbsp;al. 1984</a>; <a href="#cite:Cook86">Cook 1986</a>). An alternative approach to motion blur was described by Gribel and Akenine-M&ouml;ller (<a href="#cite:Gribel2017">2017</a>), who analytically computed the time ranges of ray&ndash;triangle intersections to eliminate stochastic sampling in time. </p>
+
+[camread-u5] <p>Kolb, Mitchell, and Hanrahan (<a href="#cite:Kolb95">1995</a>) showed how to simulate complex camera lens systems with ray tracing in order to model the imaging effects of real cameras; the <tt>RealisticCamera</tt> is based on their approach. Steinert et al. (<a href="#cite:Steinert2011">2011</a>) improved a number of details of this simulation, incorporating wavelength-dependent effects and accounting for both diffraction and glare. Joo et al. (<a href="#cite:Joo2016">2016</a>) extended this approach to handle aspheric lenses and modeled diffraction at the aperture stop, which causes some brightening at the edges of the circle of confusion in practice. See the books by Hecht (<a href="#cite:Hecht2002">2002</a>) and Smith (<a href="#cite:Smith2007">2007</a>) for excellent introductions to optics and lens systems. </p>
+
+[camread-u6] <p>Hullin et al. (<a href="#cite:Hullin2012">2012</a>) used polynomials to model the effect of lenses on rays passing through them; they were able to construct polynomials that approximate entire lens systems from polynomial approximations of individual lenses. This approach saves the computational expense of tracing rays through lenses, though for complex scenes, this cost is generally negligible in relation to the rest of the rendering computations. Hanika and Dachsbacher (<a href="#cite:Hanika2014">2014</a>) improved the accuracy of this approach and showed how to combine it with bidirectional path tracing. Schrade et al. (<a href="#cite:Schrade2016">2016</a>) showed good results with approximation of wide-angle lenses using sparse higher-degree polynomials. </p>
+
+[camread-u7] <h4>Film and Imaging</h4>
+
+[camread-u8] <p>The film sensor model presented in Section&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:film-sensors">5.4.2</a> and the <a href="../Cameras_and_Film/Film_and_Imaging.html#PixelSensor"><tt>PixelSensor</tt></a> class implementation are from the <em>PhysLight</em> system described by Langlands and Fascione (<a href="#cite:Langlands2020">2020</a>). See also Chen et al. (<a href="#cite:Chen2009">2009</a>), who described the implementation of a fairly complete simulation of a digital camera, including the analog-to-digital conversion and noise in the measured pixel values inherent in this process. </p>
+
+[camread-u9] <p>Filter importance sampling, as described in Section&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>, was described in a paper by Ernst et al. (<a href="#cite:Ernst2006">2006</a>). This technique is also proposed in Shirley&rsquo;s Ph.D. thesis (<a href="#cite:Shirley90phd">1990</a>). </p>
+
+[camread-u10] <p>The idea of storing additional information about the properties of the visible surface in a pixel was introduced by Perlin (<a href="#cite:Perlin85">1985a</a>) and Saito and Takahashi (<a href="#cite:Saito90">1990</a>), who also coined the term <em>G-Buffer</em>. Shade et al. (<a href="#cite:Shade98">1998</a>) introduced the generalization of storing information about all the surfaces along each camera ray and applied this representation to view interpolation, using the originally hidden surfaces to handle disocclusion. </p>
+
+[camread-u11] <p>Celarek et al. (<a href="#cite:Celarek2019">2019</a>) developed techniques for evaluating sampling schemes based on computing both the expectation and variance of MSE and described approaches for evaluating error in rendered images across both pixels and frequencies. </p>
+
+[camread-u12] <p>The sampling technique that approximates the XYZ matching curves is due to Radziszewski et&nbsp;al. (<a href="#cite:Radziszewski2009">2009</a>). </p>
+
+[camread-u13] <p>The <a href="../Cameras_and_Film/Film_and_Imaging.html#SpectralFilm"><tt>SpectralFilm</tt></a> uses a representation for spectral images in the OpenEXR format that was introduced by Fichet et al. (<a href="#cite:Fichet2021">2021</a>). </p>
+
+[camread-u14] <p>As discussed in Section&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:white-balance">5.4.2</a>, the human visual system generally factors out the illumination color to perceive surfaces&rsquo; colors independently of it. A number of methods have been developed to process photographs to perform white balancing to eliminate the tinge of light source colors; see Gijsenij et&nbsp;al. (<a href="#cite:Gijsenij2011">2011</a>) for a survey. White balancing photographs can be challenging, since the only information available to white balancing algorithms is the final pixel values. In a renderer, the problem is easier, as information about the light sources is directly available; Wilkie and Weidlich (<a href="#cite:Wilkie2009">2009</a>) developed an efficient method to perform accurate white balancing in a renderer. </p>
+
+[camread-u15] <h4>Denoising</h4>
+
+[camread-u16] <p>A wide range of approaches have been developed for removing Monte Carlo noise from rendered images. Here we will discuss those that are based on the statistical characteristics of the sample values themselves. In the &ldquo;Further Reading&rdquo; section of Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>, we will discuss ones that derive filters that account for the underlying light transport equations used to form the image. Zwicker et&nbsp;al.&rsquo;s report (<a href="#cite:Zwicker15">2015</a>) has thorough coverage of both approaches to denoising through 2015. We will therefore focus here on some of the foundational work as well as more recent developments. </p>
+
+[camread-u17] <p>Lee and Redner (<a href="#cite:Lee90">1990</a>) suggested using an alpha-trimmed mean filter for this task; it discards some number of samples at the low and high range of the sample values. The median filter, where all but a single sample are discarded, is a special case of it. Jensen and Christensen (<a href="#cite:Jensen95noise">1995</a>) observed that it can be effective to separate out the contributions to pixel values based on the type of illumination they represent; low-frequency indirect illumination can be filtered differently from high-frequency direct illumination, thus reducing noise in the final image. They developed an effective filtering technique based on this observation. </p>
+
+[camread-u18] <p>McCool (<a href="#cite:McCool1999">1999</a>) used the depth, surface normal, and color at each pixel to determine how to blend pixel values with their neighbors in order to better preserve edges in the filtered image. Keller and collaborators introduced the <em>discontinuity buffer</em> (Keller&nbsp;<a href="#cite:Keller98">1998</a>; Wald et&nbsp;al.&nbsp;<a href="#cite:Wald02">2002</a>). In addition to filtering slowly varying quantities like indirect illumination separately from more quickly varying quantities like surface reflectance, the discontinuity buffer also uses geometric quantities like the surface normal to determine filter extents. </p>
+
+[camread-u19] <p>Dammertz et al. (<a href="#cite:Dammertz2010">2010</a>) introduced a denoising algorithm based on edge-aware image filtering, applied hierarchically so that very wide kernels can be used with good performance. This approach was improved by Schied et&nbsp;al. (<a href="#cite:Schied2017">2017</a>), who used estimates of variance at each pixel to set filter widths and incorporated temporal reuse, using filtered results from the previous frame in a real-time ray tracer. Bitterli et&nbsp;al. (<a href="#cite:Bitterli2016">2016</a>) analyzed a variety of previous denoising techniques in a unified framework and derived a new approach based on a first-order regression of pixel values. Boughida and Boubekeur (<a href="#cite:Boughida2017">2017</a>) described a Bayesian approach based on statistics of all the samples in a pixel, and Vicini et al. (<a href="#cite:Vicini2019">2019a</a>) considered the problem of denoising &ldquo;deep&rdquo; images, where each pixel may contain multiple color values, each at a different depth. </p>
+
+[camread-u20] <p>Some filtering techniques focus solely on the outlier pixels that result when the sampling probability in the Monte Carlo estimator is a poor match to the integrand and is far too small for a sample. (As mentioned previously, the resulting pixels are sometimes called &ldquo;fireflies,&rdquo; in a nod to their bright transience.) Rushmeier and Ward (<a href="#cite:Rushmeier1994">1994</a>) developed an early technique to address this issue based on detecting outlier pixels and spreading their energy to nearby pixels in order to maintain an unbiased estimate of the true image. DeCoro et&nbsp;al. (<a href="#cite:DeCoro2010">2010</a>) suggested storing all pixel sample values and then rejecting outliers before filtering them to compute final pixel values. Zirr et&nbsp;al. (<a href="#cite:Zirr2018">2018</a>) proposed an improved approach that uses the distribution of sample values at each pixel to detect and reweight outlier samples. Notably, their approach does not need to store all the individual samples, but can be implemented by partitioning samples into one of a small number of image buffers based on their magnitude. More recently, Buisine et&nbsp;al. (<a href="#cite:Buisine2021">2021</a>) proposed using a median of means filter, which is effective at removing outliers but has slower convergence than the mean. They therefore dynamically select between the mean and median of means depending on the characteristics of the sample values. </p>
+
+[camread-u21] <p>As with many other areas of image processing and understanding, techniques based on machine learning have recently been applied to denoising rendered images. This work started with Kalantari et&nbsp;al. (<a href="#cite:Kalantari2015">2015</a>), who used relatively small neural networks to determine parameters for conventional denoising filters. Approaches based on deep learning and convolutional neural networks soon followed with Bako et&nbsp;al. (<a href="#cite:Bako2017">2017</a>), Chaitanya et&nbsp;al. (<a href="#cite:Chaitanya2017">2017</a>), and Vogels et&nbsp;al. (<a href="#cite:Vogels2018">2018</a>) developing autoencoders based on the u-net architecture (<a href="#cite:Ronneberger2015">Ronneberger et al. 2015</a>). Xu et&nbsp;al. (<a href="#cite:Xu2019">2019</a>) applied adversarial networks to improve the training of such denoisers. Gharbi et al. (<a href="#cite:Gharbi2019">2019</a>) showed that filtering the individual samples with a neural network can give much better results than sampling the pixels with the samples already averaged. Munkberg and Hasselgren (<a href="#cite:Munkberg2020">2020</a>) described an architecture that reduces the memory and computation required for this approach. </p>
+
+[camread-u22] <h3>References</h3>

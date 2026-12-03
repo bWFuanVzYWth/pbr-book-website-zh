@@ -1,0 +1,113 @@
+== Page: Cameras_and_Film/Projective_Camera_Models.html
+== Chunk f07: 19 units, ~1224 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camproj-u35] <p>The cosine of the maximum angle of the perspective camera&rsquo;s field of view will occasionally be useful. In particular, points outside the field of view can be quickly culled via a dot product with the viewing direction and comparison to this value. This cosine can be found by computing the angle between the camera&rsquo;s viewing vector and a vector to one of the corners of the image (see Figure&nbsp;<a href="#fig:perspective-view-max-cosine">5.7</a>). This corner needs a small adjustment here to account for the width of the filter function centered at each pixel that is used to weight image samples according to their location (this topic is discussed in Section&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>). </p>
+
+[camproj-u36] <figcaption class="caption">Figure 5.7: Computing the Cosine of the Perspective Camera&rsquo;s Maximum View Angle. <span class="legend"> A cone that bounds the viewing directions of a <a href="#PerspectiveCamera"><tt>PerspectiveCamera</tt></a> can be found by using the camera&rsquo;s viewing direction as the center axis and by computing the cosine of the angle {0} between that axis and a vector to one of the corners of the image. In camera space, that simplifies to be the {1} component of that vector, normalized.</span> </figcaption>
+      {0}: math: theta
+      {1}: math: z
+
+[camproj-u37] <p>With the perspective projection, camera space rays all originate from the origin, {0}. A ray&rsquo;s direction is given by the vector from the origin to the point on the near plane, <tt>pCamera</tt>, that corresponds to the provided <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a>&rsquo;s <tt>pFilm</tt> location. In other words, the ray&rsquo;s vector direction is component-wise equal to this point&rsquo;s position, so rather than doing a useless subtraction to compute the direction, we just initialize the direction directly from the point <tt>pCamera</tt>. </p>
+      {0}: math: ( 0 , 0 , 0 )
+
+[camproj-u38] <p>The <tt>GenerateRayDifferential()</tt> method follows the implementation of <tt>GenerateRay()</tt>, except for this additional fragment that computes the differential rays. </p>
+
+[camproj-u39] <h3>5.2.3 The Thin Lens Model and Depth of Field</h3>
+
+[camproj-u40] <p>An ideal pinhole camera that only allows rays passing through a single point to reach the film is not physically realizable; while it is possible to make cameras with extremely small apertures that approach this behavior, small apertures allow relatively little light to reach the film sensor. With a small aperture, long exposure times are required to capture enough photons to accurately capture the image, which in turn can lead to blur from objects in the scene moving while the camera shutter is open. </p>
+
+[camproj-u41] <p>Real cameras have lens systems that focus light through a finite-sized aperture onto the film plane. Camera designers (and photographers using cameras with adjustable apertures) face a trade-off: the larger the aperture, the more light reaches the film and the shorter the exposures that are needed. However, lenses can only focus on a single plane (the <em>focal plane</em>), and the farther objects in the scene are from this plane, the blurrier they are. The larger the aperture, the more pronounced this effect is. </p>
+
+[camproj-u42] <p>The <tt>RealisticCamera</tt> (included only in the online edition of the book) implements a fairly accurate simulation of lens systems in real-world cameras. For the simple camera models introduced so far, we can apply a classic approximation from optics, the <em>thin lens approximation</em>, to model the effect of finite apertures with traditional computer graphics projection models. The thin lens approximation models an optical system as a single lens with spherical profiles, where the thickness of the lens is small relative to the radius of curvature of the lens. </p>
+
+[camproj-u43] <p>Under the thin lens approximation, incident rays that are parallel to the optical axis and pass through the lens focus at a point behind the lens called the <em>focal point</em>. The distance the focal point is behind the lens, {0}, is the lens&rsquo;s <em>focal length</em>. If the film plane is placed at a distance equal to the focal length behind the lens, then objects infinitely far away will be in focus, as they image to a single point on the film. </p>
+      {0}: math: f
+
+[camproj-u44] <p>Figure&nbsp;<a href="#fig:thin-lens-basics">5.8</a> illustrates the basic setting. Here we have followed the typical lens coordinate system convention of placing the lens perpendicular to the {0} axis, with the lens at {1} and the scene along {2}. (Note that this is a different coordinate system from the one we used for camera space, where the viewing direction is {3}.) Distances on the scene side of the lens are denoted with unprimed variables {4}, and distances on the film side of the lens (positive {5}) are primed, {6}. </p>
+      {0}: math: z
+      {1}: math: z equals 0
+      {2}: math: negative z
+      {3}: math: plus z
+      {4}: math: z
+      {5}: math: z
+      {6}: math: z prime
+
+[camproj-u45] <figcaption class="caption">Figure 5.8: <span class="legend"> A thin lens, located along the {0} axis at {1}. Incident rays that are parallel to the optical axis and pass through a thin lens (dashed lines) all pass through a point {2}, the focal point. The distance between the lens and the focal point, {3}, is the lens&rsquo;s focal length.</span> </figcaption>
+      {0}: math: z
+      {1}: math: z equals 0
+      {2}: math:  p Subscript
+      {3}: math: f
+
+[camproj-u46] <p>For points in the scene at a depth {0} from a thin lens with focal length {1}, the <em>Gaussian lens equation</em> relates the distances from the object to the lens and from the lens to the image of the point: </p>
+      {0}: math: z
+      {1}: math: f
+
+[camproj-u47] <p> Note that for {0}, we have {1}, as expected. </p>
+      {0}: math: z equals negative infinity
+      {1}: math: z prime equals f
+
+[camproj-u48] <p>We can use the Gaussian lens equation to solve for the distance between the lens and the film that sets the plane of focus at some {0}, the <em>focal distance</em> (Figure&nbsp;<a href="#fig:thin-lens-focus">5.9</a>): </p>
+      {0}: math: z
+
+[camproj-u49] <figcaption class="caption">Figure 5.9: <span class="legend"> To focus a thin lens at a depth {0} in the scene, Equation&nbsp;(<a href="#eq:thin-lens-focus">5.2</a>) can be used to compute the distance {1} on the film side of the lens that points at {2} focus to. Focusing is performed by adjusting the distance between the lens and the film plane.</span> </figcaption>
+      {0}: math: z
+      {1}: math: z prime
+      {2}: math: z
+
+[camproj-u50] <p>A point that does not lie on the plane of focus is imaged to a disk on the film plane, rather than to a single point. The boundary of this disk is called the <em>circle of confusion</em>. The size of the circle of confusion is affected by the diameter of the aperture that light rays pass through, the focal distance, and the distance between the object and the lens. Although the circle of confusion only has zero radius for a single depth, a range of nearby depths have small enough circles of confusion that they still appear to be in focus. (As long as its circle of confusion is smaller than the spacing between pixels, a point will effectively appear to be in focus.) The range of depths that appear in focus are termed the <em>depth of field</em>. </p>
+
+[camproj-u51] <p>Figure&nbsp;<a href="#fig:dof-images">5.10</a> shows this effect, in the <em>Watercolor</em> scene. As the size of the lens aperture increases, blurriness increases the farther a point is from the plane of focus. Note that the pencil cup in the center remains in focus throughout all the images, as the plane of focus has been placed at its depth. Figure&nbsp;<a href="#fig:ecosys-dof">5.11</a> shows depth of field used to render the landscape scene. Note how the effect draws the viewer&rsquo;s eye to the in-focus grass in the center of the image. </p>
+
+[camproj-u52] <figcaption class="caption">Figure 5.10: <span class="legend"> (a)&nbsp;Scene rendered with no defocus blur, (b)&nbsp;extensive depth of field due to a relatively small lens aperture, which gives only a small amount of blurriness in the out-of-focus regions, and (c)&nbsp;a very large aperture, giving a larger circle of confusion in the out-of-focus areas, resulting in a greater amount of blur on the film plane. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[camproj-u53] <figcaption class="caption">Figure 5.11: <span class="legend"> Depth of field gives a greater sense of depth and scale to this part of the landscape scene. <em>(Scene courtesy of Laubwerk.)</em></span> </figcaption>

@@ -1,0 +1,92 @@
+== Page: Cameras_and_Film/Spherical_Camera.html
+== Chunk f09: 13 units, ~542 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camsphere-u1] <h2>5.3 Spherical Camera</h2>
+
+[camsphere-u2] <p>One advantage of ray tracing compared to scan line or rasterization-based rendering methods is that it is easy to employ unusual image projections. We have great freedom in how the image sample positions are mapped into ray directions, since the rendering algorithm does not depend on properties such as straight lines in the scene always projecting to straight lines in the image. </p>
+
+[camsphere-u3] <p>In this section, we will describe a camera model that traces rays in all directions around a point in the scene, giving a view of everything that is visible from that point. The <tt>SphericalCamera</tt> supports two spherical parameterizations from Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-geometry">3.8</a> to map points in the image to associated directions. Figure&nbsp;<a href="#fig:envcamera-san-miguel">5.16</a> shows this camera in action with the <em>San Miguel</em> model. </p>
+
+[camsphere-u4] <figcaption class="caption">Figure 5.16: <span class="legend"> The <em>San Miguel</em> scene rendered with the <a href="#SphericalCamera"><tt>SphericalCamera</tt></a>, which traces rays in all directions from the camera position. (a)&nbsp;Rendered using an equirectangular mapping. (b)&nbsp;Rendered with an equal-area mapping. <em>(Scene courtesy of Guillermo M. Leal Llaguno.)</em> </span> </figcaption>
+
+[camsphere-u5] <p><a href="#SphericalCamera"><tt>SphericalCamera</tt></a> does not derive from <a href="../Cameras_and_Film/Projective_Camera_Models.html#ProjectiveCamera"><tt>ProjectiveCamera</tt></a> since the projections that it uses are nonlinear and cannot be captured by a single {0} matrix. </p>
+      {0}: math: 4 times 4
+
+[camsphere-u6] <p>The first mapping that <a href="#SphericalCamera"><tt>SphericalCamera</tt></a> supports is the equirectangular mapping that was defined in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations">3.8.3</a>. In the implementation here, {0} values range from&nbsp;0 at the top of the image to&nbsp;{1} at the bottom of the image, and&nbsp;{2} values range from&nbsp;0 to {3}, moving from left to right across the image. </p>
+      {0}: math: theta
+      {1}: math: pi
+      {2}: math: phi
+      {3}: math: 2 pi
+
+[camsphere-u7] <p>The equirectangular mapping is easy to evaluate and has the advantage that lines of constant latitude and longitude on the sphere remain straight. However, it preserves neither area nor angles between curves on the sphere (i.e., it is not <em>conformal</em>). These issues are especially evident at the top and bottom of the image in Figure&nbsp;<a href="#fig:envcamera-san-miguel">5.16</a>(a). </p>
+
+[camsphere-u8] <p>Therefore, the <a href="#SphericalCamera"><tt>SphericalCamera</tt></a> also supports the equal-area mapping from Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere">3.8.3</a>. With this mapping, any finite solid angle of directions on the sphere maps to the same area in the image, regardless of where it is on the sphere. (This mapping is also used by the <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a>, which is described in Section&nbsp;<a href="../Light_Sources/Infinite_Area_Lights.html#sec:image-infinite-light">12.5.2</a>, and so images rendered using this camera can be used as light sources.) The equal-area mapping&rsquo;s use with the <tt>SphericalCamera</tt> is shown in Figure&nbsp;<a href="#fig:envcamera-san-miguel">5.16</a>(b). </p>
+
+[camsphere-u9] <p>An enumeration reflects which mapping should be used. </p>
+
+[camsphere-u10] <p>The main task of the <tt>GenerateRay()</tt> method is to apply the requested mapping. The rest of it follows the earlier <tt>GenerateRay()</tt> methods. </p>
+
+[camsphere-u11] <p>For the use of both mappings, {0} coordinates in NDC space are found by dividing the raster space sample location by the image&rsquo;s overall resolution. Then, after the mapping is applied, the {1} and {2} coordinates are swapped to account for the fact that both mappings are defined with {3} as the &ldquo;up&rdquo; direction, while {4} is &ldquo;up&rdquo; in camera space. </p>
+      {0}: math: ( u , v )
+      {1}: math: y
+      {2}: math: z
+      {3}: math: z
+      {4}: math: y
+
+[camsphere-u12] <p>For the equirectangular mapping, the {0} coordinates are scaled to cover the {1} range and the spherical coordinate formula is used to compute the ray direction. </p>
+      {0}: math: ( u , v )
+      {1}: math: ( theta , phi )
+
+[camsphere-u13] <p>The {0} values for the <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> may be slightly outside of the range {1}, due to the pixel sample filter function. A call to <a href="../Geometry_and_Transformations/Spherical_Geometry.html#WrapEqualAreaSquare"><tt>WrapEqualAreaSquare()</tt></a> takes care of handling the boundary conditions before <a href="../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere"><tt>EqualAreaSquareToSphere()</tt></a> performs the actual mapping. </p>
+      {0}: math: ( u , v )
+      {1}: math: [ 0 , 1 ] squared

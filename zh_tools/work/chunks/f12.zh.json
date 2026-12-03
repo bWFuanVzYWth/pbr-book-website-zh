@@ -1,0 +1,22 @@
+{
+ "film-u37": "<p>给定传感器的光源后，每种反射率对应 RGB 系数的计算由 <tt>ProjectReflectance()</tt> 方法完成。 </p>",
+ "film-u38": "<p>要使优化问题得到良好结果，所用光谱应涵盖多样且具有代表性的真实世界光谱。<tt>pbrt</tt> 使用的光谱基于标准色卡的测量数据。{0} </p>",
+ "film-u39": "<p><tt>ProjectReflectance()</tt> 实用方法接收反射率和光源的光谱分布，以及三刺激色彩空间的三个光谱匹配函数 {0}。它返回由下式给出的颜色系数三元组 {1}： </p>",
+ "film-u40": "<p>其中 {0} 是光谱反射率函数，{1} 是光源的光谱分布，{2} 是一个光谱匹配函数。假设第二个匹配函数 {3} 通常对应于亮度，或至少对应于某种绿色成分——这是人类视觉系统响应最强的颜色——返回的颜色三元组会用 {4} 归一化。这样，线性最小二乘拟合至少能够大致按照视觉重要性为每对 RGB/XYZ 值加权。 </p>",
+ "film-u41": "<p><tt>ProjectReflectance()</tt> 实用函数将色彩空间三元组类型作为模板参数，因此可按需返回 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGB\"><tt>RGB</tt></a> 或 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#XYZ\"><tt>XYZ</tt></a> 值。它的实现与 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#Spectrum::InnerProduct\"><tt>Spectrum::InnerProduct()</tt></a> 的总体形式相同，对间隔为 1&nbsp;nm 的波长求黎曼和，因此此处不再列出。 </p>",
+ "film-u42": "<p>计算输出色彩空间 XYZ 系数的代码片段 &lt;&lt;<span class=\"fragmentname\">Compute <tt>xyzOutput</tt> values for training swatches</span>&gt;&gt; 与 RGB 对应片段总体相似，区别在于它使用输出光源和 XYZ 光谱匹配函数，并初始化 <tt>xyzOutput</tt> 数组。因此此处也不再列出。 </p>",
+ "film-u43": "<p>给定两组颜色系数矩阵后，调用 <a href=\"../Utilities/Mathematical_Infrastructure.html#LinearLeastSquares\"><tt>LinearLeastSquares()</tt></a> 函数即可求解式&nbsp;(<a href=\"#eq:pixel-sensor-m\">5.7</a>) 中的优化问题。 </p>",
+ "film-u44": "<p>由于 RGB 和 XYZ 颜色分别使用各自色彩空间的光源计算，矩阵 {0} 也同时执行白平衡。 </p>",
+ "film-u45": "<p>另一个 <tt>PixelSensor</tt> 构造函数使用 XYZ 匹配函数作为像素传感器的光谱响应曲线。如果场景描述文件没有指定具体的相机传感器，这就是默认设置。请注意，在此用法下，成员变量 <tt>r_bar</tt>、<tt>g_bar</tt> 和 <tt>b_bar</tt> 的名称并不准确；它们实际分别是 {0}、{1} 和 {2}。 </p>",
+ "film-u46": "<p>默认情况下，<tt>PixelSensor</tt> 转换为 XYZ 系数时不执行白平衡，而将此任务留给后处理。不过，如果用户指定了色温，白平衡就由 <tt>XYZFromSensorRGB</tt> 矩阵完成（否则该矩阵为单位矩阵）。稍后将介绍用于计算该矩阵的 <tt>WhiteBalance()</tt> 函数；它接收两个色彩空间白点的色度，并返回一个将前者映射到后者的矩阵。 </p>",
+ "film-u47": "<p><tt>PixelSensor</tt> 的主要功能由 <tt>ToSensorRGB()</tt> 方法提供：它通过蒙特卡洛估计传感器响应积分（式&nbsp;(<a href=\"#eq:sensor-response-integral\">5.6</a>)），将 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum\"><tt>SampledSpectrum</tt></a> 中点采样的光谱分布 {0} 转换为传感器色彩空间中的 RGB 系数，所得估计量形式如下： </p>",
+ "film-u48": "<p>其中 {0} 等于 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#NSpectrumSamples\"><tt>NSpectrumSamples</tt></a>。相关 PDF 值可从 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\"><tt>SampledWavelengths</tt></a> 获取；对波长求和并除以 {1} 的操作由 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum::Average\"><tt>SampledSpectrum::Average()</tt></a> 完成。最后将这些系数乘以成像比，即完成转换。 </p>",
+ "film-u49": "<h4>色适应与白平衡</h4>",
+ "film-u50": "<p>人类视觉系统有一项显著特性：即使照明条件不同，人们通常仍会将物体感知为相同的颜色；这种效应称为<em>色适应</em>。相机也会执行类似处理，使照片呈现拍摄者记忆中的颜色；在这种情境下，这一过程称为<em>白平衡</em>。 </p>",
+ "film-u51": "<p><tt>pbrt</tt> 提供了 <a href=\"#WhiteBalance\"><tt>WhiteBalance()</tt></a> 函数，实现一种称为 <em>von Kries 变换</em>的白平衡算法。该函数接收两个色度：一个是照明的色度，另一个是白色的色度。（回顾第&nbsp;<a href=\"../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-color-spaces\">4.6.3</a> 节对白色的讨论：白色通常并不对应恒定光谱，而是定义为人类感知为白色的颜色。）函数返回一个 {0} 矩阵，用于对 XYZ 颜色执行相应的白平衡操作。 </p>",
+ "film-u52": "<p>von Kries 变换在 <em>LMS</em> 色彩空间中执行白平衡；该空间的三个匹配函数分别对应人眼的三类视锥细胞响应。通过在 LMS 空间中进行白平衡，我们可以模拟调节人眼各类视锥细胞贡献的效果；通常认为，这正是人类实现色适应的方式。根据给定色度计算归一化 XYZ 颜色后，可使用 <tt>LMSFromXYZ</tt> 矩阵将 XYZ 转换为 LMS。 </p>",
+ "film-u53": "<p>用于 LMS 与 XYZ 之间相互转换的 {0} 矩阵以常量形式提供。 </p>",
+ "film-u54": "<p>给定 LMS 空间中的颜色后，白平衡通过先除以场景光源的颜色、再乘以目标光源的颜色来完成，这一操作可用对角矩阵表示。由此可直接得到作用于 XYZ 颜色的完整白平衡矩阵。 </p>",
+ "film-u55": "<p>图&nbsp;<a href=\"#fig:white-balance-comparison\">5.20</a> 展示了在黄色调光源照明下渲染的图像，以及使用该光源色度进行白平衡后的图像。 </p>",
+ "film-u56": "<figcaption class=\"caption\">图 5.20：白平衡的效果。<span class=\"legend\">(a)&nbsp;由黄色光源照明的场景图像，其光谱分布类似于白炽灯。(b)&nbsp;使用 3000&nbsp;K 色温进行白平衡后的图像。由于色适应，与 (a) 相比，该图像更接近人类观察者观看场景时所感知到的效果。<em>（场景由 Blend Swap 上的 Wig42 提供，经 Benedikt Bitterli 转交。）</em></span> </figcaption>"
+}

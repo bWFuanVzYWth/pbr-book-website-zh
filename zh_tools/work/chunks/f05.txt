@@ -1,0 +1,111 @@
+== Page: Cameras_and_Film/Projective_Camera_Models.html
+== Chunk f05: 16 units, ~848 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camproj-u1] <h2>5.2 Projective Camera Models</h2>
+
+[camproj-u2] <p>One of the fundamental issues in 3D computer graphics is the <em>3D viewing problem:</em> how to project a 3D scene onto a 2D image for display. Most of the classic approaches can be expressed by a {0} projective transformation matrix. Therefore, we will introduce a projection matrix camera class, <tt>ProjectiveCamera</tt>, and then define two camera models based on it. The first implements an orthographic projection, and the other implements a perspective projection&mdash;two classic and widely used projections. </p>
+      {0}: math: 4 times 4
+
+[camproj-u3] <p> The orthographic and perspective projections both require the specification of two planes perpendicular to the viewing direction: the <em>near</em> and <em>far</em> planes. When rasterization is used for rendering, objects that are not between those two planes are culled and not included in the final image. (Culling objects in front of the near plane is particularly important in order to avoid a singularity at the depth&nbsp;0 and because otherwise the projection matrices map points behind the camera to appear to be in front of it.) In a ray tracer, the projection matrices are used purely to determine rays leaving the camera and these concerns do not apply; there is therefore less need to worry about setting those planes&rsquo; depths carefully in this context. </p>
+
+[camproj-u4] <p>Three more coordinate systems (summarized in Figure&nbsp;<a href="#fig:camera-spaces">5.2</a>) are useful for defining and discussing projective cameras: </p>
+
+[camproj-u5] <li> <em>Screen space:</em> Screen space is defined on the film plane. The camera projects objects in camera space onto the film plane; the parts inside the <em>screen window</em> are visible in the image that is generated. Points at the near plane are mapped to a depth&nbsp;{0} value of&nbsp;0 and points at the far plane are mapped to&nbsp;1. Note that, although this is called &ldquo;screen&rdquo; space, it is still a 3D coordinate system, since {1} values are meaningful.
+      {0}: math: z
+      {1}: math: z
+
+[camproj-u6] <li> <em>Normalized device coordinate (NDC) space:</em> This is the coordinate system for the actual image being rendered. In {0} and {1}, this space ranges from {2} to {3}, with {4} being the upper-left corner of the image. Depth values are the same as in screen space, and a linear transformation converts from screen to NDC space.
+      {0}: math: x
+      {1}: math: y
+      {2}: math: ( 0 , 0 )
+      {3}: math: ( 1 , 1 )
+      {4}: math: ( 0 , 0 )
+
+[camproj-u7] <li> <em>Raster space:</em> This is almost the same as NDC space, except the {0} and {1} coordinates range from {2} to the resolution of the image in {3} and {4} pixels. </ul>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: ( 0 , 0 )
+      {3}: math: x
+      {4}: math: y
+
+[camproj-u8] <p>Projective cameras use {0} matrices to transform among all of these spaces. </p>
+      {0}: math: 4 times 4
+
+[camproj-u9] <figcaption class="caption">Figure 5.2: <span class="legend"> Several camera-related coordinate spaces are commonly used to simplify the implementation of <tt>Camera</tt>s. The camera class holds transformations between them. Scene objects in rendering space are viewed by the camera, which sits at the origin of camera space and points along the {0} axis. Objects between the near and far planes are projected onto the film plane at {1} in camera space. The film plane is at {2} in raster space, where {3} and {4} range from {5} to the image resolution in pixels. Normalized device coordinate (NDC) space normalizes raster space so that {6} and {7} range from {8} to {9}.</span> </figcaption>
+      {0}: math: plus z
+      {1}: math: z equals n e a r
+      {2}: math: z equals 0
+      {3}: math: x
+      {4}: math: y
+      {5}: math: ( 0 , 0 )
+      {6}: math: x
+      {7}: math: y
+      {8}: math: ( 0 , 0 )
+      {9}: math: ( 1 , 1 )
+
+[camproj-u10] <p>In addition to the parameters required by the <tt>CameraBase</tt> class, the <a href="#ProjectiveCamera"><tt>ProjectiveCamera</tt></a> takes the projective transformation matrix, the screen space extent of the image, and additional parameters related to the distance at which the camera is focused and the size of its lens aperture. If the lens aperture is not an infinitesimal pinhole, then parts of the image may be blurred, as happens for out-of-focus objects with real lens systems. Simulation of this effect will be discussed later in this section. </p>
+
+[camproj-u11] <p><a href="#ProjectiveCamera"><tt>ProjectiveCamera</tt></a> implementations pass the projective transformation up to the base class constructor shown here. This transformation gives the screen-from-camera projection; from that, the constructor can easily compute the other transformations that go all the way from raster space to camera space. </p>
+
+[camproj-u12] <p>The only nontrivial transformation to compute in the constructor is the raster-from-screen projection. It is computed in two steps, via composition of the raster-from-NDC and NDC-from-screen transformations. An important detail here is that the {0} coordinate is inverted by the final transformation; this is necessary because increasing {1} values move up the image in screen coordinates but down in raster coordinates. </p>
+      {0}: math: y
+      {1}: math: y
+
+[camproj-u13] <h3>5.2.1 Orthographic Camera</h3>
+
+[camproj-u14] <p>The orthographic camera is based on the orthographic projection transformation. The orthographic transformation takes a rectangular region of the scene and projects it onto the front face of the box that defines the region. It does not give the effect of <em>foreshortening</em>&mdash;objects becoming smaller on the image plane as they get farther away&mdash;but it does leave parallel lines parallel, and it preserves relative distance between objects. Figure&nbsp;<a href="#fig:ortho-volume">5.3</a> shows how this rectangular volume defines the visible region of the scene. </p>
+
+[camproj-u15] <figcaption class="caption">Figure 5.3: <span class="legend"> The orthographic view volume is an axis-aligned box in camera space, defined such that objects inside the region are projected onto the {0} face of the box.</span> </figcaption>
+      {0}: math: z equals n e a r
+
+[camproj-u16] <figcaption class="caption">Figure 5.4: <em>Kroken</em> Scene Rendered with Different Camera Models. <span class="legend"> Images are rendered from the same viewpoint with (a)&nbsp;orthographic and (b)&nbsp;perspective cameras. The lack of foreshortening makes the orthographic view feel like it has less depth, although it does preserve parallel lines, which can be a useful property. <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>

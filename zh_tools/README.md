@@ -20,6 +20,7 @@ zh_tools/work/*.json 每页的翻译单元 {id, en, zh, tags} + 框架字符串
 
 ```
 python zh_tools/run.py status          # 翻译进度（哪些页还没译完）
+python zh_tools/run.py book-status     # 对照英文目录统计全书各章完成页数
 python zh_tools/run.py build           # extract → strings → render → assets
                                        # → postprocess → typography → navigation
                                        # 最后自动做往返校验

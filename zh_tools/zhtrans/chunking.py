@@ -91,6 +91,24 @@ SPLITS = {
         ("r21", (0, 24)), ("r22", (24, None)),
     ],
     "Radiometry,_Spectra,_and_Color/Exercises.html": [("r23", None)],
+    "Cameras_and_Film.html": [("f01", None)],
+    "Cameras_and_Film/Camera_Interface.html": [
+        ("f02", (0, 18)), ("f03", (18, 34)), ("f04", (34, None)),
+    ],
+    "Cameras_and_Film/Projective_Camera_Models.html": [
+        ("f05", (0, 16)), ("f06", (16, 34)), ("f07", (34, 53)),
+        ("f08", (53, None)),
+    ],
+    "Cameras_and_Film/Spherical_Camera.html": [("f09", None)],
+    "Cameras_and_Film/Film_and_Imaging.html": [
+        ("f10", (0, 18)), ("f11", (18, 36)), ("f12", (36, 56)),
+        ("f13", (56, 73)), ("f14", (73, 92)), ("f15", (92, 110)),
+        ("f16", (110, 128)), ("f17", (128, None)),
+    ],
+    "Cameras_and_Film/Further_Reading.html": [
+        ("f18", (0, 22)), ("f19", (22, None)),
+    ],
+    "Cameras_and_Film/Exercises.html": [("f20", None)],
 }
 
 GLOSSARY = """\
@@ -160,6 +178,24 @@ Radiometry and color terminology:
   BSSRDF 双向表面散射反射分布函数
 """
 
+CAMERA_GLOSSARY = """\
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+"""
+
 # Placeholder payload hints, so a translator knows what {0} stands for.
 _SVG_SUBSTITUTIONS = (
     ("left-parenthesis", "("), ("right-parenthesis", ")"),
@@ -219,6 +255,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + GEOMETRY_GLOSSARY
     elif page.startswith("Radiometry,_Spectra,_and_Color"):
         glossary += "\n" + RADIOMETRY_GLOSSARY
+    elif page.startswith("Cameras_and_Film"):
+        glossary += "\n" + CAMERA_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

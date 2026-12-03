@@ -1,0 +1,19 @@
+{
+ "film-u57": "<h4>传感器响应采样</h4>",
+ "film-u58": "<p><a href=\"#PixelSensor\"><tt>PixelSensor</tt></a> 使用的传感器响应函数描述传感器对辐射亮度的波长相关响应，因此在对光线携带的光波长进行采样时，至少应近似考虑这种变化。至少，所有响应函数都为零的波长绝不应被选中，因为该波长不会对最终图像产生任何贡献。更一般地说，按照传感器响应函数进行重要性采样是可取的，因为它有望降低式&nbsp;(<a href=\"#eq:mc-sensor-response\">5.8</a>) 估计值的误差。 </p>",
+ "film-u59": "<p>然而，选择何种分布进行采样并不容易，因为我们的目标是尽量降低人类感知到的误差，而非严格降低数值误差。图&nbsp;<a href=\"#fig:pxyz-and-xyz-comparison\">5.21</a>(a) 绘出了 CIE {0} 颜色匹配函数以及 {1}、{2} 和 {3} 颜色匹配函数之和；二者都可用于采样。实际中，仅按照 {4} 进行采样会产生过多色度噪声；而按照三个匹配函数之和采样，又会在 400&nbsp;nm 到 500&nbsp;nm 之间分配过多样本，这些波长在视觉上相对不重要。 </p>",
+ "film-u60": "<p>下面给出一个兼顾这些因素、适合对可见光波长采样的参数化概率分布函数： </p>",
+ "film-u61": "<p>其中 </p>",
+ "film-u62": "<p>{0}，且 {1}。图&nbsp;<a href=\"#fig:pxyz-and-xyz-comparison\">5.21</a>(b) 绘出了 {2}。 </p>",
+ "film-u63": "<figcaption class=\"caption\">图 5.21：<span class=\"legend\">(a)&nbsp;CIE {0} 颜色匹配函数以及 {1}、{2} 和 {3} 颜色匹配函数之和所对应的归一化 PDF 曲线。(b)&nbsp;式&nbsp;(<a href=\"#eq:sample-wavelengths-pdf\">5.9</a>) 中参数化分布 {4} 的曲线。</span> </figcaption>",
+ "film-u64": "<p>我们的实现对波长范围 {0} 到 {1} 进行采样。将 {2} 转换为 PDF 所需的归一化常数会预先计算。 </p>",
+ "film-u65": "<p>可以用逆变换法对该 PDF 进行采样；具体实现位于 <tt>SampleVisibleWavelengths()</tt>。 </p>",
+ "film-u66": "<p>现在可以在 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\"><tt>SampledWavelengths</tt></a> 类中实现另一个采样方法 <tt>SampleVisible()</tt>，使用这一技术进行采样。 </p>",
+ "film-u67": "<p>与 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::SampleUniform\"><tt>SampledWavelengths::SampleUniform()</tt></a> 一样，<tt>SampleVisible()</tt> 使用单个随机样本生成所有波长样本。它采用稍有不同的方法：先在 {0} 样本空间中均匀地逐步取样，再对每个波长进行采样。 </p>",
+ "film-u68": "<p>用此分布进行采样代替均匀分布是值得的。图&nbsp;<a href=\"#fig:uniform-vs-xyz-sampled-wavelengths\">5.22</a> 展示了同一场景的两幅图像，一幅使用均匀波长样本渲染，另一幅使用 <tt>SampleVisible()</tt> 渲染。色彩噪声明显减少，而运行时间仅增加 1%。 </p>",
+ "film-u69": "<figcaption class=\"caption\">图 5.22：<span class=\"legend\">(a)&nbsp;场景按每像素 4&nbsp;个样本渲染，每个样本含 4&nbsp;个波长样本，波长在可见范围内均匀采样。(b)&nbsp;采用相同采样率渲染，但改用 <a href=\"#SampledWavelengths::SampleVisible\"><tt>SampledWavelengths::SampleVisible()</tt></a> 对波长采样。这幅图像的色彩噪声明显更少，额外计算开销可以忽略。<em>（模型由 Yasutoshi Mori 提供。）</em> </span> </figcaption>",
+ "film-u70": "<h3>5.4.3 图像样本滤波</h3>",
+ "film-u71": "<p><a href=\"#Film\"><tt>Film</tt></a> 实现的主要职责，是汇总每个像素处的多个光谱样本，以计算该像素的最终值。在物理相机中，每个像素会对一小块区域内的光进行积分。其响应在该区域内可能存在空间变化，这取决于传感器的物理设计。第&nbsp;<a href=\"../Sampling_and_Reconstruction.html#chap:sampling-reconstruction\">8</a> 章将从信号处理的角度考察这一操作，并说明图像函数采样位置的细节以及样本权重如何分配，会显著影响最终图像质量。 </p>",
+ "film-u72": "<p>在详细讨论这些问题之前，我们暂且假设使用某个滤波函数 {0} 来定义每个图像像素周围传感器响应的空间变化。这些滤波函数会很快衰减至零，表示像素只会响应胶片上其附近的光；它们还描述了像素响应的其他空间变化。如果图像函数 {1} 给出胶片上任意位置处的红色值（例如，根据传感器响应函数 {2} 通过式&nbsp;(<a href=\"#eq:sensor-response-integral\">5.6</a>) 测量所得），那么位置 {4} 处滤波后的红色值 {3} 为 </p>",
+ "film-u73": "<p>其中假设滤波函数 {0} 的积分为&nbsp;1。 </p>"
+}

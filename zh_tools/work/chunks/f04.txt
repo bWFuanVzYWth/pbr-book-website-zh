@@ -1,0 +1,94 @@
+== Page: Cameras_and_Film/Camera_Interface.html
+== Chunk f04: 18 units, ~599 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camif-u35] <p>All of the camera implementations in this chapter share some common functionality that we have factored into a single class, <a href="#CameraBase"><tt>CameraBase</tt></a>, from which all of them inherit.{0} <a href="#CameraBase"><tt>CameraBase</tt></a>, as well as all the camera implementations, is defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.h"><tt>cameras.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.cpp"><tt>cameras.cpp</tt></a>. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[camif-u36] <p>The <a href="#CameraBase"><tt>CameraBase</tt></a> constructor takes a variety of parameters that are applicable to all of <tt>pbrt</tt>&rsquo;s cameras: </p>
+
+[camif-u37] <li> One of the most important is the transformation that places the camera in the scene, which is represented by a <a href="#CameraTransform"><tt>CameraTransform</tt></a> and is stored in the <tt>cameraTransform</tt> member variable.
+
+[camif-u38] <li> Next is a pair of floating-point values that give the times at which the camera&rsquo;s shutter opens and closes.
+
+[camif-u39] <li> A <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> instance stores the final image and models the film sensor.
+
+[camif-u40] <li> Last is a <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> instance that represents the scattering medium that the camera lies in, if any (<a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> is described in Section&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a>). </ul>
+
+[camif-u41] <p> A small structure bundles them together and helps shorten the length of the parameter lists for <tt>Camera</tt> constructors. </p>
+
+[camif-u42] <p>We will only include the constructor&rsquo;s prototype here because its implementation does no more than assign the parameters to the corresponding member variables. </p>
+
+[camif-u43] <p><a href="#CameraBase"><tt>CameraBase</tt></a> can implement a number of the methods required by the <tt>Camera</tt> interface directly, thus saving the trouble of needing to redundantly implement them in the camera implementations that inherit from it. </p>
+
+[camif-u44] <p>For example, accessor methods make the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> and <a href="#CameraTransform"><tt>CameraTransform</tt></a> available. </p>
+
+[camif-u45] <p>The <tt>SampleTime()</tt> method is implemented by linearly interpolating between the shutter open and close times using the sample <tt>u</tt>. </p>
+
+[camif-u46] <p><a href="#CameraBase"><tt>CameraBase</tt></a> provides a <tt>GenerateRayDifferential()</tt> method that computes a ray differential via multiple calls to a camera&rsquo;s <tt>GenerateRay()</tt> method. One subtlety is that camera implementations that use this method still must implement a <tt>Camera</tt> <tt>GenerateRayDifferential()</tt> method themselves, but then call this method from theirs. (Note that this method&rsquo;s signature is different than that one.) Cameras pass their <tt>this</tt> pointer as a <a href="#Camera"><tt>Camera</tt></a> parameter, which allows it to call the camera&rsquo;s <tt>GenerateRay()</tt> method. This additional complexity stems from our not using virtual functions for the camera interface, which means that the <tt>CameraBase</tt> class does not on its own have the ability to call that method unless a <tt>Camera</tt> is provided to it. </p>
+
+[camif-u47] <p>The primary ray is found via a first call to <tt>GenerateRay()</tt>. If there is no valid ray for the given sample, then there can be no ray differential either. </p>
+
+[camif-u48] <p>Two attempts are made to find the {0} ray differential: one using forward differencing and one using backward differencing by a fraction of a pixel. It is important to try both of these due to vignetting at the edges of images formed by realistic camera models&mdash;sometimes the main ray is valid but shifting in one direction moves past the image formed by the lens system. In that case, trying the other direction may successfully generate a ray. </p>
+      {0}: math: x
+
+[camif-u49] <p>If it was possible to generate the auxiliary {0} ray, then the corresponding pixel-wide differential is initialized via differencing. </p>
+      {0}: math: x
+
+[camif-u50] <p>The implementation of the fragment &lt;&lt;<span class="fragmentname">Find camera ray after shifting one pixel in the {0} direction</span>&gt;&gt; follows similarly and is not included here. </p>
+      {0}: math: y
+
+[camif-u51] <p>If a valid ray was found for both {0} and {1}, we can go ahead and set the <tt>hasDifferentials</tt> member variable to <tt>true</tt>. Otherwise, the main ray can still be traced, just without differentials available. </p>
+      {0}: math: x
+      {1}: math: y
+
+[camif-u52] <p>Finally, for the convenience of its subclasses, <tt>CameraBase</tt> provides various transformation methods that use the <a href="#CameraTransform"><tt>CameraTransform</tt></a>. We will only include the <tt>Ray</tt> method here; the others are analogous.<span class="anchor" id="CameraBase::CameraFromRender"></span> </p>

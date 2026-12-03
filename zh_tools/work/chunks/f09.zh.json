@@ -1,0 +1,15 @@
+{
+ "camsphere-u1": "<h2>5.3 球面相机</h2>",
+ "camsphere-u2": "<p>与扫描线或基于光栅化的渲染方法相比，光线追踪的一个优势是很容易采用不同寻常的图像投影。我们可以自由地将图像样本位置映射到各光线方向，因为渲染算法不依赖某种投影的几何性质，例如场景中的直线在图像中仍为直线。</p>",
+ "camsphere-u3": "<p>本节介绍一种相机模型，它从场景中的一点向所有方向追踪光线，得到从该点可见的完整视野。<tt>SphericalCamera</tt> 支持第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-geometry\">3.8</a> 节的两种球面参数化方法，用来把图像上的点映射为相应的方向。图&nbsp;<a href=\"#fig:envcamera-san-miguel\">5.16</a> 展示了该相机渲染 <em>San Miguel</em> 模型的结果。</p>",
+ "camsphere-u4": "<figcaption class=\"caption\">图 5.16：<span class=\"legend\">用 <a href=\"#SphericalCamera\"><tt>SphericalCamera</tt></a> 渲染的 <em>San Miguel</em> 场景。相机从所在位置向各个方向追踪光线。(a)&nbsp;用等距圆柱映射渲染的结果。(b)&nbsp;用等面积映射渲染的结果。<em>（场景由 Guillermo M. Leal Llaguno 提供。）</em></span></figcaption>",
+ "camsphere-u5": "<p><a href=\"#SphericalCamera\"><tt>SphericalCamera</tt></a> 不继承 <a href=\"../Cameras_and_Film/Projective_Camera_Models.html#ProjectiveCamera\"><tt>ProjectiveCamera</tt></a>，因为这里的投影是非线性的，无法用单个 {0} 矩阵表示。</p>",
+ "camsphere-u6": "<p><a href=\"#SphericalCamera\"><tt>SphericalCamera</tt></a> 支持的第一种映射是第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations\">3.8.3</a> 节定义的等距圆柱映射。在这里的实现中，{0} 的值从图像顶部的&nbsp;0 变到图像底部的&nbsp;{1}，而&nbsp;{2} 的值从图像左侧的&nbsp;0 变到右侧的 {3}。</p>",
+ "camsphere-u7": "<p>等距圆柱映射容易求值，且能使球面上的经线和纬线在图像中保持为直线。不过，它既不保持面积，也不保持球面曲线之间的角度，即这种映射不是<em>保角的</em>。这两个问题在图&nbsp;<a href=\"#fig:envcamera-san-miguel\">5.16</a>(a) 顶部和底部尤其明显。</p>",
+ "camsphere-u8": "<p>为此，<a href=\"#SphericalCamera\"><tt>SphericalCamera</tt></a> 还支持第&nbsp;<a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere\">3.8.3</a> 节的等面积映射。球面上张开相同有限立体角的方向集合，无论位于球面的什么位置，在图像中都映射为相同的面积。（第&nbsp;<a href=\"../Light_Sources/Infinite_Area_Lights.html#sec:image-infinite-light\">12.5.2</a> 节介绍的 <a href=\"../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight\"><tt>ImageInfiniteLight</tt></a> 也使用这一映射，因此用这个相机渲染的图像可以充当光源。）图&nbsp;<a href=\"#fig:envcamera-san-miguel\">5.16</a>(b) 展示了 <tt>SphericalCamera</tt> 使用等面积映射的结果。</p>",
+ "camsphere-u9": "<p>枚举值指定采用哪种映射。</p>",
+ "camsphere-u10": "<p><tt>GenerateRay()</tt> 方法主要负责执行指定的映射，其余步骤沿用前面的 <tt>GenerateRay()</tt> 方法。</p>",
+ "camsphere-u11": "<p>对两种映射，均用光栅空间的样本位置除以整幅图像的分辨率，得到归一化设备坐标中的 {0} 坐标。应用映射后交换 {1} 和 {2} 坐标，因为两种映射都以 {3} 为向上方向，而相机空间以 {4} 为向上方向。</p>",
+ "camsphere-u12": "<p>对于等距圆柱映射，将 {0} 坐标缩放到 {1} 的范围，再用球坐标公式求出光线方向。</p>",
+ "camsphere-u13": "<p>受像素样本滤波函数的影响，<a href=\"../Cameras_and_Film/Camera_Interface.html#CameraSample\"><tt>CameraSample</tt></a> 的 {0} 值可能略微超出 {1} 范围。先调用 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#WrapEqualAreaSquare\"><tt>WrapEqualAreaSquare()</tt></a> 处理边界条件，再由 <a href=\"../Geometry_and_Transformations/Spherical_Geometry.html#EqualAreaSquareToSphere\"><tt>EqualAreaSquareToSphere()</tt></a> 执行映射。</p>"
+}

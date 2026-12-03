@@ -1,0 +1,18 @@
+{
+ "camif-u19": "<li><em>渲染空间：</em>为进行渲染而将场景变换到的坐标系。在 <tt>pbrt</tt> 中，它可以是世界空间、相机空间或相机世界空间。 </ul>",
+ "camif-u20": "<p>传统上，基于光栅化的渲染器大多在相机空间中进行计算：三角形顶点从物体空间一路变换到相机空间，然后再投影到屏幕上并进行光栅化。在这种情况下，相机空间便于判断哪些物体可能会被相机看到。例如，如果某物体的相机空间包围盒完全位于 {0} 平面之后（且相机视野没有宽于 180 度），该物体就不可见。 </p>",
+ "camif-u21": "<p>相反，许多光线追踪器（包括这一版之前的所有 <tt>pbrt</tt> 版本）都在世界空间中渲染。相机实现可能会先在相机空间中生成光线，但随后会将光线变换到世界空间，后续所有光线求交和着色计算都在那里进行。这种方法的问题在于，浮点数在接近原点时比远离原点时具有更高精度。如果相机离原点很远，就可能没有足够精度准确表示它所观察的场景部分。 </p>",
+ "camif-u22": "<p>图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a> 展示了在世界空间中渲染时的精度问题。图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a>(a) 中，场景按原始场景描述中的相机和物体位置渲染；这些位置恰好在世界空间各坐标的 {0} 范围内。图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a>(b) 中，相机和场景在每个维度上都平移了 1,000,000 个单位。原则上，两幅图像应当相同，但第二个视点可用的精度要低得多，以至于几何模型中浮点数的离散化都可见了。 </p>",
+ "camif-u23": "<figcaption class=\"caption\">图 5.1：远离原点时浮点精度损失的影响。<span class=\"legend\">(a)&nbsp;按原始描述，场景位于距原点 10 个单位以内。在世界空间中渲染场景会得到预期图像。(b)&nbsp;若将场景和相机都从原点平移 1,000,000 个单位，并在世界空间中渲染，表示场景的浮点精度会显著降低，因而得到这种较差的结果。(c)&nbsp;若在相机世界空间中渲染平移后的场景，可用精度会高得多，几何细节得以保留。不过，由于相机位置表示精度损失，视点略有偏移。<em>（模型由 Yasutoshi Mori 提供。）</em> </span> </figcaption>",
+ "camif-u24": "<p>在相机空间中渲染，自然能为离相机最近的物体提供最高浮点精度。如果将图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a> 中的场景放在相机空间渲染，同时把相机和场景几何体都平移 1,000,000 个单位，则不会产生影响，因为平移会相互抵消。但在光线追踪中使用相机空间存在一个问题：场景通常会按照坐标轴对齐的方式建模主要特征（例如建筑模型中的地板和天花板可能与 {0} 平面对齐）。这类特征的轴对齐包围盒在一个维度上退化，因此表面积较小。第&nbsp;<a href=\"../Primitives_and_Intersection_Acceleration.html#chap:acceleration\">7</a> 章将介绍的 BVH 等加速结构，使用此类包围盒时尤其有效。反过来，如果相机相对场景发生旋转，轴对齐包围盒就不再能有效地包围这些特征，从而影响渲染性能：对于图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a> 中的场景，渲染时间会增加 27%。 </p>",
+ "camif-u25": "<p>使用相机世界空间渲染兼得两者之长：相机位于原点，场景相应平移。不过，场景几何体不会应用旋转，因此加速结构仍能使用良好的包围盒。如图&nbsp;<a href=\"#fig:fp-precision-loss-far-from-origin\">5.1</a>(c) 所示，在相机世界空间中渲染既不会增加渲染时间，也能保持较高精度。<a href=\"#CameraTransform\"><tt>CameraTransform</tt></a> 类通过处理不同空间间变换的细节，抽象了渲染时所用坐标系的选择。 </p>",
+ "camif-u26": "<p>相机实现必须向系统的其他部分提供其 <a href=\"#CameraTransform\"><tt>CameraTransform</tt></a>，因此我们会在 <tt>Camera</tt> 接口中再添加一个方法。 </p>",
+ "camif-u27": "<p><tt>CameraTransform</tt> 维护两个变换：一个从相机空间变换到渲染空间，另一个从渲染空间变换到世界空间。在 <tt>pbrt</tt> 中，后一个变换不能设置动画；相机变换中的任何动画都会保留在第一个变换中。这样可以确保相机移动时，场景中的静态几何体不会因此变成动画对象，从而避免影响性能。{0} </p>",
+ "camif-u28": "<p><tt>CameraTransform</tt> 构造函数接收场景描述中指定的世界到相机变换，并将其分解为前述两个变换。默认渲染空间是相机世界空间，但可通过命令行选项覆盖此设置。 </p>",
+ "camif-u29": "<p>在相机空间渲染时，应将世界到相机变换用于 <tt>worldFromRender</tt>，并将单位变换用于相机到渲染变换，因为这两个坐标系等价。不过，由于 <tt>worldFromRender</tt> 不能设置动画，实现会取帧中间时刻的世界到相机变换，然后把相机变换中的动画影响并入 <tt>renderFromCamera</tt>。 </p>",
+ "camif-u30": "<p>在默认的相机世界空间渲染情形下，世界到渲染变换是将相机平移到帧中间位置的变换。 </p>",
+ "camif-u31": "<p>在世界空间渲染时，<tt>worldFromRender</tt> 是单位变换。 </p>",
+ "camif-u32": "<p>设置好 <tt>worldFromRender</tt> 后，<tt>worldFromCamera</tt> 中剩余的变换会被提取出来并存储在 <tt>renderFromCamera</tt> 中。 </p>",
+ "camif-u33": "<p><a href=\"#CameraTransform\"><tt>CameraTransform</tt></a> 类提供了多个重载方法：<tt>RenderFromCamera()</tt><span class=\"anchor\" id=\"CameraTransform::RenderFromCamera\"></span>、<tt>CameraFromRender()</tt><span class=\"anchor\" id=\"CameraTransform::CameraFromRender\"></span> 和 <tt>RenderFromWorld()</tt><span class=\"anchor\" id=\"CameraTransform::RenderFromWorld\"></span>，用于在它管理的坐标系之间变换点、向量、法线和光线。其他方法则直接返回相应的变换。这里不列出这些方法直观的实现。 </p>",
+ "camif-u34": "<h3>5.1.2 CameraBase 类</h3>"
+}

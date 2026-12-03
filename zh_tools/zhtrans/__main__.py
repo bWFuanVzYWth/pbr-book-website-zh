@@ -9,6 +9,7 @@
     python -m zhtrans apply <chunk.zh.json>   validate and import
     python -m zhtrans verify                  round-trip check only
     python -m zhtrans status                  translation coverage
+    python -m zhtrans book-status             coverage against the source contents
     python -m zhtrans strings-todo            list untranslated chrome strings
 """
 import argparse
@@ -19,6 +20,8 @@ import sys
 from . import build
 from . import chunking
 from . import importer
+from . import extract
+from . import io
 from . import layout
 from . import verify
 
@@ -124,6 +127,28 @@ def cmd_status(args):
     return 0 if done == total else 1
 
 
+def cmd_book_status(args):
+    chapters = {}
+    pages = layout.book_pages()
+    if not pages:
+        print("No book pages found in the source contents.")
+        return 1
+    for page in pages:
+        chapter = os.path.splitext(page.split("/", 1)[0])[0]
+        completed, total = chapters.get(chapter, (0, 0))
+        path = layout.unit_path(page)
+        if page in layout.PAGE_KEYS and os.path.isfile(path):
+            stats = extract.stats(io.load_json(path))
+            if stats["translated"] == stats["units"] and stats["zh_strings"] == stats["strings"]:
+                completed += 1
+        chapters[chapter] = completed, total + 1
+    for chapter, (completed, total) in chapters.items():
+        print("%-48s %d/%d pages" % (chapter, completed, total))
+    done = sum(completed for completed, _ in chapters.values())
+    print("\n%d/%d book pages translated" % (done, len(pages)))
+    return int(done != len(pages))
+
+
 def cmd_strings_todo(args):
     missing = importer.export_missing_strings()
     if not missing:
@@ -176,6 +201,9 @@ def main(argv=None):
 
     p = sub.add_parser("status", help="translation coverage")
     p.set_defaults(func=cmd_status)
+
+    p = sub.add_parser("book-status", help="page coverage against the entire book")
+    p.set_defaults(func=cmd_book_status)
 
     p = sub.add_parser("strings-todo", help="list untranslated chrome strings")
     p.set_defaults(func=cmd_strings_todo)

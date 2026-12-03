@@ -1,0 +1,938 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>相机接口</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Cameras_and_Film.html">相机与胶片</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">相机接口</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Cameras_and_Film/Camera_Interface.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Cameras_and_Film.html">（上一页：相机与胶片）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:camera-model"></span><h2>5.1 相机接口</h2><p>
+
+
+
+</p>
+<p><a href="#Camera"><tt>Camera</tt></a> 类采用常见的基于 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> 的方法，根据相机的实际类型，将接口方法调用动态分派给正确的实现。（和往常一样，本书此处不列出这些方法的实现。）<tt>Camera</tt> 定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/base/camera.h"><tt>base/camera.h</tt></a><span class="anchor" id="basecamera.h"></span> 中。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraDefinition-0"></span><div class="fragmentname">&lt;&lt;Camera Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Camera"></span>Camera : public <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>&lt;<a href="../Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera" class="code">PerspectiveCamera</a>, <a href="../Cameras_and_Film/Projective_Camera_Models.html#OrthographicCamera" class="code">OrthographicCamera</a>,
+                                    <a href="../Cameras_and_Film/Spherical_Camera.html#SphericalCamera" class="code">SphericalCamera</a>, RealisticCamera&gt; {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraInterface-0">Camera Interface</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-196" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-196"><i></i></a><div id="fragbit-196" class="collapse"><div class="fragmentcode">       using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
+       
+       static <a href="#Camera" class="code">Camera</a> Create(const std::string &amp;name,
+                                  const ParameterDictionary &amp;parameters, <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium,
+                                  const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> film,
+                                  const FileLoc *loc, Allocator alloc);
+       
+       std::string ToString() const;
+       pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; GenerateRay(<a href="#CameraSample" class="code">CameraSample</a> sample,
+                                             <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
+       pstd::optional&lt;<a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>&gt; GenerateRayDifferential(
+           <a href="#CameraSample" class="code">CameraSample</a> sample, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
+       <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> GetFilm() const;
+       Float SampleTime(Float u) const;
+       void InitMetadata(<a href="/4ed/Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;
+       const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;GetCameraTransform() const;
+       void Approximate_dp_dxy(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time,
+           int samplesPerPixel, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdx, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdy) const;</div></div>
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>相机必须实现的第一个方法是 <tt>GenerateRay()</tt>，它计算给定图像样本对应的光线。返回光线的方向分量必须归一化，这一点很重要，因为系统中的许多其他部分都依赖这一行为。如果由于某种原因，给定 <a href="#CameraSample"><tt>CameraSample</tt></a> 无法生成有效光线，则应返回未设置的 <tt>pstd::optional</tt> 值。光线对应的 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> 以非 <tt>const</tt> 引用传入，以便相机能够模拟镜头中的色散；此时光线只追踪一个波长的光，而 <tt>GenerateRay()</tt> 方法会调用 <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary"><tt>SampledWavelengths::TerminateSecondary()</tt></a>。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-0"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;=&nbsp;<a href="#fragment-CameraInterface-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; <span class="anchor" id="Camera::GenerateRay"></span>GenerateRay(<a href="#CameraSample" class="code">CameraSample</a> sample,
+                                      <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;</div><p>
+
+
+</p>
+<p>传递给 <tt>GenerateRay()</tt> 的 <a href="#CameraSample"><tt>CameraSample</tt></a> 结构体包含指定相机光线所需的全部样本值。其成员 <tt>pFilm</tt> 给出胶片上的点，生成的光线应将辐射亮度带到该点。光线经过的镜头点存储在 <tt>pLens</tt> 中（对于包含镜头概念的相机），而 <tt>time</tt> 则给出光线对场景进行采样的时刻。如果相机本身在运动，生成光线时使用的相机位置由 <tt>time</tt> 值决定。</p>
+<p>最后，成员变量 <tt>filterWeight</tt> 是一个额外的缩放因子；将光线的辐射亮度加到胶片存储的图像中时会应用该因子，用于计入对各像素图像样本进行滤波所用的重建滤波器。第&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:film-filtering-samples">5.4.3</a> 节和第&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a> 节将讨论这一主题。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraSampleDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraSample Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="CameraSample"></span>CameraSample {
+    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="CameraSample::pFilm"></span>pFilm;
+    <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> <span class="anchor" id="CameraSample::pLens"></span>pLens;
+    Float <span class="anchor" id="CameraSample::time"></span>time = 0;
+    Float <span class="anchor" id="CameraSample::filterWeight"></span>filterWeight = 1;
+};</div><p>
+
+
+</p>
+<p><tt>GenerateRay()</tt> 返回的 <tt>CameraRay</tt> 结构体同时包含一条光线及其关联的光谱权重。简单的相机模型将权重保留为默认值 1；而 <tt>RealisticCamera</tt> 等更复杂的模型会返回一个权重，用于模拟成像过程中的辐射度量。（关于后一种情形下该权重的具体计算和用法，见第&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:camera-measurement-equation">5.4.1</a> 节。）</p>
+<p></p>
+<span class="anchor" id="fragment-CameraRayDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraRay Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="CameraRay"></span>CameraRay {
+    <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="CameraRay::ray"></span>ray;
+    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="CameraRay::weight"></span>weight = <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(1);
+};</div><p>
+
+
+</p>
+<p>相机还必须实现 <tt>GenerateRayDifferential()</tt>。它像 <tt>GenerateRay()</tt> 一样计算主光线，同时也计算胶片平面上分别沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> 和 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> 方向偏移一个像素的位置对应的光线。相机光线随胶片位置变化的信息，可以让系统的其他部分了解某条相机光线的样本代表了多大面积的胶片，这对纹理查询的抗锯齿很有用。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-1"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">pstd::optional&lt;<a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>&gt; <span class="anchor" id="Camera::GenerateRayDifferential"></span>GenerateRayDifferential(
+    <a href="#CameraSample" class="code">CameraSample</a> sample, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;</div><p>
+
+
+</p>
+<p><tt>GenerateRayDifferential()</tt> 返回 <a href="#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> 结构体实例。它与 <a href="#CameraRay"><tt>CameraRay</tt></a> 等价，只是存储的是 <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a>。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraRayDifferentialDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraRayDifferential Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="CameraRayDifferential"></span>CameraRayDifferential {
+    <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> <span class="anchor" id="CameraRayDifferential::ray"></span>ray;
+    <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="CameraRayDifferential::weight"></span>weight = <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a>(1);
+};</div><p>
+
+
+</p>
+<p>相机实现必须提供对其 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 的访问，以便系统的其他部分确定输出图像的分辨率等信息。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-2"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="Camera::GetFilm"></span>GetFilm() const;</div><p>
+
+
+</p>
+<p>与真实相机一样，<tt>pbrt</tt> 的相机模型包含一个快门概念：快门打开一小段时间，使胶片曝光。非零曝光时间会产生<em>运动模糊</em>：曝光期间相对于相机运动的物体会变模糊。时间也适合使用点采样和蒙特卡洛积分：只要为快门打开至关闭期间的光线时间选取合适的分布，就可以计算出呈现运动模糊的图像。</p>
+<p>因此，接口方法 <tt>SampleTime()</tt> 应将范围 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-5B" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="278" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="779" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
+</g>
+</svg> 内的均匀随机样本 <tt>u</tt> 映射到相机快门打开期间的某个时刻。通常，它只需在快门打开和关闭时刻之间进行线性插值。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-3"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="Camera::SampleTime"></span>SampleTime(Float u) const;</div><p>
+
+
+</p>
+<p>最后一个接口方法允许相机实现向 <a href="/4ed/Utilities/Images.html#ImageMetadata"><tt>ImageMetadata</tt></a> 类设置字段，以指定与相机相关的变换矩阵。如果输出图像格式支持存储此类辅助信息，那么写入磁盘的最终图像中也会包含这些信息。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-4"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-CameraInterface-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">void <span class="anchor" id="Camera::InitMetadata"></span>InitMetadata(<a href="/4ed/Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata) const;</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#CameraCoordinateSpaces"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:camera-coordinate-spaces"></span><span id="CameraCoordinateSpaces"></span><h3>5.1.1 相机坐标空间</h3><p>
+
+
+
+</p>
+<p>在介绍 <tt>pbrt</tt> 相机模型的实现之前，我们先定义它们所用的一些坐标空间。除了第&nbsp;<a href="../Geometry_and_Transformations/Coordinate_Systems.html#sec:coordinate-spaces">3.1</a> 节介绍的世界空间外，我们还将介绍四种坐标空间：<em>物体空间</em>、<em>相机空间</em>、<em>相机世界空间</em>和<em>渲染空间</em>。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="「相机世界空间」和「渲染空间」并非标准名称，作者也未见这两种坐标空间有通行的名称。">
+      <sup>&dagger;</sup>
+    </button>总的来说，我们有：</p>
+<p></p>
+<ul>
+<li><em>物体空间：</em>定义几何图元的坐标系。例如，<tt>pbrt</tt> 中的球体定义为以其物体空间的原点为中心。
+
+<li><em>世界空间：</em>每个图元都可以有自己的物体空间，但场景中的所有物体都相对于同一个世界空间放置。物体到世界空间的变换决定了每个物体在世界空间中的位置。世界空间是所有其他空间所依据的标准参考系。
+
+<li><em>相机空间：</em>相机放置在场景中的某个世界空间位置，并具有特定的观察方向和朝向。相机定义了一个新的坐标系，其原点位于相机所在位置。该坐标系的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.086ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 467.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">z</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D467" d="M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="0" y="0"></use>
+</g>
+</svg> 轴映射到观察方向，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> 轴映射到向上方向。
+
+<li><em>相机世界空间：</em>与相机空间一样，该坐标系的原点位于相机位置，但它保持世界空间的朝向（也就是说，与相机空间不同，相机不一定沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.086ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 467.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">z</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D467" d="M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="0" y="0"></use>
+</g>
+</svg> 轴方向观察）。
+
+<li><em>渲染空间：</em>为进行渲染而将场景变换到的坐标系。在 <tt>pbrt</tt> 中，它可以是世界空间、相机空间或相机世界空间。 </ul><p>
+
+
+</p>
+<p>传统上，基于光栅化的渲染器大多在相机空间中进行计算：三角形顶点从物体空间一路变换到相机空间，然后再投影到屏幕上并进行光栅化。在这种情况下，相机空间便于判断哪些物体可能会被相机看到。例如，如果某物体的相机空间包围盒完全位于 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.347ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2302.1 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">z equals 0</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D467" d="M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-3D" d="M722 347c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20zM722 153c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h626c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-3D" x="745" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="1801" y="0"></use>
+</g>
+</svg> 平面之后（且相机视野没有宽于 180 度），该物体就不可见。</p>
+<p>相反，许多光线追踪器（包括这一版之前的所有 <tt>pbrt</tt> 版本）都在世界空间中渲染。相机实现可能会先在相机空间中生成光线，但随后会将光线变换到世界空间，后续所有光线求交和着色计算都在那里进行。这种方法的问题在于，浮点数在接近原点时比远离原点时具有更高精度。如果相机离原点很远，就可能没有足够精度准确表示它所观察的场景部分。</p>
+<p>图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> 展示了在世界空间中渲染时的精度问题。图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(a) 中，场景按原始场景描述中的相机和物体位置渲染；这些位置恰好在世界空间各坐标的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.133ex" height="2.343ex" style="vertical-align: -0.505ex;" viewBox="0 -791.3 1779.5 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">plus-or-minus 10</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-B1" d="M722 -64c0 -11 -9 -20 -20 -20h-626c-11 0 -20 9 -20 20s9 20 20 20h293v274h-293c-11 0 -20 9 -20 20s9 20 20 20h293v293c0 11 9 20 20 20s20 -9 20 -20v-293h293c11 0 20 -9 20 -20s-9 -20 -20 -20h-293v-274h293c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-31" d="M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-30" d="M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-B1" x="0" y="0"></use>
+<g transform="translate(778,0)">
+ <use xlink:href="#E1-LATINMODERNMAIN-31"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-30" x="500" y="0"></use>
+</g>
+</g>
+</svg> 范围内。图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(b) 中，相机和场景在每个维度上都平移了 1,000,000 个单位。原则上，两幅图像应当相同，但第二个视点可用的精度要低得多，以至于几何模型中浮点数的离散化都可见了。</p>
+<p></p>
+<span class="anchor" id="fig:fp-precision-loss-far-from-origin"></span><div class="card outerfigure"><div class="card-body figure"><p>
+
+
+</p>
+
+<div class="card-img-top" style="display:block; width: 100%; padding-top: 48.125%;  position:relative;">
+<div id="xa_Original4" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div></div>
+<script>
+Jeri.renderViewer(document.getElementById('xa_Original4'), {
+ title: '不同坐标系的图像对比', children: [
+ { title: '(a) 原始图像', image: '/4ed/Cameras_and_Film/sportscar-original.png' }, { title: '(b) 平移后，世界空间', image: '/4ed/Cameras_and_Film/sportscar-1m-world.png' }, { title: '(c) 平移后，相机世界空间', image: '/4ed/Cameras_and_Film/sportscar-1m-cameraworld.png' }]});
+</script>
+<button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
+
+</p>
+<figcaption class="caption">图 5.1：远离原点时浮点精度损失的影响。<span class="legend">(a)&nbsp;按原始描述，场景位于距原点 10 个单位以内。在世界空间中渲染场景会得到预期图像。(b)&nbsp;若将场景和相机都从原点平移 1,000,000 个单位，并在世界空间中渲染，表示场景的浮点精度会显著降低，因而得到这种较差的结果。(c)&nbsp;若在相机世界空间中渲染平移后的场景，可用精度会高得多，几何细节得以保留。不过，由于相机位置表示精度损失，视点略有偏移。<em>（模型由 Yasutoshi Mori 提供。）</em></span></figcaption><p>
+
+
+</p>
+</div></div><p>
+
+
+</p>
+<p>在相机空间中渲染，自然能为离相机最近的物体提供最高浮点精度。如果将图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> 中的场景放在相机空间渲染，同时把相机和场景几何体都平移 1,000,000 个单位，则不会产生影响，因为平移会相互抵消。但在光线追踪中使用相机空间存在一个问题：场景通常会按照坐标轴对齐的方式建模主要特征（例如建筑模型中的地板和天花板可能与 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> 平面对齐）。这类特征的轴对齐包围盒在一个维度上退化，因此表面积较小。第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章将介绍的 BVH 等加速结构，使用此类包围盒时尤其有效。反过来，如果相机相对场景发生旋转，轴对齐包围盒就不再能有效地包围这些特征，从而影响渲染性能：对于图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> 中的场景，渲染时间会增加 27%。</p>
+<p>使用相机世界空间渲染兼得两者之长：相机位于原点，场景相应平移。不过，场景几何体不会应用旋转，因此加速结构仍能使用良好的包围盒。如图&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(c) 所示，在相机世界空间中渲染既不会增加渲染时间，也能保持较高精度。<a href="#CameraTransform"><tt>CameraTransform</tt></a> 类通过处理不同空间间变换的细节，抽象了渲染时所用坐标系的选择。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraTransformDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraTransform Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="CameraTransform"></span>CameraTransform {
+  public:
+    &lt;&lt;<span class="fragmentname">CameraTransform Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-197" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-197"><i></i></a><div id="fragbit-197" class="collapse"><div class="fragmentcode">       <a href="#CameraTransform" class="code">CameraTransform</a>() = default;
+       explicit <a href="#CameraTransform" class="code">CameraTransform</a>(const AnimatedTransform &amp;worldFromCamera);
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> RenderFromCamera(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>(p, time);
+       }
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(p, time);
+       }
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> RenderFromWorld(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p) const {
+           return <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(p);
+       }
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> RenderFromWorld() const { return <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(<a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a>); }
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> CameraFromRender(Float time) const {
+           return <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(<a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.Interpolate(time));
+       }
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> CameraFromWorld(Float time) const {
+           return <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(<a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> * <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.Interpolate(time));
+       }
+       PBRT_CPU_GPU
+       bool CameraFromRenderHasScale() const { return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.HasScale(); }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> RenderFromCamera(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> RenderFromCamera(<a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>(n, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> RenderFromCamera(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r) const { return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>(r); }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> RenderFromCamera(const <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> &amp;r) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>(r);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> v, Float time) const {
+           return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       const AnimatedTransform &amp;RenderFromCamera() const { return <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a>; }
+       
+       PBRT_CPU_GPU
+       const <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> &amp;WorldFromRender() const { return <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a>; }
+       
+       std::string ToString() const;</div></div>
+  private:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraTransformPrivateMembers-0">CameraTransform Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-198" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-198"><i></i></a><div id="fragbit-198" class="collapse"><div class="fragmentcode">       AnimatedTransform renderFromCamera;
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> worldFromRender;</div></div>
+};</div><p>
+
+
+</p>
+<p>相机实现必须向系统的其他部分提供其 <a href="#CameraTransform"><tt>CameraTransform</tt></a>，因此我们会在 <tt>Camera</tt> 接口中再添加一个方法。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraInterface-5"></span><div class="fragmentname">&lt;&lt;Camera Interface&gt;&gt;+=&nbsp;<a href="#fragment-CameraInterface-4"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-CameraInterface-6"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;<span class="anchor" id="Camera::GetCameraTransform"></span>GetCameraTransform() const;</div><p>
+
+
+</p>
+<p><tt>CameraTransform</tt> 维护两个变换：一个从相机空间变换到渲染空间，另一个从渲染空间变换到世界空间。在 <tt>pbrt</tt> 中，后一个变换不能设置动画；相机变换中的任何动画都会保留在第一个变换中。这样可以确保相机移动时，场景中的静态几何体不会因此变成动画对象，从而避免影响性能。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="移动相机一般只会改变要追踪的相机光线，通常不影响光线追踪性能。移动的几何体需要用更大的包围盒覆盖物体的运动范围，这会降低加速结构的效果。因此，没有必要运动的物体应保持静止。">
+      <sup>&dagger;</sup>
+    </button></p>
+<p></p>
+<span class="anchor" id="fragment-CameraTransformPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;CameraTransform Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">AnimatedTransform <span class="anchor" id="CameraTransform::renderFromCamera"></span>renderFromCamera;
+<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> <span class="anchor" id="CameraTransform::worldFromRender"></span>worldFromRender;</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p><tt>CameraTransform</tt> 构造函数接收场景描述中指定的世界到相机变换，并将其分解为前述两个变换。默认渲染空间是相机世界空间，但可通过命令行选项覆盖此设置。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraTransformMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;CameraTransform Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#CameraTransform" class="code">CameraTransform</a>::<a href="#CameraTransform" class="code">CameraTransform</a>(const AnimatedTransform &amp;worldFromCamera) {
+    switch (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::renderingSpace" class="code">renderingSpace</a>) {
+    case RenderingCoordinateSystem::<a href="#Camera" class="code">Camera</a>: {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonoworldFromRenderforcamera-spacerendering-0">Compute <tt>worldFromRender</tt> for camera-space rendering</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-199" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-199"><i></i></a><div id="fragbit-199" class="collapse"><div class="fragmentcode">           Float tMid = (worldFromCamera.startTime + worldFromCamera.endTime) / 2;
+           <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = worldFromCamera.Interpolate(tMid);
+           break;</div></div>
+    } case RenderingCoordinateSystem::CameraWorld: {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonoworldFromRenderforcamera-worldspacerendering-0">Compute <tt>worldFromRender</tt> for camera-world space rendering</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-200" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-200"><i></i></a><div id="fragbit-200" class="collapse"><div class="fragmentcode">           Float tMid = (worldFromCamera.startTime + worldFromCamera.endTime) / 2;
+           <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pCamera = worldFromCamera(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0), tMid);
+           <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = <a href="../Geometry_and_Transformations/Transformations.html#Translate" class="code">Translate</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pCamera));
+           break;</div></div>
+    } case RenderingCoordinateSystem::World: {
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonoworldFromRenderforworld-spacerendering-0">Compute <tt>worldFromRender</tt> for world-space rendering</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-201" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-201"><i></i></a><div id="fragbit-201" class="collapse"><div class="fragmentcode">           <a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a>();
+           break;</div></div>
+    }
+    }
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonorenderFromCameratransformation-0">Compute <tt>renderFromCamera</tt> transformation</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-202" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-202"><i></i></a><div id="fragbit-202" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromWorld = <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(worldFromRender);
+       <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> rfc[2] = { renderFromWorld * worldFromCamera.startTransform,
+                            renderFromWorld * worldFromCamera.endTransform };
+       <a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a> = AnimatedTransform(rfc[0], worldFromCamera.startTime,
+                                            rfc[1], worldFromCamera.endTime);</div></div>
+}</div><p>
+
+
+</p>
+<p>在相机空间渲染时，应将世界到相机变换用于 <tt>worldFromRender</tt>，并将单位变换用于相机到渲染变换，因为这两个坐标系等价。不过，由于 <tt>worldFromRender</tt> 不能设置动画，实现会取帧中间时刻的世界到相机变换，然后把相机变换中的动画影响并入 <tt>renderFromCamera</tt>。</p>
+<p></p>
+<span class="anchor" id="fragment-ComputemonoworldFromRenderforcamera-spacerendering-0"></span><div class="fragmentname">&lt;&lt;Compute <tt>worldFromRender</tt> for camera-space rendering&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float tMid = (worldFromCamera.startTime + worldFromCamera.endTime) / 2;
+<a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = worldFromCamera.Interpolate(tMid);
+break;</div><p>
+
+
+</p>
+<p>在默认的相机世界空间渲染情形下，世界到渲染变换是将相机平移到帧中间位置的变换。</p>
+<p></p>
+<span class="anchor" id="fragment-ComputemonoworldFromRenderforcamera-worldspacerendering-0"></span><div class="fragmentname">&lt;&lt;Compute <tt>worldFromRender</tt> for camera-world space rendering&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float tMid = (worldFromCamera.startTime + worldFromCamera.endTime) / 2;
+<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pCamera = worldFromCamera(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0, 0, 0), tMid);
+<a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = <a href="../Geometry_and_Transformations/Transformations.html#Translate" class="code">Translate</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pCamera));
+break;</div><p>
+
+
+</p>
+<p>在世界空间渲染时，<tt>worldFromRender</tt> 是单位变换。</p>
+<p></p>
+<span class="anchor" id="fragment-ComputemonoworldFromRenderforworld-spacerendering-0"></span><div class="fragmentname">&lt;&lt;Compute <tt>worldFromRender</tt> for world-space rendering&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#CameraTransform::worldFromRender" class="code">worldFromRender</a> = <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a>();
+break;</div><p>
+
+
+</p>
+<p>设置好 <tt>worldFromRender</tt> 后，<tt>worldFromCamera</tt> 中剩余的变换会被提取出来并存储在 <tt>renderFromCamera</tt> 中。</p>
+<p></p>
+<span class="anchor" id="fragment-ComputemonorenderFromCameratransformation-0"></span><div class="fragmentname">&lt;&lt;Compute <tt>renderFromCamera</tt> transformation&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> renderFromWorld = <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse" class="code">Inverse</a>(worldFromRender);
+<a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> rfc[2] = { renderFromWorld * worldFromCamera.startTransform,
+                     renderFromWorld * worldFromCamera.endTransform };
+<a href="#CameraTransform::renderFromCamera" class="code">renderFromCamera</a> = AnimatedTransform(rfc[0], worldFromCamera.startTime,
+                                     rfc[1], worldFromCamera.endTime);</div><p>
+
+
+</p>
+<p><a href="#CameraTransform"><tt>CameraTransform</tt></a> 类提供了多个重载方法：<tt>RenderFromCamera()</tt><span class="anchor" id="CameraTransform::RenderFromCamera"></span>、<tt>CameraFromRender()</tt><span class="anchor" id="CameraTransform::CameraFromRender"></span> 和 <tt>RenderFromWorld()</tt><span class="anchor" id="CameraTransform::RenderFromWorld"></span>，用于在它管理的坐标系之间变换点、向量、法线和光线。其他方法则直接返回相应的变换。这里不列出这些方法直观的实现。</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#TheCameraBaseClass"><i class="fas fa-link h3h4marginlink"></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span id="TheCameraBaseClass"></span><h3>5.1.2 CameraBase 类</h3><p>
+
+
+</p>
+<p>本章中的所有相机实现都共享一些通用功能，我们将这些功能提取到一个类 <a href="#CameraBase"><tt>CameraBase</tt></a> 中，所有相机实现都继承自该类。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="<tt>pbrt</tt> 的自定义动态分派方式有一个不便之处，接口类无法通过默认方法实现提供这类功能。像这里这样显式使用共享基类，所需的额外工作并不多。">
+ <sup>&dagger;</sup>
+    </button> <a href="#CameraBase"><tt>CameraBase</tt></a> 以及所有相机实现都定义在文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.h"><tt>cameras.h</tt></a> 和 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.cpp"><tt>cameras.cpp</tt></a> 中。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraBase Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="CameraBase"></span>CameraBase {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraBasePublicMethods-0">CameraBase Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-203" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-203"><i></i></a><div id="fragbit-203" class="collapse"><div class="fragmentcode">       <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> GetFilm() const { return <a href="#CameraBase::film" class="code">film</a>; }
+       const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;GetCameraTransform() const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>;
+       }
+       Float SampleTime(Float u) const {
+           return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, <a href="#CameraBase::shutterOpen" class="code">shutterOpen</a>, <a href="#CameraBase::shutterClose" class="code">shutterClose</a>);
+       }
+       void InitMetadata(ImageMetadata *metadata) const;
+       std::string ToString() const;
+       void Approximate_dp_dxy(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> n, Float time,
+               int samplesPerPixel, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdx, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> *dpdy) const {
+           &lt;&lt;<span class="fragmentname"><a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-Computetangentplaneequationforraydifferentialintersections-0">Compute tangent plane equation for ray differential intersections</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-204" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-204"><i></i></a><div id="fragbit-204" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pCamera = <a href="#CameraBase::CameraFromRender" class="code">CameraFromRender</a>(p, time);
+              <a href="../Geometry_and_Transformations/Transformations.html#Transform" class="code">Transform</a> DownZFromCamera =
+                  <a href="../Geometry_and_Transformations/Transformations.html#RotateFromTo" class="code">RotateFromTo</a>(Normalize(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(pCamera)), <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0, 0, 1));
+              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> pDownZ = DownZFromCamera(pCamera);
+              <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> nDownZ = DownZFromCamera(<a href="#CameraBase::CameraFromRender" class="code">CameraFromRender</a>(n, time));
+              Float d = nDownZ.z * pDownZ.z;</div></div>
+           &lt;&lt;<span class="fragmentname"><a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-Findintersectionpointsforapproximatedcameradifferentialrays-0">Find intersection points for approximated camera differential rays</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-205" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-205"><i></i></a><div id="fragbit-205" class="collapse"><div class="fragmentcode">              <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> xRay(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0,0,0) + <a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#CameraBase::minPosDifferentialX" class="code">minPosDifferentialX</a>,
+                       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0,0,1) + <a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#CameraBase::minDirDifferentialX" class="code">minDirDifferentialX</a>);
+              Float tx = -(<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(nDownZ, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(xRay.o)) - d) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(nDownZ, xRay.d);
+              <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> yRay(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a>(0,0,0) + <a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#CameraBase::minPosDifferentialY" class="code">minPosDifferentialY</a>,
+                       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(0,0,1) + <a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#CameraBase::minDirDifferentialY" class="code">minDirDifferentialY</a>);
+              Float ty = -(<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(nDownZ, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a>(yRay.o)) - d) / <a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(nDownZ, yRay.d);
+              <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> px = xRay(tx), py = yRay(ty);</div></div>
+           &lt;&lt;<span class="fragmentname"><a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-Estimatedpdxanddpdyintangentplaneatintersectionpoint-0">Estimate <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.509ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2802.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">partial-differential normal p slash partial-differential x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2202" d="M515 457c36 -143 15 -479 -223 -479c-140 0 -212 116 -228 178c-8 31 -24 124 38 207c59 78 120 94 181 94c78 0 133 -56 158 -118c2 81 -5 132 -14 171c-33 129 -116 181 -189 181c-29 0 -98 -6 -124 -80c16 0 47 0 56 -35c6 -23 -8 -53 -41 -53c-30 0 -43 21 -46 35 c-7 28 6 158 151 158c123 0 241 -100 281 -259zM432 303c-5 20 -35 132 -144 132c-62 0 -103 -32 -128 -89c-26 -60 -16 -200 -10 -227c3 -10 29 -113 139 -113c154 0 161 225 143 297Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2F" d="M445 730c0 -2 0 -5 -1 -7l-349 -960c-3 -8 -10 -13 -19 -13c-11 0 -20 9 -20 20c0 2 0 5 1 7l349 960c3 8 10 13 19 13c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="586" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2F" x="1143" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="1643" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="2230" y="0"></use>
+</g>
+</svg> and <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.319ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2720.5 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">partial-differential normal p slash partial-differential y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2202" d="M515 457c36 -143 15 -479 -223 -479c-140 0 -212 116 -228 178c-8 31 -24 124 38 207c59 78 120 94 181 94c78 0 133 -56 158 -118c2 81 -5 132 -14 171c-33 129 -116 181 -189 181c-29 0 -98 -6 -124 -80c16 0 47 0 56 -35c6 -23 -8 -53 -41 -53c-30 0 -43 21 -46 35 c-7 28 6 158 151 158c123 0 241 -100 281 -259zM432 303c-5 20 -35 132 -144 132c-62 0 -103 -32 -128 -89c-26 -60 -16 -200 -10 -227c3 -10 29 -113 139 -113c154 0 161 225 143 297Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2F" d="M445 730c0 -2 0 -5 -1 -7l-349 -960c-3 -8 -10 -13 -19 -13c-11 0 -20 9 -20 20c0 2 0 5 1 7l349 960c3 8 10 13 19 13c11 0 20 -9 20 -20Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-70" x="586" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2F" x="1143" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2202" x="1643" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="2230" y="0"></use>
+</g>
+</svg> in tangent plane at intersection point</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-206" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-206"><i></i></a><div id="fragbit-206" class="collapse"><div class="fragmentcode">              Float sppScale = <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#GetOptions" class="code">GetOptions</a>().<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::disablePixelJitter" class="code">disablePixelJitter</a> ? 1 :
+                  std::max&lt;Float&gt;(.125, 1 / std::sqrt((Float)samplesPerPixel));
+              *dpdx = sppScale *
+                  <a href="#CameraBase::RenderFromCamera" class="code">RenderFromCamera</a>(DownZFromCamera.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(px - pDownZ), time);
+              *dpdy = sppScale *
+                  <a href="#CameraBase::RenderFromCamera" class="code">RenderFromCamera</a>(DownZFromCamera.<a href="../Geometry_and_Transformations/Applying_Transformations.html#Transform::ApplyInverse" class="code">ApplyInverse</a>(py - pDownZ), time);</div></div>
+       }</div></div>
+  protected:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraBaseProtectedMembers-0">CameraBase Protected Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-207" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-207"><i></i></a><div id="fragbit-207" class="collapse"><div class="fragmentcode">       <a href="#CameraTransform" class="code">CameraTransform</a> cameraTransform;
+       Float shutterOpen, shutterClose;
+       <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> film;
+       <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> medium;
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> minPosDifferentialX, minPosDifferentialY;
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> minDirDifferentialX, minDirDifferentialY;</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-CameraBaseProtectedMethods-0">CameraBase Protected Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-208" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-208"><i></i></a><div id="fragbit-208" class="collapse"><div class="fragmentcode">       <a href="#CameraBase" class="code">CameraBase</a>(CameraBaseParameters p);
+       PBRT_CPU_GPU
+       static pstd::optional&lt;<a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>&gt; GenerateRayDifferential(
+           <a href="#Camera" class="code">Camera</a> camera, <a href="#CameraSample" class="code">CameraSample</a> sample, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda);
+       <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(r);
+       }
+       <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> <a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(const <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> &amp;r) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(r);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> <a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> <a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(<a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> v, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> <a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(p, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> v, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.CameraFromRender(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Normals.html#Normal3f" class="code">Normal3f</a> v, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.CameraFromRender(v, time);
+       }
+       
+       PBRT_CPU_GPU
+       <a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> CameraFromRender(<a href="../Geometry_and_Transformations/Points.html#Point3f" class="code">Point3f</a> p, Float time) const {
+           return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.CameraFromRender(p, time);
+       }
+       void FindMinimumDifferentials(<a href="#Camera" class="code">Camera</a> camera);</div></div>
+};</div><p>
+
+
+</p>
+<p><a href="#CameraBase"><tt>CameraBase</tt></a> 构造函数接收多个适用于 <tt>pbrt</tt> 所有相机的参数：</p>
+<ul>
+<li>其中最重要的是将相机放置到场景中的变换。它由 <a href="#CameraTransform"><tt>CameraTransform</tt></a> 表示，并存储在成员变量 <tt>cameraTransform</tt> 中。
+<li>接下来是一对浮点值，分别表示相机快门打开和关闭的时刻。
+<li><a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 实例用于存储最终图像并模拟胶片传感器。
+<li>最后是一个 <a href="/4ed/Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 实例；若相机位于某种散射介质中，它就表示该介质（<a href="/4ed/Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a> 将在第&nbsp;<a href="/4ed/Volume_Scattering/Media.html#sec:media">11.4</a> 节介绍）。 </ul><p>我们用一个小型结构体将这些参数打包在一起，从而缩短 <tt>Camera</tt> 构造函数的参数列表。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseParametersDefinition-0"></span><div class="fragmentname">&lt;&lt;CameraBaseParameters Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="CameraBaseParameters"></span>CameraBaseParameters {
+    <a href="#CameraTransform" class="code">CameraTransform</a> <span class="anchor" id="CameraBaseParameters::cameraTransform"></span>cameraTransform;
+    Float <span class="anchor" id="CameraBaseParameters::shutterOpen"></span>shutterOpen = 0, <span class="anchor" id="CameraBaseParameters::shutterClose"></span>shutterClose = 1;
+    <a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="CameraBaseParameters::film"></span>film;
+    <a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBaseParameters::medium"></span>medium;
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>这里只列出构造函数的原型，因为它的实现仅仅是将参数赋值给相应的成员变量。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseProtectedMethods-0"></span><div class="fragmentname">&lt;&lt;CameraBase Protected Methods&gt;&gt;=&nbsp;<a href="#fragment-CameraBaseProtectedMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#CameraBase" class="code">CameraBase</a>(CameraBaseParameters p);</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseProtectedMembers-0"></span><div class="fragmentname">&lt;&lt;CameraBase Protected Members&gt;&gt;=&nbsp;<a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-CameraBaseProtectedMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#CameraTransform" class="code">CameraTransform</a> <span class="anchor" id="CameraBase::cameraTransform"></span>cameraTransform;
+Float <span class="anchor" id="CameraBase::shutterOpen"></span>shutterOpen, <span class="anchor" id="CameraBase::shutterClose"></span>shutterClose;
+<a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="CameraBase::film"></span>film;
+<a href="/4ed/Volume_Scattering/Media.html#Medium" class="code">Medium</a> <span class="anchor" id="CameraBase::medium"></span>medium;</div><p>
+
+
+</p>
+<p><a href="#CameraBase"><tt>CameraBase</tt></a> 可以直接实现 <tt>Camera</tt> 接口要求的多个方法，从而使继承它的相机实现无需重复编写这些方法。</p>
+<p>例如，访问器方法会提供对 <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 和 <a href="#CameraTransform"><tt>CameraTransform</tt></a> 的访问。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBasePublicMethods-0"></span><div class="fragmentname">&lt;&lt;CameraBase Public Methods&gt;&gt;=&nbsp;<a href="#fragment-CameraBasePublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Cameras_and_Film/Film_and_Imaging.html#Film" class="code">Film</a> <span class="anchor" id="CameraBase::GetFilm"></span>GetFilm() const { return <a href="#CameraBase::film" class="code">film</a>; }
+const <a href="#CameraTransform" class="code">CameraTransform</a> &amp;<span class="anchor" id="CameraBase::GetCameraTransform"></span>GetCameraTransform() const {
+    return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>;
+}</div><p>
+
+
+</p>
+<p><tt>SampleTime()</tt> 方法使用样本 <tt>u</tt>，在快门打开和关闭时刻之间进行线性插值来实现。</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBasePublicMethods-1"></span><div class="fragmentname">&lt;&lt;CameraBase Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-CameraBasePublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#fragment-CameraBasePublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="CameraBase::SampleTime"></span>SampleTime(Float u) const {
+    return <a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp" class="code">Lerp</a>(u, <a href="#CameraBase::shutterOpen" class="code">shutterOpen</a>, <a href="#CameraBase::shutterClose" class="code">shutterClose</a>);
+}</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p><a href="#CameraBase"><tt>CameraBase</tt></a> 提供了 <tt>GenerateRayDifferential()</tt> 方法，通过多次调用相机的 <tt>GenerateRay()</tt> 方法来计算光线微分。有一点需要注意：使用此方法的相机实现仍必须自行实现 <tt>Camera</tt> 的 <tt>GenerateRayDifferential()</tt> 方法，然后在自己的实现中调用此方法。（注意，这两个方法的签名不同。）相机会将其 <tt>this</tt> 指针作为 <a href="#Camera"><tt>Camera</tt></a> 参数传入，这样该方法便能调用相机的 <tt>GenerateRay()</tt>。之所以需要增加这些复杂处理，是因为相机接口没有使用虚函数，因此 <tt>CameraBase</tt> 类本身无法调用该方法，除非向它提供一个 <tt>Camera</tt>。</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;CameraBase Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>&gt;
+<span class="anchor" id="CameraBase::GenerateRayDifferential"></span><a href="#CameraBase" class="code">CameraBase</a>::GenerateRayDifferential(<a href="#Camera" class="code">Camera</a> camera,
+        <a href="#CameraSample" class="code">CameraSample</a> sample, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) {
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Generateregularcameraraymonocrforraydifferential-0">Generate regular camera ray <tt>cr</tt> for ray differential</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-209" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-209"><i></i></a><div id="fragbit-209" class="collapse"><div class="fragmentcode">       pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; cr = camera.<a href="#Camera::GenerateRay" class="code">GenerateRay</a>(sample, lambda);
+       if (!cr) return {};
+       <a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> rd(cr-&gt;<a href="#CameraRay::ray" class="code">ray</a>);</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Findcamerarayaftershiftingonepixelinthexdirection-0">Find camera ray after shifting one pixel in the <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> direction</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-210" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-210"><i></i></a><div id="fragbit-210" class="collapse"><div class="fragmentcode">       pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; rx;
+       for (Float eps : {.05f, -.05f}) {
+           <a href="#CameraSample" class="code">CameraSample</a> sshift = sample;
+           sshift.<a href="#CameraSample::pFilm" class="code">pFilm</a>.x += eps;
+           &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogenerateraywithmonosshiftandcomputexdifferential-0">Try to generate ray with <tt>sshift</tt> and compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> differential</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-211" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-211"><i></i></a><div id="fragbit-211" class="collapse"><div class="fragmentcode">              if (rx = camera.<a href="#Camera::GenerateRay" class="code">GenerateRay</a>(sshift, lambda); rx) {
+                  rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxOrigin" class="code">rxOrigin</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>) / eps;
+                  rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxDirection" class="code">rxDirection</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) / eps;
+                  break;
+              }</div></div>
+       }</div></div>
+    &lt;&lt;<span class="fragmentname">Find camera ray after shifting one pixel in the <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> direction</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-212" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-212"><i></i></a><div id="fragbit-212" class="collapse"><div class="fragmentcode">       pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; ry;
+       for (Float eps : {.05f, -.05f}) {
+           <a href="#CameraSample" class="code">CameraSample</a> sshift = sample;
+           sshift.pFilm.y += eps;
+           if (ry = camera.GenerateRay(sshift, lambda); ry) {
+               rd.ryOrigin = rd.o + (ry-&gt;ray.o - rd.o) / eps;
+               rd.ryDirection = rd.d + (ry-&gt;ray.d - rd.d) / eps;
+               break;
+           }
+       }</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Returnapproximateraydifferentialandweight-0">Return approximate ray differential and weight</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-213" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-213"><i></i></a><div id="fragbit-213" class="collapse"><div class="fragmentcode">       rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::hasDifferentials" class="code">hasDifferentials</a> = rx &amp;&amp; ry;
+       return <a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>{rd, cr-&gt;<a href="#CameraRay::weight" class="code">weight</a>};</div></div>
+}</div><p>
+
+
+</p>
+<p>首先调用 <tt>GenerateRay()</tt> 来求主光线。如果给定样本无法生成有效光线，就不可能得到光线微分。</p>
+<p></p>
+<span class="anchor" id="fragment-Generateregularcameraraymonocrforraydifferential-0"></span><div class="fragmentname">&lt;&lt;Generate regular camera ray <tt>cr</tt> for ray differential&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; cr = camera.<a href="#Camera::GenerateRay" class="code">GenerateRay</a>(sample, lambda);
+if (!cr) return {};
+<a href="../Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> rd(cr-&gt;<a href="#CameraRay::ray" class="code">ray</a>);</div><p>
+
+
+</p>
+<p>程序会尝试两次求 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> 方向的光线微分：一次以不足一个像素的距离向前差分，一次以同样距离向后差分。由于真实相机模型形成的图像边缘存在渐晕，因此两种方向都要尝试——有时主光线有效，但向某一方向偏移后会越过镜头系统形成的图像边界。这种情况下，尝试另一方向可能成功生成光线。</p>
+<p></p>
+<span class="anchor" id="fragment-Findcamerarayaftershiftingonepixelinthexdirection-0"></span><div class="fragmentname">&lt;&lt;Find camera ray after shifting one pixel in the <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> direction&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="#CameraRay" class="code">CameraRay</a>&gt; rx;
+for (Float eps : {.05f, -.05f}) {
+    <a href="#CameraSample" class="code">CameraSample</a> sshift = sample;
+    sshift.<a href="#CameraSample::pFilm" class="code">pFilm</a>.x += eps;
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Trytogenerateraywithmonosshiftandcomputexdifferential-0">Try to generate ray with <tt>sshift</tt> and compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> differential</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-214" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-214"><i></i></a><div id="fragbit-214" class="collapse"><div class="fragmentcode">       if (rx = camera.<a href="#Camera::GenerateRay" class="code">GenerateRay</a>(sshift, lambda); rx) {
+           rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxOrigin" class="code">rxOrigin</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>) / eps;
+           rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxDirection" class="code">rxDirection</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) / eps;
+           break;
+       }</div></div>
+}</div><p>
+
+
+</p>
+<p>如果成功生成了辅助 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> 光线，就通过差分来初始化对应的一个像素宽度的微分。</p>
+<p></p>
+<span class="anchor" id="fragment-Trytogenerateraywithmonosshiftandcomputexdifferential-0"></span><div class="fragmentname">&lt;&lt;Try to generate ray with <tt>sshift</tt> and compute <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> differential&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (rx = camera.<a href="#Camera::GenerateRay" class="code">GenerateRay</a>(sshift, lambda); rx) {
+    rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxOrigin" class="code">rxOrigin</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::o" class="code">o</a>) / eps;
+    rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::rxDirection" class="code">rxDirection</a> = rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> + (rx-&gt;<a href="#CameraRay::ray" class="code">ray</a>.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a> - rd.<a href="../Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>) / eps;
+    break;
+}</div><p>
+
+
+</p>
+<p>代码片段 &lt;&lt;<span class="fragmentname">将相机光线沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> 方向偏移一个像素后求出</span>&gt;&gt; 的实现方式类似，此处不再列出。</p>
+<p>
+
+</p>
+<p>如果 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">x</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
+</g>
+</svg> 和 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">y</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
+</g>
+</svg> 方向都找到有效光线，就可以将成员变量 <tt>hasDifferentials</tt> 设为 <tt>true</tt>。否则，主光线仍然可以进行追踪，只是没有可用的微分信息。</p>
+<p></p>
+<span class="anchor" id="fragment-Returnapproximateraydifferentialandweight-0"></span><div class="fragmentname">&lt;&lt;Return approximate ray differential and weight&gt;&gt;=&nbsp;</div><div class="fragmentcode">rd.<a href="../Geometry_and_Transformations/Rays.html#RayDifferential::hasDifferentials" class="code">hasDifferentials</a> = rx &amp;&amp; ry;
+return <a href="#CameraRayDifferential" class="code">CameraRayDifferential</a>{rd, cr-&gt;<a href="#CameraRay::weight" class="code">weight</a>};</div><p>
+
+
+</p>
+<p>最后，为方便子类使用，<tt>CameraBase</tt> 提供了多种借助 <a href="#CameraTransform"><tt>CameraTransform</tt></a> 执行变换的方法。这里只列出 <tt>Ray</tt> 版本，其他方法与之类似。<span class="anchor" id="CameraBase::CameraFromRender"></span></p>
+<p></p>
+<span class="anchor" id="fragment-CameraBaseProtectedMethods-1"></span><div class="fragmentname">&lt;&lt;CameraBase Protected Methods&gt;&gt;+=&nbsp;<a href="#fragment-CameraBaseProtectedMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> <span class="anchor" id="CameraBase::RenderFromCamera"></span><a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(const <a href="../Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;r) const {
+    return <a href="#CameraBase::cameraTransform" class="code">cameraTransform</a>.<a href="#CameraTransform::RenderFromCamera" class="code">RenderFromCamera</a>(r);
+}</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Cameras_and_Film/Projective_Camera_Models.html">相机与胶片 / 投影相机模型</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

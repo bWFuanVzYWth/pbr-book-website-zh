@@ -1,0 +1,20 @@
+{
+ "film-u93": "<li>该样本的波长 <tt>lambda</tt>。",
+ "film-u94": "<li>可选的 <tt>VisibleSurface</tt>，用于描述沿样本相机光线遇到的第一个可见点处的几何信息。",
+ "film-u95": "<li>用于计算式&nbsp;(<a href=\"#eq:pixel-contribution-weighted-sum\">5.13</a>) 的样本权重，由 <a href=\"../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Sample\"><tt>Filter::Sample()</tt></a> 返回。 </ul>",
+ "film-u96": "<p><tt>Film</tt> 实现可以假设多个线程不会同时对相同的 <tt>pFilm</tt> 位置调用 <tt>AddSample()</tt>（但应假设线程会同时对不同位置调用该方法）。因此，除非修改了并非某个像素独有的数据，否则实现此方法时无需考虑互斥。 </p>",
+ "film-u97": "<p><tt>Film</tt> 接口还包含一个方法，用于返回所有可能生成的样本的包围盒。通常，像素滤波器的范围可能比单个像素更宽，因此该包围盒与图像像素的包围盒并不相同。 </p>",
+ "film-u98": "<p><tt>VisibleSurface</tt> 保存了有关表面上一点的多种信息。 </p>",
+ "film-u99": "<p>除了点、法线、着色法线和时间，<tt>VisibleSurface</tt> 还保存每个像素处深度的偏导数 {0} 和 {1}；其中 {2} 和 {3} 位于光栅空间，{4} 位于相机空间。这些值对图像去噪算法很有用，因为它们可以用于判断相邻像素中的表面是否共面。表面的反照率是均匀照明下其反射光的光谱分布；在去噪前分离纹理与照明时，这一量会很有用。 </p>",
+ "film-u100": "<p>这里不列出 <tt>VisibleSurface</tt> 的构造函数，因为它主要负责从 <a href=\"../Geometry_and_Transformations/Interactions.html#SurfaceInteraction\"><tt>SurfaceInteraction</tt></a> 复制相应值到其成员变量中。 </p>",
+ "film-u101": "<p>成员变量 <tt>set</tt> 表示 <tt>VisibleSurface</tt> 是否已初始化。 </p>",
+ "film-u102": "<p><tt>Film</tt> 实现可以通过 <tt>UsesVisibleSurface()</tt> 表明是否会使用传递给其 <tt>AddSample()</tt> 方法的 <tt>VisibleSurface *</tt>。提供此信息后，若积分器不会使用 <tt>VisibleSurface</tt>，就可以跳过初始化它的开销。 </p>",
+ "film-u103": "<p>从光源出发采样路径的光传输算法（例如双向路径追踪）需要能够将贡献“溅射”到任意像素。此时，不会将这些溅射贡献加权平均以计算最终像素值，而是直接求和。通常，某个像素周围的溅射越多，该像素就越亮。<tt>AddSplat()</tt> 会将给定值溅射到图像中的指定位置。 </p>",
+ "film-u104": "<p>与 <tt>AddSample()</tt> 不同，多个线程可能同时调用此方法，并更新同一个像素。因此，<tt>Film</tt> 实现必须采用某种互斥机制，或者在此方法的实现中使用原子操作。 </p>",
+ "film-u105": "<p><tt>Film</tt> 实现还必须提供 <tt>SampleWavelengths()</tt> 方法，从胶片传感器响应的波长范围内采样（例如使用 <a href=\"#SampledWavelengths::SampleVisible\"><tt>SampledWavelengths::SampleVisible()</tt></a>）。 </p>",
+ "film-u106": "<p>此外，还必须提供若干方法，用于给出图像的范围以及传感器的对角线长度（以米为单位）。 </p>",
+ "film-u107": "<p>调用 <a href=\"#Film::WriteImage\"><tt>Film::WriteImage()</tt></a> 方法会指示胶片执行生成最终图像所需的处理，并将图像存入文件。除相机变换外，该方法还接收一个缩放因子，用于缩放传递给 <tt>AddSplat()</tt> 方法的样本。 </p>",
+ "film-u108": "<p><tt>ToOutputRGB()</tt> 方法允许调用者，根据给定的光谱辐射亮度样本，计算应用 <a href=\"#PixelSensor\"><tt>PixelSensor</tt></a> 模型、进行白平衡并转换到输出色彩空间后得到的输出 RGB 值。（在线版中包含的 <tt>SPPMIntegrator</tt> 会使用此方法；由于它有特殊需求，必须自行维护最终图像，而不能使用 <a href=\"#Film\"><tt>Film</tt></a> 实现。） </p>",
+ "film-u109": "<p>调用者也可以请求返回整幅图像，或单个像素的 RGB 值。后一种方法用于渲染期间显示尚未完成的图像。 </p>",
+ "film-u110": "<p>最后，<tt>Film</tt> 实现必须提供对其他系统部分所需的若干附加值的访问。 </p>"
+}

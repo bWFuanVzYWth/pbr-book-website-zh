@@ -1,0 +1,20 @@
+{
+ "camif-u1": "<h2>5.1 相机接口</h2>",
+ "camif-u2": "<p><a href=\"#Camera\"><tt>Camera</tt></a> 类采用常见的基于 <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\"><tt>TaggedPointer</tt></a> 的方法，根据相机的实际类型，将接口方法调用动态分派给正确的实现。（和往常一样，本书此处不列出这些方法的实现。）<tt>Camera</tt> 定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/base/camera.h\"><tt>base/camera.h</tt></a><span class=\"anchor\" id=\"basecamera.h\"></span> 中。 </p>",
+ "camif-u3": "<p>相机必须实现的第一个方法是 <tt>GenerateRay()</tt>，它计算给定图像样本对应的光线。返回光线的方向分量必须归一化，这一点很重要，因为系统中的许多其他部分都依赖这一行为。如果由于某种原因，给定 <a href=\"#CameraSample\"><tt>CameraSample</tt></a> 无法生成有效光线，则应返回未设置的 <tt>pstd::optional</tt> 值。光线对应的 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths\"><tt>SampledWavelengths</tt></a> 以非 <tt>const</tt> 引用传入，以便相机能够模拟镜头中的色散；此时光线只追踪一个波长的光，而 <tt>GenerateRay()</tt> 方法会调用 <a href=\"../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary\"><tt>SampledWavelengths::TerminateSecondary()</tt></a>。 </p>",
+ "camif-u4": "<p>传递给 <tt>GenerateRay()</tt> 的 <a href=\"#CameraSample\"><tt>CameraSample</tt></a> 结构体包含指定相机光线所需的全部样本值。其成员 <tt>pFilm</tt> 给出胶片上的点，生成的光线应将辐射亮度带到该点。光线经过的镜头点存储在 <tt>pLens</tt> 中（对于包含镜头概念的相机），而 <tt>time</tt> 则给出光线对场景进行采样的时刻。如果相机本身在运动，生成光线时使用的相机位置由 <tt>time</tt> 值决定。 </p>",
+ "camif-u5": "<p>最后，成员变量 <tt>filterWeight</tt> 是一个额外的缩放因子；将光线的辐射亮度加到胶片存储的图像中时会应用该因子，用于计入对各像素图像样本进行滤波所用的重建滤波器。第&nbsp;<a href=\"../Cameras_and_Film/Film_and_Imaging.html#sec:film-filtering-samples\">5.4.3</a> 节和第&nbsp;<a href=\"../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction\">8.8</a> 节将讨论这一主题。 </p>",
+ "camif-u6": "<p><tt>GenerateRay()</tt> 返回的 <tt>CameraRay</tt> 结构体同时包含一条光线及其关联的光谱权重。简单的相机模型将权重保留为默认值 1；而 <tt>RealisticCamera</tt> 等更复杂的模型会返回一个权重，用于模拟成像过程中的辐射度量。（关于后一种情形下该权重的具体计算和用法，见第&nbsp;<a href=\"../Cameras_and_Film/Film_and_Imaging.html#sec:camera-measurement-equation\">5.4.1</a> 节。） </p>",
+ "camif-u7": "<p>相机还必须实现 <tt>GenerateRayDifferential()</tt>。它像 <tt>GenerateRay()</tt> 一样计算主光线，同时也计算胶片平面上分别沿 {0} 和 {1} 方向偏移一个像素的位置对应的光线。相机光线随胶片位置变化的信息，可以让系统的其他部分了解某条相机光线的样本代表了多大面积的胶片，这对纹理查询的抗锯齿很有用。 </p>",
+ "camif-u8": "<p><tt>GenerateRayDifferential()</tt> 返回 <a href=\"#CameraRayDifferential\"><tt>CameraRayDifferential</tt></a> 结构体实例。它与 <a href=\"#CameraRay\"><tt>CameraRay</tt></a> 等价，只是存储的是 <a href=\"../Geometry_and_Transformations/Rays.html#RayDifferential\"><tt>RayDifferential</tt></a>。 </p>",
+ "camif-u9": "<p>相机实现必须提供对其 <a href=\"../Cameras_and_Film/Film_and_Imaging.html#Film\"><tt>Film</tt></a> 的访问，以便系统的其他部分确定输出图像的分辨率等信息。 </p>",
+ "camif-u10": "<p>与真实相机一样，<tt>pbrt</tt> 的相机模型包含一个快门概念：快门打开一小段时间，使胶片曝光。非零曝光时间会产生<em>运动模糊</em>：曝光期间相对于相机运动的物体会变模糊。时间也适合使用点采样和蒙特卡洛积分：只要为快门打开至关闭期间的光线时间选取合适的分布，就可以计算出呈现运动模糊的图像。 </p>",
+ "camif-u11": "<p>因此，接口方法 <tt>SampleTime()</tt> 应将范围 {0} 内的均匀随机样本 <tt>u</tt> 映射到相机快门打开期间的某个时刻。通常，它只需在快门打开和关闭时刻之间进行线性插值。 </p>",
+ "camif-u12": "<p>最后一个接口方法允许相机实现向 <a href=\"../Utilities/Images.html#ImageMetadata\"><tt>ImageMetadata</tt></a> 类设置字段，以指定与相机相关的变换矩阵。如果输出图像格式支持存储此类辅助信息，那么写入磁盘的最终图像中也会包含这些信息。 </p>",
+ "camif-u13": "<h3>5.1.1 相机坐标空间</h3>",
+ "camif-u14": "<p>在介绍 <tt>pbrt</tt> 相机模型的实现之前，我们先定义它们所用的一些坐标空间。除了第&nbsp;<a href=\"../Geometry_and_Transformations/Coordinate_Systems.html#sec:coordinate-spaces\">3.1</a> 节介绍的世界空间外，我们还将介绍四种坐标空间：<em>物体空间</em>、<em>相机空间</em>、<em>相机世界空间</em>和<em>渲染空间</em>。{0}总的来说，我们有： </p>",
+ "camif-u15": "<li><em>物体空间：</em>定义几何图元的坐标系。例如，<tt>pbrt</tt> 中的球体定义为以其物体空间的原点为中心。",
+ "camif-u16": "<li><em>世界空间：</em>每个图元都可以有自己的物体空间，但场景中的所有物体都相对于同一个世界空间放置。物体到世界空间的变换决定了每个物体在世界空间中的位置。世界空间是所有其他空间所依据的标准参考系。",
+ "camif-u17": "<li><em>相机空间：</em>相机放置在场景中的某个世界空间位置，并具有特定的观察方向和朝向。相机定义了一个新的坐标系，其原点位于相机所在位置。该坐标系的 {0} 轴映射到观察方向，{1} 轴映射到向上方向。",
+ "camif-u18": "<li><em>相机世界空间：</em>与相机空间一样，该坐标系的原点位于相机位置，但它保持世界空间的朝向（也就是说，与相机空间不同，相机不一定沿 {0} 轴方向观察）。"
+}

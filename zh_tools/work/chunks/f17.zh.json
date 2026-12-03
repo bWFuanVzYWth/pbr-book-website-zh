@@ -1,0 +1,21 @@
+{
+ "film-u129": "<p>首先用传感器将辐射亮度转换为 RGB。</p>",
+ "film-u130": "<p>用蒙特卡洛积分渲染时，某些像素中会出现异常亮点。如果采样分布与被积函数匹配得不好，蒙特卡洛估计量中计算 {0} 时就可能出现 {1} 很大、{2} 却很小的情况，导致亮点。（这类像素俗称「萤火虫」。）要准确估计该像素的值，可能还需大量样本。</p>",
+ "film-u131": "<p>减弱萤火虫的一种常见做法，是给所有样本贡献设定同一个上限。这样会引入误差并损失能量，所得图像也会成为有偏估计。如果渲染图像的视觉效果比数学上的准确性更重要，这种做法仍然有用。图&nbsp;<a href=\"#fig:sample-clamping-comparison\">5.25</a> 给出了一个例子。</p>",
+ "film-u132": "<figcaption class=\"caption\">图 5.25：部分像素方差很高的图像。<span class=\"legend\">场景中的一些光路径很难采样，只有偶尔才会碰到太阳，导致某些像素方差陡增。(a)&nbsp;常规渲染结果。(b)&nbsp;截断像素样本的 RGB 值，使各分量不超过 10 后得到的图像。截断后的图像观感好得多，代价是损失了一部分能量。<em>（模型由 Yasutoshi Mori 提供。）</em></span></figcaption>",
+ "film-u133": "<p>可用 <tt>RGBFilm</tt> 的 <tt>maxComponentValue</tt> 参数指定截断阈值。默认值为无穷大，此时不会执行截断。</p>",
+ "film-u134": "<p>得到可能经过截断的 RGB 值后，把它对式 (<a href=\"#eq:pixel-contribution-weighted-sum\">5.13</a>) 分子和分母的贡献加入各自的累计和，即可更新它所在的像素。</p>",
+ "film-u135": "<p><tt>AddSplat()</tt> 方法首先复用 <tt>AddSample()</tt> 的前两个代码片段，求出给定辐射亮度 <tt>L</tt> 的 RGB 值。</p>",
+ "film-u136": "<p>这种直接投到胶片上的贡献来自场景中的点，并非像素样本。由于每个像素的重建滤波器的支撑范围通常会延伸到邻近像素，需要考虑这些贡献对多个像素的影响。</p>",
+ "film-u137": "<p>首先用滤波器的半径确定可能受影响的像素的包围盒。第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a> 节说明了 <tt>pbrt</tt> 的像素索引约定，尤其解释了这里为什么要给像素坐标加上 {0}。</p>",
+ "film-u138": "<p>滤波权重非零时，将这次投射的加权贡献累加到像素中。这里无需像 <tt>AddSample()</tt> 那样累加滤波权重。稍后根据式 (<a href=\"#eq:pixel-contribution-integral\">5.10</a>)，用滤波器的积分做归一化。</p>",
+ "film-u139": "<p><tt>GetPixelRGB()</tt> 返回指定像素在 <tt>RGBFilm</tt> 的输出色彩空间中的最终 <tt>RGB</tt> 值。</p>",
+ "film-u140": "<p>首先，根据式 (<a href=\"#eq:pixel-contribution-weighted-sum\">5.13</a>)，求出经 <tt>AddSample()</tt> 提供的值对该像素的最终贡献。</p>",
+ "film-u141": "<p>然后用式 (<a href=\"#eq:pixel-contribution-integral\">5.10</a>) 把直接投射的贡献并入其中。</p>",
+ "film-u142": "<p>最后，用颜色转换矩阵把 RGB 值变换到输出色彩空间。</p>",
+ "film-u143": "<p><tt>ToOutputRGB()</tt> 的实现先用传感器计算其原生 RGB，再转换到输出色彩空间。</p>",
+ "film-u144": "<p><tt>RGBFilm</tt> 的 <tt>WriteImage()</tt> 和 <tt>GetImage()</tt> 方法的实现都很直接，本书从略。前者先调用 <tt>GetImage()</tt>，再调用 <a href=\"../Utilities/Images.html#Image::Write\"><tt>Image::Write()</tt></a>。后者用 <tt>GetPixelRGB()</tt> 逐个取得像素值，填充整幅图像。</p>",
+ "film-u145": "<h3>5.4.7 GBufferFilm</h3>",
+ "film-u146": "<p><tt>GBufferFilm</tt> 除了存储每个像素的 RGB 值，还存储第一个可见交点的几何信息。这些附加信息有多种用途，包括为图像去噪算法提供几何数据，以及为机器学习应用提供训练数据。</p>",
+ "film-u147": "<p>这里仅列出 <tt>GBufferFilm</tt> 的 <tt>Pixel</tt> 结构体。它在 <a href=\"#RGBFilm\"><tt>RGBFilm</tt></a> 所用的结构体上增加了存储几何信息的字段。它还用第&nbsp;<a href=\"../Utilities/Mathematical_Infrastructure.html#sec:robust-variance-estimation\">B.2.11</a> 节定义的 <a href=\"../Utilities/Mathematical_Infrastructure.html#VarianceEstimator\"><tt>VarianceEstimator</tt></a> 类存储每个像素的红、绿、蓝分量的方差估计。实现的其余部分直接从 <a href=\"#RGBFilm\"><tt>RGBFilm</tt></a> 推广而来，并同时更新这些附加值。</p>"
+}

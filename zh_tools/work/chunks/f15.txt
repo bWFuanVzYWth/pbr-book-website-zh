@@ -1,0 +1,93 @@
+== Page: Cameras_and_Film/Film_and_Imaging.html
+== Chunk f15: 18 units, ~652 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[film-u93] <li> The sample&rsquo;s wavelengths, <tt>lambda</tt>.
+
+[film-u94] <li> An optional <tt>VisibleSurface</tt> that describes the geometry at the first visible point along the sample&rsquo;s camera ray.
+
+[film-u95] <li> A weight for the sample to use in computing Equation&nbsp;(<a href="#eq:pixel-contribution-weighted-sum">5.13</a>) that is returned by <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Sample"><tt>Filter::Sample()</tt></a>. </ul>
+
+[film-u96] <p><tt>Film</tt> implementations can assume that multiple threads will not call <tt>AddSample()</tt> concurrently with the same <tt>pFilm</tt> location (though they should assume that threads will call it concurrently with different ones). Therefore, it is not necessary to worry about mutual exclusion in this method&rsquo;s implementation unless some data that is not unique to a pixel is modified. </p>
+
+[film-u97] <p>The <tt>Film</tt> interface also includes a method that returns a bounding box of all the samples that may be generated. Note that this is different than the bounding box of the image pixels in the common case that the pixel filter extents are wider than a pixel. </p>
+
+[film-u98] <p><tt>VisibleSurface</tt> holds an assortment of information about a point on a surface. </p>
+
+[film-u99] <p>In addition to the point, normal, shading normal, and time, <tt>VisibleSurface</tt> stores the partial derivatives of depth at each pixel, {0} and {1}, where {2} and {3} are in raster space and {4} in camera space. These values are useful in image denoising algorithms, since they make it possible to test whether the surfaces in adjacent pixels are coplanar. The surface&rsquo;s albedo is its spectral distribution of reflected light under uniform illumination; this quantity can be useful for separating texture from illumination before denoising. </p>
+      {0}: math: partial-differential z slash partial-differential x
+      {1}: math: partial-differential z slash partial-differential y
+      {2}: math: x
+      {3}: math: y
+      {4}: math: z
+
+[film-u100] <p>We will not include the <tt>VisibleSurface</tt> constructor here, as its main function is to copy appropriate values from the <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> into its member variables. </p>
+
+[film-u101] <p>The <tt>set</tt> member variable indicates whether a <tt>VisibleSurface</tt> has been initialized. </p>
+
+[film-u102] <p><tt>Film</tt> implementations can indicate whether they use the <tt>VisibleSurface *</tt> passed to their <tt>AddSample()</tt> method via <tt>UsesVisibleSurface()</tt>. Providing this information allows integrators to skip the expense of initializing a <tt>VisibleSurface</tt> if it will not be used. </p>
+
+[film-u103] <p>Light transport algorithms that sample paths starting from the light sources (such as bidirectional path require the ability to &ldquo;splat&rdquo; contributions to arbitrary pixels. Rather than computing the final pixel value as a weighted average of contributing splats, splats are simply summed. Generally, the more splats that are around a given pixel, the brighter the pixel will be. <tt>AddSplat()</tt> splats the provided value at the given location in the image. </p>
+
+[film-u104] <p>In contrast to <tt>AddSample()</tt>, this method may be called concurrently by multiple threads that end up updating the same pixel. Therefore, <tt>Film</tt> implementations must either implement some form of mutual exclusion or use atomic operations in their implementations of this method. </p>
+
+[film-u105] <p><tt>Film</tt> implementations must also provide a <tt>SampleWavelengths()</tt> method that samples from the range of wavelengths that the film&rsquo;s sensor responds to (e.g., using <a href="#SampledWavelengths::SampleVisible"><tt>SampledWavelengths::SampleVisible()</tt></a>). </p>
+
+[film-u106] <p>In addition, they must provide a handful of methods that give the extent of the image and the diagonal length of its sensor, measured in meters. </p>
+
+[film-u107] <p>A call to the <a href="#Film::WriteImage"><tt>Film::WriteImage()</tt></a> method directs the film to do the processing necessary to generate the final image and store it in a file. In addition to the camera transform, this method takes a scale factor that is applied to the samples provided to the <tt>AddSplat()</tt> method. </p>
+
+[film-u108] <p>The <tt>ToOutputRGB()</tt> method allows callers to find the output RGB value that results for given spectral radiance samples from applying the <a href="#PixelSensor"><tt>PixelSensor</tt></a>&rsquo;s model, performing white balancing, and then converting to the output color space. (This method is used by the <tt>SPPMIntegrator</tt> included in the online edition, which has requirements that cause it to maintain the final image itself rather than using a <a href="#Film"><tt>Film</tt></a> implementation.) </p>
+
+[film-u109] <p>A caller can also request the entire image to be returned, as well as the RGB value for a single pixel. The latter method is used for displaying in-progress images during rendering. </p>
+
+[film-u110] <p>Finally, <tt>Film</tt> implementations must provide access to a few additional values for use in other parts of the system. </p>

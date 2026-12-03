@@ -1,0 +1,113 @@
+== Page: Cameras_and_Film/Film_and_Imaging.html
+== Chunk f14: 19 units, ~923 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[film-u74] <p>As usual, we will estimate this integral using point samples of the image function. The estimator is </p>
+
+[film-u75] <p> Two approaches have been used in graphics to sample the integrand. The first, which was used in all three previous versions of <tt>pbrt</tt>, is to sample the image uniformly. Each image sample may then contribute to multiple pixels&rsquo; final values, depending on the extent of the filter function being used. This approach gives the estimator </p>
+
+[film-u76] <p> where {0} is the film area. Figure&nbsp;<a href="#fig:2d-filter">5.23</a> illustrates the approach; it shows a pixel at location {1} that has a pixel filter with extent <tt>radius.x</tt> in the {2} direction and <tt>radius.y</tt> in the {3} direction. All the samples at positions {4} inside the box given by the filter extent may contribute to the pixel&rsquo;s value, depending on the filter function&rsquo;s value for {5}. </p>
+      {0}: math: upper A
+      {1}: math: ( x , y )
+      {2}: math: x
+      {3}: math: y
+      {4}: math: ( x Subscript i Baseline , y Subscript i Baseline )
+      {5}: math: f ( x minus x Subscript i Baseline , y minus y Subscript i Baseline )
+
+[film-u77] <figcaption class="caption">Figure 5.23: 2D Image Filtering. <span class="legend"> To compute a filtered pixel value for the pixel marked with a filled circle located at {0}, all the image samples inside the box around {1} with extent <tt>radius.x</tt> and <tt>radius.y</tt> need to be considered. Each of the image samples {2}, denoted by open circles, is weighted by a 2D filter function, {3}. The weighted average of all samples is the final pixel value.</span> </figcaption>
+      {0}: math: ( x , y )
+      {1}: math: ( x , y )
+      {2}: math: ( x Subscript i Baseline , y Subscript i Baseline )
+      {3}: math: f ( x minus x Subscript i Baseline , y minus y Subscript i Baseline )
+
+[film-u78] <p>While Equation&nbsp;(<a href="#eq:old-mc-estimate-filtered-pixel">5.12</a>) gives an unbiased estimate of the pixel value, variation in the filter function leads to variance in the estimates. Consider the case of a constant image function {0}: in that case, we would expect the resulting image pixels to all be exactly equal to {1}. However, the sum of filter values {2} will not generally be equal to&nbsp;1: it only equals&nbsp;1 in expectation. Thus, the image will include noise, even in this simple setting. If the alternative estimator </p>
+      {0}: math: r
+      {1}: math: r
+      {2}: math: f ( x minus x Subscript i Baseline , y minus y Subscript i Baseline )
+
+[film-u79] <p> is used instead, that variance is eliminated at the cost of a small amount of bias. (This is the <em>weighted importance sampling</em> Monte Carlo estimator.) In practice, this trade-off is worthwhile. </p>
+
+[film-u80] <p>Equation&nbsp;(<a href="#eq:pixel-contribution-integral">5.10</a>) can also be estimated independently at each pixel. This is the approach used in this version of <tt>pbrt</tt>. In this case, it is worthwhile to sample points on the film using a distribution based on the filter function. This approach is known as <em>filter importance sampling</em>. With it, the spatial variation of the filter is accounted for purely via the distribution of sample locations for a pixel rather than scaling each sample&rsquo;s contribution according to the filter&rsquo;s value. </p>
+
+[film-u81] <p>If {0}, then those two factors cancel in Equation&nbsp;(<a href="#eq:mc-estimate-filtered-pixel">5.11</a>) and we are left with an average of the {1} sample values scaled by the constant of proportionality. However, here we must handle the rare (for rendering) case of estimating an integral that may be negative: as we will see in Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>, filter functions that are partially negative can give better results than those that are nonnegative. In that case, we have {2}, which gives </p>
+      {0}: math: p proportional-to f
+      {1}: math: r ( x Subscript i Baseline , y Subscript i Baseline )
+      {2}: math: p proportional-to StartAbsoluteValue f EndAbsoluteValue
+
+[film-u82] <p> where {0} is&nbsp;1 if {1}, 0 if it is&nbsp;0, and {2} otherwise. However, this estimator has the same problem as Equation&nbsp;(<a href="#eq:old-mc-estimate-filtered-pixel">5.12</a>): even with a constant function {3}, the estimates will have variance depending on how many of the {4} function evaluations give&nbsp;1 and how many give&nbsp;{5}. </p>
+      {0}: math:  s i g n ( x )
+      {1}: math: x greater-than 0
+      {2}: math: negative 1
+      {3}: math: r
+      {4}: math:  s i g n
+      {5}: math: negative 1
+
+[film-u83] <p>Therefore, this version of <tt>pbrt</tt> continues to use the weighted importance sampling estimator, computing pixel values as </p>
+
+[film-u84] <p> with {0}. </p>
+      {0}: math: w ( x , y ) equals f ( x , y ) slash p ( x , y )
+
+[film-u85] <p>The first of these two approaches has the advantage that each image sample can contribute to multiple pixels&rsquo; final filtered values. This can be beneficial for rendering efficiency, as all the computation involved in computing the radiance for an image sample can be used to improve the accuracy of multiple pixels. However, using samples generated for other pixels is not always helpful: some of the sample generation algorithms implemented in Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> carefully position samples in ways that ensure good coverage of the sampling domain in a pixel. If samples from other pixels are mixed in with those, the full set of samples for a pixel may no longer have that same structure, which in turn can increase error. By not sharing samples across pixels, filter importance sampling does not have this problem. </p>
+
+[film-u86] <p> Filter importance sampling has further advantages. It makes parallel rendering easier: if the renderer is parallelized in a way that has different threads working on different pixels, there is never a chance that multiple threads will need to concurrently modify the same pixel&rsquo;s value. A final advantage is that if there are any samples that are much brighter than the others due to a variance spike from a poorly sampled integrand, then those samples only contribute to a single pixel, rather than being smeared over multiple pixels. It is easier to fix up the resulting single-pixel artifacts than a neighborhood of them that have been affected by such a sample. </p>
+
+[film-u87] <h3>5.4.4 The Film Interface</h3>
+
+[film-u88] <p>With the foundations of sensor response and pixel sample filtering established, we can introduce the <a href="#Film"><tt>Film</tt></a> interface. It is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/film.h"><tt>base/film.h</tt></a>. </p>
+
+[film-u89] <p><tt>SpectralFilm</tt><span class="anchor" id="SpectralFilm"></span>, which is not described here, records spectral images over a specified wavelength range that is discretized into non-overlapping ranges. See the documentation of <tt>pbrt</tt>&rsquo;s file format for more information about the <tt>SpectralFilm</tt>&rsquo;s use. </p>
+
+[film-u90] <p>Samples can be provided to the film in two ways. The first is from the <tt>Sampler</tt> selecting points on the film at which the <a href="../Introduction/pbrt_System_Overview.html#Integrator"><tt>Integrator</tt></a> estimates the radiance. These samples are provided to the <a href="#Film"><tt>Film</tt></a> via the <tt>AddSample()</tt> method, which takes the following parameters: </p>
+
+[film-u91] <li> The sample&rsquo;s pixel coordinates, <tt>pFilm</tt>.
+
+[film-u92] <li> The spectral radiance of the sample, <tt>L</tt>.

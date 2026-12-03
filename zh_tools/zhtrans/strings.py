@@ -147,8 +147,52 @@ CHROME = {
     "(Previous: Representing Spectral Distributions)": "（上一页：表示光谱分布）",
     "(Previous: Color)": "（上一页：颜色）",
 
-    # links into chapters that are not translated yet
+    # chapter 5
     "Cameras and Film": "相机与胶片",
+    "Camera Interface": "相机接口",
+    "Projective Camera Models": "投影相机模型",
+    "Spherical Camera": "球面相机",
+    "Film and Imaging": "胶片与成像",
+    "Cameras and Film / Camera Interface": "相机与胶片 / 相机接口",
+    "Cameras and Film / Projective Camera Models": "相机与胶片 / 投影相机模型",
+    "Cameras and Film / Spherical Camera": "相机与胶片 / 球面相机",
+    "Cameras and Film / Film and Imaging": "相机与胶片 / 胶片与成像",
+    "Cameras and Film / Further Reading": "相机与胶片 / 延伸阅读",
+    "Cameras and Film / Exercises": "相机与胶片 / 习题",
+    "(Previous: Cameras and Film)": "（上一页：相机与胶片）",
+    "(Previous: Camera Interface)": "（上一页：相机接口）",
+    "(Previous: Projective Camera Models)": "（上一页：投影相机模型）",
+    "(Previous: Spherical Camera)": "（上一页：球面相机）",
+    "(Previous: Film and Imaging)": "（上一页：胶片与成像）",
+    "(a)_Original4": "不同坐标系的图像对比",
+    "(a) Original": "(a) 原始图像",
+    "(b) Translated, world space": "(b) 平移后，世界空间",
+    "(c) Translated, camera-world space": "(c) 平移后，相机世界空间",
+    "(a)_Orthographic5": "正交与透视投影对比",
+    "(a) Orthographic": "(a) 正交",
+    "(b) Perspective": "(b) 透视",
+    "(a)_No_defocus6": "不同光圈下的离焦效果",
+    "(a) No defocus": "(a) 无离焦",
+    "(b) Small lens aperture": "(b) 小光圈",
+    "(c) Large lens aperture": "(c) 大光圈",
+    "(a)_Equirectangular_Mapping9": "球面映射对比",
+    "(a) Equirectangular Mapping": "(a) 等距圆柱映射",
+    "(b) Equal Area Mapping": "(b) 等面积映射",
+    "(a)_CIE_193110": "不同传感器响应对比",
+    "(a) CIE 1931": "(a) CIE 1931",
+    "(b) Canon EOS 5D": "(b) Canon EOS 5D",
+    "(a)_Scene_With_Yellow_Illuminant11": "白平衡对比",
+    "(a) Scene With Yellow Illuminant": "(a) 黄色照明下的场景",
+    "(b) Whitebalanced Image": "(b) 校正白平衡后的图像",
+    "(a)_Uniform_sampling12": "波长采样对比",
+    "(a) Uniform sampling": "(a) 均匀采样",
+    "(b) Importance sampling": "(b) 重要性采样",
+    "(a)_Normal_rendering13": "样本截断对比",
+    "(a) Normal rendering": "(a) 常规渲染",
+    "(b) With clamping": "(b) 对样本值截断",
+
+    # links into chapters that are not translated yet
+    "Shapes": "形状",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -171,6 +215,35 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "&ldquo;Camera-world space&rdquo; and &ldquo;rendering space&rdquo; are\n"
+    "non-standard names, though we are unaware of generally accepted names for\n"
+    "those coordinate spaces.":
+        "「相机世界空间」和「渲染空间」并非标准名称，作者也未见这两种坐标空间有通行的名称。",
+    "A moving\ncamera generally does not affect ray tracing performance, as rendering with\n"
+    "one just causes different camera rays to be traced.  Moving geometry\n"
+    "requires larger bounding boxes to bound the motion of objects, which in\n"
+    "turn reduces the effectiveness of acceleration structures.  Thus, it is\n"
+    "undesirable to make objects move that do not need to be in motion.":
+        "移动相机一般只会改变要追踪的相机光线，通常不影响光线追踪性能。"
+        "移动的几何体需要用更大的包围盒覆盖物体的运动范围，这会降低加速结构的效果。"
+        "因此，没有必要运动的物体应保持静止。",
+    "One inconvenience with <tt>pbrt</tt>&rsquo;s\n"
+    "custom dynamic dispatch approach is that the interface class cannot provide\n"
+    "such functionality via default method implementations.  It is not too much\n"
+    "work to do so with an explicitly shared base class as is done here,\n"
+    "however.":
+        "<tt>pbrt</tt> 的自定义动态分派方式有一个不便之处，接口类无法通过默认方法实现提供这类功能。"
+        "像这里这样显式使用共享基类，所需的额外工作并不多。",
+    "A typical size for\npixels in digital cameras in 2022-era mobile phones is 1.8 microns per\nside.":
+        "在 2022 年前后的手机数码相机中，像素的典型边长为 1.8 微米。",
+    "Its original implementation\nis due to Anders Langlands and Luca Fascione and is based on the sensor\n"
+    "model in Weta Digital&rsquo;s <em>PhysLight</em> system, which is used in Weta&rsquo;s\n"
+    "<em>Manuka</em> renderer.":
+        "最初的实现由 Anders Langlands 和 Luca Fascione 编写，"
+        "以 Weta Digital 的 <em>PhysLight</em> 系统中的传感器模型为基础。"
+        "Weta 的 <em>Manuka</em> 渲染器使用了这个系统。",
+    "These reflectance measurements are courtesy of Danny\nPascale and are used with permission.":
+        "这些反射率测量数据由 Danny Pascale 提供，并经许可使用。",
     "The full range of perceptible wavelengths\n"
     "slightly extends beyond this interval, though the eye&rsquo;s sensitivity at\n"
     "these wavelengths is lower by many orders of magnitude.  The range\n"

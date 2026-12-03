@@ -1,0 +1,20 @@
+{
+ "film-u111": "<h3>5.4.5 Film 的通用功能</h3>",
+ "film-u112": "<p>与为 <a href=\"../Cameras_and_Film/Camera_Interface.html#Camera\"><tt>Camera</tt></a> 实现编写 <a href=\"../Cameras_and_Film/Camera_Interface.html#CameraBase\"><tt>CameraBase</tt></a> 类一样，我们编写了 <a href=\"#FilmBase\"><tt>FilmBase</tt></a> 类，供 <a href=\"#Film\"><tt>Film</tt></a> 的实现继承。它集中保存常用成员变量，并能提供 <a href=\"#Film\"><tt>Film</tt></a> 接口所需的若干方法。 </p>",
+ "film-u113": "<p><a href=\"#FilmBase\"><tt>FilmBase</tt></a> 构造函数接收若干值：图像的总像素分辨率；可指定完整图像子区域的包围盒；滤波函数；<a href=\"#PixelSensor\"><tt>PixelSensor</tt></a>；胶片物理面积的对角线长度；以及输出图像的文件名。为缩短后续构造函数的参数列表，这些值都被打包到一个小型结构体中。 </p>",
+ "film-u114": "<p>随后，<a href=\"#FilmBase\"><tt>FilmBase</tt></a> 构造函数只需从参数结构体中复制各个值，并将胶片对角线长度从毫米（场景描述文件中指定的单位）转换为米（<tt>pbrt</tt> 中测量距离所用的单位）。 </p>",
+ "film-u115": "<p>有了这些值，就可以直接实现 <a href=\"#Film\"><tt>Film</tt></a> 接口所需的若干方法。 </p>",
+ "film-u116": "<p><tt>SampleWavelengths()</tt> 的实现按照式&nbsp;(<a href=\"#eq:sample-wavelengths-pdf\">5.9</a>) 中的分布进行采样。 </p>",
+ "film-u117": "<p>给定 <a href=\"../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter\"><tt>Filter</tt></a> 后，也很容易实现 <a href=\"#Film::SampleBounds\"><tt>Film::SampleBounds()</tt></a> 方法。计算样本范围时，既要按滤波器半径扩大范围，也要考虑 <tt>pbrt</tt> 像素坐标约定所引入的半像素偏移；第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a> 节对此有更详细的说明。 </p>",
+ "film-u118": "<h3>5.4.6 RGBFilm</h3>",
+ "film-u119": "<p><a href=\"#RGBFilm\"><tt>RGBFilm</tt></a> 记录以 RGB 颜色表示的图像。 </p>",
+ "film-u120": "<p>除了传递给 <a href=\"#FilmBase\"><tt>FilmBase</tt></a> 的参数外，<a href=\"#RGBFilm\"><tt>RGBFilm</tt></a> 还接收输出图像所用的色彩空间、用于指定 RGB 颜色分量最大值的参数，以及控制输出图像浮点精度的参数。 </p>",
+ "film-u121": "<p>滤波函数的积分可用于归一化通过 <tt>AddSplat()</tt> 提供的样本直接投射贡献所用的滤波值，因此积分值会缓存于成员变量中。 </p>",
+ "film-u122": "<p>最终图像的色彩空间由用户指定的 <a href=\"../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace\"><tt>RGBColorSpace</tt></a> 给出，它很可能与传感器的 RGB 色彩空间不同。因此，构造函数会计算一个 {0} 矩阵，将传感器 RGB 值变换到输出色彩空间。 </p>",
+ "film-u123": "<p>给定（可能经过裁剪的）图像像素分辨率后，构造函数会分配一个二维 <tt>Pixel</tt> 结构体数组，每个像素对应一个结构体。像素贡献的累计加权和保存在成员变量 <tt>rgbSum</tt> 中，使用 RGB 颜色表示。<tt>weightSum</tt> 保存贡献给该像素的样本滤波权重之和。它们分别对应式&nbsp;(<a href=\"#eq:pixel-contribution-weighted-sum\">5.13</a>) 的分子和分母。最后，<tt>rgbSplat</tt> 保存样本直接投射贡献的（未加权）总和。 </p>",
+ "film-u124": "<p>上述所有量都使用双精度浮点数。单精度 <tt>float</tt> 通常已足够，但若用于高采样数渲染的参考图像，精度可能不足以准确存储对应的总和。虽然这种误差很少会在视觉上显现，但它可能影响用于评估蒙特卡洛采样算法误差的参考图像。 </p>",
+ "film-u125": "<p>图&nbsp;<a href=\"#fig:float-vs-double-film-pixels\">5.24</a> 展示了这一问题。我们分别使用 32 位和 64 位浮点数表示 <a href=\"#RGBFilm\"><tt>RGBFilm</tt></a> 像素值，并为测试场景中每个像素渲染 400 万个样本，得到参考图像。然后绘制均方误差（MSE）随样本数的变化。对于无偏蒙特卡洛估计量，MSE 与所取样本数 {1} 的关系为 {0}；在双对数图上，这应是一条斜率为 {2} 的直线。然而可以看到，使用 32 位浮点参考图像时，{3} 对应的 MSE 下降似乎趋于平坦——增加样本数不再降低误差。使用 64 位浮点数时，曲线则保持预期趋势。 </p>",
+ "film-u126": "<figcaption class=\"caption\">图 5.24：均方误差随样本数的变化。<span class=\"legend\">使用无偏蒙特卡洛估计量渲染场景时，我们预期 MSE 与样本数 {0} 的关系为 {1}。在双对数图上，该变化率对应斜率为 {2} 的直线。对于此处的测试场景，使用 32 位 <tt>float</tt> 作为参考图像会导致报告的误差在约 1,000 个样本后错误地停止下降。</span> </figcaption>",
+ "film-u127": "<p><tt>RGBFilm</tt> 不使用传递给 <tt>AddSample()</tt> 的 <tt>VisibleSurface *</tt>。 </p>",
+ "film-u128": "<p><tt>AddSample()</tt> 会先将光谱辐射亮度转换为传感器 RGB，然后更新与点 <tt>pFilm</tt> 对应的 <tt>Pixel</tt>。 </p>"
+}

@@ -1,0 +1,88 @@
+== Page: Cameras_and_Film/Camera_Interface.html
+== Chunk f03: 16 units, ~977 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camif-u19] <li> <em>Rendering space:</em> This is the coordinate system into which the scene is transformed for the purposes of rendering. In <tt>pbrt</tt>, it may be world space, camera space, or camera-world space. </ul>
+
+[camif-u20] <p>Renderers based on rasterization traditionally do most of their computations in camera space: triangle vertices are transformed all the way from object space to camera space before being projected onto the screen and rasterized. In that context, camera space is a handy space for reasoning about which objects are potentially visible to the camera. For example, if an object&rsquo;s camera space bounding box is entirely behind the {0} plane (and the camera does not have a field of view wider than 180 degrees), the object will not be visible. </p>
+      {0}: math: z equals 0
+
+[camif-u21] <p>Conversely, many ray tracers (including all versions of <tt>pbrt</tt> prior to this one) render in world space. Camera implementations may start out in camera space when generating rays, but they transform those rays to world space where all subsequent ray intersection and shading calculations are performed. A problem with that approach stems from the fact that floating-point numbers have more precision close to the origin than far away from it. If the camera is placed far from the origin, there may be insufficient precision to accurately represent the part of the scene that it is looking at. </p>
+
+[camif-u22] <p>Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> illustrates the precision problem with rendering in world space. In Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(a), the scene is rendered with the camera and objects as they were provided in the original scene specification, which happened to be in the range of {0} in each coordinate in world space. In Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(b), both the camera and the scene have been translated 1,000,000 units in each dimension. In principle, both images should be the same, but much less precision is available for the second viewpoint, to the extent that the discretization of floating-point numbers is visible in the geometric model. </p>
+      {0}: math: plus-or-minus 10
+
+[camif-u23] <figcaption class="caption">Figure 5.1: Effect of the Loss of Floating-Point Precision Far from the Origin. <span class="legend"> (a)&nbsp;As originally specified, this scene is within 10 units of the origin. Rendering the scene in world space produces the expected image. (b)&nbsp;If both the scene and the camera are translated 1,000,000 units from the origin and the scene is rendered in world space, there is significantly less floating-point precision to represent the scene, giving this poor result. (c)&nbsp;If the translated scene is rendered in camera-world space, much more precision is available and the geometric detail is preserved. However, the viewpoint has shifted slightly due to a loss of accuracy in the representation of the camera position. <em>(Model courtesy of Yasutoshi Mori.)</em> </span> </figcaption>
+
+[camif-u24] <p>Rendering in camera space naturally provides the most floating-point precision for the objects closest to the camera. If the scene in Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a> is rendered in camera space, translating both the camera and the scene geometry by 1,000,000 units has no effect&mdash;the translations cancel. However, there is a problem with using camera space with ray tracing. Scenes are often modeled with major features aligned to the coordinate axes (e.g., consider an architectural model, where the floor and ceiling might be aligned with {0} planes). Axis-aligned bounding boxes of such features are degenerate in one dimension, which reduces their surface area. Acceleration structures like the BVH that will be introduced in Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> are particularly effective with such bounding boxes. In turn, if the camera is rotated with respect to the scene, axis-aligned bounding boxes are less effective at bounding such features and rendering performance is affected: for the scene in Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>, rendering time increases by 27%. </p>
+      {0}: math: y
+
+[camif-u25] <p>Rendering using camera-world space gives the best of both worlds: the camera is at the origin and the scene is translated accordingly. However, the rotation is not applied to the scene geometry, thus preserving good bounding boxes for the acceleration structures. With camera-world space, there is no increase in rendering time and higher precision is maintained, as is shown in Figure&nbsp;<a href="#fig:fp-precision-loss-far-from-origin">5.1</a>(c). The <a href="#CameraTransform"><tt>CameraTransform</tt></a> class abstracts the choice of which particular coordinate system is used for rendering by handling the details of transforming among the various spaces. </p>
+
+[camif-u26] <p>Camera implementations must make their <a href="#CameraTransform"><tt>CameraTransform</tt></a> available to other parts of the system, so we will add one more method to the <tt>Camera</tt> interface. </p>
+
+[camif-u27] <p><tt>CameraTransform</tt> maintains two transformations: one from camera space to the rendering space, and one from the rendering space to world space. In <tt>pbrt</tt>, the latter transformation cannot be animated; any animation in the camera transformation is kept in the first transformation. This ensures that a moving camera does not cause static geometry in the scene to become animated, which in turn would harm performance.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[camif-u28] <p>The <tt>CameraTransform</tt> constructor takes the world-from-camera transformation as specified in the scene description and decomposes it into the two transformations described earlier. The default rendering space is camera-world, though this choice can be overridden using a command-line option. </p>
+
+[camif-u29] <p>For camera-space rendering, the world-from-camera transformation should be used for <tt>worldFromRender</tt> and an identity transformation for the render-from-camera transformation, since those two coordinate systems are equivalent. However, because <tt>worldFromRender</tt> cannot be animated, the implementation takes the world-from-camera transformation at the midpoint of the frame and then folds the effect of any animation in the camera transformation into <tt>renderFromCamera</tt>. </p>
+
+[camif-u30] <p>For the default case of rendering in camera-world space, the world-from-render transformation is given by translating to the camera&rsquo;s position at the midpoint of the frame. </p>
+
+[camif-u31] <p>For world-space rendering, <tt>worldFromRender</tt> is the identity transformation. </p>
+
+[camif-u32] <p>Once <tt>worldFromRender</tt> has been set, whatever transformation remains in <tt>worldFromCamera</tt> is extracted and stored in <tt>renderFromCamera</tt>. </p>
+
+[camif-u33] <p>The <a href="#CameraTransform"><tt>CameraTransform</tt></a> class provides a variety of overloaded methods named <tt>RenderFromCamera()</tt><span class="anchor" id="CameraTransform::RenderFromCamera"></span>, <tt>CameraFromRender()</tt><span class="anchor" id="CameraTransform::CameraFromRender"></span>, and <tt>RenderFromWorld()</tt><span class="anchor" id="CameraTransform::RenderFromWorld"></span> that transform points, vectors, normals, and rays among the coordinate systems it manages. Other methods return the corresponding transformations directly. Their straightforward implementations are not included here. </p>
+
+[camif-u34] <h3>5.1.2 The CameraBase Class</h3>

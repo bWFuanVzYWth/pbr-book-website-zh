@@ -1,0 +1,94 @@
+== Page: Cameras_and_Film/Film_and_Imaging.html
+== Chunk f17: 19 units, ~668 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[film-u129] <p>The radiance value is first converted to RGB by the sensor. </p>
+
+[film-u130] <p>Images rendered with Monte Carlo integration can exhibit bright spikes of noise in pixels where the sampling distributions that were used do not match the integrand well such that when {0} is computed in the Monte Carlo estimator, {1} is very large and {2} is very small. (Such pixels are colloquially called &ldquo;fireflies.&rdquo;) Many additional samples may be required to get an accurate estimate for that pixel. </p>
+      {0}: math: f ( x ) slash p ( x )
+      {1}: math: f ( x )
+      {2}: math: p ( x )
+
+[film-u131] <p>A widely used technique to reduce the effect of fireflies is to clamp all sample contributions to some maximum amount. Doing so introduces error: energy is lost, and the image is no longer an unbiased estimate of the true image. However, when the aesthetics of rendered images are more important than their mathematics, this can be a useful remedy. Figure&nbsp;<a href="#fig:sample-clamping-comparison">5.25</a> shows an example of its use. </p>
+
+[film-u132] <figcaption class="caption">Figure 5.25: Image with High Variance in Some Pixels. <span class="legend"> This scene suffers from variance spikes in pixels due to difficult-to-sample light paths that occasionally intersect the sun. (a)&nbsp;Image rendered normally. (b)&nbsp;Image rendered with clamping, where pixel sample RGB values are clamped to have values no larger than 10. The image looks much better with clamping, though at a cost of some loss of energy. <em>(Model courtesy of Yasutoshi Mori.)</em> </span> </figcaption>
+
+[film-u133] <p>The <tt>RGBFilm</tt>&rsquo;s <tt>maxComponentValue</tt> parameter can be set to a threshold that is used for clamping. It is infinite by default, and no clamping is performed. </p>
+
+[film-u134] <p>Given the possibly clamped RGB value, the pixel it lies in can be updated by adding its contributions to the running sums of the numerator and denominator of Equation (<a href="#eq:pixel-contribution-weighted-sum">5.13</a>). </p>
+
+[film-u135] <p>The <tt>AddSplat()</tt> method first reuses the first two fragments from <tt>AddSample()</tt> to compute the RGB value of the provided radiance <tt>L</tt>. </p>
+
+[film-u136] <p>Because splatted contributions are not a result of pixel samples but are points in the scene that are projected onto the film plane, it is necessary to consider their contribution to multiple pixels, since each pixel&rsquo;s reconstruction filter generally extends out to include contributions from nearby pixels. </p>
+
+[film-u137] <p>First, a bounding box of potentially affected pixels is found using the filter&rsquo;s radius. See Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>, which explains the conventions for indexing into pixels in <tt>pbrt</tt> and, in particular, the addition of {0} to the pixel coordinate here. </p>
+      {0}: math: ( 0.5 , 0.5 )
+
+[film-u138] <p>If the filter weight is nonzero, the splat&rsquo;s weighted contribution is added. Unlike with <tt>AddSample()</tt>, no sum of filter weights is maintained; normalization is handled later using the filter&rsquo;s integral, as per Equation (<a href="#eq:pixel-contribution-integral">5.10</a>). </p>
+
+[film-u139] <p><tt>GetPixelRGB()</tt> returns the final <tt>RGB</tt> value for a given pixel in the <tt>RGBFilm</tt>&rsquo;s output color space. </p>
+
+[film-u140] <p>First, the final pixel contribution from the values provided by <tt>AddSample()</tt> is computed via Equation (<a href="#eq:pixel-contribution-weighted-sum">5.13</a>). </p>
+
+[film-u141] <p>Then Equation (<a href="#eq:pixel-contribution-integral">5.10</a>) can be applied to incorporate any splatted values. </p>
+
+[film-u142] <p>Finally, the color conversion matrix brings the RGB value into the output color space. </p>
+
+[film-u143] <p><tt>ToOutputRGB()</tt>&rsquo;s implementation first uses the sensor to compute a sensor RGB and then converts to the output color space. </p>
+
+[film-u144] <p>We will not include the straightforward <tt>RGBFilm</tt> <tt>WriteImage()</tt> or <tt>GetImage()</tt> method implementations in the book. The former calls <tt>GetImage()</tt> before calling <a href="../Utilities/Images.html#Image::Write"><tt>Image::Write()</tt></a>, and the latter fills in an image using <tt>GetPixelRGB()</tt> to get each pixel&rsquo;s value. </p>
+
+[film-u145] <h3>5.4.7 GBufferFilm</h3>
+
+[film-u146] <p>The <tt>GBufferFilm</tt> stores not only RGB at each pixel, but also additional information about the geometry at the first visible intersection point. This additional information is useful for a variety of applications, ranging from image denoising algorithms to providing training data for machine learning applications. </p>
+
+[film-u147] <p>We will not include any of the <tt>GBufferFilm</tt> implementation other than its <tt>Pixel</tt> structure, which augments the one used in <a href="#RGBFilm"><tt>RGBFilm</tt></a> with additional fields that store geometric information. It also stores estimates of the variance of the red, green, and blue color values at each pixel using the <a href="../Utilities/Mathematical_Infrastructure.html#VarianceEstimator"><tt>VarianceEstimator</tt></a> class, which is defined in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:robust-variance-estimation">B.2.11</a>. The rest of the implementation is a straightforward generalization of <a href="#RGBFilm"><tt>RGBFilm</tt></a> that also updates these additional values. </p>

@@ -59,11 +59,17 @@ SECTION_TITLES = {
     "Radiometry,_Spectra,_and_Color/Color.html": "4.6 颜色",
     "Radiometry,_Spectra,_and_Color/Further_Reading.html": "延伸阅读",
     "Radiometry,_Spectra,_and_Color/Exercises.html": "习题",
+    "Cameras_and_Film.html": "5 相机与胶片",
+    "Cameras_and_Film/Camera_Interface.html": "5.1 相机接口",
+    "Cameras_and_Film/Projective_Camera_Models.html": "5.2 投影相机模型",
+    "Cameras_and_Film/Spherical_Camera.html": "5.3 球面相机",
+    "Cameras_and_Film/Film_and_Imaging.html": "5.4 胶片与成像",
+    "Cameras_and_Film/Further_Reading.html": "延伸阅读",
+    "Cameras_and_Film/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Cameras_and_Film.html", "5 Cameras and Film"),
     ("/4ed/Shapes.html", "6 Shapes"),
     ("/4ed/Primitives_and_Intersection_Acceleration.html",
      "7 Primitives and Intersection Acceleration"),

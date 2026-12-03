@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 4 章中文译本
+# 4ed-zh：前言至第 5 章中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 4 章的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言及第 1 至第 5 章的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -20,6 +20,7 @@
 | [Monte_Carlo_Integration/Exercises.html](Monte_Carlo_Integration/Exercises.html) | 习题 |
 | [Geometry_and_Transformations.html](Geometry_and_Transformations.html) | 第 3 章 几何与变换 |
 | [Radiometry,_Spectra,_and_Color.html](Radiometry,_Spectra,_and_Color.html) | 第 4 章 辐射度量学、光谱与颜色 |
+| [Cameras_and_Film.html](Cameras_and_Film.html) | 第 5 章 相机与胶片 |
 
 ## 本地浏览
 
@@ -53,6 +54,7 @@ python -m http.server 8000
 ```
 python zh_tools/run.py build        # 生成页面并校验英文原文的往返转换
 python zh_tools/run.py status       # 检查翻译进度
+python zh_tools/run.py book-status  # 对照英文目录统计全书进度
 python zh_tools/review.py           # 审校已保存的译文
 python zh_tools/linkcheck.py        # 离线检查本地链接与锚点
 ```

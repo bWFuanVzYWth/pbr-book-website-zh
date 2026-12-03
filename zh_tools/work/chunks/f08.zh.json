@@ -1,0 +1,19 @@
+{
+ "camproj-u54": "<p>高斯透镜公式还可以用于计算弥散圆的大小：给定焦距为 {0}、对焦距离为 {1} 的透镜，胶片平面位于 {2} 处。对于深度为 {3} 的另一点，高斯透镜公式给出透镜对该点成像的位置 {4}。该点可能位于胶片平面前方或后方；图&nbsp;<a href=\"#fig:circle-of-confusion-area\">5.12</a>(a) 展示了位于后方的情况。 </p>",
+ "camproj-u55": "<figcaption class=\"caption\">图 5.12：<span class=\"legend\">(a) 若焦距为 {0} 的薄透镜对焦于深度 {1} 处，则根据高斯透镜公式，透镜到焦平面的距离为 {2}。场景中深度为 {3} 的点会在胶片平面上成像为圆；此处透镜对 {4} 成像于 {5}，位于胶片平面后方。(b) 要计算弥散圆的直径，可以利用相似三角形：{6}（透镜直径）与 {7} 之比，等于 {8}（弥散圆直径）与 {9} 之比。</span> </figcaption>",
+ "camproj-u56": "<p>弥散圆的直径由 {0} 与透镜之间的锥体和胶片平面的交线确定。已知透镜直径 {1} 后，就可以利用相似三角形求出弥散圆直径 {2}（图&nbsp;<a href=\"#fig:circle-of-confusion-area\">5.12</a>(b)）： </p>",
+ "camproj-u57": "<p>解出 {0}，得到： </p>",
+ "camproj-u58": "<p>再应用高斯透镜公式，将结果表示为场景深度的函数，可得： </p>",
+ "camproj-u59": "<p>注意，弥散圆的直径与透镜直径成正比。透镜直径通常用其<em>光圈系数</em> {0} 表示，即用焦距的分数 {1} 表示直径。 </p>",
+ "camproj-u60": "<p>图&nbsp;<a href=\"#fig:circle-of-confusion-graph\">5.13</a> 展示了焦距 50 mm、光圈直径 25 mm、对焦于 {0} 处的透镜对应的函数曲线。注意，焦平面两侧的模糊程度并不对称；焦平面前方物体的模糊增长速度远快于后方物体。 </p>",
+ "camproj-u61": "<figcaption class=\"caption\">图 5.13：<span class=\"legend\">焦距 50 mm、光圈直径 25 mm、对焦于 1 米处的透镜，其弥散圆直径随深度变化的曲线。</span> </figcaption>",
+ "camproj-u62": "<p>在光线追踪器中模拟薄透镜非常简单：只需在透镜上选取一点，并求出从该点出发的适当光线，使焦平面上的物体能在胶片上合焦（图&nbsp;<a href=\"#fig:depth-computation\">5.14</a>）。因此，投影相机还需要两个景深参数：一个设置镜头光圈大小，另一个设置对焦距离。 </p>",
+ "camproj-u63": "<figcaption class=\"caption\">图 5.14：<span class=\"legend\">(a)&nbsp;针孔相机模型中，胶片平面上的每个点（实心圆）都对应一条相机光线；该光线穿过针孔镜头上的唯一一点（空心圆）。(b)&nbsp;对于具有有限光圈的相机模型，每条光线都在圆盘形镜头上采样一点（实心圆）。随后计算穿过镜头中心（对应针孔模型）并与焦平面（实线）相交的光线。无论镜头采样位置如何，焦平面上的物体都必定合焦。因此，与镜头位置样本对应的光线（虚线）从镜头采样点出发，并穿过焦平面上的计算交点。</span> </figcaption>",
+ "camproj-u64": "<p>通常，每个图像像素都需要追踪许多光线，才能充分采样镜头并获得平滑的失焦模糊。图&nbsp;<a href=\"#fig:field-depth-11\">5.15</a> 展示了图&nbsp;<a href=\"#fig:ecosys-dof\">5.11</a> 中的风景场景，但每像素只有四个样本（图&nbsp;<a href=\"#fig:ecosys-dof\">5.11</a> 使用了每像素 2048 个样本）。 </p>",
+ "camproj-u65": "<figcaption class=\"caption\">图 5.15：<span class=\"legend\">带景深的风景场景，每像素仅有四个样本：景深采样不足，图像呈现颗粒感。<em>（场景由 Laubwerk 提供。）</em> </span> </figcaption>",
+ "camproj-u66": "<p><a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformDiskConcentric\"><tt>SampleUniformDiskConcentric()</tt></a> 函数在第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unit-disk-sample\">A.5.1</a> 节定义；它接收 {0} 在 {1} 中的样本位置，并将其映射到以原点 {2} 为中心的二维单位圆盘。要将其变成透镜上的点，只需将这些坐标乘以透镜半径。<a href=\"../Cameras_and_Film/Camera_Interface.html#CameraSample\"><tt>CameraSample</tt></a> 类通过 <tt>pLens</tt> 成员变量提供 {3} 个镜头采样参数。 </p>",
+ "camproj-u67": "<p>光线的原点就是透镜上的这个点。接下来需要确定新光线的正确方向。对于给定的图像样本，我们知道穿过透镜的<em>所有</em>光线都必须汇聚于焦平面上的同一点。此外，光线穿过透镜中心时方向不变，因此只需将针孔模型中未经偏移的光线与焦平面求交，找到适当的汇聚点，再将新光线的方向设为从透镜上的点指向该交点的向量即可。 </p>",
+ "camproj-u68": "<p>对于这个简单模型，焦平面垂直于 {0} 轴，且光线从原点出发，因此求取穿过透镜中心的光线与焦平面的交点十分直接。交点的 {1} 值为： </p>",
+ "camproj-u69": "<p>现在可以初始化光线了。将原点设为透镜上的采样点，并设置方向，使光线穿过焦平面上的点 <tt>pFocus</tt>。 </p>",
+ "camproj-u70": "<p>要使用薄透镜计算光线微分，可将代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Updaterayforeffectoflens-0\">更新光线以模拟透镜效果</a></span>&gt;&gt; 中的方法，应用于胶片平面上沿 {0} 和 {1} 方向偏移一个像素的光线。实现这一功能的代码片段——&lt;&lt;<span class=\"fragmentname\">计算考虑透镜效果的 <a href=\"#OrthographicCamera\"><tt>OrthographicCamera</tt></a> 光线微分</span>&gt;&gt; 和 &lt;&lt;<span class=\"fragmentname\">计算考虑透镜效果的 <a href=\"#PerspectiveCamera\"><tt>PerspectiveCamera</tt></a> 光线微分</span>&gt;&gt;——此处未列出。 </p>"
+}

@@ -23,7 +23,7 @@ from zhtrans import marking                 # noqa: E402
 from zhtrans import verify                  # noqa: E402
 from zhtrans import validate                # noqa: E402
 from zhtrans import layout                  # noqa: E402
-from zhtrans import importer, io            # noqa: E402
+from zhtrans import importer, io, postprocess  # noqa: E402
 
 
 class TestScanTags(unittest.TestCase):
@@ -205,8 +205,29 @@ class TestImport(unittest.TestCase):
                       entry["problems"])
 
 
+class TestPostprocess(unittest.TestCase):
+    def test_anchor_alias_applies_to_relative_and_root_relative_links(self):
+        target = "Radiometry,_Spectra,_and_Color/Color.html"
+        old = "#sec:rgb-color-spaces"
+        new = "#sec:standard-color-spaces"
+        html = ('<a href="../{0}{1}">1</a><a href="/4ed/{0}{1}">2</a>'
+                '<a href="Other.html{1}">3</a>').format(target, old)
+        with patch.object(postprocess, "exists_in_dst", return_value=True):
+            rendered = postprocess.rewrite_references(html, "Cameras_and_Film/Film_and_Imaging.html")
+        self.assertIn('href="../%s%s"' % (target, new), rendered)
+        self.assertIn('href="/4ed-zh/%s%s"' % (target, new), rendered)
+        self.assertIn('href="Other.html%s"' % old, rendered)
+
+
 @unittest.skipUnless(os.path.isdir(layout.SRC), "English source not present")
 class TestRoundTrip(unittest.TestCase):
+    def test_source_contents_covers_registered_book_pages(self):
+        pages = set(layout.book_pages())
+        self.assertTrue(set(layout.PAGES).issubset(pages))
+        self.assertIn("Index_of_Identifiers.html", pages)
+        for page in pages:
+            self.assertTrue(os.path.isfile(layout.src_path(page)), page)
+
     def test_every_page_round_trips(self):
         for page, ok, detail in verify.roundtrip_all():
             with self.subTest(page=page):

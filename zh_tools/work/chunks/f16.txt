@@ -1,0 +1,96 @@
+== Page: Cameras_and_Film/Film_and_Imaging.html
+== Chunk f16: 18 units, ~750 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[film-u111] <h3>5.4.5 Common Film Functionality</h3>
+
+[film-u112] <p>As we did with <a href="../Cameras_and_Film/Camera_Interface.html#CameraBase"><tt>CameraBase</tt></a> for <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> implementations, we have written a <a href="#FilmBase"><tt>FilmBase</tt></a> class that <a href="#Film"><tt>Film</tt></a> implementations can inherit from. It collects commonly used member variables and is able to provide a few of the methods required by the <a href="#Film"><tt>Film</tt></a> interface. </p>
+
+[film-u113] <p>The <a href="#FilmBase"><tt>FilmBase</tt></a> constructor takes a number of values: the overall resolution of the image in pixels; a bounding box that may specify a subset of the full image; a filter function; a <a href="#PixelSensor"><tt>PixelSensor</tt></a>; the length of the diagonal of the film&rsquo;s physical area; and the filename for the output image. These are all bundled up into a small structure in order to shorten the parameter lists of forthcoming constructors. </p>
+
+[film-u114] <p>The <a href="#FilmBase"><tt>FilmBase</tt></a> constructor then just copies the various values from the parameter structure, converting the film diagonal length from millimeters (as specified in scene description files) to meters, the unit used for measuring distance in <tt>pbrt</tt>. </p>
+
+[film-u115] <p>Having these values makes it possible to immediately implement a number of the methods required by the <a href="#Film"><tt>Film</tt></a> interface. </p>
+
+[film-u116] <p>An implementation of <tt>SampleWavelengths()</tt> samples according to the distribution in Equation&nbsp;(<a href="#eq:sample-wavelengths-pdf">5.9</a>). </p>
+
+[film-u117] <p>The <a href="#Film::SampleBounds"><tt>Film::SampleBounds()</tt></a> method can also be easily implemented, given the <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter"><tt>Filter</tt></a>. Computing the sample bounds involves both expanding by the filter radius and accounting for half-pixel offsets that come from the conventions used in <tt>pbrt</tt> for pixel coordinates; these are explained in more detail in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>. </p>
+
+[film-u118] <h3>5.4.6 RGBFilm</h3>
+
+[film-u119] <p><a href="#RGBFilm"><tt>RGBFilm</tt></a> records an image represented by RGB color. </p>
+
+[film-u120] <p>In addition to the parameters that are passed along to <a href="#FilmBase"><tt>FilmBase</tt></a>, <a href="#RGBFilm"><tt>RGBFilm</tt></a> takes a color space to use for the output image, a parameter that allows specifying the maximum value of an RGB color component, and a parameter that controls the floating-point precision in the output image. </p>
+
+[film-u121] <p>The integral of the filter function will be useful to normalize the filter values used for samples provided via <tt>AddSplat()</tt>, so it is cached in a member variable. </p>
+
+[film-u122] <p>The color space for the final image is given by a user-specified <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace"><tt>RGBColorSpace</tt></a> that is unlikely to be the same as the sensor&rsquo;s RGB color space. The constructor therefore computes a {0} matrix that transforms sensor RGB values to the output color space. </p>
+      {0}: math: 3 times 3
+
+[film-u123] <p>Given the pixel resolution of the (possibly cropped) image, the constructor allocates a 2D array of <tt>Pixel</tt> structures, with one for each pixel. The running weighted sums of pixel contributions are represented using RGB colors in the <tt>rgbSum</tt> member variable. <tt>weightSum</tt> holds the sum of filter weight values for the sample contributions to the pixel. These respectively correspond to the numerator and denominator in Equation&nbsp;(<a href="#eq:pixel-contribution-weighted-sum">5.13</a>). Finally, <tt>rgbSplat</tt> holds an (unweighted) sum of sample splats. </p>
+
+[film-u124] <p>Double-precision floating point is used for all of these quantities. Single-precision <tt>float</tt>s are almost always sufficient, but when used for reference images rendered with high sample counts they may have insufficient precision to accurately store their associated sums. Although it is rare for this error to be visually evident, it can cause problems with reference images that are used to evaluate the error of Monte Carlo sampling algorithms. </p>
+
+[film-u125] <p>Figure&nbsp;<a href="#fig:float-vs-double-film-pixels">5.24</a> shows an example of this problem. We rendered a reference image of a test scene using 4 million samples in each pixel, using both 32-bit and 64-bit floating-point values for the <a href="#RGBFilm"><tt>RGBFilm</tt></a> pixel values. We then plotted mean squared error (MSE) as a function of sample count. For an unbiased Monte Carlo estimator, MSE is {0} in the number of samples taken {1}; on a log&ndash;log plot, it should be a straight line with slope {2}. However, we can see that for {3} with a 32-bit float reference image, the reduction in MSE seems to flatten out&mdash;more samples do not seem to reduce error. With 64-bit floats, the curve maintains its expected path. </p>
+      {0}: math: upper O ( 1 slash n )
+      {1}: math: n
+      {2}: math: negative 1
+      {3}: math: n greater-than 1000
+
+[film-u126] <figcaption class="caption">Figure 5.24: Mean Squared Error as a Function of Sample Count. <span class="legend"> When rendering a scene using an unbiased Monte Carlo estimator, we expect MSE to be related to the number of samples {0} by {1}. With a log&ndash;log plot, this rate corresponds to a straight line with slope {2}. For the test scene considered here, we can see that using 32-bit <tt>float</tt>s for the reference image causes reported error to inaccurately stop decreasing after 1,000 or so samples.</span> </figcaption>
+      {0}: math: n
+      {1}: math: upper O ( 1 slash n )
+      {2}: math: negative 1
+
+[film-u127] <p>The <tt>RGBFilm</tt> does not use the <tt>VisibleSurface *</tt> passed to <tt>AddSample()</tt>. </p>
+
+[film-u128] <p><tt>AddSample()</tt> converts spectral radiance to sensor RGB before updating the <tt>Pixel</tt> corresponding to the point <tt>pFilm</tt>. </p>

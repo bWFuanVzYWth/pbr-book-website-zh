@@ -30,24 +30,25 @@ LANG_FROM = '<html lang="en">'
 LANG_TO = '<html lang="zh-CN">'
 SWITCHER_ANCHOR = '    <span class="navbar-text">&nbsp;&nbsp;</span>\n'
 
-# Broken anchors in the English source and their targets in the online edition.
+# Corrections for English cross-references whose destination page is wrong.
 SOURCE_LINK_FIXES = {
-    "Introduction/How_to_Proceed_through_This_Book.html": {
-        "../Textures_and_Materials.html#chap:materials":
-            "../Textures_and_Materials.html#chap:texture",
-    },
     "Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html": {
         "Further_Reading.html#cite:DisneyMoana":
             "../Processing_the_Scene_Description/Further_Reading.html#cite:DisneyMoana",
     },
-    "Geometry_and_Transformations/Applying_Transformations.html": {
-        "../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations":
-            "../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere",
-    },
-    "Radiometry,_Spectra,_and_Color/Light_Emission.html": {
-        "../Radiometry,_Spectra,_and_Color/Color.html#sec:rgb-color-spaces":
-            "../Radiometry,_Spectra,_and_Color/Color.html#sec:standard-color-spaces",
-    },
+}
+
+# Misspelled or outdated fragments recur in links from different chapters.
+TARGET_ANCHOR_FIXES = {
+    ("Textures_and_Materials.html", "chap:materials"): "chap:texture",
+    ("Geometry_and_Transformations/Spherical_Geometry.html", "sec:spherical-parameterizations"):
+        "sec:equi-area-sphere",
+    ("Radiometry,_Spectra,_and_Color/Color.html", "sec:rgb-color-spaces"):
+        "sec:standard-color-spaces",
+    ("Cameras_and_Film/Film_and_Imaging.html", "sec:film-sensors"):
+        "sec:sampling-sensor-response",
+    ("Cameras_and_Film/Film_and_Imaging.html", "sec:white-balance"):
+        "x2-ChromaticAdaptationandWhiteBalance",
 }
 
 
@@ -66,6 +67,20 @@ def _fallback(url, base):
     return "/4ed/%s%s" % (resolved, ("#" + frag) if frag else "")
 
 
+def _fix_anchor(url, page, base):
+    target, sep, frag = url.partition("#")
+    if not sep:
+        return url
+    if target.startswith(("/4ed/", "/4ed-zh/")):
+        resolved = target.split("/", 2)[2]
+    elif target.startswith("/"):
+        return url
+    else:
+        resolved = posixpath.normpath(posixpath.join(base, target)) if target else page
+    fixed = TARGET_ANCHOR_FIXES.get((resolved.split("?", 1)[0], frag), frag)
+    return target + sep + fixed
+
+
 def rewrite_references(html, page):
     """Point every reference 4ed-zh lacks at the English original."""
     base = posixpath.dirname(page)
@@ -74,14 +89,17 @@ def rewrite_references(html, page):
     def link_repl(m):
         attr, url = m.group(1), m.group(2)
         url = corrections.get(url, url)
-        if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
+        if url.startswith(("http://", "https://", "mailto:", "data:")):
             return m.group(0)
+        url = _fix_anchor(url, page, base)
+        if url.startswith("#"):
+            return '%s="%s"' % (attr, url)
         if url.startswith("/"):
             if url.startswith("/4ed/"):
                 tail = url[len("/4ed/"):]
                 if exists_in_dst(tail.split("#")[0].split("?")[0]):
                     return '%s="/4ed-zh/%s"' % (attr, tail)
-            return m.group(0)
+            return '%s="%s"' % (attr, url)
         fallback = _fallback(url, base)
         return '%s="%s"' % (attr, fallback if fallback is not None else url)
 

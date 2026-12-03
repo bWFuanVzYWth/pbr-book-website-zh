@@ -1,0 +1,95 @@
+== Page: Cameras_and_Film/Camera_Interface.html
+== Chunk f02: 18 units, ~926 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Camera and film terminology:
+  camera space 相机空间    camera-world space 相机世界空间    rendering space 渲染空间
+  screen space 屏幕空间    raster space 光栅空间    normalized device coordinates 归一化设备坐标
+  projective camera 投影相机    orthographic camera 正交相机    perspective camera 透视相机
+  pinhole camera 针孔相机    spherical camera 球面相机    thin lens model 薄透镜模型
+  field of view 视场角    aperture 光圈    aperture diameter 光圈直径
+  focal length 焦距    focus distance 对焦距离    focal plane 焦平面
+  depth of field 景深    defocus blur 离焦模糊    circle of confusion 弥散圆
+  shutter 快门    exposure 曝光    exposure time 曝光时间
+  sensor 传感器    sensor response 传感器响应    measurement equation 测量方程
+  chromatic adaptation 色适应    white balance 白平衡    color chart 色卡
+  reconstruction filter 重建滤波器    filter weight 滤波权重
+  film 胶片    film plane 胶片平面    pixel sample 像素样本    image patch 图像块
+  equirectangular mapping 等距圆柱映射    equal-area mapping 等面积映射
+  denoising 去噪    ray differential 光线微分    radiance 辐射亮度    luminance 亮度
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[camif-u1] <h2>5.1 Camera Interface</h2>
+
+[camif-u2] <p>The <a href="#Camera"><tt>Camera</tt></a> class uses the usual <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a>-based approach to dynamically dispatch interface method calls to the correct implementation based on the actual type of the camera. (As usual, we will not include the implementations of those methods in the book here.) <tt>Camera</tt> is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/base/camera.h"><tt>base/camera.h</tt></a><span class="anchor" id="basecamera.h"></span>. </p>
+
+[camif-u3] <p>The first method that cameras must implement is <tt>GenerateRay()</tt>, which computes the ray corresponding to a given image sample. It is important that the direction component of the returned ray be normalized&mdash;many other parts of the system will depend on this behavior. If for some reason there is no valid ray for the given <a href="#CameraSample"><tt>CameraSample</tt></a>, then the <tt>pstd::optional</tt> return value should be unset. The <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths"><tt>SampledWavelengths</tt></a> for the ray are passed as a non-<tt>const</tt> reference so that cameras can model dispersion in their lenses, in which case only a single wavelength of light is tracked by the ray and the <tt>GenerateRay()</tt> method will call <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths::TerminateSecondary"><tt>SampledWavelengths::TerminateSecondary()</tt></a>. </p>
+
+[camif-u4] <p>The <a href="#CameraSample"><tt>CameraSample</tt></a> structure that is passed to <tt>GenerateRay()</tt> holds all the sample values needed to specify a camera ray. Its <tt>pFilm</tt> member gives the point on the film to which the generated ray should carry radiance. The point on the lens the ray passes through is in <tt>pLens</tt> (for cameras that include the notion of lenses), and <tt>time</tt> gives the time at which the ray should sample the scene. If the camera itself is in motion, the <tt>time</tt> value determines what camera position to use when generating the ray. </p>
+
+[camif-u5] <p>Finally, the <tt>filterWeight</tt> member variable is an additional scale factor that is applied when the ray&rsquo;s radiance is added to the image stored by the film; it accounts for the reconstruction filter used to filter image samples at each pixel. This topic is discussed in Sections&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:film-filtering-samples">5.4.3</a> and&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>. </p>
+
+[camif-u6] <p>The <tt>CameraRay</tt> structure that is returned by <tt>GenerateRay()</tt> includes both a ray and a spectral weight associated with it. Simple camera models leave the weight at the default value of one, while more sophisticated ones like <tt>RealisticCamera</tt> return a weight that is used in modeling the radiometry of image formation. (Section&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:camera-measurement-equation">5.4.1</a> contains more information about how exactly this weight is computed and used in the latter case.) </p>
+
+[camif-u7] <p>Cameras must also provide an implementation of <tt>GenerateRayDifferential()</tt>, which computes a main ray like <tt>GenerateRay()</tt> but also computes the corresponding rays for pixels shifted one pixel in the {0} and {1} directions on the film plane. This information about how camera rays change as a function of position on the film helps give other parts of the system a notion of how much of the film area a particular camera ray&rsquo;s sample represents, which is useful for antialiasing texture lookups. </p>
+      {0}: math: x
+      {1}: math: y
+
+[camif-u8] <p><tt>GenerateRayDifferential()</tt> returns an instance of the <a href="#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> structure, which is equivalent to <a href="#CameraRay"><tt>CameraRay</tt></a>, except it stores a <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a>. </p>
+
+[camif-u9] <p>Camera implementations must provide access to their <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>, which allows other parts of the system to determine things such as the resolution of the output image. </p>
+
+[camif-u10] <p>Just like real-world cameras, <tt>pbrt</tt>&rsquo;s camera models include the notion of a shutter that opens for a short period of time to expose the film to light. One result of this nonzero exposure time is <em>motion blur</em>: objects that are in motion relative to the camera during the exposure are blurred. Time is yet another thing that is amenable to point sampling and Monte Carlo integration: given an appropriate distribution of ray times between the shutter open time and the shutter close time, it is possible to compute images that exhibit motion blur. </p>
+
+[camif-u11] <p>The <tt>SampleTime()</tt> interface method should therefore map a uniform random sample <tt>u</tt> in the range {0} to a time when the camera&rsquo;s shutter is open. Normally, it is just used to linearly interpolate between the shutter open and close times. </p>
+      {0}: math: [ 0 , 1 )
+
+[camif-u12] <p>The last interface method allows camera implementations to set fields in the <a href="../Utilities/Images.html#ImageMetadata"><tt>ImageMetadata</tt></a> class to specify transformation matrices related to the camera. If the output image format has support for storing this sort of auxiliary information, it will be included in the final image that is written to disk. </p>
+
+[camif-u13] <h3>5.1.1 Camera Coordinate Spaces</h3>
+
+[camif-u14] <p>Before we start to describe the implementation of <tt>pbrt</tt>&rsquo;s camera models, we will define some of the coordinate spaces that they use. In addition to world space, which was introduced in Section&nbsp;<a href="../Geometry_and_Transformations/Coordinate_Systems.html#sec:coordinate-spaces">3.1</a>, we will now introduce four additional coordinate spaces, <em>object space</em>, <em>camera space</em>, <em>camera-world space</em>, and <em>rendering space</em>.{0} In sum, we have: </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[camif-u15] <li> <em>Object space:</em> This is the coordinate system in which geometric primitives are defined. For example, spheres in <tt>pbrt</tt> are defined to be centered at the origin of their object space.
+
+[camif-u16] <li> <em>World space:</em> While each primitive may have its own object space, all objects in the scene are placed in relation to a single world space. A world-from-object transformation determines where each object is located in world space. World space is the standard frame that all other spaces are defined in terms of.
+
+[camif-u17] <li> <em>Camera space:</em> A camera is placed in the scene at some world space point with a particular viewing direction and orientation. This camera defines a new coordinate system with its origin at the camera&rsquo;s location. The {0} axis of this coordinate system is mapped to the viewing direction, and the {1} axis is mapped to the up direction.
+      {0}: math: z
+      {1}: math: y
+
+[camif-u18] <li> <em>Camera-world space:</em> Like camera space, the origin of this coordinate system is the camera&rsquo;s position, but it maintains the orientation of world space (i.e., unlike camera space, the camera is not necessarily looking down the {0} axis).
+      {0}: math: z
