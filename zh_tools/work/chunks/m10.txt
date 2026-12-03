@@ -1,0 +1,64 @@
+== Page: Sampling_and_Reconstruction/Exercises.html
+== Chunk m10: 6 units, ~406 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleex-u1] <h2>Exercises</h2>
+
+[sampleex-u2] <li class="exercise"><span class="exerciseicon">&#9313;</span> The third through fifth dimensions of every sample are currently consumed for time and lens samples in <tt>pbrt</tt>, even though not all scenes need these sample values. For some sample generation algorithms, lower dimensions in the sample are better distributed than higher ones and so this can cause an unnecessary reduction in image quality. Modify <tt>pbrt</tt> so that the camera can report its sample requirements and then use this information when samples are requested to initialize <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a>s. Render images and compare results to the current implementation. Do you see an improvement? How do results differ with different samplers? How do you explain any differences you see across samplers?
+
+[sampleex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> Keller (<a href="Further_Reading.html#cite:Keller2004">2004</a>) and Dammertz and Keller (<a href="Further_Reading.html#cite:Dammertz2008b">2008b</a>) described the application of <em>rank-1 lattices</em> to image synthesis. Rank-1 lattices are another way of efficiently generating high-quality low-discrepancy sets of sample points. Read their papers and implement a <tt>Sampler</tt> based on this approach. Compare results to the other samplers in <tt>pbrt</tt>.
+
+[sampleex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> Implement a <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> based on orthogonal array sampling, as described by Jarosz et al. (<a href="Further_Reading.html#cite:Jarosz2019">2019</a>). Compare both MSE and Monte Carlo efficiency of this sampler to <tt>pbrt</tt>&rsquo;s current samplers.
+
+[sampleex-u5] <li class="exercise"><span class="exerciseicon">&#9314;</span> Mitchell and Netravali (<a href="Further_Reading.html#cite:Mitchell88">1988</a>) noted that there is a family of reconstruction filters that use both the value of a function and its derivative at the point to do substantially better reconstruction than if just the value of the function is known. Furthermore, they report that they have derived closed-form expressions for the screen space derivatives of Lambertian and Phong reflection models, although they do not include these expressions in their paper. Investigate derivative-based reconstruction, and extend <tt>pbrt</tt> to support this technique. If you decide to shy away from deriving expressions for the screen space derivatives for general shapes and BSDF models, you may want to investigate approximations based on finite differencing and the ideas behind the ray differentials of Section&nbsp;<a href="../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#sec:texture-anti-aliasing">10.1</a>.
+
+[sampleex-u6] <li class="exercise"><span class="exerciseicon">&#9314;</span> Read some of the papers on adaptive sampling and reconstruction techniques from the &ldquo;Further Reading&rdquo; section and implement one of these techniques in <tt>pbrt</tt>. Note that you will likely need to both write a new <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> and add additional <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> functionality. Measure the effectiveness of the approach you have implemented using Monte Carlo efficiency in order to account for any increased computational cost. How well does your implementation perform compared to non-adaptive samplers? </ol>

@@ -1,0 +1,20 @@
+{
+  "sobol-u55": "<h3>8.7.5 填充式 Sobol&rsquo; 采样器</h3>",
+  "sobol-u56": "<p><a href=\"#SobolSampler\"><tt>SobolSampler</tt></a> 生成的样本点在其全部 {0} 个维度上都具有低差异性。不过，在 {1} 维空间的二维切片中，样本分布未必特别理想。图&nbsp;<a href=\"#fig:sobol-first-256-bleh\">8.36</a> 给出了一个例子。 </p>",
+  "sobol-u57": "<figcaption class=\"caption\">图 8.36：<span class=\"legend\">Sobol&rsquo; 序列中第 4 和第 5 维前 256 个点的分布图。这两个维度的二维投影分布不佳，且未在基本区间上分层。</span> </figcaption>",
+  "sobol-u58": "<p>对于渲染而言，这意味着例如某个像素中对光源表面采样时，样本可能分布不均匀。尽管完整的 {0} 维样本集分布良好，但这也只是略有安慰。图&nbsp;<a href=\"#fig:sobol-checkerboard-artifacts\">8.37</a> 展示了 <a href=\"#SobolSampler\"><tt>SobolSampler</tt></a> 在实践中的这一问题：图&nbsp;<a href=\"#fig:sobol-first-256-bleh\">8.36</a> 所示类型的二维投影，在采样率较低时会在图像中产生特征性的棋盘格图案。 </p>",
+  "sobol-u59": "<figcaption class=\"caption\">图 8.37：使用 <a href=\"#SobolSampler\"><tt>SobolSampler</tt></a> 在低采样率下渲染的场景。<span class=\"legend\">由于较低维投影中存在图&nbsp;<a href=\"#fig:sobol-first-256-bleh\">8.36</a> 所示的结构，这种采样器会产生棋盘格图案。<em>（Killeroo 模型由 headus/Rezard 提供。）</em> </span> </figcaption>",
+  "sobol-u60": "<p>因此，<tt>PaddedSobolSampler</tt> 生成 Sobol&rsquo; 序列样本时，会分别针对每个一维或二维样本所使用的维度，着重确保返回良好的分布。它通过对样本进行填充来实现这一点，类似于 <a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler\"><tt>StratifiedSampler</tt></a>，但这里使用 Sobol&rsquo; 样本而非抖动样本。 </p>",
+  "sobol-u61": "<p>此处未列出的构造函数会根据给定值初始化以下成员变量。与 <a href=\"#SobolSampler\"><tt>SobolSampler</tt></a> 一样，每像素样本数不是 2 的幂时会导致结果不理想；这种情况下会发出警告。 </p>",
+  "sobol-u62": "<p>这里也未列出的 <tt>StartPixelSample()</tt><span class=\"anchor\" id=\"PaddedSobolSampler::StartPixelSample\"></span> 只记录指定的像素、样本索引和维度。 </p>",
+  "sobol-u63": "<p>一维样本通过随机打乱的 van der Corput 序列生成。 </p>",
+  "sobol-u64": "<p>此处用于填充的置换取决于当前像素和维度。它不能依赖样本索引，因为给定像素的某一维度中，所有样本索引都应使用同一个置换。 </p>",
+  "sobol-u65": "<p>给定置换后的样本索引值 <tt>index</tt>，另一个方法 <tt>SampleDimension()</tt> 会负责生成对应的 Sobol&rsquo; 样本。哈希值的高位会重复用于样本随机化；这应该是安全的，因为 <a href=\"../Utilities/Mathematical_Infrastructure.html#PermutationElement\"><tt>PermutationElement()</tt></a> 使用传入的哈希值的方式，与任何样本随机化方案都完全不同。 </p>",
+  "sobol-u66": "<p><tt>SampleDimension()</tt> 遵循 <a href=\"#SobolSampler\"><tt>SobolSampler</tt></a> 中对应方法的相同做法：先创建适当的随机化器，再调用 <tt>SobolSample()</tt>。 </p>",
+  "sobol-u67": "<p>填充式二维样本也从类似的样本索引置换开始生成。 </p>",
+  "sobol-u68": "<p>随机化方式也与一维情形类似；同样，<tt>hash</tt> 中的位既用于随机置换样本索引，也用于样本随机化。 </p>",
+  "sobol-u69": "<p>对此采样器而言，像素样本与其他二维样本的生成方式相同，因此样本生成请求会转交给 <tt>Get2D()</tt>。 </p>",
+  "sobol-u70": "<h3>8.7.6 蓝噪声 Sobol&rsquo; 采样器</h3>",
+  "sobol-u71": "<p><tt>ZSobolSampler</tt> 是第三种基于 Sobol&rsquo; 序列的采样器。它同样会填充一维和二维 Sobol&rsquo; 样本，但使用样本索引的方式会使样本值形成蓝噪声分布。这通常会将误差推向更高频率，使视觉效果更悦目。图&nbsp;<a href=\"#fig:padded-vs-zsobol-rendered\">8.38</a> 对比了使用 <a href=\"#PaddedSobolSampler\"><tt>PaddedSobolSampler</tt></a> 和 <a href=\"#ZSobolSampler\"><tt>ZSobolSampler</tt></a> 渲染的场景；二者的 MSE 基本相同，但大多数人会觉得使用 <a href=\"#ZSobolSampler\"><tt>ZSobolSampler</tt></a> 渲染的图像更好看。如果场景描述中没有指定采样器，<tt>pbrt</tt> 默认使用此 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>。 </p>",
+  "sobol-u72": "<figcaption class=\"caption\">图 8.38：填充式 Sobol&rsquo; 点的蓝噪声优势。<span class=\"legend\">(a)&nbsp;使用 <a href=\"#PaddedSobolSampler\"><tt>PaddedSobolSampler</tt></a> 渲染。(b)&nbsp;使用 <a href=\"#ZSobolSampler\"><tt>ZSobolSampler</tt></a> 渲染。两幅图像均为每像素 1 个样本，整体误差相同；但得益于误差的蓝噪声分布，第二幅图像的视觉效果明显更好。<em>（龙模型由斯坦福大学计算机图形学实验室提供。）</em> </span> </figcaption>"
+}

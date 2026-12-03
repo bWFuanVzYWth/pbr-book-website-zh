@@ -1,0 +1,116 @@
+== Page: Sampling_and_Reconstruction/Sampling_Theory.html
+== Chunk m01-04: 20 units, ~1167 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[theory-u61] <p>Because the copies are added together, the resulting spectrum no longer looks like many copies of the original (Figure&nbsp;<a href="#fig:aliased-spectrum">8.8</a>). When this new spectrum is multiplied by a box function, the result is a spectrum that is similar but not equal to the original {0}: high-frequency details in the original signal leak into lower-frequency regions of the spectrum of the reconstructed signal. These new low-frequency artifacts are called <em>aliases</em> (because high frequencies are &ldquo;masquerading&rdquo; as low frequencies), and the resulting signal is said to be <em>aliased</em>. It is sometimes useful to distinguish between artifacts due to sampling and those due to reconstruction; when we wish to be precise we will call sampling artifacts <em>prealiasing</em> and reconstruction artifacts <em>postaliasing</em>. Any attempt to fix these errors is broadly classified as <em>antialiasing</em>. </p>
+      {0}: math: upper F ( omega )
+
+[theory-u62] <figcaption class="caption">Figure 8.8: <span class="legend"> (a) When the sampling rate is too low, the copies of the function&rsquo;s spectrum overlap, resulting in (b)&nbsp;aliasing when reconstruction is performed.</span> </figcaption>
+
+[theory-u63] <p>Figure&nbsp;<a href="#fig:aliasing-basic">8.9</a> shows the effects of aliasing from undersampling and then reconstructing the 1D function {0}. </p>
+      {0}: math: f ( x ) equals 1 plus cosine ( 4 pi x squared )
+
+[theory-u64] <figcaption class="caption">Figure 8.9: Aliasing from Point Sampling the Function {0}. <span class="legend"> (a) The function. (b) The reconstructed function from sampling it with samples spaced {1} units apart and performing perfect reconstruction with the sinc filter. Aliasing causes the high-frequency information in the original function to be lost and to reappear as lower-frequency error.</span> </figcaption>
+      {0}: math: 1 plus cosine ( 4 pi x squared )
+      {1}: math: 0.125
+
+[theory-u65] <p>A possible solution to the problem of overlapping spectra is to simply increase the sampling rate until the copies of the spectrum are sufficiently far apart not to overlap, thereby eliminating aliasing completely. The <em>sampling theorem</em> tells us exactly what rate is required. This theorem says that as long as the frequency of uniformly spaced sample points {0} is greater than twice the maximum frequency present in the signal {1}, it is possible to reconstruct the original signal perfectly from the samples. This minimum sampling frequency is called the <em>Nyquist frequency</em>. </p>
+      {0}: math: omega Subscript s
+      {1}: math: omega 0
+
+[theory-u66] <p>However, increasing the sampling rate is expensive in a ray tracer: the time to render an image is directly proportional to the number of samples taken. Furthermore, for signals that are not band limited ({0}), it is impossible to sample at a high enough rate to perform perfect reconstruction. Non-band-limited signals have spectra with infinite support, so no matter how far apart the copies of their spectra are (i.e., how high a sampling rate we use), there will always be overlap. </p>
+      {0}: math: omega 0 equals infinity
+
+[theory-u67] <p>Unfortunately, few of the interesting functions in computer graphics are band limited. In particular, any function containing a discontinuity cannot be band limited, and therefore we cannot perfectly sample and reconstruct it. This makes sense because the function&rsquo;s discontinuity will always fall between two samples and the samples provide no information about the location of the discontinuity. Thus, it is necessary to apply different methods besides just increasing the sampling rate in order to counteract the error that aliasing can introduce to the renderer&rsquo;s results. </p>
+
+[theory-u68] <h3>8.1.4 Understanding Pixels</h3>
+
+[theory-u69] <p>With this understanding of sampling and reconstruction in mind, it is worthwhile to establish some terminology and conventions related to pixels. </p>
+
+[theory-u70] <p>The word &ldquo;pixel&rdquo; is used to refer to two different things: physical elements that either emit or measure light (as used in displays and digital cameras) and regular samples of an image function (as used for image textures, for example). Although the pixels in an image may be measured by the pixels in a camera&rsquo;s sensor, and although the pixels in an image may be used to set the emission from pixels in a display, it is important to be attentive to the differences between them. </p>
+
+[theory-u71] <p>The pixels that constitute an image are defined to be point samples of an image function at discrete points on the image plane; there is no &ldquo;area&rdquo; associated with an image pixel. As Alvy Ray Smith (<a href="Further_Reading.html#cite:Smith95">1995</a>) has emphatically pointed out, thinking of the pixels in an image as small squares with finite area is an incorrect mental model that leads to a series of errors. We may filter the continuously defined image function over an area to compute an image pixel value, though we will maintain the distinction in that case that a pixel represents a point sample of a filtered function. </p>
+
+[theory-u72] <p> A related issue is that the pixels in an image are naturally defined at discrete integer {0} coordinates on a pixel grid, but it will often be useful to consider an image as a continuous function of {1} positions. The natural way to map between these two domains is to round continuous coordinates to the nearest discrete coordinate; doing so is appealing since it maps continuous coordinates that happen to have the same value as discrete coordi- nates to that discrete coordinate. However, the result is that given a set of discrete coor- dinates spanning a range {2}, the set of continuous coordinates that covers that range is {3}. Thus, any code that generates continuous sample positions for a given discrete pixel range is littered with {4} offsets. It is easy to forget some of these, leading to subtle errors. </p>
+      {0}: math: ( x , y )
+      {1}: math: ( x , y )
+      {2}: math: [ x 0 , x 1 ]
+      {3}: math: [ x 0 minus 1 slash 2 , x 1 plus 1 slash 2 )
+      {4}: math: 1 slash 2
+
+[theory-u73] <p>A better convention is to truncate continuous coordinates {0} to discrete coordinates {1} by </p>
+      {0}: math: c
+      {1}: math: d
+
+[theory-u74] <p> and convert from discrete to continuous by </p>
+
+[theory-u75] <p> In this case, the range of continuous coordinates for the discrete range {0} is naturally {1}, and the resulting code is much simpler (Heckbert&nbsp;<a href="Further_Reading.html#cite:Heckbert90pixel">1990a</a>). This convention, which we have adopted in <tt>pbrt</tt>, is shown graphically in Figure&nbsp;<a href="#fig:pixel-position-truncate">8.10</a>. </p>
+      {0}: math: [ x 0 , x 1 ]
+      {1}: math: [ x 0 , x 1 plus 1 )
+
+[theory-u76] <figcaption class="caption">Figure 8.10: <span class="legend"> Pixels in an image can be addressed with either <em>discrete</em> or <em>continuous</em> coordinates. A discrete image five pixels wide covers the continuous pixel range {0}. A particular discrete pixel&nbsp;{1}&rsquo;s coordinate in the continuous representation is {2}.</span> </figcaption>
+      {0}: math: [ 0 , 5 )
+      {1}: math: d
+      {2}: math: d plus 1 slash 2
+
+[theory-u77] <h3>8.1.5 Sampling and Aliasing in Rendering</h3>
+
+[theory-u78] <p>The application of the principles of sampling theory to the 2D case of sampling and reconstructing images of rendered scenes is straightforward: we have an image, which we can think of as a function of 2D {0} image locations to radiance values&nbsp;{1}: </p>
+      {0}: math: ( x , y )
+      {1}: math: upper L
+
+[theory-u79] <p>It is useful to generalize the definition of the scene function to a higher-dimensional function that also depends on the time&nbsp;{0} and {1} lens position at which it is sampled. Because the rays from the camera are based on these five quantities, varying any of them gives a different ray and thus a potentially different value of&nbsp;{2}. For a particular image position, the radiance at that point will generally vary across both time (if there are moving objects in the scene) and position on the lens (if the camera has a finite-aperture lens). </p>
+      {0}: math: t
+      {1}: math: ( u , v )
+      {2}: math: f
+
+[theory-u80] <p>Even more generally, because the integrators defined in Chapters&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> through&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> use Monte Carlo integration to estimate the radiance along a given ray, they may return a different radiance value when repeatedly given the same ray. If we further extend the scene radiance function to include sample values used by the integrator (e.g., values used to choose points on area light sources for illumination computations), we have an even higher-dimensional image function </p>

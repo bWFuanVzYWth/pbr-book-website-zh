@@ -1,0 +1,22 @@
+{
+  "reconstruct-u41": "<p>最后，积分值等于滤波器的面积。 </p>",
+  "reconstruct-u42": "<h3>8.8.4 帐篷滤波器</h3>",
+  "reconstruct-u43": "<p>帐篷滤波器的结果略好于盒式滤波器：在滤波器的方形范围内，权重从滤波器中心开始线性递减。帐篷滤波器的曲线见图&nbsp;<a href=\"#fig:box-tri-filter\">8.51</a>(b)。 </p>",
+  "reconstruct-u44": "<p>计算帐篷滤波器很简单：它是两个线性函数的乘积；这两个函数分别沿 {0} 和 {1} 方向变化，并在滤波器宽度处降至&nbsp;0。这里将滤波器的斜率定义为 {2}；也可以将滤波器定义为原点处的值为 1、斜率则取决于半径。 </p>",
+  "reconstruct-u45": "<p>由于滤波器可分离，其 PDF 也可分离，因此可以独立地对每个维度采样。采样方法使用单独的工具函数 <tt>SampleTent()</tt>，该函数定义在第&nbsp;<a href=\"../Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-tent-function\">A.4.1</a> 节。再次说明，<a href=\"#FilterSample\"><tt>FilterSample</tt></a> 中返回的权重始终为&nbsp;1，因为滤波函数为正且采样是精确的。 </p>",
+  "reconstruct-u46": "<p>最后，帐篷滤波器的积分也很容易计算。 </p>",
+  "reconstruct-u47": "<h3>8.8.5 Gaussian 滤波器</h3>",
+  "reconstruct-u48": "<p>与盒式和帐篷滤波器不同，Gaussian 滤波器在实践中能得到相当好的结果。该滤波器使用以像素为中心、径向对称的 Gaussian 隆起。图&nbsp;<a href=\"#fig:gaussian-mitchell-filter\">8.53</a> 比较了 Gaussian 滤波器与 Mitchell 滤波器（见第&nbsp;<a href=\"#sec:Mitchell-filter\">8.8.6</a> 节）的曲线。与其他一些滤波器相比，Gaussian 滤波器确实容易使最终图像略微模糊，但这种模糊有助于掩盖残余混叠。它是 <tt>pbrt</tt> 默认使用的滤波器。 </p>",
+  "reconstruct-u49": "<figcaption class=\"caption\">图 8.53：<span class=\"legend\">(a)&nbsp;Gaussian 滤波器和 (b)&nbsp;Mitchell 滤波器的曲线，其中 {0} 和 {1}，二者宽度均为&nbsp;2。Gaussian 滤波器生成的图像往往略微模糊，而 Mitchell 滤波器的负瓣有助于强化和锐化最终图像中的边缘。</span> </figcaption>",
+  "reconstruct-u50": "<p><em>Gaussian 函数</em>由峰值位置 {0} 和标准差 {1} 参数化： </p>",
+  "reconstruct-u51": "<p>{0} 越大，函数衰减越慢；将 Gaussian 函数用作滤波器时，图像也会越模糊。 </p>",
+  "reconstruct-u52": "<p><tt>GaussianFilter</tt> 以原点为中心，因此 {0}。此外，为使滤波函数在其范围边界处降至&nbsp;0，它会从滤波器值中减去 Gaussian 函数在范围边界 {1} 处的值： </p>",
+  "reconstruct-u53": "<p>为提高效率，构造函数会预先计算每个方向上 {0} 对应的常数项。 </p>",
+  "reconstruct-u54": "<p>根据式&nbsp;(<a href=\"#eq:gaussian-filter-function\">8.26</a>)，两个一维 Gaussian 函数的乘积给出整体滤波器值。调用 <tt>std::max()</tt> 可确保滤波器范围之外的点返回&nbsp;0。 </p>",
+  "reconstruct-u55": "<p>Gaussian 函数的积分为 </p>",
+  "reconstruct-u56": "<p>其中 {0} 是误差函数。<a href=\"../Utilities/Mathematical_Infrastructure.html#GaussianIntegral\"><tt>GaussianIntegral()</tt></a> 会计算它在给定范围上的值。计算滤波函数的积分时，可以先计算 Gaussian 函数在滤波器范围内的积分，再减去用于使滤波器在范围边界处降为零的偏移项的积分。 </p>",
+  "reconstruct-u57": "<p>可以用误差函数逆函数的多项式近似来对 Gaussian 函数采样，但由于式&nbsp;(<a href=\"#eq:gaussian-filter-function\">8.26</a>) 的滤波函数还包含第二项，这种方法在此并不够用。因此，<tt>pbrt</tt> 的 <tt>GaussianFilter</tt> 实现使用 <a href=\"#FilterSampler\"><tt>FilterSampler</tt></a> 进行采样。 </p>",
+  "reconstruct-u58": "<h3>8.8.6 Mitchell 滤波器</h3>",
+  "reconstruct-u59": "<p>滤波器设计一向很难，需要结合数学分析和感知实验。Mitchell 和 Netravali（<a href=\"Further_Reading.html#cite:Mitchell88\">1988</a>）开发了一系列参数化滤波函数，以便系统地探索这一设计空间。在分析测试对象对多种参数值滤波后图像的主观反应后，他们提出了一种滤波器，能够较好地权衡<em>振铃</em>（图像真实边缘旁出现虚假边缘）和<em>模糊</em>（结果过度模糊）；这是重建滤波器不佳时的两种常见伪影。 </p>",
+  "reconstruct-u60": "<p>从图&nbsp;<a href=\"#fig:gaussian-mitchell-filter\">8.53</a>(b) 的曲线可以看到，该滤波函数在边缘处取负值，具有<em>负瓣</em>。实践中，这些负值区域可以提高边缘锐度，使图像更清晰（减轻模糊）。不过，如果负瓣过大，图像中就容易出现振铃。此外，由于最终像素值可能为负，之后还需要将其截断到合法的输出范围内。 </p>"
+}

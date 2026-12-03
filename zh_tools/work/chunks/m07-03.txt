@@ -1,0 +1,98 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-03: 18 units, ~697 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u37] <p>Because this function is templated on the type of the randomizer, a specialized instance of it will be compiled using the provided randomizer, leading to the randomization algorithm being expanded inline in the function. For <tt>pbrt</tt>&rsquo;s purposes, there is no need for a more general mechanism for sample randomization, so the small performance benefit is worth taking in this implementation approach. </p>
+
+[sobol-u38] <p>Samples are computed using the Sobol&rsquo; generator matrices, following the approach described by Equation&nbsp;(<a href="#eq:generator-add-cols">8.23</a>). All the generator matrices are stored consecutively in the <tt>SobolMatrices32</tt> array. Each one has <tt>SobolMatrixSize</tt> columns, so scaling the dimension by <tt>SobolMatrixSize</tt> brings us to the first column of the matrix for the given dimension. </p>
+
+[sobol-u39] <p>The value is then randomized with the given randomizer before being rescaled to {0}. (The constant <tt>0x1p-32</tt> is {1}, expressed as a hexadecimal floating-point number.) </p>
+      {0}: math: [ 0 , 1 )
+      {1}: math: 2 Superscript negative 32
+
+[sobol-u40] <h3>8.7.4 Global Sobol&rsquo; Sampler</h3>
+
+[sobol-u41] <p> The <tt>SobolSampler</tt> generates samples by direct evaluation of the {0}-dimensional Sobol&rsquo; sequence. Like the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler"><tt>HaltonSampler</tt></a>, it scales the first two dimensions of the sequence to cover a range of image pixels. Thus, in a similar fashion, nearby pixels have well-distributed {1}-dimensional sample points not just individually but also with respect to nearby pixels. </p>
+      {0}: math: d
+      {1}: math: d
+
+[sobol-u42] <p> The <tt>SobolSampler</tt> uniformly scales the first two dimensions by the smallest power of&nbsp;2 that causes the {0} sample domain to cover the image area to be sampled. As with the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler"><tt>HaltonSampler</tt></a>, this specific scaling scheme is chosen in order to make it easier to compute the reverse mapping from pixel coordinates to the sample indices that land in each pixel. </p>
+      {0}: math: [ 0 , 1 ) squared
+
+[sobol-u43] <p>All four of the randomization approaches from Section&nbsp;<a href="#sec:sobol-scrambling">8.7.2</a> are supported by the <tt>SobolSampler</tt>; <tt>randomize</tt> encodes which one to apply. </p>
+
+[sobol-u44] <p>The sampler needs to record the current pixel for use in its <tt>GetPixel2D()</tt> method and, like other samplers, tracks the current dimension in its <tt>dimension</tt> member variable. </p>
+
+[sobol-u45] <p>The <tt>SobolIntervalToIndex()</tt> function returns the index of the <tt>sampleIndex</tt>th sample in the pixel <tt>p</tt>, if the {0} sampling domain has been scaled by {1} to cover the pixel sampling area. </p>
+      {0}: math: [ 0 , 1 ) squared
+      {1}: math: 2 Superscript monospace l monospace o monospace g Baseline monospace 2 monospace upper S m
+
+[sobol-u46] <p>The general approach used to derive the algorithm it implements is similar to that used by the Halton sampler in its <tt>StartPixelSample()</tt> method. Here, scaling by a power of two means that the base-2 logarithm of the scale gives the number of digits of the {0} product that form the scaled sample&rsquo;s integer component. To find the values of {1} that give a particular integer value after scaling, we can compute the inverse of {2}: given </p>
+      {0}: math: bold upper C [ d Subscript i Baseline ( a ) ] Superscript upper T
+      {1}: math: a
+      {2}: math: bold upper C
+
+[sobol-u47] <p> then equivalently </p>
+
+[sobol-u48] <p> We will not include the implementation of this function here. </p>
+
+[sobol-u49] <p>Sample generation is now straightforward. There is the usual management of the <tt>dimension</tt> value, again with the first two dimensions reserved for the pixel sample, and then a call to <tt>SampleDimension()</tt> gives the sample for a single Sobol&rsquo; dimension. </p>
+
+[sobol-u50] <p>The <tt>SampleDimension()</tt> method takes care of calling <a href="#SobolSample"><tt>SobolSample()</tt></a> for the current sample index and specified dimension using the appropriate randomizer. </p>
+
+[sobol-u51] <p> If a randomizer is being used, a seed value must be computed for it. Note that the hash value passed to each randomizer is based solely on the current dimension and user-provided seed, if any. It must <em>not</em> be based on the current pixel or the current sample index within the pixel, since the same randomization should be used at all the pixels and all the samples within them. </p>
+
+[sobol-u52] <p>2D sample generation is easily implemented using <tt>SampleDimension()</tt>. If all sample dimensions have been consumed, <tt>Get2D()</tt> goes back to the start and skips the first two dimensions, as was done in the <tt>HaltonSampler</tt>. </p>
+
+[sobol-u53] <p>Pixel samples are generated using the first two dimensions of the Sobol&rsquo; sample. <a href="#SobolIntervalToIndex"><tt>SobolIntervalToIndex()</tt></a> does not account for randomization, so the <a href="#NoRandomizer"><tt>NoRandomizer</tt></a> is always used for the pixel sample, regardless of the value of <tt>randomize</tt>. </p>
+
+[sobol-u54] <p>The samples returned for the pixel position need to be adjusted so that they are offsets within the current pixel. Similar to what was done in the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler"><tt>HaltonSampler</tt></a>, the sample value is scaled so that the pixel coordinates are in the integer component of the result. The remaining fractional component gives the offset within the pixel that the sampler returns. </p>

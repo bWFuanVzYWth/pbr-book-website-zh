@@ -1,0 +1,112 @@
+== Page: Sampling_and_Reconstruction/Sampling_Theory.html
+== Chunk m01-02: 20 units, ~280 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[theory-u21] <th> Frequency Space Representation</th>
+
+[theory-u22] <td>Box: {0} if {1}, {2} otherwise</td>
+      {0}: math: f ( x ) equals 1
+      {1}: math: StartAbsoluteValue x EndAbsoluteValue less-than 1 slash 2
+      {2}: math: 0
+
+[theory-u23] <td> Sinc: {0}</td>
+      {0}: math: f ( omega ) equals s i n c ( omega ) equals sine ( pi omega ) slash ( pi omega )
+
+[theory-u24] <td>Gaussian: {0}</td>
+      {0}: math: f ( x ) equals e Superscript minus pi x squared
+
+[theory-u25] <td> Gaussian: {0}</td>
+      {0}: math: f ( omega ) equals e Superscript minus pi omega squared
+
+[theory-u26] <td>Constant: {0}</td>
+      {0}: math: f ( x ) equals 1
+
+[theory-u27] <td> Delta: {0}</td>
+      {0}: math: f ( omega ) equals delta ( omega )
+
+[theory-u28] <td>Sinusoid: {0}</td>
+      {0}: math: f ( x ) equals cosine x
+
+[theory-u29] <td> Translated delta: {0}</td>
+      {0}: math: f ( omega ) equals pi ( delta ( 1 minus 2 pi omega ) plus delta ( 1 plus 2 pi omega ) )
+
+[theory-u30] <td>Shah: {0}</td>
+      {0}: math: f ( x ) equals upper I upper I upper I Subscript upper T Baseline ( x ) equals upper T sum
+
+[theory-u31] <td> Shah: {0}</td>
+      {0}: math: f ( omega ) equals upper I upper I upper I Subscript 1 slash upper T Baseline ( omega ) eq
+
+[theory-u32] <h3>8.1.2 Ideal Sampling and Reconstruction</h3>
+
+[theory-u33] <p>Using frequency space analysis, we can now formally investigate the properties of sampling. Recall that the sampling process requires us to choose a set of equally spaced sample positions and compute the function&rsquo;s value at those positions. Formally, this corresponds to multiplying the function by a &ldquo;shah,&rdquo; or &ldquo;impulse train,&rdquo; function, an infinite sum of equally spaced delta functions. The shah {0} is defined&nbsp;as </p>
+      {0}: math: upper I upper I upper I Subscript upper T Baseline ( x )
+
+[theory-u34] <p> where {0} defines the period, or <em>sampling rate</em>. This formal definition of sampling is illustrated in Figure&nbsp;<a href="#fig:formal-sampling">8.4</a>. The multiplication yields an infinite sequence of values of the function at equally spaced points: </p>
+      {0}: math: upper T
+
+[theory-u35] <figcaption class="caption">Figure 8.4: Formalizing the Sampling Process. <span class="legend"> (a) The function {0} is multiplied by (b)&nbsp;the shah function {1}, giving (c)&nbsp;an infinite sequence of scaled delta functions that represent its value at each sample point.</span> </figcaption>
+      {0}: math: f ( x )
+      {1}: math: upper I upper I upper I Subscript upper T Baseline ( x )
+
+[theory-u36] <p>These sample values can be used to define a reconstructed function {0} by choosing a reconstruction filter function {1} and computing the <em>convolution</em> </p>
+      {0}: math: f overTilde
+      {1}: math: r ( x )
+
+[theory-u37] <p> where the convolution operation {0} is defined as </p>
+      {0}: math: circled-times
+
+[theory-u38] <p> For reconstruction, convolution gives a weighted sum of scaled instances of the reconstruction filter centered at the sample points: </p>
+
+[theory-u39] <p> For example, in Figure&nbsp;<a href="#fig:1d-sample">8.1</a>, the triangle reconstruction filter, {0}, was used. Figure&nbsp;<a href="#fig:recon-filter-at-samples">8.5</a> shows the scaled triangle functions used for that example. </p>
+      {0}: math: r ( x ) equals max ( 0 , 1 minus StartAbsoluteValue x EndAbsoluteValue )
+
+[theory-u40] <figcaption class="caption">Figure 8.5: <span class="legend"> The sum of instances of the triangle reconstruction filter, shown with dashed lines, gives the reconstructed approximation to the original function, shown with a solid line.</span> </figcaption>

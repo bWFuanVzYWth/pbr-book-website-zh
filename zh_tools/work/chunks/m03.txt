@@ -1,0 +1,92 @@
+== Page: Sampling_and_Reconstruction/Sampling_Interface.html
+== Chunk m03: 17 units, ~1167 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleif-u1] <h2>8.3 Sampling Interface</h2>
+
+[sampleif-u2] <p><tt>pbrt</tt>&rsquo;s <tt>Sampler</tt> interface makes it possible to use a variety of sample generation algorithms for rendering. The sample points that they provide are used by <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s in a multitude of ways, ranging from determining points on the image plane from which camera rays originate to selecting which light source to trace a shadow ray to and at which point on it the shadow ray should terminate. </p>
+
+[sampleif-u3] <p>As we will see in the following sections, the benefits of carefully crafted sampling patterns are not just theoretical; they can substantially improve the quality of rendered images. The runtime expense for using good sampling algorithms is relatively small; because evaluating the radiance for each image sample is much more expensive than computing the sample&rsquo;s component values, doing this work pays dividends (Figure&nbsp;<a href="#fig:sampler-comparison">8.20</a>). </p>
+
+[sampleif-u4] <figcaption class="caption">Figure 8.20: <span class="legend"> Scene rendered with (a) a relatively ineffective sampler and (b)&nbsp;a carefully designed sampler, using the same number of samples for each. The improvement in image quality, ranging from the shadow on the floor to the quality of the glossy reflections, is noticeable. Both images are rendered with 8 samples per pixel. <em>(Killeroo model courtesy of headus/Rezard.)</em> </span> </figcaption>
+
+[sampleif-u5] <p>The task of a <tt>Sampler</tt> is to generate uniform {0}-dimensional sample points, where each coordinate&rsquo;s value is in the range {1}. The total number of dimensions in each point is not set ahead of time; <tt>Sampler</tt>s must generate additional dimensions on demand, depending on the number of dimensions required for the calculations performed by the light transport algorithms. (See Figure&nbsp;<a href="#fig:sample-basic-idea">8.21</a>.) While this design makes implementing a <tt>Sampler</tt> slightly more complex than if its task was to generate all the dimensions of each sample point up front, it is more convenient for integrators, which end up needing a different number of dimensions depending on the particular path they follow through the scene. </p>
+      {0}: math: d
+      {1}: math: [ 0 , 1 )
+
+[sampleif-u6] <figcaption class="caption">Figure 8.21: <span class="legend"> Samplers generate a {0}-dimensional sample point for each of the image samples taken to generate the final image. Here, the pixel {1} is being sampled, and there are two image samples in the pixel area. The first two dimensions of the sample give the {2} offset of the sample within the pixel, and the next three dimensions determine the time and lens position of the corresponding camera ray. Subsequent dimensions are used by the Monte Carlo light transport algorithms implemented in <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s.</span> </figcaption>
+      {0}: math: d
+      {1}: math: ( 3 , 8 )
+      {2}: math: ( x , y )
+
+[sampleif-u7] <p>All the samplers save for <tt>MLTSampler</tt> are defined in this chapter; that one is used solely by the <tt>MLTIntegrator</tt>, which is described in the online version of the book. </p>
+
+[sampleif-u8] <p><tt>Sampler</tt> implementations specify the number of samples to be taken in each pixel and return this value via <tt>SamplesPerPixel()</tt>. Most samplers already store this value as a member variable and return it directly in their implementations of this method. We will usually not include the straightforward implementations of this method in the text. </p>
+
+[sampleif-u9] <p>When an <tt>Integrator</tt> is ready to start work on a given pixel sample, it starts by calling <tt>StartPixelSample()</tt>, providing the coordinates of the pixel in the image and the index of the sample within the pixel. (The index should be greater than or equal to zero and less than the value returned by <tt>SamplesPerPixel()</tt>.) The <tt>Integrator</tt> may also provide a starting dimension at which sample generation should begin. </p>
+
+[sampleif-u10] <p>This method serves two purposes. First, some <tt>Sampler</tt> implementations use the knowledge of which pixel is being sampled to improve the overall distribution of the samples that they generate&mdash;for example, by ensuring that adjacent pixels do not take two samples that are close together. Attending to this detail, while it may seem minor, can substantially improve image quality. </p>
+
+[sampleif-u11] <p>Second, this method allows samplers to put themselves in a deterministic state before generating each sample point. Doing so is an important part of making <tt>pbrt</tt>&rsquo;s operation deterministic, which in turn is crucial for debugging. It is expected that all samplers will be implemented so that they generate precisely the same sample coordinate values for a given pixel and sample index across multiple runs of the renderer. This way, for example, if <tt>pbrt</tt> crashes in the middle of a lengthy run, debugging can proceed starting at the specific pixel and pixel sample index where the renderer crashed. With a deterministic renderer, the crash will reoccur without taking the time to perform all the preceding rendering work. </p>
+
+[sampleif-u12] <p><tt>Integrator</tt>s can request dimensions of the {0}-dimensional sample point one or two at a time, via the <tt>Get1D()</tt> and <tt>Get2D()</tt> methods. While a 2D sample value could be constructed by using values returned by a pair of calls to <tt>Get1D()</tt>, some samplers can generate better point distributions if they know that two dimensions will be used together. However, the interface does not support requests for 3D or higher-dimensional sample values from samplers because these are generally not needed for the types of rendering algorithms implemented here. In that case, multiple values from lower-dimensional components can be used to construct higher-dimensional sample points. </p>
+      {0}: math: d
+
+[sampleif-u13] <p>A separate method, <tt>GetPixel2D()</tt>, is called to retrieve the 2D sample used to determine the point on the film plane that is sampled. Some of the following <tt>Sampler</tt> implementations handle those dimensions of the sample differently from the way they handle 2D samples in other dimensions; other <tt>Sampler</tt>s implement this method by calling their <tt>Get2D()</tt> methods. </p>
+
+[sampleif-u14] <p>Because each sample coordinate must be strictly less than&nbsp;1, it is useful to define a constant, <tt>OneMinusEpsilon</tt>, that represents the largest representable floating-point value that is less than&nbsp;1. Later, the <tt>Sampler</tt> implementations will sometimes clamp sample values to be no larger than this. </p>
+
+[sampleif-u15] <p>A sharp edge of these interfaces is that code that uses sample values must be carefully written so that it always requests sample dimensions in the same order. Consider the following code: </p>
+
+[sampleif-u16] <p>In this case, the first dimension of the sample will always be passed to the function <tt>a()</tt>; when the code path that calls <tt>b()</tt> is executed, <tt>b()</tt> will receive the second dimension. However, if the <tt>if</tt> test is not always true or false, then <tt>c()</tt> will sometimes receive a sample value from the second dimension of the sample and otherwise receive a sample value from the third dimension. This will thus thwart efforts by the sampler to provide well-distributed sample points in each dimension being evaluated. Code that uses <tt>Sampler</tt>s should therefore be carefully written so that it consistently consumes sample dimensions, to avoid this issue. </p>
+
+[sampleif-u17] <p><tt>Clone()</tt>, the final method required by the interface, returns a copy of the <tt>Sampler</tt>. Because <tt>Sampler</tt> implementations store a variety of state about the current sample&mdash;which pixel is being sampled, how many dimensions of the sample have been used, and so forth&mdash;it is unsafe for a single <tt>Sampler</tt> to be used concurrently by multiple threads. Therefore, <tt>Integrator</tt>s call <tt>Clone()</tt> to make copies of an initial <tt>Sampler</tt> so that each thread has its own. The implementations of the various <tt>Clone()</tt> methods are not generally interesting, so they will not be included in the text here. </p>

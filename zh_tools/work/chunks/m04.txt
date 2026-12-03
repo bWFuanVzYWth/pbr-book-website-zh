@@ -1,0 +1,67 @@
+== Page: Sampling_and_Reconstruction/Independent_Sampler.html
+== Chunk m04: 7 units, ~454 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[indep-u1] <h2>8.4 Independent Sampler</h2>
+
+[indep-u2] <p>The <tt>IndependentSampler</tt> is perhaps the simplest possible (correct) implementation of the <tt>Sampler</tt> interface. It returns independent uniform sample values for each sample request without making any further effort to ensure the quality of the distribution of samples. The <tt>IndependentSampler</tt> should never be used for rendering if image quality is a concern, but it is useful for setting a baseline to compare against better samplers. </p>
+
+[indep-u3] <p>Like many of the following samplers, <tt>IndependentSampler</tt> takes a seed to use when initializing the pseudo-random number generator with which it produces sample values. Setting different seeds makes it possible to generate independent sets of samples across multiple runs of the renderer, which can be useful when measuring the convergence of various sampling algorithms. </p>
+
+[indep-u4] <p>An instance of the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> class is used to generate sample coordinate values. </p>
+
+[indep-u5] <p>So that the <a href="#IndependentSampler"><tt>IndependentSampler</tt></a> always gives the same sample value for a given pixel sample, it is important to reset the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> to a deterministic state rather than, for example, leaving it in whatever state it was at the end of the last pixel sample it was used for. To do so, we take advantage of the fact that the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> in <tt>pbrt</tt> allows not only for specifying one of {0} sequences of pseudo-random values but also for specifying an offset in that sequence. The implementation below chooses a sequence deterministically, based on the pixel coordinates and seed value. Then, an initial offset into the sequence is found based on the index of the sample, so that different samples in a pixel will start far apart in the sequence. If a nonzero starting dimension is specified, it gives an additional offset into the sequence that skips over earlier dimensions. </p>
+      {0}: math: 2 Superscript 64
+
+[indep-u6] <p>Given a seeded <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a>, the implementations of the methods that return 1D and 2D samples are trivial. Note that <tt>Get2D()</tt> uses C++&rsquo;s uniform initialization syntax, which ensures that the two calls to <tt>Uniform()</tt> happen in a well-defined order, which in turn gives consistent results across different compilers. </p>
+
+[indep-u7] <p>All the methods for analyzing sampling patterns from Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:evaluating-sampling-patterns">8.2</a> are in agreement about the <tt>IndependentSampler</tt>: it is a terrible sampler. Independent uniform samples contain all frequencies equally (they are the definition of white noise), so they do not push aliasing out to higher frequencies. Further, the discrepancy of uniform random samples is&nbsp;1&mdash;the worst possible. (To see why, consider the case of all sample dimensions either having the value&nbsp;0 or&nbsp;1.) This sampler&rsquo;s only saving grace comes in the case of integrating a function with a significant amount of energy in its high frequencies (with respect to the sampling rate). In that case, it does about as well as any of the more sophisticated samplers. </p>

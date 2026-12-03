@@ -1,0 +1,711 @@
+{
+ "page": "Sampling_and_Reconstruction/Sampling_Interface.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S6@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Sampling_and_Reconstruction.html\">@@S7@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S6@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html\">@@S8@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:sampling-interface\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>8.3 Sampling Interface</h2>",
+     "en": "<h2>8.3 Sampling Interface</h2>",
+     "zh": "<h2>8.3 采样接口</h2>",
+     "tags": [],
+     "id": "sampleif-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>pbrt</tt>&rsquo;s <tt>Sampler</tt> interface makes it possible to use a variety of sample generation algorithms for rendering. The sample points that they provide are used by <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s in a multitude of ways, ranging from determining points on the image plane from which camera rays originate to selecting which light source to trace a shadow ray to and at which point on it the shadow ray should terminate. </p>",
+     "en": "<p><tt>pbrt</tt>&rsquo;s <tt>Sampler</tt> interface makes it possible to use a variety of sample generation algorithms for rendering. The sample points that they provide are used by <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s in a multitude of ways, ranging from determining points on the image plane from which camera rays originate to selecting which light source to trace a shadow ray to and at which point on it the shadow ray should terminate. </p>",
+     "zh": "<p><tt>pbrt</tt> 的 <tt>Sampler</tt> 接口让渲染可以使用多种样本生成算法。<tt>pbrt</tt> 的 <tt>Integrator</tt> 在许多地方用到这些样本点，例如确定相机光线从图像平面的何处发出，或选择一条阴影光线指向哪个光源、终点位于该光源的哪一点。</p>",
+     "tags": [],
+     "id": "sampleif-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>As we will see in the following sections, the benefits of carefully crafted sampling patterns are not just theoretical; they can substantially improve the quality of rendered images. The runtime expense for using good sampling algorithms is relatively small; because evaluating the radiance for each image sample is much more expensive than computing the sample&rsquo;s component values, doing this work pays dividends (Figure&nbsp;<a href=\"#fig:sampler-comparison\">8.20</a>). </p>",
+     "en": "<p>As we will see in the following sections, the benefits of carefully crafted sampling patterns are not just theoretical; they can substantially improve the quality of rendered images. The runtime expense for using good sampling algorithms is relatively small; because evaluating the radiance for each image sample is much more expensive than computing the sample&rsquo;s component values, doing this work pays dividends (Figure&nbsp;<a href=\"#fig:sampler-comparison\">8.20</a>). </p>",
+     "zh": "<p>下面几节会看到，精心设计的采样模式能显著改善渲染图像。好的采样算法只会增加相对少量的运行开销。因为计算每个图像样本的辐射亮度比生成其各坐标分量昂贵得多，把少量计算用在更好的采样上是值得的（图&nbsp;<a href=\"#fig:sampler-comparison\">8.20</a>）。</p>",
+     "tags": [],
+     "id": "sampleif-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:sampler-comparison\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-img-top\" style=\"display:block; width: 100%; padding-top: 154.000%;  position:relative;\">"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div id=\"xa_Poor_sampling19\" style=\"position: absolute; top: 0; left: 0; right: 0; bottom: 0;\"></div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<script>\nJeri.renderViewer(document.getElementById('xa_Poor_sampling19'), {\n  title: '@@S3@@', children: [\n { title: '@@S4@@', image: 'killeroo-gold-independent.exr' },  { title: '@@S5@@', image: 'killeroo-gold-zsobol.exr' }]});\n</script>\n<button data-toggle=\"tooltip\" data-placement=\"left\" class=\"btn yojeri\" title=\"@@S2@@\"><i class=\"fa fa-snowflake fa-border\"></i></button>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 8.20: <span class=\"legend\"> Scene rendered with (a) a relatively ineffective sampler and (b)&nbsp;a carefully designed sampler, using the same number of samples for each. The improvement in image quality, ranging from the shadow on the floor to the quality of the glossy reflections, is noticeable. Both images are rendered with 8 samples per pixel. <em>(Killeroo model courtesy of headus/Rezard.)</em> </span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 8.20: <span class=\"legend\"> Scene rendered with (a) a relatively ineffective sampler and (b)&nbsp;a carefully designed sampler, using the same number of samples for each. The improvement in image quality, ranging from the shadow on the floor to the quality of the glossy reflections, is noticeable. Both images are rendered with 8 samples per pixel. <em>(Killeroo model courtesy of headus/Rezard.)</em> </span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 8.20：<span class=\"legend\">分别用 (a) 效果较差的采样器和 (b)&nbsp;精心设计的采样器渲染同一场景，样本数相同。从地面上的阴影到光泽反射，图像质量的提升都很明显。两幅图像都以每像素 8 个样本渲染。<em>（Killeroo 模型由 headus/Rezard 提供。）</em></span></figcaption>",
+     "tags": [],
+     "id": "sampleif-u4"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The task of a <tt>Sampler</tt> is to generate uniform {0}-dimensional sample points, where each coordinate&rsquo;s value is in the range {1}. The total number of dimensions in each point is not set ahead of time; <tt>Sampler</tt>s must generate additional dimensions on demand, depending on the number of dimensions required for the calculations performed by the light transport algorithms. (See Figure&nbsp;<a href=\"#fig:sample-basic-idea\">8.21</a>.) While this design makes implementing a <tt>Sampler</tt> slightly more complex than if its task was to generate all the dimensions of each sample point up front, it is more convenient for integrators, which end up needing a different number of dimensions depending on the particular path they follow through the scene. </p>",
+     "en": "<p>The task of a <tt>Sampler</tt> is to generate uniform {0}-dimensional sample points, where each coordinate&rsquo;s value is in the range {1}. The total number of dimensions in each point is not set ahead of time; <tt>Sampler</tt>s must generate additional dimensions on demand, depending on the number of dimensions required for the calculations performed by the light transport algorithms. (See Figure&nbsp;<a href=\"#fig:sample-basic-idea\">8.21</a>.) While this design makes implementing a <tt>Sampler</tt> slightly more complex than if its task was to generate all the dimensions of each sample point up front, it is more convenient for integrators, which end up needing a different number of dimensions depending on the particular path they follow through the scene. </p>",
+     "zh": "<p><tt>Sampler</tt> 的任务是生成均匀的 {0} 维样本点，各坐标的取值范围为 {1}。样本点的总维数不预先确定。<tt>Sampler</tt> 必须按光传输算法所需的维数，随时生成新的分量（见图&nbsp;<a href=\"#fig:sample-basic-idea\">8.21</a>）。这样实现 <tt>Sampler</tt> 比一次生成样本点的全部维度略复杂，却便于积分器使用，因为它所需的维数取决于光线在场景中实际经过的路径。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.209ex\" height=\"2.176ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -791.3 520.5 936.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">d</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D451\" d=\"M516 683l-144 -578c-4 -17 -6 -24 -6 -48c0 -20 3 -46 30 -46c41 0 59 59 76 124c3 14 4 18 14 18c3 0 12 0 12 -10c0 0 -13 -63 -30 -99c-16 -32 -39 -55 -74 -55c-48 0 -83 33 -91 75c-60 -71 -110 -75 -130 -75c-78 0 -133 66 -133 160c0 146 124 293 241 293 c45 0 74 -27 92 -64l60 237l3 20c0 10 -2 17 -50 17c-15 0 -24 0 -24 12c0 13 6 18 14 19c17 2 112 11 127 11c13 0 13 -11 13 -11zM361 332c0 6 -14 88 -79 88c-40 0 -85 -37 -116 -96c-23 -46 -55 -169 -55 -219c0 -39 14 -94 64 -94c28 0 69 16 113 71c15 17 15 19 20 37 l50 196c1 5 3 11 3 17Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D451\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>",
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"4.91ex\" height=\"2.843ex\" style=\"vertical-align: -0.838ex;\" viewBox=\"0 -863.1 2114.2 1223.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">left-bracket 0 comma 1 right-parenthesis</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-5B\" d=\"M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-30\" d=\"M460 320c0 -79 -5 -157 -37 -226c-44 -95 -120 -116 -174 -116c-49 0 -122 20 -165 101c-41 76 -45 166 -45 241c0 80 5 158 37 227c41 93 114 119 174 119c42 0 124 -16 170 -112c35 -74 40 -154 40 -234zM377 332c0 63 0 139 -10 195c-19 99 -85 117 -118 117 c-25 0 -100 -9 -119 -128c-8 -54 -8 -120 -8 -184c0 -59 0 -151 11 -211c18 -96 77 -121 116 -121c45 0 102 30 117 125c11 64 11 132 11 207Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2C\" d=\"M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-31\" d=\"M419 0c-35 3 -122 3 -162 3s-127 0 -162 -3v31h32c90 0 93 12 93 48v518c-52 -26 -111 -26 -131 -26v31c32 0 120 0 182 64c23 0 23 -2 23 -26v-561c0 -37 3 -48 93 -48h32v-31Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-29\" d=\"M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-5B\" x=\"0\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-30\" x=\"278\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"779\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-31\" x=\"1224\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-29\" x=\"1724\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "sampleif-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fig:sample-basic-idea\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card outerfigure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"card-body figure\">"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"figure-row\">\n  <a href=\"pha08f21.svg\" title=\"\"><img src=\"pha08f21.svg\" width=624 height=180 style=\"max-width: 100%;\"></a>\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<figcaption class=\"caption\">Figure 8.21: <span class=\"legend\"> Samplers generate a {0}-dimensional sample point for each of the image samples taken to generate the final image. Here, the pixel {1} is being sampled, and there are two image samples in the pixel area. The first two dimensions of the sample give the {2} offset of the sample within the pixel, and the next three dimensions determine the time and lens position of the corresponding camera ray. Subsequent dimensions are used by the Monte Carlo light transport algorithms implemented in <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s.</span> </figcaption>",
+     "en": "<figcaption class=\"caption\">Figure 8.21: <span class=\"legend\"> Samplers generate a {0}-dimensional sample point for each of the image samples taken to generate the final image. Here, the pixel {1} is being sampled, and there are two image samples in the pixel area. The first two dimensions of the sample give the {2} offset of the sample within the pixel, and the next three dimensions determine the time and lens position of the corresponding camera ray. Subsequent dimensions are used by the Monte Carlo light transport algorithms implemented in <tt>pbrt</tt>&rsquo;s <tt>Integrator</tt>s.</span> </figcaption>",
+     "zh": "<figcaption class=\"caption\">图 8.21：<span class=\"legend\">生成最终图像时，采样器为每个图像样本生成一个 {0} 维样本点。这里对像素 {1} 采样，像素区域内有两个图像样本。样本的前两维给出它在像素内的 {2} 偏移量，接下来的三维决定对应相机光线的时间和透镜位置。后续维度供 <tt>pbrt</tt> 的 <tt>Integrator</tt> 实现中的蒙特卡洛光传输算法使用。</span></figcaption>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.209ex\" height=\"2.176ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -791.3 520.5 936.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">d</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D451\" d=\"M516 683l-144 -578c-4 -17 -6 -24 -6 -48c0 -20 3 -46 30 -46c41 0 59 59 76 124c3 14 4 18 14 18c3 0 12 0 12 -10c0 0 -13 -63 -30 -99c-16 -32 -39 -55 -74 -55c-48 0 -83 33 -91 75c-60 -71 -110 -75 -130 -75c-78 0 -133 66 -133 160c0 146 124 293 241 293 c45 0 74 -27 92 -64l60 237l3 20c0 10 -2 17 -50 17c-15 0 -24 0 -24 12c0 13 6 18 14 19c17 2 112 11 127 11c13 0 13 -11 13 -11zM361 332c0 6 -14 88 -79 88c-40 0 -85 -37 -116 -96c-23 -46 -55 -169 -55 -219c0 -39 14 -94 64 -94c28 0 69 16 113 71c15 17 15 19 20 37 l50 196c1 5 3 11 3 17Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D451\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>",
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"5.168ex\" height=\"2.843ex\" style=\"vertical-align: -0.838ex;\" viewBox=\"0 -863.1 2225.2 1223.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">left-parenthesis 3 comma 8 right-parenthesis</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-28\" d=\"M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-33\" d=\"M457 171c0 -102 -91 -193 -213 -193c-109 0 -202 66 -202 157c0 44 32 58 56 58c29 0 56 -20 56 -56c0 -38 -31 -60 -66 -55c35 -59 110 -76 153 -76c44 0 113 29 113 165c0 98 -37 166 -119 166h-44c-17 0 -24 0 -24 11c0 10 7 11 15 12c7 0 31 2 39 3c25 1 59 4 89 52 c26 44 28 102 28 114c0 90 -55 112 -96 112c-36 0 -102 -13 -133 -62c15 0 62 0 62 -50c0 -29 -20 -51 -51 -51c-29 0 -51 19 -51 52c0 76 76 136 177 136c96 0 184 -56 184 -138c0 -79 -58 -149 -140 -176c104 -21 167 -99 167 -181Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2C\" d=\"M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-38\" d=\"M457 168c0 -107 -95 -190 -208 -190c-105 0 -207 67 -207 173c0 99 86 155 144 184c-25 17 -62 42 -73 54c-42 47 -44 92 -44 110c0 93 81 167 181 167c91 0 180 -57 180 -149c0 -66 -49 -118 -121 -155c64 -40 80 -50 99 -71c38 -42 49 -87 49 -123zM386 517 c0 72 -64 124 -137 124c-71 0 -136 -42 -136 -103c0 -17 4 -51 50 -81l124 -80c60 35 99 83 99 140zM407 132c0 61 -47 91 -75 110l-123 78c-85 -47 -117 -111 -117 -169c0 -83 72 -145 158 -145c82 0 157 52 157 126Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-29\" d=\"M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-28\" x=\"0\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-33\" x=\"389\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"890\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-38\" x=\"1335\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-29\" x=\"1835\" y=\"0\"></use>\n</g>\n</svg>",
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"5.312ex\" height=\"2.843ex\" style=\"vertical-align: -0.838ex;\" viewBox=\"0 -863.1 2287.2 1223.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">left-parenthesis x comma y right-parenthesis</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-28\" d=\"M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D465\" d=\"M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2C\" d=\"M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D466\" d=\"M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-29\" d=\"M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-28\" x=\"0\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D465\" x=\"389\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"962\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D466\" x=\"1407\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-29\" x=\"1897\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "sampleif-u6"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"Sampler\"></span>Sampler : public <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>&lt;&lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SamplerTypes-0\">Sampler Types</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1132\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1132\"><i></i></a><div id=\"fragbit-1132\" class=\"collapse\"><div class=\"fragmentcode\">        <a href=\"../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler\" class=\"code\">IndependentSampler</a>, <a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler\" class=\"code\">StratifiedSampler</a>, <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler\" class=\"code\">HaltonSampler</a>, <a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#PaddedSobolSampler\" class=\"code\">PaddedSobolSampler</a>,\n        <a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#SobolSampler\" class=\"code\">SobolSampler</a>, <a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#ZSobolSampler\" class=\"code\">ZSobolSampler</a>, MLTSampler\n        </div></div>&gt; {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-SamplerInterface-0\">Sampler Interface</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1133\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1133\"><i></i></a><div id=\"fragbit-1133\" class=\"collapse\"><div class=\"fragmentcode\">       using <a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>::<a href=\"../Utilities/Containers_and_Memory_Management.html#TaggedPointer\" class=\"code\">TaggedPointer</a>;\n       \n       static <a href=\"#Sampler\" class=\"code\">Sampler</a> Create(const std::string &amp;name,\n                                   const ParameterDictionary &amp;parameters,\n                                   <a href=\"../Geometry_and_Transformations/Points.html#Point2i\" class=\"code\">Point2i</a> fullResolution, const FileLoc *loc,\n                                   <a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\" class=\"code\">Allocator</a> alloc);\n       int SamplesPerPixel() const;\n       void StartPixelSample(<a href=\"../Geometry_and_Transformations/Points.html#Point2i\" class=\"code\">Point2i</a> p, int sampleIndex, int dimension = 0);\n       Float Get1D();\n       <a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> Get2D();\n       <a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> GetPixel2D();\n       <a href=\"#Sampler\" class=\"code\">Sampler</a> Clone(<a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\" class=\"code\">Allocator</a> alloc = {});\n       std::string ToString() const;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>All the samplers save for <tt>MLTSampler</tt> are defined in this chapter; that one is used solely by the <tt>MLTIntegrator</tt>, which is described in the online version of the book. </p>",
+     "en": "<p>All the samplers save for <tt>MLTSampler</tt> are defined in this chapter; that one is used solely by the <tt>MLTIntegrator</tt>, which is described in the online version of the book. </p>",
+     "zh": "<p>本章定义了除 <tt>MLTSampler</tt> 之外的所有采样器。它只供在线版介绍的 <tt>MLTIntegrator</tt> 使用。</p>",
+     "tags": [],
+     "id": "sampleif-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerTypes-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Types&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler\" class=\"code\">IndependentSampler</a>, <a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler\" class=\"code\">StratifiedSampler</a>, <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler\" class=\"code\">HaltonSampler</a>, <a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#PaddedSobolSampler\" class=\"code\">PaddedSobolSampler</a>,\n<a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#SobolSampler\" class=\"code\">SobolSampler</a>, <a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#ZSobolSampler\" class=\"code\">ZSobolSampler</a>, MLTSampler\n</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>Sampler</tt> implementations specify the number of samples to be taken in each pixel and return this value via <tt>SamplesPerPixel()</tt>. Most samplers already store this value as a member variable and return it directly in their implementations of this method. We will usually not include the straightforward implementations of this method in the text. </p>",
+     "en": "<p><tt>Sampler</tt> implementations specify the number of samples to be taken in each pixel and return this value via <tt>SamplesPerPixel()</tt>. Most samplers already store this value as a member variable and return it directly in their implementations of this method. We will usually not include the straightforward implementations of this method in the text. </p>",
+     "zh": "<p><tt>Sampler</tt> 的实现指定每个像素要采多少个样本，并通过 <tt>SamplesPerPixel()</tt> 返回该值。大部分采样器已经将这个值存为成员变量，在该方法中直接返回即可。这些实现很直接，正文通常不再列出。</p>",
+     "tags": [],
+     "id": "sampleif-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerInterface-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Interface&gt;&gt;=&nbsp;<a href=\"#fragment-SamplerInterface-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">int <span class=\"anchor\" id=\"Sampler::SamplesPerPixel\"></span>SamplesPerPixel() const;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>When an <tt>Integrator</tt> is ready to start work on a given pixel sample, it starts by calling <tt>StartPixelSample()</tt>, providing the coordinates of the pixel in the image and the index of the sample within the pixel. (The index should be greater than or equal to zero and less than the value returned by <tt>SamplesPerPixel()</tt>.) The <tt>Integrator</tt> may also provide a starting dimension at which sample generation should begin. </p>",
+     "en": "<p>When an <tt>Integrator</tt> is ready to start work on a given pixel sample, it starts by calling <tt>StartPixelSample()</tt>, providing the coordinates of the pixel in the image and the index of the sample within the pixel. (The index should be greater than or equal to zero and less than the value returned by <tt>SamplesPerPixel()</tt>.) The <tt>Integrator</tt> may also provide a starting dimension at which sample generation should begin. </p>",
+     "zh": "<p><tt>Integrator</tt> 准备处理某个像素样本时，先调用 <tt>StartPixelSample()</tt>，传入像素在图像中的坐标，以及样本在该像素中的索引。（该索引应大于等于零，且小于 <tt>SamplesPerPixel()</tt> 返回的值。）<tt>Integrator</tt> 还可以指定从哪一维开始生成样本。</p>",
+     "tags": [],
+     "id": "sampleif-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>This method serves two purposes. First, some <tt>Sampler</tt> implementations use the knowledge of which pixel is being sampled to improve the overall distribution of the samples that they generate&mdash;for example, by ensuring that adjacent pixels do not take two samples that are close together. Attending to this detail, while it may seem minor, can substantially improve image quality. </p>",
+     "en": "<p>This method serves two purposes. First, some <tt>Sampler</tt> implementations use the knowledge of which pixel is being sampled to improve the overall distribution of the samples that they generate&mdash;for example, by ensuring that adjacent pixels do not take two samples that are close together. Attending to this detail, while it may seem minor, can substantially improve image quality. </p>",
+     "zh": "<p>此方法有两个用途。首先，有些 <tt>Sampler</tt> 实现会利用当前像素的信息改善样本的整体分布，例如避开相邻像素各取一个彼此很近的样本。这点看似不重要，却可以明显改善图像质量。</p>",
+     "tags": [],
+     "id": "sampleif-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Second, this method allows samplers to put themselves in a deterministic state before generating each sample point. Doing so is an important part of making <tt>pbrt</tt>&rsquo;s operation deterministic, which in turn is crucial for debugging. It is expected that all samplers will be implemented so that they generate precisely the same sample coordinate values for a given pixel and sample index across multiple runs of the renderer. This way, for example, if <tt>pbrt</tt> crashes in the middle of a lengthy run, debugging can proceed starting at the specific pixel and pixel sample index where the renderer crashed. With a deterministic renderer, the crash will reoccur without taking the time to perform all the preceding rendering work. </p>",
+     "en": "<p>Second, this method allows samplers to put themselves in a deterministic state before generating each sample point. Doing so is an important part of making <tt>pbrt</tt>&rsquo;s operation deterministic, which in turn is crucial for debugging. It is expected that all samplers will be implemented so that they generate precisely the same sample coordinate values for a given pixel and sample index across multiple runs of the renderer. This way, for example, if <tt>pbrt</tt> crashes in the middle of a lengthy run, debugging can proceed starting at the specific pixel and pixel sample index where the renderer crashed. With a deterministic renderer, the crash will reoccur without taking the time to perform all the preceding rendering work. </p>",
+     "zh": "<p>其次，这个方法可以在生成每个样本点之前，把采样器设置为确定的状态。这对实现 <tt>pbrt</tt> 的确定性至关重要，也便于调试。每种采样器都应保证，同一像素和样本索引在多次运行中生成的样本坐标完全一致。例如，如果 <tt>pbrt</tt> 在一次耗时很长的渲染中崩溃，调试时就可以直接从出错的像素和样本索引开始。渲染器具有确定性时，无须重做之前的渲染工作，也能重现崩溃。</p>",
+     "tags": [],
+     "id": "sampleif-u11"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerInterface-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-SamplerInterface-0\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-SamplerInterface-2\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">void <span class=\"anchor\" id=\"Sampler::StartPixelSample\"></span>StartPixelSample(<a href=\"../Geometry_and_Transformations/Points.html#Point2i\" class=\"code\">Point2i</a> p, int sampleIndex, int dimension = 0);</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>Integrator</tt>s can request dimensions of the {0}-dimensional sample point one or two at a time, via the <tt>Get1D()</tt> and <tt>Get2D()</tt> methods. While a 2D sample value could be constructed by using values returned by a pair of calls to <tt>Get1D()</tt>, some samplers can generate better point distributions if they know that two dimensions will be used together. However, the interface does not support requests for 3D or higher-dimensional sample values from samplers because these are generally not needed for the types of rendering algorithms implemented here. In that case, multiple values from lower-dimensional components can be used to construct higher-dimensional sample points. </p>",
+     "en": "<p><tt>Integrator</tt>s can request dimensions of the {0}-dimensional sample point one or two at a time, via the <tt>Get1D()</tt> and <tt>Get2D()</tt> methods. While a 2D sample value could be constructed by using values returned by a pair of calls to <tt>Get1D()</tt>, some samplers can generate better point distributions if they know that two dimensions will be used together. However, the interface does not support requests for 3D or higher-dimensional sample values from samplers because these are generally not needed for the types of rendering algorithms implemented here. In that case, multiple values from lower-dimensional components can be used to construct higher-dimensional sample points. </p>",
+     "zh": "<p><tt>Integrator</tt> 可以通过 <tt>Get1D()</tt> 和 <tt>Get2D()</tt>，一次请求 {0} 维样本点的一维或两维。虽可调用 <tt>Get1D()</tt> 两次来构造二维样本，有些采样器若事先知道两维会一起使用，就能生成分布更好的点。这里的渲染算法通常用不到三维或更高维样本，因此接口没有提供相应的请求方法。需要时，可用多个低维分量拼成高维样本点。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.209ex\" height=\"2.176ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -791.3 520.5 936.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">d</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D451\" d=\"M516 683l-144 -578c-4 -17 -6 -24 -6 -48c0 -20 3 -46 30 -46c41 0 59 59 76 124c3 14 4 18 14 18c3 0 12 0 12 -10c0 0 -13 -63 -30 -99c-16 -32 -39 -55 -74 -55c-48 0 -83 33 -91 75c-60 -71 -110 -75 -130 -75c-78 0 -133 66 -133 160c0 146 124 293 241 293 c45 0 74 -27 92 -64l60 237l3 20c0 10 -2 17 -50 17c-15 0 -24 0 -24 12c0 13 6 18 14 19c17 2 112 11 127 11c13 0 13 -11 13 -11zM361 332c0 6 -14 88 -79 88c-40 0 -85 -37 -116 -96c-23 -46 -55 -169 -55 -219c0 -39 14 -94 64 -94c28 0 69 16 113 71c15 17 15 19 20 37 l50 196c1 5 3 11 3 17Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D451\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "sampleif-u12"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerInterface-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-SamplerInterface-1\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-SamplerInterface-3\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float <span class=\"anchor\" id=\"Sampler::Get1D\"></span>Get1D();\n<a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> <span class=\"anchor\" id=\"Sampler::Get2D\"></span>Get2D();</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A separate method, <tt>GetPixel2D()</tt>, is called to retrieve the 2D sample used to determine the point on the film plane that is sampled. Some of the following <tt>Sampler</tt> implementations handle those dimensions of the sample differently from the way they handle 2D samples in other dimensions; other <tt>Sampler</tt>s implement this method by calling their <tt>Get2D()</tt> methods. </p>",
+     "en": "<p>A separate method, <tt>GetPixel2D()</tt>, is called to retrieve the 2D sample used to determine the point on the film plane that is sampled. Some of the following <tt>Sampler</tt> implementations handle those dimensions of the sample differently from the way they handle 2D samples in other dimensions; other <tt>Sampler</tt>s implement this method by calling their <tt>Get2D()</tt> methods. </p>",
+     "zh": "<p>另有单独的 <tt>GetPixel2D()</tt> 方法，用于取得确定胶片平面采样位置的二维样本。下面有些 <tt>Sampler</tt> 实现对这两维采用专门的处理方式，也有些 <tt>Sampler</tt> 直接调用自己的 <tt>Get2D()</tt> 方法。</p>",
+     "tags": [],
+     "id": "sampleif-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerInterface-3\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-SamplerInterface-2\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-SamplerInterface-4\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> <span class=\"anchor\" id=\"Sampler::GetPixel2D\"></span>GetPixel2D();</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Because each sample coordinate must be strictly less than&nbsp;1, it is useful to define a constant, <tt>OneMinusEpsilon</tt>, that represents the largest representable floating-point value that is less than&nbsp;1. Later, the <tt>Sampler</tt> implementations will sometimes clamp sample values to be no larger than this. </p>",
+     "en": "<p>Because each sample coordinate must be strictly less than&nbsp;1, it is useful to define a constant, <tt>OneMinusEpsilon</tt>, that represents the largest representable floating-point value that is less than&nbsp;1. Later, the <tt>Sampler</tt> implementations will sometimes clamp sample values to be no larger than this. </p>",
+     "zh": "<p>由于各样本坐标必须严格小于&nbsp;1，定义一个常量 <tt>OneMinusEpsilon</tt> 会很方便，它表示小于&nbsp;1 的最大可表示浮点值。后面的 <tt>Sampler</tt> 实现有时会将样本值截断到不超过这个值。</p>",
+     "tags": [],
+     "id": "sampleif-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Floating-pointConstants-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Floating-point Constants&gt;&gt;+=&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#fragment-Floating-pointConstants-1\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">static constexpr double <span class=\"anchor\" id=\"DoubleOneMinusEpsilon\"></span>DoubleOneMinusEpsilon = 0x1.fffffffffffffp-1;\nstatic constexpr float <span class=\"anchor\" id=\"FloatOneMinusEpsilon\"></span>FloatOneMinusEpsilon = 0x1.fffffep-1;\n#ifdef PBRT_FLOAT_AS_DOUBLE\nstatic constexpr double OneMinusEpsilon = DoubleOneMinusEpsilon;\n#else\nstatic constexpr float <span class=\"anchor\" id=\"OneMinusEpsilon\"></span>OneMinusEpsilon = FloatOneMinusEpsilon;\n#endif</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>A sharp edge of these interfaces is that code that uses sample values must be carefully written so that it always requests sample dimensions in the same order. Consider the following code: </p>",
+     "en": "<p>A sharp edge of these interfaces is that code that uses sample values must be carefully written so that it always requests sample dimensions in the same order. Consider the following code: </p>",
+     "zh": "<p>这些接口有一个需要留心的地方。使用样本值的代码必须始终以相同的顺序请求样本维度。考虑下面的代码。</p>",
+     "tags": [],
+     "id": "sampleif-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">  sampler-&gt;StartPixelSample(pPixel, sampleIndex);\n  Float v = a(sampler-&gt;Get1D());\n  if (v &gt; 0)\n      v += b(sampler-&gt;Get1D());\n  v += c(sampler-&gt;Get1D());</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>In this case, the first dimension of the sample will always be passed to the function <tt>a()</tt>; when the code path that calls <tt>b()</tt> is executed, <tt>b()</tt> will receive the second dimension. However, if the <tt>if</tt> test is not always true or false, then <tt>c()</tt> will sometimes receive a sample value from the second dimension of the sample and otherwise receive a sample value from the third dimension. This will thus thwart efforts by the sampler to provide well-distributed sample points in each dimension being evaluated. Code that uses <tt>Sampler</tt>s should therefore be carefully written so that it consistently consumes sample dimensions, to avoid this issue. </p>",
+     "en": "<p>In this case, the first dimension of the sample will always be passed to the function <tt>a()</tt>; when the code path that calls <tt>b()</tt> is executed, <tt>b()</tt> will receive the second dimension. However, if the <tt>if</tt> test is not always true or false, then <tt>c()</tt> will sometimes receive a sample value from the second dimension of the sample and otherwise receive a sample value from the third dimension. This will thus thwart efforts by the sampler to provide well-distributed sample points in each dimension being evaluated. Code that uses <tt>Sampler</tt>s should therefore be carefully written so that it consistently consumes sample dimensions, to avoid this issue. </p>",
+     "zh": "<p>样本的第一维始终传给函数 <tt>a()</tt>。执行调用 <tt>b()</tt> 的路径时，传给 <tt>b()</tt> 的是第二维。不过，如果 <tt>if</tt> 的条件并非恒真或恒假，<tt>c()</tt> 收到的样本值有时来自第二维，有时来自第三维。这会破坏采样器在各维上争取的良好分布。因此，使用 <tt>Sampler</tt> 的代码应当以一致的顺序消耗样本维度。</p>",
+     "tags": [],
+     "id": "sampleif-u16"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>Clone()</tt>, the final method required by the interface, returns a copy of the <tt>Sampler</tt>. Because <tt>Sampler</tt> implementations store a variety of state about the current sample&mdash;which pixel is being sampled, how many dimensions of the sample have been used, and so forth&mdash;it is unsafe for a single <tt>Sampler</tt> to be used concurrently by multiple threads. Therefore, <tt>Integrator</tt>s call <tt>Clone()</tt> to make copies of an initial <tt>Sampler</tt> so that each thread has its own. The implementations of the various <tt>Clone()</tt> methods are not generally interesting, so they will not be included in the text here. </p>",
+     "en": "<p><tt>Clone()</tt>, the final method required by the interface, returns a copy of the <tt>Sampler</tt>. Because <tt>Sampler</tt> implementations store a variety of state about the current sample&mdash;which pixel is being sampled, how many dimensions of the sample have been used, and so forth&mdash;it is unsafe for a single <tt>Sampler</tt> to be used concurrently by multiple threads. Therefore, <tt>Integrator</tt>s call <tt>Clone()</tt> to make copies of an initial <tt>Sampler</tt> so that each thread has its own. The implementations of the various <tt>Clone()</tt> methods are not generally interesting, so they will not be included in the text here. </p>",
+     "zh": "<p><tt>Clone()</tt> 是接口要求的最后一个方法，返回 <tt>Sampler</tt> 的副本。<tt>Sampler</tt> 的实现会保存当前样本的各种状态，例如当前采哪个像素、已用多少维等，因而多个线程同时使用同一个 <tt>Sampler</tt> 并不安全。因此，<tt>Integrator</tt> 会调用 <tt>Clone()</tt> 复制初始的 <tt>Sampler</tt>，让各线程使用自己的副本。各种 <tt>Clone()</tt> 实现都很直接，这里略去。</p>",
+     "tags": [],
+     "id": "sampleif-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-SamplerInterface-4\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Sampler Interface&gt;&gt;+=&nbsp;<a href=\"#fragment-SamplerInterface-3\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\"><a href=\"#Sampler\" class=\"code\">Sampler</a> <span class=\"anchor\" id=\"Sampler::Clone\"></span>Clone(<a href=\"../Introduction/Using_and_Understanding_the_Code.html#Allocator\" class=\"code\">Allocator</a> alloc = {});</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S9@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S10@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S11@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S12@@ <a href=\"../Sampling_and_Reconstruction/Independent_Sampler.html\">@@S13@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "This image is interactive. Click and drag to pan and use the mouse-wheel to zoom. After clicking on the image to select it, type '?' to see a summary of keyboard controls.",
+  "S3": "(a)_Poor_sampling19",
+  "S4": "(a) Poor sampling",
+  "S5": "(b) Better sampling",
+  "S6": "Sampling Interface",
+  "S7": "Sampling and Reconstruction",
+  "S8": "(Previous: Sampling and Integration)",
+  "S9": "Physically Based Rendering: From Theory To Implementation",
+  "S10": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S11": "Purchase a printed copy:",
+  "S12": "Next:",
+  "S13": "Sampling and Reconstruction / Independent Sampler"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。",
+  "S3": "采样方式对比",
+  "S4": "(a) 较差的采样",
+  "S5": "(b) 较好的采样",
+  "S6": "采样接口",
+  "S7": "采样与重建",
+  "S8": "（上一页：采样与积分）",
+  "S9": "Physically Based Rendering: From Theory To Implementation",
+  "S10": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S11": "购买纸质版：",
+  "S12": "下一页：",
+  "S13": "采样与重建 / 独立采样器"
+ }
+}

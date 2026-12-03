@@ -84,11 +84,21 @@ SECTION_TITLES = {
     "Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html": "7.3 包围体层次结构",
     "Primitives_and_Intersection_Acceleration/Further_Reading.html": "延伸阅读",
     "Primitives_and_Intersection_Acceleration/Exercises.html": "习题",
+    "Sampling_and_Reconstruction.html": "8 采样与重建",
+    "Sampling_and_Reconstruction/Sampling_Theory.html": "8.1 采样理论",
+    "Sampling_and_Reconstruction/Sampling_and_Integration.html": "8.2 采样与积分",
+    "Sampling_and_Reconstruction/Sampling_Interface.html": "8.3 采样接口",
+    "Sampling_and_Reconstruction/Independent_Sampler.html": "8.4 独立采样器",
+    "Sampling_and_Reconstruction/Stratified_Sampler.html": "8.5 分层采样器",
+    "Sampling_and_Reconstruction/Halton_Sampler.html": "8.6 Halton 采样器",
+    "Sampling_and_Reconstruction/Sobol_Samplers.html": "8.7 Sobol 采样器",
+    "Sampling_and_Reconstruction/Image_Reconstruction.html": "8.8 图像重建",
+    "Sampling_and_Reconstruction/Further_Reading.html": "延伸阅读",
+    "Sampling_and_Reconstruction/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Sampling_and_Reconstruction.html", "8 Sampling and Reconstruction"),
     ("/4ed/Reflection_Models.html", "9 Reflection Models"),
     ("/4ed/Textures_and_Materials.html", "10 Textures and Materials"),
     ("/4ed/Volume_Scattering.html", "11 Volume Scattering"),

@@ -1,0 +1,87 @@
+== Page: Sampling_and_Reconstruction/Stratified_Sampler.html
+== Chunk m05-01: 13 units, ~1070 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[strat-u1] <h2>8.5 Stratified Sampler</h2>
+
+[strat-u2] <p>The <a href="../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler"><tt>IndependentSampler</tt></a>&rsquo;s weakness is that it makes no effort to ensure that its sample points have good coverage of the sampling domain. All the subsequent <tt>Sampler</tt>s in this chapter are based on various ways of ensuring that. As we saw in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:stratified-variance-reduction">2.2.1</a>, stratification is one such approach. The <a href="#StratifiedSampler"><tt>StratifiedSampler</tt></a> applies this technique, subdividing the {0} sampling domain into regions and generating a single sample inside each one. Because a sample is taken in each region, it is less likely that important features in the integrand will be missed, since the samples are guaranteed not to all be close together. </p>
+      {0}: math: [ 0 , 1 ) Superscript d
+
+[strat-u3] <p>The <a href="#StratifiedSampler"><tt>StratifiedSampler</tt></a> places each sample at a random point inside each stratum by jittering the center point of the stratum by a uniform random amount so that all points inside the stratum are sampled with equal probability. The nonuniformity that results from this jittering helps turn aliasing into noise, as discussed in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-spectral-analysis">8.1.6</a>. The sampler also offers an unjittered mode, which gives uniform sampling in the strata; this mode is mostly useful for comparisons between different sampling techniques rather than for rendering high-quality images. </p>
+
+[strat-u4] <p>Direct application of stratification to high-dimensional sampling quickly leads to an intractable number of samples. For example, if we divided the 5D image, lens, and time sample space into four strata in each dimension, the total number of samples per pixel would be {0}. We could reduce this impact by taking fewer samples in some dimensions (or not stratifying some dimensions, effectively using a single stratum), but we would then lose the benefit of having well-stratified samples in those dimensions. This problem with stratification is known as the <em>curse of dimensionality</em>. </p>
+      {0}: math: 4 Superscript 5 Baseline equals 1024
+
+[strat-u5] <p>We can reap most of the benefits of stratification without paying the price in excessive total sampling by computing lower-dimensional stratified patterns for subsets of the domain&rsquo;s dimensions and then randomly associating samples from each set of dimensions. (This process is sometimes called <em>padding</em>.) Figure&nbsp;<a href="#fig:stratified-shuffle">8.22</a> shows the basic idea: we might want to take just four samples per pixel but still require the samples to be stratified over all dimensions. We independently generate four&nbsp;2D stratified image samples, four 1D stratified time samples, and four&nbsp;2D stratified lens samples. Then we randomly associate a time and lens sample value with each image sample. The result is that each pixel has samples that together have good coverage of the sample space. </p>
+
+[strat-u6] <figcaption class="caption">Figure 8.22: <span class="legend"> We can generate a good sample pattern that reaps the benefits of stratification without requiring all the sampling dimensions to be stratified simultaneously. Here, we have split {0} image position, time {1}, and {2} lens position into independent strata with four regions each. Each is sampled independently, and then a time sample and a lens sample are randomly associated with each image sample. We retain the benefits of stratification in each stratification domain without having to exponentially increase the total number of samples.</span> </figcaption>
+      {0}: math: ( x , y )
+      {1}: math: t
+      {2}: math: ( u , v )
+
+[strat-u7] <p>Rendering a scene without complex lighting but including defocus blur due to a finite aperture is useful for understanding the behavior of sampling patterns. This is a case where the integral is over four dimensions&mdash;more than just the two of the image plane, but not the full high-dimensional integral when complex light transport is sampled. Figure&nbsp;<a href="#fig:sample-uniform-stratified">8.23</a> shows the improvement in image quality from using stratified lens and image samples versus using unstratified independent samples when rendering such a scene. </p>
+
+[strat-u8] <figcaption class="caption">Figure 8.23: Effect of Sampling Patterns in Rendering a Purple Sphere with Defocus Blur. <span class="legend"> (a)&nbsp;A high-quality reference image of a blurry sphere. (b)&nbsp;An image generated with independent random sampling without stratification. (c)&nbsp;An image generated with the same number of samples, but with the <a href="#StratifiedSampler"><tt>StratifiedSampler</tt></a>, which stratified both the image and, more importantly for this image, the lens samples. Stratification gives a substantial improvement and a {0} reduction in mean squared error.</span> </figcaption>
+      {0}: math: 3 times
+
+[strat-u9] <p>Figure&nbsp;<a href="#fig:sampling-patterns">8.24</a> shows a comparison of a few sampling patterns. The first is an independent uniform random pattern generated by the <a href="../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler"><tt>IndependentSampler</tt></a>. The result is terrible; some regions have few samples and other areas have clumps of many samples. The second is an unjittered stratified pattern. In the last, the uniform pattern has been jittered, with a random offset added to each sample&rsquo;s location, keeping it inside its cell. This gives a better overall distribution than the purely random pattern while preserving the benefits of stratification, though there are still some clumps of samples and some regions that are undersampled. </p>
+
+[strat-u10] <figcaption class="caption">Figure 8.24: Three 2D Sampling Patterns. <span class="legend"> (a) The independent uniform pattern is an ineffective pattern, with many clumps of samples that leave large sections of the image poorly sampled. (b)&nbsp;An unjittered pattern is better distributed but can exacerbate aliasing artifacts. (c)&nbsp;A stratified jittered pattern turns aliasing from the unjittered pattern into high-frequency noise while generally maintaining the benefits of stratification. (See Figure&nbsp;<a href="#fig:stratified-bad">8.26</a> for a danger of jittering, however.)</span> </figcaption>
+
+[strat-u11] <figcaption class="caption">Figure 8.25: Comparison of Image Sampling Methods with a Checkerboard Texture. <span class="legend"> This is a difficult image to render well, since the checkerboard&rsquo;s frequency with respect to the pixel spacing tends toward infinity as we approach the horizon. (a)&nbsp;A reference image, rendered with 256 samples per pixel, showing something close to an ideal result. (b)&nbsp;An image rendered with one sample per pixel, with no jittering. Note the jaggy artifacts at the edges of checks in the foreground. Notice also the artifacts in the distance where the checker function goes through many cycles between samples; as expected from the signal processing theory presented earlier, that detail reappears incorrectly as lower-frequency aliasing. (c)&nbsp;The result of jittering the image samples, still with just one sample per pixel. The regular aliasing of the second image has been replaced by less objectionable noise artifacts. (d)&nbsp;The result of four jittered samples per pixel is still inferior to the reference image but is substantially better than the previous result.</span> </figcaption>
+
+[strat-u12] <figcaption class="caption">Figure 8.26: A Worst-Case Situation for Stratified Sampling. <span class="legend"> In an {0} 2D pattern, up to {1} of the points may project to essentially the same point on one of the axes. When &ldquo;unlucky&rdquo; patterns like this are generated, the quality of the results computed with them usually suffers. (Here, 8 of the samples have nearly the same {2} value.)</span> </figcaption>
+      {0}: math: n times n
+      {1}: math: 2 n
+      {2}: math: x
+
+[strat-u13] <p>Figure&nbsp;<a href="#fig:stratified-comparisons">8.25</a> shows images rendered using the <a href="#StratifiedSampler"><tt>StratifiedSampler</tt></a> and shows how jittered sample positions turn aliasing artifacts into less objectionable noise. </p>

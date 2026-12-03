@@ -2380,7 +2380,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling12'), {
 
 
 </p>
-<p><a href="#Film"><tt>Film</tt></a> 实现的主要职责，是汇总每个像素处的多个光谱样本，以计算该像素的最终值。在物理相机中，每个像素会对一小块区域内的光进行积分。其响应在该区域内可能存在空间变化，这取决于传感器的物理设计。第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章将从信号处理的角度考察这一操作，并说明图像函数采样位置的细节以及样本权重如何分配，会显著影响最终图像质量。</p>
+<p><a href="#Film"><tt>Film</tt></a> 实现的主要职责，是汇总每个像素处的多个光谱样本，以计算该像素的最终值。在物理相机中，每个像素会对一小块区域内的光进行积分。其响应在该区域内可能存在空间变化，这取决于传感器的物理设计。第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章将从信号处理的角度考察这一操作，并说明图像函数采样位置的细节以及样本权重如何分配，会显著影响最终图像质量。</p>
 <p>在详细讨论这些问题之前，我们暂且假设使用某个滤波函数 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.283ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 552.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">f</title>
 <defs aria-hidden="true">
@@ -3146,7 +3146,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling12'), {
 </g>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="3037" y="0"></use>
 </g>
-</svg> 个样本值的平均值再乘以比例常数。不过，此时需要处理渲染中不常见的一种情况：估计的积分可能为负。正如第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章将要介绍的，部分取值为负的滤波函数有时比非负滤波函数效果更好。在这种情况下，我们有 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.918ex" height="2.843ex" style="vertical-align: -0.838ex; margin-left: -0.073ex;" viewBox="-31.5 -863.1 2978.6 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 个样本值的平均值再乘以比例常数。不过，此时需要处理渲染中不常见的一种情况：估计的积分可能为负。正如第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章将要介绍的，部分取值为负的滤波函数有时比非负滤波函数效果更好。在这种情况下，我们有 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.918ex" height="2.843ex" style="vertical-align: -0.838ex; margin-left: -0.073ex;" viewBox="-31.5 -863.1 2978.6 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">p proportional-to StartAbsoluteValue f EndAbsoluteValue</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45D" d="M490 282c0 -147 -125 -293 -241 -293c-51 0 -79 35 -92 64c-7 -25 -49 -188 -49 -200c0 -9 0 -16 50 -16c14 0 24 0 24 -11c0 -20 -13 -20 -18 -20c-32 0 -66 3 -99 3c-28 0 -57 -3 -84 -3c-8 0 -13 4 -13 12c0 19 11 19 23 19c44 0 46 7 54 41l112 445c4 17 7 28 7 51 c0 38 -14 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 3 13 63 31 97c9 18 28 57 74 57c37 0 80 -21 90 -75c33 39 81 75 131 75c76 0 133 -66 133 -160zM418 326c0 59 -24 94 -64 94c-17 0 -46 -7 -81 -38c-18 -15 -45 -43 -52 -70 l-49 -196c-3 -12 -3 -16 -3 -16c0 -6 13 -89 79 -89c37 0 85 33 119 103c18 38 51 153 51 212Z"></path>
@@ -3517,7 +3517,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling12'), {
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="10079" y="0"></use>
 </g>
 </svg>。</p>
-<p>第一种方法的优点是，每个图像样本都可以贡献给多个像素的最终滤波值。这有助于提高渲染效率，因为计算一个图像样本辐射亮度所需的全部工作都能用来改善多个像素的精度。不过，利用为其他像素生成的样本并不总有益：第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章中实现的一些采样算法，会精心布置样本，以确保它们在像素采样域中分布均匀。如果混入来自其他像素的样本，该像素的完整样本集合就可能失去这种结构，从而增大误差。滤波重要性采样不在像素间共享样本，因此没有这个问题。</p>
+<p>第一种方法的优点是，每个图像样本都可以贡献给多个像素的最终滤波值。这有助于提高渲染效率，因为计算一个图像样本辐射亮度所需的全部工作都能用来改善多个像素的精度。不过，利用为其他像素生成的样本并不总有益：第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章中实现的一些采样算法，会精心布置样本，以确保它们在像素采样域中分布均匀。如果混入来自其他像素的样本，该像素的完整样本集合就可能失去这种结构，从而增大误差。滤波重要性采样不在像素间共享样本，因此没有这个问题。</p>
 <p>滤波重要性采样还有其他优点。它能简化并行渲染：如果渲染器采用不同线程处理不同像素的并行方式，就不会出现多个线程同时修改同一像素值的情况。最后，如果某些样本由于被积函数采样不足而出现方差尖峰，亮度远高于其他样本，那么这些样本只会贡献给单个像素，而不会扩散到多个像素。修复单个像素的瑕疵，比修复被此类样本影响的一片邻域更容易。</p>
 <p>
 
@@ -3559,14 +3559,14 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling12'), {
        <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> ToOutputRGB(<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> L, const <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda) const;
        <a href="/4ed/Utilities/Images.html#Image" class="code">Image</a> GetImage(<a href="/4ed/Utilities/Images.html#ImageMetadata" class="code">ImageMetadata</a> *metadata, Float splatScale = 1);
        <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGB" class="code">RGB</a> GetPixelRGB(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> p, Float splatScale = 1) const;
-       <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> GetFilter() const;
+       <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> GetFilter() const;
        const <a href="#PixelSensor" class="code">PixelSensor</a> *GetPixelSensor() const;
        std::string GetFilename() const;
        using <a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>::<a href="/4ed/Utilities/Containers_and_Memory_Management.html#TaggedPointer" class="code">TaggedPointer</a>;
        
        static <a href="#Film" class="code">Film</a> Create(const std::string &amp;name,
                                 const ParameterDictionary &amp;parameters, Float exposureTime,
-                                const <a href="../Cameras_and_Film/Camera_Interface.html#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter, const FileLoc *loc, Allocator alloc);
+                                const <a href="../Cameras_and_Film/Camera_Interface.html#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter, const FileLoc *loc, Allocator alloc);
        
        std::string ToString() const;</div></div>
 };</div><p>
@@ -3583,7 +3583,7 @@ Jeri.renderViewer(document.getElementById('xa_Uniform_sampling12'), {
 <li> 样本的光谱辐射亮度 <tt>L</tt>。
 <li>该样本的波长 <tt>lambda</tt>。
 <li>可选的 <tt>VisibleSurface</tt>，用于描述沿样本相机光线遇到的第一个可见点处的几何信息。
-<li>用于计算式&nbsp;(<a href="#eq:pixel-contribution-weighted-sum">5.13</a>) 的样本权重，由 <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Sample"><tt>Filter::Sample()</tt></a> 返回。 </ul><p>
+<li>用于计算式&nbsp;(<a href="#eq:pixel-contribution-weighted-sum">5.13</a>) 的样本权重，由 <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Sample"><tt>Filter::Sample()</tt></a> 返回。 </ul><p>
 
 
 </p>
@@ -3757,7 +3757,7 @@ Float <span class="anchor" id="Film::Diagonal"></span>Diagonal() const;</div><p>
 </p>
 <p>最后，<tt>Film</tt> 实现必须提供对其他系统部分所需的若干附加值的访问。</p>
 <p></p>
-<span class="anchor" id="fragment-FilmInterface-9"></span><div class="fragmentname">&lt;&lt;Film Interface&gt;&gt;+=&nbsp;<a href="#fragment-FilmInterface-8"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="Film::GetFilter"></span>GetFilter() const;
+<span class="anchor" id="fragment-FilmInterface-9"></span><div class="fragmentname">&lt;&lt;Film Interface&gt;&gt;+=&nbsp;<a href="#fragment-FilmInterface-8"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode"><a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="Film::GetFilter"></span>GetFilter() const;
 const <a href="#PixelSensor" class="code">PixelSensor</a> *<span class="anchor" id="Film::GetPixelSensor"></span>GetPixelSensor() const;
 std::string <span class="anchor" id="Film::GetFilename"></span>GetFilename() const;</div><p>
 
@@ -3798,7 +3798,7 @@ std::string <span class="anchor" id="Film::GetFilename"></span>GetFilename() con
        <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> FullResolution() const { return <a href="#FilmBase::fullResolution" class="code">fullResolution</a>; }
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> PixelBounds() const { return <a href="#FilmBase::pixelBounds" class="code">pixelBounds</a>; }
        Float Diagonal() const { return <a href="#FilmBase::diagonal" class="code">diagonal</a>; }
-       <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> GetFilter() const { return <a href="#FilmBase::filter" class="code">filter</a>; }
+       <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> GetFilter() const { return <a href="#FilmBase::filter" class="code">filter</a>; }
        const <a href="#PixelSensor" class="code">PixelSensor</a> *GetPixelSensor() const { return <a href="#FilmBase::sensor" class="code">sensor</a>; }
        std::string GetFilename() const { return <a href="#FilmBase::filename" class="code">filename</a>; }
        <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> SampleWavelengths(Float u) const {
@@ -3809,7 +3809,7 @@ std::string <span class="anchor" id="Film::GetFilename"></span>GetFilename() con
   protected:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-FilmBaseProtectedMembers-0">FilmBase Protected Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-302" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-302"><i></i></a><div id="fragbit-302" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution;
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> pixelBounds;
-       <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter;
+       <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter;
        Float diagonal;
        const <a href="#PixelSensor" class="code">PixelSensor</a> *sensor;
        std::string filename;</div></div>
@@ -3822,7 +3822,7 @@ std::string <span class="anchor" id="Film::GetFilename"></span>GetFilename() con
 <span class="anchor" id="fragment-FilmBaseParametersDefinition-0"></span><div class="fragmentname">&lt;&lt;FilmBaseParameters Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">struct <span class="anchor" id="FilmBaseParameters"></span>FilmBaseParameters {
     <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> fullResolution;
     <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> pixelBounds;
-    <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter;
+    <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter;
     Float diagonal;
     const <a href="#PixelSensor" class="code">PixelSensor</a> *sensor;
     std::string filename;
@@ -3846,7 +3846,7 @@ std::string <span class="anchor" id="Film::GetFilename"></span>GetFilename() con
 <p></p>
 <span class="anchor" id="fragment-FilmBaseProtectedMembers-0"></span><div class="fragmentname">&lt;&lt;FilmBase Protected Members&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> <span class="anchor" id="FilmBase::fullResolution"></span>fullResolution;
 <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> <span class="anchor" id="FilmBase::pixelBounds"></span>pixelBounds;
-<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="FilmBase::filter"></span>filter;
+<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="FilmBase::filter"></span>filter;
 Float <span class="anchor" id="FilmBase::diagonal"></span>diagonal;
 const <a href="#PixelSensor" class="code">PixelSensor</a> *<span class="anchor" id="FilmBase::sensor"></span>sensor;
 std::string <span class="anchor" id="FilmBase::filename"></span>filename;</div><p>
@@ -3858,7 +3858,7 @@ std::string <span class="anchor" id="FilmBase::filename"></span>filename;</div><
 <span class="anchor" id="fragment-FilmBasePublicMethods-1"></span><div class="fragmentname">&lt;&lt;FilmBase Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-FilmBasePublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-FilmBasePublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> <span class="anchor" id="FilmBase::FullResolution"></span>FullResolution() const { return <a href="#FilmBase::fullResolution" class="code">fullResolution</a>; }
 <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> <span class="anchor" id="FilmBase::PixelBounds"></span>PixelBounds() const { return <a href="#FilmBase::pixelBounds" class="code">pixelBounds</a>; }
 Float <span class="anchor" id="FilmBase::Diagonal"></span>Diagonal() const { return <a href="#FilmBase::diagonal" class="code">diagonal</a>; }
-<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="FilmBase::GetFilter"></span>GetFilter() const { return <a href="#FilmBase::filter" class="code">filter</a>; }
+<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> <span class="anchor" id="FilmBase::GetFilter"></span>GetFilter() const { return <a href="#FilmBase::filter" class="code">filter</a>; }
 const <a href="#PixelSensor" class="code">PixelSensor</a> *<span class="anchor" id="FilmBase::GetPixelSensor"></span>GetPixelSensor() const { return <a href="#FilmBase::sensor" class="code">sensor</a>; }
 std::string <span class="anchor" id="FilmBase::GetFilename"></span>GetFilename() const { return <a href="#FilmBase::filename" class="code">filename</a>; }</div><p>
 
@@ -3875,10 +3875,10 @@ std::string <span class="anchor" id="FilmBase::GetFilename"></span>GetFilename()
 <p>
 
 </p>
-<p>给定 <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter"><tt>Filter</tt></a> 后，也很容易实现 <a href="#Film::SampleBounds"><tt>Film::SampleBounds()</tt></a> 方法。计算样本范围时，既要按滤波器半径扩大范围，也要考虑 <tt>pbrt</tt> 像素坐标约定所引入的半像素偏移；第&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a> 节对此有更详细的说明。</p>
+<p>给定 <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter"><tt>Filter</tt></a> 后，也很容易实现 <a href="#Film::SampleBounds"><tt>Film::SampleBounds()</tt></a> 方法。计算样本范围时，既要按滤波器半径扩大范围，也要考虑 <tt>pbrt</tt> 像素坐标约定所引入的半像素偏移；第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a> 节对此有更详细的说明。</p>
 <p></p>
 <span class="anchor" id="fragment-FilmBaseMethodDefinitions-0"></span><div class="fragmentname">&lt;&lt;FilmBase Method Definitions&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a> <span class="anchor" id="FilmBase::SampleBounds"></span>FilmBase::SampleBounds() const {
-    <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
+    <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
     return <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2f" class="code">Bounds2f</a>(<a href="#FilmBase::pixelBounds" class="code">pixelBounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::pMin" class="code">pMin</a> - radius + <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5f, 0.5f),
                     <a href="#FilmBase::pixelBounds" class="code">pixelBounds</a>.<a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3::pMax" class="code">pMax</a> + radius - <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5f, 0.5f));
 }</div><p>
@@ -3939,7 +3939,7 @@ std::string <span class="anchor" id="FilmBase::GetFilename"></span>GetFilename()
        RGBFilm(FilmBaseParameters p, const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *colorSpace, Float maxComponentValue = Infinity,
                bool writeFP16 = true, Allocator alloc = {});
        
-       static RGBFilm *Create(const ParameterDictionary &amp;parameters, Float exposureTime, <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter,
+       static RGBFilm *Create(const ParameterDictionary &amp;parameters, Float exposureTime, <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter,
                               const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *colorSpace, const FileLoc *loc,
                               Allocator alloc);
        
@@ -3976,7 +3976,7 @@ std::string <span class="anchor" id="FilmBase::GetFilename"></span>GetFilename()
                  Float maxComponentValue, bool writeFP16, Allocator alloc)
     : FilmBase(p), pixels(p.pixelBounds, alloc), colorSpace(colorSpace),
       maxComponentValue(maxComponentValue), writeFP16(writeFP16) {
-    <a href="#RGBFilm::filterIntegral" class="code">filterIntegral</a> = filter.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Integral" class="code">Integral</a>();
+    <a href="#RGBFilm::filterIntegral" class="code">filterIntegral</a> = filter.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Integral" class="code">Integral</a>();
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputemonooutputRGBFromSensorRGBmatrix-0">Compute <tt>outputRGBFromSensorRGB</tt> matrix</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-312" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-312"><i></i></a><div id="fragbit-312" class="collapse"><div class="fragmentcode">       <a href="#RGBFilm::outputRGBFromSensorRGB" class="code">outputRGBFromSensorRGB</a> = colorSpace-&gt;<a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace::RGBFromXYZ" class="code">RGBFromXYZ</a> *
            <a href="#FilmBase::sensor" class="code">sensor</a>-&gt;<a href="#PixelSensor::XYZFromSensorRGB" class="code">XYZFromSensorRGB</a>;</div></div>
 }</div><p>
@@ -4273,12 +4273,12 @@ pixel.<a href="#RGBFilm::Pixel::weightSum" class="code">weightSum</a> += weight;
        if (m &gt; <a href="#RGBFilm::maxComponentValue" class="code">maxComponentValue</a>)
            rgb *= <a href="#RGBFilm::maxComponentValue" class="code">maxComponentValue</a> / m;</div></div>
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputeboundsofaffectedpixelsforsplatmonosplatBounds-0">Compute bounds of affected pixels for splat, <tt>splatBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-318" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-318"><i></i></a><div id="fragbit-318" class="collapse"><div class="fragmentcode">       <a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> pDiscrete = p + <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5);
-       <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
+       <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
        <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> splatBounds(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a>(Floor(pDiscrete - radius)),
                             <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a>(Floor(pDiscrete + radius)) + <a href="../Geometry_and_Transformations/Vectors.html#Vector2i" class="code">Vector2i</a>(1, 1));
        splatBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2::Intersect" class="code">Intersect</a>(splatBounds, pixelBounds);</div></div>
     for (<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> pi : splatBounds) {
-        &lt;&lt;<span class="fragmentname"><a href="#fragment-Evaluatefilteratmonopiandaddsplatcontribution-0">Evaluate filter at <tt>pi</tt> and add splat contribution</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-319" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-319"><i></i></a><div id="fragbit-319" class="collapse"><div class="fragmentcode">           Float wt = <a href="#FilmBase::filter" class="code">filter</a>.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Evaluate" class="code">Evaluate</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(p - pi - <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5)));
+        &lt;&lt;<span class="fragmentname"><a href="#fragment-Evaluatefilteratmonopiandaddsplatcontribution-0">Evaluate filter at <tt>pi</tt> and add splat contribution</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-319" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-319"><i></i></a><div id="fragbit-319" class="collapse"><div class="fragmentcode">           Float wt = <a href="#FilmBase::filter" class="code">filter</a>.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Evaluate" class="code">Evaluate</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(p - pi - <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5)));
            if (wt != 0) {
                Pixel &amp;pixel = <a href="#RGBFilm::pixels" class="code">pixels</a>[pi];
                for (int i = 0; i &lt; 3; ++i)
@@ -4290,7 +4290,7 @@ pixel.<a href="#RGBFilm::Pixel::weightSum" class="code">weightSum</a> += weight;
 
 </p>
 <p>这种直接投到胶片上的贡献来自场景中的点，并非像素样本。由于每个像素的重建滤波器的支撑范围通常会延伸到邻近像素，需要考虑这些贡献对多个像素的影响。</p>
-<p>首先用滤波器的半径确定可能受影响的像素的包围盒。第&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a> 节说明了 <tt>pbrt</tt> 的像素索引约定，尤其解释了这里为什么要给像素坐标加上 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.787ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3783.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>首先用滤波器的半径确定可能受影响的像素的包围盒。第&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a> 节说明了 <tt>pbrt</tt> 的像素索引约定，尤其解释了这里为什么要给像素坐标加上 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="8.787ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3783.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-parenthesis 0.5 comma 0.5 right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
@@ -4318,7 +4318,7 @@ pixel.<a href="#RGBFilm::Pixel::weightSum" class="code">weightSum</a> += weight;
 </svg>。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputeboundsofaffectedpixelsforsplatmonosplatBounds-0"></span><div class="fragmentname">&lt;&lt;Compute bounds of affected pixels for splat, <tt>splatBounds</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> pDiscrete = p + <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5);
-<a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
+<a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a> radius = <a href="#FilmBase::filter" class="code">filter</a>.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Radius" class="code">Radius</a>();
 <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> splatBounds(<a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a>(Floor(pDiscrete - radius)),
                      <a href="../Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a>(Floor(pDiscrete + radius)) + <a href="../Geometry_and_Transformations/Vectors.html#Vector2i" class="code">Vector2i</a>(1, 1));
 splatBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2::Intersect" class="code">Intersect</a>(splatBounds, pixelBounds);</div><p>
@@ -4330,7 +4330,7 @@ splatBounds = <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bound
 </p>
 <p>滤波权重非零时，将这次投射的加权贡献累加到像素中。这里无需像 <tt>AddSample()</tt> 那样累加滤波权重。稍后根据式 (<a href="#eq:pixel-contribution-integral">5.10</a>)，用滤波器的积分做归一化。</p>
 <p></p>
-<span class="anchor" id="fragment-Evaluatefilteratmonopiandaddsplatcontribution-0"></span><div class="fragmentname">&lt;&lt;Evaluate filter at <tt>pi</tt> and add splat contribution&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float wt = <a href="#FilmBase::filter" class="code">filter</a>.<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Evaluate" class="code">Evaluate</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(p - pi - <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5)));
+<span class="anchor" id="fragment-Evaluatefilteratmonopiandaddsplatcontribution-0"></span><div class="fragmentname">&lt;&lt;Evaluate filter at <tt>pi</tt> and add splat contribution&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float wt = <a href="#FilmBase::filter" class="code">filter</a>.<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter::Evaluate" class="code">Evaluate</a>(<a href="../Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a>(p - pi - <a href="../Geometry_and_Transformations/Vectors.html#Vector2f" class="code">Vector2f</a>(0.5, 0.5)));
 if (wt != 0) {
     Pixel &amp;pixel = <a href="#RGBFilm::pixels" class="code">pixels</a>[pi];
     for (int i = 0; i &lt; 3; ++i)
@@ -4423,7 +4423,7 @@ if (<a href="#RGBFilm::Pixel::weightSum" class="code">weightSum</a> != 0)
                    Allocator alloc = {});
        
        static GBufferFilm *Create(const ParameterDictionary &amp;parameters, Float
-                                  exposureTime, const <a href="../Cameras_and_Film/Camera_Interface.html#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter,
+                                  exposureTime, const <a href="../Cameras_and_Film/Camera_Interface.html#CameraTransform" class="code">CameraTransform</a> &amp;cameraTransform, <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter,
                                   const <a href="../Radiometry,_Spectra,_and_Color/Color.html#RGBColorSpace" class="code">RGBColorSpace</a> *colorSpace, const FileLoc *loc,
                                   Allocator alloc);
        

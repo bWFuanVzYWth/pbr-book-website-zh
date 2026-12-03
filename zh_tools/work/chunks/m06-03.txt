@@ -1,0 +1,105 @@
+== Page: Sampling_and_Reconstruction/Halton_Sampler.html
+== Chunk m06-03: 21 units, ~1071 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[halton-u43] <p>The choice of permutations can affect the quality of the resulting points. In the following implementation, we will use random permutations. That alone is enough to break up the structure of the points, as shown in Figure&nbsp;<a href="#fig:halton-and-scrambled">8.28</a>(b). However, carefully constructed deterministic permutations have been shown to reduce error for some integration problems. See the &ldquo;Further Reading&rdquo; section for more information. </p>
+
+[halton-u44] <p>The <tt>DigitPermutation</tt> utility class manages allocation and initialization of a set of digit permutations for a single base {0}. </p>
+      {0}: math: b
+
+[halton-u45] <p>All the permutations are stored in a single flat array: the first <tt>base</tt> elements of it are the permutation for the first digit, the next <tt>base</tt> elements are the second digit&rsquo;s permutation, and so forth. The <tt>DigitPermutation</tt> constructor&rsquo;s two tasks are to determine how many digits must be handled and then to generate a permutation for each one. </p>
+
+[halton-u46] <p>To save a bit of storage, unsigned 16-bit integers are used for the digit values. As such, the maximum base allowed is {0}. <tt>pbrt</tt> only supports up to 1,000 dimensions for Halton points, which corresponds to a maximum base of 7,919, the 1,000th prime number, which is comfortably below that limit. </p>
+      {0}: math: 2 Superscript 16
+
+[halton-u47] <p>The trailing zero-valued digits must be processed until the digit {0} is reached where {1} is small enough that if the product of {2} with the largest digit is subtracted from 1 using floating-point arithmetic, the result is still 1. At this point, no subsequent digits matter, regardless of the permutation. The <tt>DigitPermutation</tt> constructor performs this check using precisely the same logic as the (soon to be described) <a href="#ScrambledRadicalInverse"><tt>ScrambledRadicalInverse()</tt></a> function does, to be sure that they are in agreement about how many digits need to be handled. </p>
+      {0}: math: d Subscript m
+      {1}: math: b Superscript negative m
+      {2}: math: b Superscript negative m
+
+[halton-u48] <p>The permutations are computed using <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a>, which is provided with a different seed for each digit index so that the permutations are independent. </p>
+
+[halton-u49] <p>The <tt>Permute()</tt> method takes care of indexing into the <tt>permutations</tt> array to return the permuted digit value for a given digit index and the unpermuted value of the digit. </p>
+
+[halton-u50] <p>Finally, the <tt>ComputeRadicalInversePermutations()</tt> utility function returns a vector of <tt>DigitPermutation</tt>s, one for each base up to the maximum. </p>
+
+[halton-u51] <p>With <tt>DigitPermutation</tt>s available, we can implement the <tt>ScrambledRadicalInverse()</tt> function. Its structure is generally the same as <a href="#RadicalInverse"><tt>RadicalInverse()</tt></a>, though here we can see that it uses a different termination criterion, as was discussed with the implementation of &lt;&lt;<span class="fragmentname"><a href="#fragment-Computenumberofdigitsneededformonobase-0">Compute number of digits needed for <tt>base</tt></a></span>&gt;&gt; above. </p>
+
+[halton-u52] <p>Each digit is handled the same way as in <a href="#RadicalInverse"><tt>RadicalInverse()</tt></a>, with the only change being that it is permuted using the provided <a href="#DigitPermutation"><tt>DigitPermutation</tt></a>. </p>
+
+[halton-u53] <p>An even more effective scrambling approach defines digit permutations that not only depend on the index of the current digit {0}, but that also depend on the values of the previous digits {1}. This approach is known as <em>Owen scrambling</em>, after its inventor. Remarkably, it can be shown that for a class of smooth functions, the integration error with this scrambling technique decreases at a rate </p>
+      {0}: math: i
+      {1}: math: d 1 d 2 ellipsis d Subscript i minus 1
+
+[halton-u54] <p> which is a substantial improvement over the {0} error rate for regular Monte Carlo. </p>
+      {0}: math: upper O ( n Superscript negative 1 slash 2 Baseline )
+
+[halton-u55] <p>The reason for this benefit can be understood in terms of Owen scrambling being more effective at breaking up structure in the sample values while still maintaining their low discrepancy. Its effect is easiest to see when considering the trailing zero digits that are present in all sample values: if they are all permuted with the same permutation at each digit, they will end up with the same values, which effectively means that there is some structure shared among all the samples. Owen scrambling eliminates this regularity, to the benefit of integration error. (It also benefits the earlier digits in a similar manner, though the connection is less immediately intuitive.) </p>
+
+[halton-u56] <p>The challenge with Owen scrambling is that it is infeasible to explicitly store all the permutations, as the number of them that are required grows exponentially with the number of digits. In this case, we can once again take advantage of the <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> function and its capability of permuting without explicitly representing the full permutation. </p>
+
+[halton-u57] <p>The computation for each digit is similar to the two previous radical inverse functions; only the third and fourth lines of code in the following fragment are different. At the third line, the values of the previous digits are available in <tt>reversedDigits</tt>, so hashing them to get a seed for the random permutation suffices to implement Owen scrambling.{0} (Here we have used <tt>MixBits()</tt> rather than <tt>Hash()</tt>, as it takes a 64-bit value (which we have at hand) and is more efficient, which is important here since the hashing operation is performed for each digit.) A call to <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> then gives the corresponding permuted digit value, which is then processed as before. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[halton-u58] <h3>8.6.3 Halton Sampler Implementation</h3>
+
+[halton-u59] <p>Given all the capabilities introduced so far in this section, it is not too hard to implement the <tt>HaltonSampler</tt>, which generates samples using the Halton sequence. </p>
+
+[halton-u60] <p>For the pixel samples, the <tt>HaltonSampler</tt> scales the domain of the first two dimensions of the Halton sequence from {0} so that it covers an integral number of pixels in each dimension.{1} In doing so, it ensures that the pixel samples for adjacent pixels are well distributed with respect to each other. (This is a useful property that the stratified sampler does not guarantee.) </p>
+      {0}: math: [ 0 , 1 ) squared
+      {1}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[halton-u61] <p>Its constructor takes the full image resolution, even if only a subwindow of it is being rendered. This allows it to always produce the same sample values at each pixel, regardless of whether only some of the pixels are being rendered. This is another place where we have tried to ensure that the renderer&rsquo;s operation is deterministic: rendering a small crop window of an image when debugging does not affect the sample values generated at those pixels if the <a href="#HaltonSampler"><tt>HaltonSampler</tt></a> is being used. </p>
+
+[halton-u62] <p>For this and the following samplers that allow the user to select a randomization strategy, it will be helpful to have an enumeration that encodes them. (Note that the <tt>FastOwen</tt> option is not supported by the <a href="#HaltonSampler"><tt>HaltonSampler</tt></a>.) </p>
+
+[halton-u63] <p>Some sample generation approaches are naturally pixel-based and fit in easily to the <tt>Sampler</tt> interface as it has been presented so far. For example, the <a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler"><tt>StratifiedSampler</tt></a> can easily start generating samples in a new pixel after its <tt>StartPixelSample()</tt> method has been called&mdash;it just needs to set <tt>RNG</tt> state so that it is consistent over all the samples in the pixel. </p>

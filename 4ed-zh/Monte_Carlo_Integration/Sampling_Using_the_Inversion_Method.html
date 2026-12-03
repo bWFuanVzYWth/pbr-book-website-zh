@@ -102,7 +102,7 @@
  <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
 </g>
-</svg> 的均匀样本映射到某个给定的一维概率分布上。（在第&nbsp;<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-multidimensional-sampling">2.4.2</a> 节中，我们将看到如何通过考虑一串一维分布，把这种方法应用于高维函数。）当它与分布良好的样本（例如第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章所定义的采样器生成的样本）配合使用时，逆变换法可以格外有效。在本书余下的内容中，我们将会看到逆变换法被用于从双向散射分布函数、光源、相机和散射介质所定义的分布中生成样本。</p>
+</svg> 的均匀样本映射到某个给定的一维概率分布上。（在第&nbsp;<a href="../Monte_Carlo_Integration/Transforming_between_Distributions.html#sec:mc-multidimensional-sampling">2.4.2</a> 节中，我们将看到如何通过考虑一串一维分布，把这种方法应用于高维函数。）当它与分布良好的样本（例如第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章所定义的采样器生成的样本）配合使用时，逆变换法可以格外有效。在本书余下的内容中，我们将会看到逆变换法被用于从双向散射分布函数、光源、相机和散射介质所定义的分布中生成样本。</p>
 <p>
 
 </p>
@@ -617,7 +617,7 @@
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ComputePMFandremappedmonouvalueifnecessary-0">Compute PMF and remapped <tt>u</tt> value, if necessary</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-70" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-70"><i></i></a><div id="fragbit-70" class="collapse"><div class="fragmentcode">       if (pmf)
            *pmf = weights[offset] / sumWeights;
        if (uRemapped)
-           *uRemapped = std::min((up - sum) / weights[offset], <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);</div></div>
+           *uRemapped = std::min((up - sum) / weights[offset], <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);</div></div>
     return offset;
 }</div><p>
 
@@ -748,12 +748,12 @@ while (sum + weights[offset] &lt;= up)
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
 </g>
 </svg>。如有需要，这个值会通过 <tt>uRemapped</tt> 返回给调用方。</p>
-<p>有人可能会问：何必多此一举？生成均匀随机变量并不困难，所以提供这一选项的益处似乎微不足道。然而，对于第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章中某些高质量的样本生成算法来说，以这种方式复用样本、而不是生成新的样本，可能是有益的——因此我们提供了这一选项。</p>
+<p>有人可能会问：何必多此一举？生成均匀随机变量并不困难，所以提供这一选项的益处似乎微不足道。然而，对于第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章中某些高质量的样本生成算法来说，以这种方式复用样本、而不是生成新的样本，可能是有益的——因此我们提供了这一选项。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputePMFandremappedmonouvalueifnecessary-0"></span><div class="fragmentname">&lt;&lt;Compute PMF and remapped <tt>u</tt> value, if necessary&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (pmf)
     *pmf = weights[offset] / sumWeights;
 if (uRemapped)
-    *uRemapped = std::min((up - sum) / weights[offset], <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);</div><p>
+    *uRemapped = std::min((up - sum) / weights[offset], <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);</div><p>
 
 
 </p>
@@ -1480,7 +1480,7 @@ if (uRemapped)
 <span class="anchor" id="fragment-SamplingInlineFunctions-4"></span><div class="fragmentname">&lt;&lt;Sampling Inline Functions&gt;&gt;+=&nbsp;<a href="#fragment-SamplingInlineFunctions-3"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-SamplingInlineFunctions-5"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Float <span class="anchor" id="SampleLinear"></span>SampleLinear(Float u, Float a, Float b) {
     if (u == 0 &amp;&amp; a == 0) return 0;
     Float x = u * (a + b) / (a + std::sqrt(<a href="#Lerp" class="code">Lerp</a>(u, <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(a), <a href="/4ed/Utilities/Mathematical_Infrastructure.html#Sqr" class="code">Sqr</a>(b))));
-    return std::min(x, <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
+    return std::min(x, <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#OneMinusEpsilon" class="code">OneMinusEpsilon</a>);
 }</div><p>
 
 

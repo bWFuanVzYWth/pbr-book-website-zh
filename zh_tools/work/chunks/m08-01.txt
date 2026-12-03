@@ -1,0 +1,95 @@
+== Page: Sampling_and_Reconstruction/Image_Reconstruction.html
+== Chunk m08-01: 20 units, ~988 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reconstruct-u1] <h2>8.8 Image Reconstruction</h2>
+
+[reconstruct-u2] <p> As discussed in Section&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:film-filtering-samples">5.4.3</a>, each pixel in the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> computes an estimate of the integral of the product of a filter function with samples taken from the image function. In Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-theory">8.1</a>, we saw that sampling theory provides a mathematical foundation for how this filtering operation should be performed in order to achieve an antialiased result. We should, in principle: </p>
+
+[reconstruct-u3] <li> Reconstruct a continuous image function from the set of image samples.
+
+[reconstruct-u4] <li> Prefilter that function to remove any frequencies past the Nyquist limit for the pixel spacing.
+
+[reconstruct-u5] <li> Sample the prefiltered function at the pixel locations to compute the final pixel values. </ol>
+
+[reconstruct-u6] <p> Because we know that we will be resampling the function at only the pixel locations, it is not necessary to construct an explicit representation of the function. Instead, we can combine the first two steps using a single filter function. </p>
+
+[reconstruct-u7] <p>Recall that if the original function had been uniformly sampled at a frequency greater than the Nyquist frequency and reconstructed with the sinc filter, then the reconstructed function in the first step would match the original image function perfectly&mdash;quite a feat since we only have point samples. But because the image function almost always will have higher frequencies than could be accounted for by the sampling rate (due to edges, etc.), we chose to sample it nonuniformly, trading off noise for aliasing. </p>
+
+[reconstruct-u8] <p>The theory behind ideal reconstruction depends on the samples being uniformly spaced. While a number of attempts have been made to extend the theory to nonuniform sampling, there is not yet an accepted approach to this problem. Furthermore, because the sampling rate is known to be insufficient to capture the function, perfect reconstruction is not possible. Recent research in the field of sampling theory has revisited the issue of reconstruction with the explicit acknowledgment that perfect reconstruction is not generally attainable in practice. This slight shift in perspective has led to powerful new reconstruction techniques. In particular, the goal of research in reconstruction theory has shifted from perfect reconstruction to developing reconstruction techniques that can be shown to minimize error between the reconstructed function and the original function, <em>regardless of whether the original was band limited</em>. </p>
+
+[reconstruct-u9] <p>The sinc filter is not an appropriate choice here: recall that the ideal sinc filter is prone to ringing when the underlying function has frequencies beyond the Nyquist limit, meaning edges in the image have faint replicated copies of the edge in nearby pixels (the Gibbs phenomenon; see Section <a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sample-alias-rendering">8.1.5</a>). Furthermore, the sinc filter has <em>infinite support</em>: it does not fall off to zero at a finite distance from its center, so all the image samples would need to be filtered for each output pixel. In practice, there is no single best filter function. Choosing the best one for a particular scene takes a mixture of quantitative evaluation and qualitative judgment. <tt>pbrt</tt> therefore provides a variety of choices. </p>
+
+[reconstruct-u10] <p>Figure&nbsp;<a href="#fig:filter-comparisons">8.48</a> shows comparisons of zoomed-in regions of images rendered using a variety of the filters from this section to reconstruct pixel values. </p>
+
+[reconstruct-u11] <figcaption class="caption">Figure 8.48: <span class="legend"> The pixel reconstruction filter used to convert the image samples into pixel values can have a noticeable effect on the character of the final image. Here, we see enlargements of a region of the imperial crown model, filtered with (a)&nbsp;the box filter, (b)&nbsp;Gaussian filter, and (c)&nbsp;Mitchell&ndash;Netravali filter. Note that the Mitchell filter gives the sharpest image, while the Gaussian blurs it. The box filter is the least desirable, since it allows high-frequency aliasing to leak into the final image. (Note the stair-step pattern along bright gold edges, for example.) <em>(Crown model courtesy of Martin Lubich.)</em> </span> </figcaption>
+
+[reconstruct-u12] <h3>8.8.1 Filter Interface</h3>
+
+[reconstruct-u13] <p>The <tt>Filter</tt> class defines the interface for pixel reconstruction filters in <tt>pbrt</tt>. It is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/filter.h"><tt>base/filter.h</tt></a>. </p>
+
+[reconstruct-u14] <figcaption class="caption">Figure 8.49: <span class="legend"> The extent of filters in <tt>pbrt</tt> is specified in terms of each one&rsquo;s radius from the origin to its cutoff point. The support of a filter is its total nonzero extent, here equal to twice its radius.</span> </figcaption>
+
+[reconstruct-u15] <p>All filters are 2D functions that are centered at the origin and define a radius beyond which they have a value of&nbsp;0. The radii are different in the {0} and {1} directions but are assumed to be symmetric in each. A filter provides its radius via the <tt>Radius()</tt> method. The filter&rsquo;s overall extent in each direction (its <em>support</em>) is twice the value of its corresponding radius (Figure&nbsp;<a href="#fig:filter-width-support">8.49</a>). </p>
+      {0}: math: x
+      {1}: math: y
+
+[reconstruct-u16] <p><tt>Filter</tt> implementations must also provide a method that evaluates their filter function. This function may be called with points that are outside of the filter&rsquo;s radius; in this case it is the responsibility of the implementation to detect this case and return the value&nbsp;0. It is not required for the filter values returned by <tt>Evaluate()</tt> to integrate to&nbsp;1 since the estimator used to compute pixel values, Equation&nbsp;(<a href="../Cameras_and_Film/Film_and_Imaging.html#eq:pixel-contribution-weighted-sum">5.13</a>), is self-normalizing. </p>
+
+[reconstruct-u17] <p>Filters also must be able to return their integral. Most are able to compute this value in closed form. Thus, if calling code requires a normalized filter function, it is easy enough to find it by dividing values returned by <tt>Evaluate()</tt> by the integral. </p>
+
+[reconstruct-u18] <p>Filters must also provide an importance sampling method, <tt>Sample</tt>, which takes a random sample <tt>u</tt> in {0}. </p>
+      {0}: math: [ 0 , 1 ) squared
+
+[reconstruct-u19] <p>The returned <tt>FilterSample</tt> structure stores both the sampled position <tt>p</tt> and a weight, which is the ratio of the value of the filter function at <tt>p</tt> to the value of the PDF used for sampling there. Because some filters are able to exactly sample from their distribution, returning this ratio directly allows them to save the trouble of evaluating those two values and instead to always return a weight of&nbsp;1. </p>
+
+[reconstruct-u20] <p>Given the specification of this interface, we can now implement the <tt>GetCameraSample()</tt> function that most integrators use to compute the <tt>CameraSample</tt>s that they pass to the <a href="../Cameras_and_Film/Camera_Interface.html#Camera::GenerateRay"><tt>Camera::GenerateRay()</tt></a> methods. </p>

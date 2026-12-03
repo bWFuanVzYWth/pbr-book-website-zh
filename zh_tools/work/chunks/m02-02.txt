@@ -1,0 +1,122 @@
+== Page: Sampling_and_Reconstruction/Sampling_and_Integration.html
+== Chunk m02-02: 20 units, ~1139 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleint-u21] <p> From the definition of the Fourier series coefficients, we know that {0}. Furthermore, {1} from the definition of {2} and the assumption of uniform and unweighted samples. Therefore, the error in the Monte Carlo estimate is given by </p>
+      {0}: math: f 0 equals f 0 overbar equals integral f ( x ) d x
+      {1}: math: s 0 equals 1
+      {2}: math: s ( x )
+
+[sampleint-u22] <p> where {0} denotes the set of all integers except for zero. </p>
+      {0}: math: bold upper Z Superscript asterisk
+
+[sampleint-u23] <p>Equation&nbsp;(<a href="#eq:fourier-mc-error">8.11</a>) is the key result that gives us insight about integration error. It is worth taking the time to understand and to consider the implications of it. For example, if {0} is band limited, then {1} for all {2} after some value {3}. In that case, if {4}&rsquo;s sampling rate is at least equal to {5}&rsquo;s highest frequency, then {6} for all {7} and a zero variance estimator is the result. Only half the sampling rate is necessary for perfect integration compared to what is needed for perfect reconstruction! </p>
+      {0}: math: f
+      {1}: math: f Subscript j Baseline equals 0
+      {2}: math: j
+      {3}: math: j Subscript m a x
+      {4}: math: s
+      {5}: math: f
+      {6}: math: s Subscript j Baseline equals 0
+      {7}: math: 0 less-than j less-than j Subscript m a x
+
+[sampleint-u24] <p>Using Equation&nbsp;(<a href="#eq:fourier-mc-error">8.11</a>) with the definition of variance, it can be shown that the variance of the estimator is given by the sum of products of {0}&rsquo;s and {1}&rsquo;s PSDs: </p>
+      {0}: math: f ( x )
+      {1}: math: s ( x )
+
+[sampleint-u25] <p> This gives a clear direction about how to reduce variance: it is best if the power spectrum of the sampling pattern is low where the function&rsquo;s power spectrum is high. In rendering, the function is generally not available analytically, let alone in the Fourier series basis, so we follow the usual expectation that the function has most of its frequency content in lower frequencies. This assumption argues for a sampling pattern with its energy concentrated in higher frequencies and minimal energy in the lower frequencies&mdash;precisely the same blue noise criterion that we earlier saw was effective for antialiasing. </p>
+
+[sampleint-u26] <p>An insight that directly follows from Equation&nbsp;(<a href="#eq:mc-estimator-variance-psd">8.12</a>) is that with uniform random sampling (i.e., white noise), {0} is the constant {1}, which leads to the variance of </p>
+      {0}: math: script upper P Subscript s
+      {1}: math: 1 slash n
+
+[sampleint-u27] <p> which is the same variance of the Monte Carlo estimator that was derived earlier using different means in Section&nbsp;<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#sec:mc-error">2.1.4</a>. More generally, if the PSD for a sampling technique can be asymptotically bounded, it can be shown that the technique exhibits a higher rate of variance reduction given a suitable function being integrated. One example is that in 2D, a jittered sampling pattern can achieve {0} variance, given a smooth integrand. </p>
+      {0}: math: upper O ( n Superscript negative 2 Baseline )
+
+[sampleint-u28] <p>Fourier analysis has also revealed that <em>Poisson disk</em> sampling patterns have unexpectedly bad asymptotic convergence. Poisson disk point sets are constructed such that no two points can be closer than some minimum distance {0} (see Figure&nbsp;<a href="#fig:jittered-vs-poisson-disk-points">8.16</a>). For many years, they were believed to be superior to jittered patterns. The Poisson disk criterion is an appealing one, as it prohibits multiple samples from clumping close together, as is possible with adjacent jittered samples. </p>
+      {0}: math: d
+
+[sampleint-u29] <figcaption class="caption">Figure 8.16: <span class="legend"> 256 sample points distributed using (a)&nbsp;a jittered distribution, and (b)&nbsp;a Poisson disk distribution. Poisson disk point sets combine some randomness in the locations of the points with some structure from no two of them being too close together.</span> </figcaption>
+
+[sampleint-u30] <p>Part of the appeal of Poisson disk patterns is that initially they seem to have superior blue noise characters to jittered patterns, with a much larger range of frequencies around the origin where the PSD is low. Figure&nbsp;<a href="#fig:jittered-poisson-disk-psds">8.17</a> shows the PSDs of 2D jittered and Poisson disk sample points. Both feature a spike at the origin, a ring of low energy around it, and then a transition to fairly equal-energy noise at higher frequencies. </p>
+
+[sampleint-u31] <figcaption class="caption">Figure 8.17: <span class="legend"> PSDs of (a)&nbsp;jittered and (b)&nbsp;Poisson disk&ndash;distributed sample points. The origin with the central spike is at the center of each image.</span> </figcaption>
+
+[sampleint-u32] <figcaption class="caption">Figure 8.18: <span class="legend"> Radially averaged PSDs of (a)&nbsp;jittered and (b)&nbsp;Poisson disk&ndash;distributed sample points.</span> </figcaption>
+
+[sampleint-u33] <p>Radially averaged plots of the distribution of energy in these PSDs, however, makes their behavior in the low frequencies more clear; see Figure&nbsp;<a href="#fig:radially-averaged-psds">8.18</a>.{0} We can see that although the Poisson disk pattern has low energy for a larger range of frequencies than the jittered pat- tern, its PSD retains a small amount of energy all the way until&nbsp;0, while the jittered pattern does&nbsp;not. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[sampleint-u34] <p>Using Fourier analysis of variance, it can be shown that due to this lingering energy, the variance when using Poisson disk sampling is never any better than {0}&mdash;worse than jittered points for some integrands. (Though remember that these are asymptotic bounds, and that for small {1}, Poisson disk&ndash;distributed points may give lower variance.) Nevertheless, the poor asymptotic convergence for what seems like it should be an effective sampling approach was a surprise, and points to the value of this form of analysis. </p>
+      {0}: math: upper O ( n Superscript negative 1 Baseline )
+      {1}: math: n
+
+[sampleint-u35] <h3>8.2.2 Low Discrepancy and Quasi Monte Carlo</h3>
+
+[sampleint-u36] <p>Outside of Fourier analysis, another useful approach for evaluating the quality of sample points is based on a concept called <em>discrepancy</em>. Well-distributed sampling patterns have low discrepancy, and thus the sample pattern generation problem can be considered to be one of finding a suitable pattern of points with low discrepancy. </p>
+
+[sampleint-u37] <p>In discussing the discrepancy of sample points, we will draw a distinction between <em>sample sets</em>, which are a specific number of points, and <em>sample sequences</em>, which are defined by an algorithm that can generate an arbitrary number of points. For a fixed number of samples, it is generally possible to distribute points in a sample set slightly better than the same number of points in a sample sequence. However, sequences can be especially useful with adaptive sampling algorithms, thanks to their flexibility in the number of points they generate. </p>
+
+[sampleint-u38] <p>The basic idea of discrepancy is that the quality of a set of points in a {0}-dimensional space {1} can be evaluated by looking at regions of the domain {2}, counting the number of points inside each region, and comparing the volume of each region to the number of sample points inside. In general, a given fraction of the volume should have roughly the same fraction of the total number of sample points inside of it. While it is not possible for this always to be the case, we can still try to use patterns that minimize the maximum difference between the actual volume and the volume estimated by the points (the <em>discrepancy</em>). Figure&nbsp;<a href="#fig:discrepancy-2d">8.19</a> shows an example of the idea in two dimensions. </p>
+      {0}: math: d
+      {1}: math: [ 0 , 1 ) Superscript d
+      {2}: math: [ 0 , 1 ) Superscript d
+
+[sampleint-u39] <figcaption class="caption">Figure 8.19: <span class="legend"> The discrepancy of a box (shaded) given a set of 2D sample points in {0}. One of the four sample points is inside the box, so this set of points would estimate the box&rsquo;s area to be {1}. The true area of the box is {2}, so the discrepancy for this particular box is {3}. In general, we are interested in finding the maximum discrepancy of all possible boxes (or some other shape).</span> </figcaption>
+      {0}: math: [ 0 , 1 ) squared
+      {1}: math: 1 slash 4
+      {2}: math: 0.3 times 0.3 equals .09
+      {3}: math: .25 minus .09 equals .16
+
+[sampleint-u40] <p>To compute the discrepancy of a set of points, we first pick a family of shapes {0} that are subsets of {1}. For example, boxes with one corner at the origin are often used. This corresponds to </p>
+      {0}: math: upper B
+      {1}: math: [ 0 , 1 ) Superscript d

@@ -1,0 +1,83 @@
+== Page: Sampling_and_Reconstruction/Further_Reading.html
+== Chunk m09-03: 15 units, ~1104 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleread-u31] <p>The nested uniform digit scrambling that has become known as Owen scrambling was introduced by Owen (<a href="#cite:Owen1995">1995</a>), though in its original form it had high storage requirements for the permutations. Tan and Boyle (<a href="#cite:Tan2000">2000</a>) proposed switching to a fixed permutation after some number of digits, and Friedel and Keller (<a href="#cite:Friedel2002">2002</a>) cached lazily generated permutations. Owen (<a href="#cite:Owen2003">2003</a>) proposed the hash-based permutation approach that is implemented in both <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#OwenScrambledRadicalInverse"><tt>OwenScrambledRadicalInverse()</tt></a> and the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#OwenScrambler"><tt>OwenScrambler</tt></a> class. Laine and Karras (<a href="#cite:Laine2011">2011</a>) noted that in base&nbsp;2, nested uniform digit scrambling could be implemented in parallel across all the digits. The specific function used to do so in the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#FastOwenScrambler"><tt>FastOwenScrambler</tt></a> is due to Vegdahl (<a href="#cite:Vegdahl2021">2021</a>). See also Burley (<a href="#cite:Burley2020">2020</a>) for further discussion of this approach. </p>
+
+[sampleread-u32] <p>The algorithms used for computing sample indices within given pixels in Sections&nbsp;<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#sec:halton-sampler-implementation">8.6.3</a> and&nbsp;<a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#sec:global-sobol-sampler">8.7.4</a> were introduced by Gr&uuml;nschlo&szlig; et al. (<a href="#cite:Grunschloss2012">2012</a>). </p>
+
+[sampleread-u33] <p><em>Rank-1 lattices</em> are a deterministic approach for constructing well-distributed point sets. They were introduced to graphics by Keller (<a href="#cite:Keller2004">2004</a>) and Dammertz and Keller (<a href="#cite:Dammertz2008b">2008b</a>). More recently, Liu et al. (<a href="#cite:Liu2021">2021</a>) extended them to high-dimensional integration problems in rendering. </p>
+
+[sampleread-u34] <p>As the effectiveness of both low-discrepancy sampling and blue noise has become better understood, a number of researchers have developed sampling techniques that target both metrics. Examples include Ahmed et&nbsp;al. (<a href="#cite:Ahmed2016">2016</a>), who rearranged low-discrepancy sample points to improve blue noise properties, and Perrier et&nbsp;al. (<a href="#cite:Perrier2018">2018</a>), who found Owen scrambling permutations that led to good blue noise characteristics. Heitz et&nbsp;al. (<a href="#cite:Heitz2019:ldsample">2019</a>) started with an Owen-scrambled point set and then improved its blue noise characteristics by solving an optimization problem that sets per-pixel seeds for randomization of the points in a way that decorrelates the error in integrating a set of test functions at nearby pixels. The approach implemented in the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#ZSobolSampler"><tt>ZSobolSampler</tt></a> based on permuted Morton indices to achieve blue noise was introduced by Ahmed and Wonka (<a href="#cite:Ahmed2020">2020</a>). </p>
+
+[sampleread-u35] <p>An exciting recent development in this area is the recent paper by Ahmed and Wonka&nbsp;(<a href="#cite:Ahmed2021">2021</a>) that presents algorithms to directly enumerate all the valid digital {0}-nets. In turn, it is possible to apply various optimization algorithms to the generated point sets (e.g., to improve their blue noise characteristics). See also recent work by Helmer et&nbsp;al. (<a href="#cite:Helmer2021">2021</a>) for algorithms that incrementally generate sequences of Owen-scrambled Halton, Sobol&rsquo;, and Faure points, allowing both optimization of the distribution of the points and highly efficient point generation. </p>
+      {0}: math: ( 0 , m , 2 )
+
+[sampleread-u36] <h4>Filtering and Reconstruction</h4>
+
+[sampleread-u37] <p>Cook (<a href="#cite:Cook86">1986</a>) first introduced the Gaussian filter to graphics. Mitchell and Netravali (<a href="#cite:Mitchell88">1988</a>) investigated a family of filters using experiments with human observers to find the most effective ones; the <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#MitchellFilter"><tt>MitchellFilter</tt></a> in this chapter is the one they chose as the best. Kajiya and Ullner (<a href="#cite:Kajiya81">1981</a>) investigated image filtering methods that account for the effect of the reconstruction characteristics of Gaussian falloff from pixels in CRTs. Betrisey et al. (<a href="#cite:Betrisey00">2000</a>) described Microsoft&rsquo;s ClearType technology for display of text on LCDs. Alim (<a href="#cite:Alim2013">2013</a>) applied reconstruction techniques that attempt to minimize the error between the reconstructed image and the original continuous image, even in the presence of discontinuities. </p>
+
+[sampleread-u38] <p>There has been quite a bit of research into reconstruction filters for image resampling applications. Although this application is not the same as reconstructing nonuniform samples for image synthesis, much of this experience is applicable. Turkowski (<a href="#cite:Turkowski90resamp">1990a</a>) reported that the Lanczos windowed sinc filter gives the best results among a number of filters for image resampling. Meijering et al. (<a href="#cite:Meijering99">1999</a>) tested a variety of filters for image resampling by applying a series of transformations to images such that if perfect resampling had been done, the final image would be the same as the original. They also found that the Lanczos window performed well (as did a few others) and that truncating the sinc without a window gave some of the worst results. Other work in this area includes papers by M&ouml;ller et al. (<a href="#cite:Moller:1997:EAD">1997</a>) and Machiraju and Yagel (<a href="#cite:Machiraju:1996:REC">1996</a>). </p>
+
+[sampleread-u39] <h4>Adaptive Sampling and Reconstruction</h4>
+
+[sampleread-u40] <p><tt>pbrt</tt> does not include samplers that perform adaptive sampling. Though adaptive sampling has been an active area of research, our own experience with the resulting algorithms has been that while most work well in some cases, few are robust across a wide range of scenes. (Adaptive sampling further introduces a coupling between the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> and the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> that we prefer to avoid.) </p>
+
+[sampleread-u41] <p>Early work on adaptive sampling includes that of Lee, Redner, and Uselton (<a href="#cite:Lee85">1985</a>), who developed a technique for adaptive sampling based on statistical tests that made it possible to compute images to a given error tolerance; Mitchell (<a href="#cite:Mitchell87">1987</a>), who investigated the use of contrast differences for adaptive sampling; and Purgathofer (<a href="#cite:Purgathofer87">1987</a>), who applied statistical tests. Kajiya applied adaptive sampling to the Monte Carlo light transport integral (<a href="#cite:Kajiya86">1986</a>). </p>
+
+[sampleread-u42] <p>Mitchell (<a href="#cite:Mitchell87">1987</a>) observed that standard image reconstruction techniques fail in the presence of adaptive sampling: the contribution of a dense clump of samples in part of the filter&rsquo;s extent may incorrectly have a large effect on the final value purely due to the number of samples taken in that region. He described a multi-stage box filter that addresses this issue. Kirk and Arvo (<a href="#cite:Kirk91">1991</a>) identified a subtle problem with adaptive sampling algorithms: in short, if a set of samples is not only used to decide if more samples should be taken but is also added to the image, bias is introduced. </p>
+
+[sampleread-u43] <p>Zwicker et&nbsp;al.&rsquo;s survey article (<a href="#cite:Zwicker15">2015</a>) includes a thorough summary of work in adaptive sampling through 2015. More recently, Ahmed et al. (<a href="#cite:Ahmed2017">2017</a>) described an approach for generating adaptive samples that maintains good blue noise properties. Vogels et al. (<a href="#cite:Vogels2018">2018</a>), Kuznetsov et&nbsp;al. (<a href="#cite:Kuznetsov2018">2018</a>), and Hasselgren et&nbsp;al. (<a href="#cite:Hasselgren2020">2020</a>) have all trained neural nets to determine where additional samples should be taken in a noisy image. </p>
+
+[sampleread-u44] <p>Much recent work on adaptive sampling has been based on the foundation of Durand et&nbsp;al.&rsquo;s (<a href="#cite:Durand2005">2005</a>) frequency analysis of light transport. Much of it not only adapts sampling based on frequency space insights but also applies filters that are tailored to the frequency content of the functions being sampled. Shinya (<a href="#cite:Shinya93">1993</a>) and Egan et&nbsp;al. (<a href="#cite:Egan09">2009</a>) developed adaptive sampling and reconstruction methods focused on rendering motion blur. Belcour et&nbsp;al. (<a href="#cite:Belcour2013">2013</a>) computed 5D covariance of image, time, and lens defocus and applied adaptive sampling and high-quality reconstruction. While most earlier work focused on single effects&mdash;soft shadows, motion blur, etc.&mdash;Wu et&nbsp;al. (<a href="#cite:Wu2017">2017</a>) showed how to efficiently filter according to multiple such effects at once. </p>
+
+[sampleread-u45] <h3>References</h3>

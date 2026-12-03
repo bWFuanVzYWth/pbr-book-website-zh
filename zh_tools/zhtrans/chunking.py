@@ -143,6 +143,20 @@ SPLITS = {
     ],
     "Primitives_and_Intersection_Acceleration/Exercises.html":
         _fixed_spans("i05", 14, size=7),
+    "Sampling_and_Reconstruction.html": [("m00", None)],
+    "Sampling_and_Reconstruction/Sampling_Theory.html": _fixed_spans("m01", 116),
+    "Sampling_and_Reconstruction/Sampling_and_Integration.html": _fixed_spans("m02", 60),
+    "Sampling_and_Reconstruction/Sampling_Interface.html": [("m03", None)],
+    "Sampling_and_Reconstruction/Independent_Sampler.html": [("m04", None)],
+    "Sampling_and_Reconstruction/Stratified_Sampler.html": _fixed_spans("m05", 25, size=13),
+    "Sampling_and_Reconstruction/Halton_Sampler.html": _fixed_spans("m06", 122, size=21),
+    "Sampling_and_Reconstruction/Sobol_Samplers.html": _fixed_spans("m07", 102, size=18),
+    "Sampling_and_Reconstruction/Image_Reconstruction.html": _fixed_spans("m08", 78),
+    "Sampling_and_Reconstruction/Further_Reading.html": [
+        ("m09-01", (0, 15)), ("m09-02", (15, 30)), ("m09-03", (30, 45)),
+        ("m09-bib", (45, None)),
+    ],
+    "Sampling_and_Reconstruction/Exercises.html": [("m10", None)],
 }
 
 GLOSSARY = """\
@@ -264,6 +278,24 @@ Primitive and acceleration terminology:
   packet traversal 光线包遍历    mailboxing 邮箱技术
 """
 
+SAMPLING_GLOSSARY = """\
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+"""
+
 # Placeholder payload hints, so a translator knows what {0} stands for.
 _SVG_SUBSTITUTIONS = (
     ("left-parenthesis", "("), ("right-parenthesis", ")"),
@@ -329,6 +361,8 @@ def write_chunk(name, page, units):
         glossary += "\n" + SHAPE_GLOSSARY
     elif page.startswith("Primitives_and_Intersection_Acceleration"):
         glossary += "\n" + ACCELERATION_GLOSSARY
+    elif page.startswith("Sampling_and_Reconstruction"):
+        glossary += "\n" + SAMPLING_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),

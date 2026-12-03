@@ -111,7 +111,7 @@
 
 </p>
 <p>第&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:sampling-sensor-response">5.4.2</a> 节给出的胶片传感器模型与 <a href="../Cameras_and_Film/Film_and_Imaging.html#PixelSensor"><tt>PixelSensor</tt></a> 类的实现，来自 Langlands 和 Fascione（<a href="#cite:Langlands2020">2020</a>）介绍的 <em>PhysLight</em> 系统。还可参阅 Chen 等人（<a href="#cite:Chen2009">2009</a>）对数码相机所做的较全面模拟，其中包括模数转换和这一过程固有的像素测量噪声。</p>
-<p>第&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a> 节所述的滤波器重要性采样，可见 Ernst 等人（<a href="#cite:Ernst2006">2006</a>）的论文。Shirley 的博士论文（<a href="#cite:Shirley90phd">1990</a>）也提出了这一技术。</p>
+<p>第&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a> 节所述的滤波器重要性采样，可见 Ernst 等人（<a href="#cite:Ernst2006">2006</a>）的论文。Shirley 的博士论文（<a href="#cite:Shirley90phd">1990</a>）也提出了这一技术。</p>
 <p>Perlin（<a href="#cite:Perlin85">1985a</a>）以及 Saito 和 Takahashi（<a href="#cite:Saito90">1990</a>）提出了在像素中存储可见表面附加属性的想法，后两位还创造了 <em>G-Buffer</em> 一词。Shade 等人（<a href="#cite:Shade98">1998</a>）把这一方法推广为存储每条相机光线沿途遇到的所有表面的信息，并将这种表示用于视图插值，利用原先被遮挡的表面信息来填补解除遮挡后新出现的区域。</p>
 <p>Celarek 等人（<a href="#cite:Celarek2019">2019</a>）提出了通过计算均方误差的期望和方差来评价采样方案的技术，并介绍了从像素和频率两个角度评价渲染图像误差的方法。</p>
 <p>近似 XYZ 颜色匹配曲线的采样技术由 Radziszewski et&nbsp;al.（<a href="#cite:Radziszewski2009">2009</a>）提出。</p>
@@ -137,7 +137,7 @@
 
 
 </p>
-<p>人们开发了多种方法来去除渲染图像中的蒙特卡洛噪声。这里讨论利用样本值本身统计特性的方法。第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章的「延伸阅读」则介绍从成像所依据的光传输方程出发推导滤波器的方法。Zwicker et&nbsp;al. 的报告（<a href="#cite:Zwicker15">2015</a>）全面介绍了截至 2015 年这两类去噪方法的进展。这里着重介绍部分奠基工作与近期进展。</p>
+<p>人们开发了多种方法来去除渲染图像中的蒙特卡洛噪声。这里讨论利用样本值本身统计特性的方法。第&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章的「延伸阅读」则介绍从成像所依据的光传输方程出发推导滤波器的方法。Zwicker et&nbsp;al. 的报告（<a href="#cite:Zwicker15">2015</a>）全面介绍了截至 2015 年这两类去噪方法的进展。这里着重介绍部分奠基工作与近期进展。</p>
 <p>Lee 和 Redner（<a href="#cite:Lee90">1990</a>）建议用 α 截尾均值滤波器来去噪，将样本值两端低于或高于一定排序位置的若干样本剔除。中值滤波只保留一个中间样本，是其特例。Jensen 和 Christensen（<a href="#cite:Jensen95noise">1995</a>）发现，可以根据照明类型把像素值中的各项贡献分开，再用不同方式滤波低频间接照明和高频直接照明，从而降低最终图像的噪声。他们据此开发出一种有效的滤波技术。</p>
 <p>McCool（<a href="#cite:McCool1999">1999</a>）按每个像素的深度、表面法线和颜色来决定如何混合像素与邻居的值，从而更好地保留滤波后图像中的边缘。Keller 及其合作者提出<em>不连续性缓冲区</em>（Keller&nbsp;<a href="#cite:Keller98">1998</a>、Wald et&nbsp;al.&nbsp;<a href="#cite:Wald02">2002</a>）。这一技术将变化缓慢的量（如间接照明）与变化较快的量（如表面反射率）各自滤波，并利用表面法线等几何量确定滤波范围。</p>
 <p>Dammertz 等人（<a href="#cite:Dammertz2010">2010</a>）提出一种基于边缘感知图像滤波的去噪算法。它分层进行滤波，因此可以高效地使用很宽的滤波核。Schied et&nbsp;al.（<a href="#cite:Schied2017">2017</a>）用各像素的方差估计来决定滤波宽度，并在实时光线追踪器中复用上一帧的滤波结果，从而改进了这一方法。Bitterli et&nbsp;al.（<a href="#cite:Bitterli2016">2016</a>）在统一框架下分析了多种既有去噪技术，并从像素值的一阶回归推导出新方法。Boughida 和 Boubekeur（<a href="#cite:Boughida2017">2017</a>）介绍了基于像素内所有样本的统计数据的贝叶斯方法。Vicini 等人（<a href="#cite:Vicini2019">2019a</a>）考虑了「深度图像」的去噪，其中每个像素可能包含多种位于不同深度的颜色值。</p>

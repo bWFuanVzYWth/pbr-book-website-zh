@@ -1,0 +1,324 @@
+{
+ "page": "Sampling_and_Reconstruction/Independent_Sampler.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S2@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Sampling_and_Reconstruction.html\">@@S3@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S2@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Sampling_and_Reconstruction/Sampling_Interface.html\">@@S4@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>8.4 Independent Sampler</h2>",
+     "en": "<h2>8.4 Independent Sampler</h2>",
+     "zh": "<h2>8.4 独立采样器</h2>",
+     "tags": [],
+     "id": "indep-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>IndependentSampler</tt> is perhaps the simplest possible (correct) implementation of the <tt>Sampler</tt> interface. It returns independent uniform sample values for each sample request without making any further effort to ensure the quality of the distribution of samples. The <tt>IndependentSampler</tt> should never be used for rendering if image quality is a concern, but it is useful for setting a baseline to compare against better samplers. </p>",
+     "en": "<p>The <tt>IndependentSampler</tt> is perhaps the simplest possible (correct) implementation of the <tt>Sampler</tt> interface. It returns independent uniform sample values for each sample request without making any further effort to ensure the quality of the distribution of samples. The <tt>IndependentSampler</tt> should never be used for rendering if image quality is a concern, but it is useful for setting a baseline to compare against better samplers. </p>",
+     "zh": "<p><tt>IndependentSampler</tt> 可能是 <tt>Sampler</tt> 接口最简单的正确实现。每次请求都返回独立均匀的样本值，省去了改善样本分布的额外工作。若关心图像质量，应选择其他采样器。<tt>IndependentSampler</tt> 则适合充当比较基线。</p>",
+     "tags": [],
+     "id": "indep-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-IndependentSamplerDefinition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;IndependentSampler Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">class <span class=\"anchor\" id=\"IndependentSampler\"></span>IndependentSampler {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-IndependentSamplerPublicMethods-0\">IndependentSampler Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1134\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1134\"><i></i></a><div id=\"fragbit-1134\" class=\"collapse\"><div class=\"fragmentcode\">       IndependentSampler(int <a href=\"#IndependentSampler::samplesPerPixel\" class=\"code\">samplesPerPixel</a>, int seed = 0)\n           : <a href=\"#IndependentSampler::samplesPerPixel\" class=\"code\">samplesPerPixel</a>(<a href=\"#IndependentSampler::samplesPerPixel\" class=\"code\">samplesPerPixel</a>), seed(seed) {}\n       static IndependentSampler *Create(const ParameterDictionary &amp;parameters,\n                                    const FileLoc *loc, Allocator alloc);\n       PBRT_CPU_GPU\n       static constexpr const char *Name() { return \"IndependentSampler\"; }\n       int SamplesPerPixel() const { return <a href=\"#IndependentSampler::samplesPerPixel\" class=\"code\">samplesPerPixel</a>; }\n       void StartPixelSample(<a href=\"../Geometry_and_Transformations/Points.html#Point2i\" class=\"code\">Point2i</a> p, int sampleIndex, int dimension) {\n           <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence\" class=\"code\">SetSequence</a>(<a href=\"../Utilities/Mathematical_Infrastructure.html#Hash\" class=\"code\">Hash</a>(p, seed));\n           <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::Advance\" class=\"code\">Advance</a>(sampleIndex * 65536ull + dimension);\n       }\n       Float Get1D() { return <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;(); }\n       <a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> <a href=\"#IndependentSampler::Get2D\" class=\"code\">Get2D</a>() { return {<a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;(), <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;()}; }\n       <a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> GetPixel2D() { return <a href=\"#IndependentSampler::Get2D\" class=\"code\">Get2D</a>(); }\n       <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\" class=\"code\">Sampler</a> Clone(Allocator alloc);\n       std::string ToString() const;</div></div>\n  private:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-IndependentSamplerPrivateMembers-0\">IndependentSampler Private Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-1135\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-1135\"><i></i></a><div id=\"fragbit-1135\" class=\"collapse\"><div class=\"fragmentcode\">       int samplesPerPixel, seed;\n       <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\" class=\"code\">RNG</a> rng;</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Like many of the following samplers, <tt>IndependentSampler</tt> takes a seed to use when initializing the pseudo-random number generator with which it produces sample values. Setting different seeds makes it possible to generate independent sets of samples across multiple runs of the renderer, which can be useful when measuring the convergence of various sampling algorithms. </p>",
+     "en": "<p>Like many of the following samplers, <tt>IndependentSampler</tt> takes a seed to use when initializing the pseudo-random number generator with which it produces sample values. Setting different seeds makes it possible to generate independent sets of samples across multiple runs of the renderer, which can be useful when measuring the convergence of various sampling algorithms. </p>",
+     "zh": "<p>与下面许多采样器一样，<tt>IndependentSampler</tt> 接收一个种子，用于初始化生成样本值的伪随机数生成器。用不同的种子，多次运行渲染器时就能生成相互独立的样本集，便于测量不同采样算法的收敛情况。</p>",
+     "tags": [],
+     "id": "indep-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-IndependentSamplerPublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;IndependentSampler Public Methods&gt;&gt;=&nbsp;<a href=\"#fragment-IndependentSamplerPublicMethods-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">IndependentSampler(int samplesPerPixel, int seed = 0)\n    : samplesPerPixel(samplesPerPixel), seed(seed) {}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>An instance of the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> class is used to generate sample coordinate values. </p>",
+     "en": "<p>An instance of the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> class is used to generate sample coordinate values. </p>",
+     "zh": "<p>用一个 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 类实例生成样本坐标。</p>",
+     "tags": [],
+     "id": "indep-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-IndependentSamplerPrivateMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;IndependentSampler Private Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">int <span class=\"anchor\" id=\"IndependentSampler::samplesPerPixel\"></span>samplesPerPixel, <span class=\"anchor\" id=\"IndependentSampler::seed\"></span>seed;\n<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\" class=\"code\">RNG</a> <span class=\"anchor\" id=\"IndependentSampler::rng\"></span>rng;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>So that the <a href=\"#IndependentSampler\"><tt>IndependentSampler</tt></a> always gives the same sample value for a given pixel sample, it is important to reset the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> to a deterministic state rather than, for example, leaving it in whatever state it was at the end of the last pixel sample it was used for. To do so, we take advantage of the fact that the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> in <tt>pbrt</tt> allows not only for specifying one of {0} sequences of pseudo-random values but also for specifying an offset in that sequence. The implementation below chooses a sequence deterministically, based on the pixel coordinates and seed value. Then, an initial offset into the sequence is found based on the index of the sample, so that different samples in a pixel will start far apart in the sequence. If a nonzero starting dimension is specified, it gives an additional offset into the sequence that skips over earlier dimensions. </p>",
+     "en": "<p>So that the <a href=\"#IndependentSampler\"><tt>IndependentSampler</tt></a> always gives the same sample value for a given pixel sample, it is important to reset the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> to a deterministic state rather than, for example, leaving it in whatever state it was at the end of the last pixel sample it was used for. To do so, we take advantage of the fact that the <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> in <tt>pbrt</tt> allows not only for specifying one of {0} sequences of pseudo-random values but also for specifying an offset in that sequence. The implementation below chooses a sequence deterministically, based on the pixel coordinates and seed value. Then, an initial offset into the sequence is found based on the index of the sample, so that different samples in a pixel will start far apart in the sequence. If a nonzero starting dimension is specified, it gives an additional offset into the sequence that skips over earlier dimensions. </p>",
+     "zh": "<p>为使 <a href=\"#IndependentSampler\"><tt>IndependentSampler</tt></a> 对给定像素样本总是返回同样的值，必须把 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 重置到确定的状态，避免受到上一个像素样本结束时留下的状态影响。为此，利用 <tt>pbrt</tt> 的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 支持在 {0} 个伪随机序列中选取一个，并可指定序列内的偏移量这一性质。下面的实现根据像素坐标和种子确定序列，再按样本索引求出起始偏移，使同一像素的不同样本从序列中相隔很远的位置开始。若指定了非零起始维度，则用附加偏移跳过前面的维度。</p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"3.039ex\" height=\"2.676ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -1006.6 1308.3 1152.1\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">2 Superscript 64</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-32\" d=\"M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-36\" d=\"M457 204c0 -132 -95 -226 -206 -226c-93 0 -209 71 -209 338c0 221 135 350 263 350c83 0 127 -48 127 -108c0 -39 -30 -48 -46 -48c-22 0 -46 15 -46 46c0 45 40 45 55 45c-22 34 -64 40 -88 40c-51 0 -175 -36 -175 -289v-24c20 48 57 99 125 99 c111 0 200 -96 200 -223zM367 205c0 49 0 100 -18 137c-31 62 -77 62 -93 62c-90 0 -122 -100 -122 -178c0 -18 0 -98 18 -145c6 -15 36 -75 99 -75c23 0 69 5 99 65c17 36 17 86 17 134Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-34\" d=\"M471 165h-100v-87c0 -36 2 -47 76 -47h21v-31c-41 3 -94 3 -136 3s-94 0 -135 -3v31h21c74 0 76 11 76 47v87h-266v31l307 469c8 12 11 12 20 12c16 0 16 -6 16 -26v-455h100v-31zM300 196v373l-244 -373h244Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-32\" x=\"0\" y=\"0\"></use>\n<g transform=\"translate(500,393)\">\n <use transform=\"scale(0.707)\" xlink:href=\"#E1-LATINMODERNMAIN-36\"></use>\n <use transform=\"scale(0.707)\" xlink:href=\"#E1-LATINMODERNMAIN-34\" x=\"500\" y=\"0\"></use>\n</g>\n</g>\n</svg>"
+     ],
+     "id": "indep-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-IndependentSamplerPublicMethods-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;IndependentSampler Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-IndependentSamplerPublicMethods-0\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-IndependentSamplerPublicMethods-2\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">void <span class=\"anchor\" id=\"IndependentSampler::StartPixelSample\"></span>StartPixelSample(<a href=\"../Geometry_and_Transformations/Points.html#Point2i\" class=\"code\">Point2i</a> p, int sampleIndex, int dimension) {\n    <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::SetSequence\" class=\"code\">SetSequence</a>(<a href=\"../Utilities/Mathematical_Infrastructure.html#Hash\" class=\"code\">Hash</a>(p, seed));\n    <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::Advance\" class=\"code\">Advance</a>(sampleIndex * 65536ull + dimension);\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Given a seeded <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>, the implementations of the methods that return 1D and 2D samples are trivial. Note that <tt>Get2D()</tt> uses C++&rsquo;s uniform initialization syntax, which ensures that the two calls to <tt>Uniform()</tt> happen in a well-defined order, which in turn gives consistent results across different compilers. </p>",
+     "en": "<p>Given a seeded <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>, the implementations of the methods that return 1D and 2D samples are trivial. Note that <tt>Get2D()</tt> uses C++&rsquo;s uniform initialization syntax, which ensures that the two calls to <tt>Uniform()</tt> happen in a well-defined order, which in turn gives consistent results across different compilers. </p>",
+     "zh": "<p>给定已经设好种子的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>，返回一维和二维样本的方法都很简单。注意 <tt>Get2D()</tt> 采用 C++ 的统一初始化语法，保证两次 <tt>Uniform()</tt> 调用遵循确定的顺序，从而在不同编译器下也能得到一致的结果。</p>",
+     "tags": [],
+     "id": "indep-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-IndependentSamplerPublicMethods-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;IndependentSampler Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-IndependentSamplerPublicMethods-1\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Float <span class=\"anchor\" id=\"IndependentSampler::Get1D\"></span>Get1D() { return <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;(); }\n<a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> <span class=\"anchor\" id=\"IndependentSampler::Get2D\"></span><a href=\"#IndependentSampler::Get2D\" class=\"code\">Get2D</a>() { return {<a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;(), <a href=\"#IndependentSampler::rng\" class=\"code\">rng</a>.<a href=\"../Utilities/Mathematical_Infrastructure.html#RNG::UniformFloat\" class=\"code\">Uniform</a>&lt;Float&gt;()}; }\n<a href=\"../Geometry_and_Transformations/Points.html#Point2f\" class=\"code\">Point2f</a> <span class=\"anchor\" id=\"IndependentSampler::GetPixel2D\"></span>GetPixel2D() { return <a href=\"#IndependentSampler::Get2D\" class=\"code\">Get2D</a>(); }</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>All the methods for analyzing sampling patterns from Section&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:evaluating-sampling-patterns\">8.2</a> are in agreement about the <tt>IndependentSampler</tt>: it is a terrible sampler. Independent uniform samples contain all frequencies equally (they are the definition of white noise), so they do not push aliasing out to higher frequencies. Further, the discrepancy of uniform random samples is&nbsp;1&mdash;the worst possible. (To see why, consider the case of all sample dimensions either having the value&nbsp;0 or&nbsp;1.) This sampler&rsquo;s only saving grace comes in the case of integrating a function with a significant amount of energy in its high frequencies (with respect to the sampling rate). In that case, it does about as well as any of the more sophisticated samplers. </p>",
+     "en": "<p>All the methods for analyzing sampling patterns from Section&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:evaluating-sampling-patterns\">8.2</a> are in agreement about the <tt>IndependentSampler</tt>: it is a terrible sampler. Independent uniform samples contain all frequencies equally (they are the definition of white noise), so they do not push aliasing out to higher frequencies. Further, the discrepancy of uniform random samples is&nbsp;1&mdash;the worst possible. (To see why, consider the case of all sample dimensions either having the value&nbsp;0 or&nbsp;1.) This sampler&rsquo;s only saving grace comes in the case of integrating a function with a significant amount of energy in its high frequencies (with respect to the sampling rate). In that case, it does about as well as any of the more sophisticated samplers. </p>",
+     "zh": "<p>第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:evaluating-sampling-patterns\">8.2</a> 节分析采样模式的各种方法一致表明，<tt>IndependentSampler</tt> 的采样质量很差。独立均匀样本在所有频率上的功率相同，这正是白噪声，因而它不会将混叠推向高频。均匀随机样本在最坏情况下的差异度也是&nbsp;1。（例如，各维的样本值全是&nbsp;0 或&nbsp;1 时就可看出这一点。）不过，当被积函数在相对于采样率的高频部分有相当多能量时，它的效果仍能与更复杂的采样器大致相当。</p>",
+     "tags": [],
+     "id": "indep-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S5@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S6@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S7@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S8@@ <a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html\">@@S9@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "Independent Sampler",
+  "S3": "Sampling and Reconstruction",
+  "S4": "(Previous: Sampling Interface)",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S7": "Purchase a printed copy:",
+  "S8": "Next:",
+  "S9": "Sampling and Reconstruction / Stratified Sampler"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "独立采样器",
+  "S3": "采样与重建",
+  "S4": "（上一页：采样接口）",
+  "S5": "Physically Based Rendering: From Theory To Implementation",
+  "S6": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S7": "购买纸质版：",
+  "S8": "下一页：",
+  "S9": "采样与重建 / 分层采样器"
+ }
+}

@@ -200,6 +200,14 @@ class TestFootnotes(unittest.TestCase):
         self.assertEqual(zh, "这些是方程 %s 的系数，与平面系数 %s、%s 和 %s 含义不同。" % tuple(svg))
 
 
+class TestPageStrings(unittest.TestCase):
+    def test_derives_navigation_labels_from_chapter_and_section_titles(self):
+        self.assertEqual(strings.lookup("Sampling and Reconstruction / Halton Sampler"),
+                         "采样与重建 / Halton 采样器")
+        self.assertEqual(strings.lookup("(Previous: Sobol&rsquo; Samplers)"),
+                         "（上一页：Sobol 采样器）")
+
+
 class TestImport(unittest.TestCase):
     def test_incomplete_chunk_does_not_write_accepted_units(self):
         with TemporaryDirectory() as directory:

@@ -1,0 +1,20 @@
+{
+ "sobol-u37": "<p>由于该函数以随机化器类型为模板，编译时会根据所提供的随机化器生成专用实例，使随机化算法内联展开到函数中。对于 <tt>pbrt</tt> 的用途，不需要更通用的样本随机化机制，因此这种实现方式带来的少量性能收益值得采用。 </p>",
+ "sobol-u38": "<p>按照式&nbsp;(<a href=\"#eq:generator-add-cols\">8.23</a>) 所述方法，使用 Sobol&rsquo; 生成矩阵计算样本。所有生成矩阵都连续存储在 <tt>SobolMatrices32</tt> 数组中。每个矩阵有 <tt>SobolMatrixSize</tt> 列，因此将维度乘以 <tt>SobolMatrixSize</tt>，即可找到该维度矩阵的第一列。 </p>",
+ "sobol-u39": "<p>随后使用给定的随机化器对该值进行随机化，再缩放到 {0}。（常量 <tt>0x1p-32</tt> 表示 {1}，采用十六进制浮点数形式。） </p>",
+ "sobol-u40": "<h3>8.7.4 全局 Sobol&rsquo; 采样器</h3>",
+ "sobol-u41": "<p><tt>SobolSampler</tt> 通过直接计算 {0} 维 Sobol&rsquo; 序列生成样本。与 <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler\"><tt>HaltonSampler</tt></a> 一样，它会缩放序列的前两个维度，使其覆盖一定范围的图像像素。因此，邻近像素不仅各自具有分布良好的 {1} 维样本点，彼此之间也具有良好的分布。 </p>",
+ "sobol-u42": "<p><tt>SobolSampler</tt> 使用能让 {0} 样本域覆盖待采样图像区域的最小 2 的幂，对前两个维度进行均匀缩放。与 <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler\"><tt>HaltonSampler</tt></a> 一样，选用这种特定的缩放方案，是为了更容易计算从像素坐标到落在各像素内样本索引的逆映射。 </p>",
+ "sobol-u43": "<p><tt>SobolSampler</tt> 支持第&nbsp;<a href=\"#sec:sobol-scrambling\">8.7.2</a> 节介绍的全部四种随机化方法；<tt>randomize</tt> 用于指定要采用哪一种。 </p>",
+ "sobol-u44": "<p>采样器需要记录当前像素，以供其 <tt>GetPixel2D()</tt> 方法使用；和其他采样器一样，它还会在成员变量 <tt>dimension</tt> 中跟踪当前维度。 </p>",
+ "sobol-u45": "<p><tt>SobolIntervalToIndex()</tt> 函数返回像素 <tt>p</tt> 中第 <tt>sampleIndex</tt> 个样本的索引；前提是 {0} 采样域已缩放 {1} 倍，以覆盖像素采样区域。 </p>",
+ "sobol-u46": "<p>该函数所实现算法的推导总体上与 Halton 采样器 <tt>StartPixelSample()</tt> 方法所用方法类似。此处缩放因子是 2 的幂，因此缩放因子的以 2 为底的对数给出了 {0} 乘积中构成缩放后样本整数部分的数位数。为了找到缩放后得到特定整数值的 {1} 值，可以计算 {2} 的逆：给定 </p>",
+ "sobol-u47": "<p>则等价地有 </p>",
+ "sobol-u48": "<p>这里不列出该函数的实现。 </p>",
+ "sobol-u49": "<p>现在样本生成很直接：照常管理 <tt>dimension</tt> 值，并将前两个维度保留给像素样本，然后调用 <tt>SampleDimension()</tt> 获取单个 Sobol&rsquo; 维度的样本。 </p>",
+ "sobol-u50": "<p><tt>SampleDimension()</tt> 方法负责使用适当的随机化器，为当前样本索引和指定维度调用 <a href=\"#SobolSample\"><tt>SobolSample()</tt></a>。 </p>",
+ "sobol-u51": "<p>如果使用了随机化器，就必须为其计算种子值。请注意，传给每种随机化器的哈希值仅取决于当前维度和用户提供的种子（如果有）。它<em>不能</em>取决于当前像素，也不能取决于该像素内当前样本的索引，因为所有像素及其中的所有样本都应使用相同的随机化。 </p>",
+ "sobol-u52": "<p>使用 <tt>SampleDimension()</tt> 很容易实现二维样本生成。如果所有样本维度都已用完，<tt>Get2D()</tt> 就会回到起点并跳过前两个维度，做法与 <tt>HaltonSampler</tt> 相同。 </p>",
+ "sobol-u53": "<p>像素样本使用 Sobol&rsquo; 样本的前两个维度生成。<a href=\"#SobolIntervalToIndex\"><tt>SobolIntervalToIndex()</tt></a> 不考虑随机化，因此无论 <tt>randomize</tt> 的取值如何，像素样本始终使用 <a href=\"#NoRandomizer\"><tt>NoRandomizer</tt></a>。 </p>",
+ "sobol-u54": "<p>返回的像素位置样本需要调整为当前像素内的偏移量。与 <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler\"><tt>HaltonSampler</tt></a> 类似，样本值会缩放，使像素坐标成为结果的整数部分；剩下的小数部分就是采样器返回的像素内偏移量。 </p>"
+}

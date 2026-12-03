@@ -1,0 +1,109 @@
+== Page: Sampling_and_Reconstruction/Image_Reconstruction.html
+== Chunk m08-04: 18 units, ~641 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reconstruct-u61] <p>Figure&nbsp;<a href="#fig:mitchell-recon-examples">8.54</a> shows this filter reconstructing the two test functions. It does extremely well with both of them: there is minimal ringing with the step function, and it does a good job with the sinusoidal function, up until the point where the sampling rate is not sufficient to capture the function&rsquo;s detail. </p>
+
+[reconstruct-u62] <figcaption class="caption">Figure 8.54: The Mitchell&ndash;Netravali Filter Used to Reconstruct the Example Functions. <span class="legend"> It does a good job with both of these functions, (a)&nbsp;introducing minimal ringing with the step function and (b)&nbsp;accurately representing the sinusoid until aliasing from undersampling starts to dominate.</span> </figcaption>
+
+[reconstruct-u63] <p>The Mitchell filter has two parameters called {0} and {1}. Although any values can be used for these parameters, Mitchell and Netravali recommend that they lie along the line {2}. </p>
+      {0}: math: b
+      {1}: math: c
+      {2}: math: b plus 2 c equals 1
+
+[reconstruct-u64] <p>The Mitchell&ndash;Netravali filter is the product of 1D filter functions in the {0} and {1} directions and is therefore separable. </p>
+      {0}: math: x
+      {1}: math: y
+
+[reconstruct-u65] <p>The 1D function used in the Mitchell filter is an even function defined over the range {0}. This function is made by joining a cubic polynomial defined over {1} with another cubic polynomial defined over {2}. This combined polynomial is also reflected around the {3} plane to give the complete function. These polynomials are controlled by the {4} and {5} parameters and are chosen carefully to guarantee {6} and {7} continuity at {8}, {9}, and {10}. The polynomials are </p>
+      {0}: math: [ negative 2 , 2 ]
+      {1}: math: [ 0 , 1 ]
+      {2}: math: [ 1 , 2 ]
+      {3}: math: x equals 0
+      {4}: math: b
+      {5}: math: c
+      {6}: math: upper C Superscript 0
+      {7}: math: upper C Superscript 1
+      {8}: math: x equals 0
+      {9}: math: x equals 1
+      {10}: math: x equals 2
+
+[reconstruct-u66] <p> <tt>Mitchell1D()</tt><span class="anchor" id="MitchellFilter::Mitchell1D"></span> evaluates this function. Its implementation is straightforward and is not included here. </p>
+
+[reconstruct-u67] <p>As a cubic polynomial, sampling this filter function directly would require inverting a quartic. Therefore, the <tt>MitchellFilter</tt> uses the <a href="#FilterSampler"><tt>FilterSampler</tt></a> for sampling. </p>
+
+[reconstruct-u68] <p>However, the function is easily integrated. The result is independent of the values of {0} and {1}. </p>
+      {0}: math: b
+      {1}: math: c
+
+[reconstruct-u69] <h3>8.8.7 Windowed Sinc Filter</h3>
+
+[reconstruct-u70] <p>Finally, the <a href="#LanczosSincFilter"><tt>LanczosSincFilter</tt></a> class implements a filter based on the sinc function. In practice, the sinc filter is often multiplied by another function that goes to&nbsp;0 after some distance. This gives a filter function with finite extent. An additional parameter {0} controls how many cycles the sinc function passes through before it is clamped to a value of&nbsp;0. Figure&nbsp;<a href="#fig:sinc-and-window-graphs">8.55</a> shows a graph of three cycles of the sinc function, along with a graph of the windowing function we use, which was developed by Lanczos. The Lanczos window is just the central lobe of the sinc function, scaled to cover the {1} cycles: </p>
+      {0}: math: tau
+      {1}: math: tau
+
+[reconstruct-u71] <p> Figure&nbsp;<a href="#fig:sinc-and-window-graphs">8.55</a> also shows the filter that we will implement here, which is the product of the sinc function and the windowing function. It is evaluated by the <tt>WindowedSinc()</tt> utility function. </p>
+
+[reconstruct-u72] <p>Its implementation uses the <tt>Sinc()</tt> function, which in turn is implemented using the numerically robust <tt>SinXOverX()</tt> function. </p>
+
+[reconstruct-u73] <figcaption class="caption">Figure 8.55: Graphs of the Sinc Filter. <span class="legend"> (a)&nbsp;The sinc function, truncated after three cycles (blue line) and the Lanczos windowing function (red line). (b)&nbsp;The product of these two functions, as implemented in the <a href="#LanczosSincFilter"><tt>LanczosSincFilter</tt></a>.</span> </figcaption>
+
+[reconstruct-u74] <p>Figure&nbsp;<a href="#fig:sinc-recon-examples">8.56</a> shows the windowed sinc&rsquo;s reconstruction results for uniform 1D samples. Thanks to the windowing, the reconstructed step function exhibits far less ringing than the reconstruction using the infinite-extent sinc function (compare to Figure&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#fig:sinc-gibbs-ringing">8.11</a>). The windowed sinc filter also does extremely well at reconstructing the sinusoidal function until prealiasing begins. </p>
+
+[reconstruct-u75] <figcaption class="caption">Figure 8.56: Results of Using the Windowed Sinc Filter to Reconstruct the Example Functions. <span class="legend"> Here, {0}. (a)&nbsp;Like the infinite sinc, it suffers from ringing with the step function, although there is much less ringing in the windowed version. (b)&nbsp;The filter does quite well with the sinusoid, however.</span> </figcaption>
+      {0}: math: tau equals 3
+
+[reconstruct-u76] <p>The evaluation method is easily implemented in terms of the <tt>WindowedSinc()</tt> function. </p>
+
+[reconstruct-u77] <p>There is no convenient closed-form approach for sampling from the windowed sinc function&rsquo;s distribution, so a <a href="#FilterSampler"><tt>FilterSampler</tt></a> is used here as well. </p>
+
+[reconstruct-u78] <p>There is no closed-form expression of the filter&rsquo;s integral, so its <tt>Integral()</tt> method, not included in the text, approximates it using a Riemann sum. </p>

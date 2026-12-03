@@ -1,0 +1,107 @@
+== Page: Sampling_and_Reconstruction/Sampling_and_Integration.html
+== Chunk m02-01: 20 units, ~917 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleint-u1] <h2>8.2 Sampling and Integration</h2>
+
+[sampleint-u2] <p>The lighting integration algorithms used throughout <tt>pbrt</tt> are based on Monte Carlo integration, yet the focus of Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-theory">8.1</a> was on sampling and reconstruction. That topic is an important one for understanding aliasing and the use of filters for image reconstruction, but it is a different one than minimizing Monte Carlo integration error. There are a number of connections between Monte Carlo and both Fourier analysis and other approaches to analyzing point-sampling algorithms, however. For example, jittered sampling is a form of stratified sampling, a variance reduction technique that was introduced in Section&nbsp;<a href="../Monte_Carlo_Integration/Improving_Efficiency.html#sec:stratified-variance-reduction">2.2.1</a>. Thus, we can see that jittered sampling is advantageous from both perspectives. </p>
+
+[sampleint-u3] <p>Given multiple perspectives on the problem, one might ask, what is the best sampling approach to use for Monte Carlo integration? There is no easy answer to this question, which is reflected by the fact that this chapter presents a total of&nbsp;6 classes that implement the upcoming <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> interface to generate sample points, though a number of them offer a few variations of an underlying sampling approach, giving a total of&nbsp;17 different techniques. </p>
+
+[sampleint-u4] <p>Although some of this variety is for pedagogy, it is largely due to the fact that the question of which sampling technique is best is not easily answered. Not only do the various mathematical approaches to analyzing sampling techniques often disagree, but another difficulty comes from the human visual system: rendered images are generally for human consumption and most mathematical approaches for evaluating sampling patterns do not account for this fact. Later in this chapter, we will see that sampling patterns that lead to errors in the image having blue noise characteristics are visually preferable, yet may not have any lower numeric error than those that do not. Thus, <tt>pbrt</tt> provides a variety of options, allowing the user to make their own choice among them. </p>
+
+[sampleint-u5] <h3>8.2.1 Fourier Analysis of Variance{0} </h3>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[sampleint-u6] <p>Fourier analysis can also be applied to evaluate sampling patterns in the context of Monte Carlo integration, leading to insights about both variance and the convergence rates of various sampling algorithms. We will make three simplifications in our treatment of this topic here. There are more general forms of the theory that do not require these, though they are more complex. (As always, see the &ldquo;Further Reading&rdquo; section for more information.) We assume that: </p>
+
+[sampleint-u7] <li> The sample points are uniformly distributed and equally weighted (i.e., importance sampling is not being used).
+
+[sampleint-u8] <li> The Monte Carlo estimator used is unbiased.
+
+[sampleint-u9] <li> The properties of the sample points are homogeneous with respect to toroidal translation over the sampling domain. (If they are not, the analysis is effectively over all possible random translations of the sample points.) </ol>
+
+[sampleint-u10] <p> Excluding importance sampling has obvious implications, though we note that the last assumption, homogeneity, is also significant. Many of the sampling approaches later in this chapter are based on decomposing the {0} sampling domain into strata and placing a single sample in each one. Homogenizing such algorithms causes some of those regions to wrap around the boundaries of the domain, which harms their effectiveness. Equivalently, homogenization can be seen as toroidally translating the function being integrated, which can introduce discontinuities that were not previously present. Nevertheless, we will see that there is still much useful insight to be had about the behavior of sampling patterns in spite of these simplifications. </p>
+      {0}: math: [ 0 , 1 ) Superscript n
+
+[sampleint-u11] <p>Our first step is to introduce the <em>Fourier series</em> representation of functions, which we will use as the basis for analysis of sampling patterns for the remainder of this section. The Fourier transform assumes that the function {0} has infinite extent, while for rendering we are generally operating over the {1} domain or on mappings from there to other finite domains such as the unit hemisphere. While it is tempting to apply the Fourier transform as is, defining {2} to be zero outside the domain of interest, doing so introduces a discontinuity in the function at the boundaries that leads to error due to the Gibbs phenomenon in the Fourier coefficients. Fourier series are defined over a specific finite domain and so do not suffer from this problem. </p>
+      {0}: math: f ( x )
+      {1}: math: [ 0 , 1 ) Superscript n
+      {2}: math: f ( x )
+
+[sampleint-u12] <p>The Fourier series represents a function using an infinite set of coefficients {0} for all integer-valued {1}. (We use {2} to index coefficients in order to avoid confusion with the use of {3} for the unit imaginary number.) For the {4} domain, the coefficients are given by{5} </p>
+      {0}: math: f Subscript j
+      {1}: math: j >= 0
+      {2}: math: j
+      {3}: math:  i
+      {4}: math: [ 0 , 1 )
+      {5}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[sampleint-u13] <p> (Domains other than {0} can be handled using a straightforward reparameterization.) </p>
+      {0}: math: [ 0 , 1 )
+
+[sampleint-u14] <p>Expressed using the Fourier series coefficients, the original function is </p>
+
+[sampleint-u15] <p>It can be shown that the continuous Fourier transform corresponds to the limit of taking the Fourier series with an infinite extent. </p>
+
+[sampleint-u16] <p>The PSD of a function in the Fourier series basis is given by the product of each coefficient with its complex conjugate, </p>
+
+[sampleint-u17] <p>In order to analyze Monte Carlo integration in frequency space, we will start by defining the sampling function {0} for a set of sample points {1} as the averaged sum of {2} samples, each represented by a delta distribution, </p>
+      {0}: math: s ( x )
+      {1}: math: x Subscript i
+      {2}: math: n
+
+[sampleint-u18] <p> Given the sampling function, it is possible to rewrite the Monte Carlo estimator as an integral: </p>
+
+[sampleint-u19] <p> It may seem like we are moving backward: after all, the point of Monte Carlo integration is to transform integrals into sums. However, this transformation is key to being able to apply the Fourier machinery to the problem. </p>
+
+[sampleint-u20] <p>If we substitute the Fourier series expansion of Equation&nbsp;(<a href="#eq:fourier-series-synthesis">8.9</a>) into Equation&nbsp;(<a href="#eq:mc-estimator-continuous">8.10</a>), we can find that </p>

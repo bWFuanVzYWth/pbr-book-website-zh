@@ -1,0 +1,14 @@
+{
+ "strat-u14": "<p><tt>StratifiedSampler</tt> 的构造函数通过 {0} 和 {1} 方向的样本数确定二维分层的数量。还可以向构造函数传入控制是否启用抖动的参数，以及随机数生成器的种子。 </p>",
+ "strat-u15": "<p>每个像素的样本总数是两维样本数的乘积。 </p>",
+ "strat-u16": "<p>采样器需要记录当前像素、样本索引和维度，供生成样本的方法使用。将这些值记入成员变量后，会为 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 设置种子，确保对给定样本点返回确定的值。这和 <a href=\"../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler::StartPixelSample\"><tt>IndependentSampler::StartPixelSample()</tt></a> 的做法相同。 </p>",
+ "strat-u17": "<p><tt>StratifiedSampler</tt> 无需一次性生成所有像素样本对应的完整样本点集合，因而实现起来较复杂。如果它的任务是一次全部生成，那么下列代码展示了如何生成某一维的一维分层样本：先把每个数组元素初始化为对应层里的随机点，再随机打乱数组。 </p>",
+ "strat-u18": "<p>填充必须打乱样本顺序，以消除像素样本索引与采样层之间的相关性。如果不打乱，不同维度的样本值之间就会出现相关性，进而导致图像错误。例如，第一个用于选择胶片位置的二维样本和第一个二维镜头样本会始终分别落在各自紧邻原点的左下角分层区域内。 </p>",
+ "strat-u19": "<p>使用 <tt>pbrt</tt> 的采样接口时，我们希望随机打乱样本又无须显式保存该维度的所有样本值。因此，<tt>StratifiedSampler</tt> 通过对样本索引作随机排列来确定应采样的层。给定层索引后，就很容易生成一维样本了。 </p>",
+ "strat-u20": "<p>第&nbsp;<a href=\"../Utilities/Mathematical_Infrastructure.html#sec:hashing-and-permutations\">B.2.8</a>&nbsp;节定义的 <a href=\"../Utilities/Mathematical_Infrastructure.html#PermutationElement\"><tt>PermutationElement()</tt></a> 函数可以在无须显式表示排列的情况下对样本索引进行排列。它接受索引、排列规模和随机种子，返回给定索引所映射到的元素，并保证在整个索引范围内得到一个有效的排列。因此，只需确保每次采样同一像素的同一维度时，使用的种子值一致即可。<a href=\"../Utilities/Mathematical_Infrastructure.html#Hash\"><tt>Hash()</tt></a> 完成这项工作。注意，参与哈希的值不能包含 <tt>sampleIndex</tt>，否则同一像素的不同样本会使用不同的排列。 </p>",
+ "strat-u21": "<p>生成二维样本的方法类似，只是必须把层索引映射到 {0} 和 {1} 两个分层坐标。给定这两个坐标后，余下的采样操作也很直接。 </p>",
+ "strat-u22": "<p>这个采样器按同一种方式处理像素样本和其他二维样本，所以 <tt>GetPixel2D()</tt> 直接调用 <tt>Get2D()</tt>。 </p>",
+ "strat-u23": "<p>对于 {0} 维分层，已有研究证明，抖动后的样本点的星差异度为 </p>",
+ "strat-u24": "<p> 这意味着分层样本并不满足低差异条件。 </p>",
+ "strat-u25": "<p>前面的图&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html#fig:jittered-poisson-disk-psds\">8.17</a>（a）绘出了二维分层样本的功率谱密度。除原点处（图像中心）的尖峰外，低频处的功率较低，频率较高时功率趋于稳定。这表明这种采样方式确实能把混叠有效地转化为高频噪声。 </p>"
+}

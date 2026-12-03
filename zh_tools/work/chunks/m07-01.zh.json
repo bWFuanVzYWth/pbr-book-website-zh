@@ -1,0 +1,20 @@
+{
+ "sobol-u1": "<h2>8.7 Sobol&rsquo; 采样器{0} </h2>",
+ "sobol-u2": "<p>Halton 序列适用于蒙特卡洛积分，但每次计算基数反演时，每个数位都需要一次整数除法。在大多数处理器上，整数除法是速度最慢的指令之一，会影响整体渲染性能，尤其是在高度优化的渲染器中。因此，本节将介绍三个基于 Sobol&rsquo; 序列的 <tt>Sampler</tt>。Sobol&rsquo; 序列是一种完全以二进制定义的低差异序列，因此可以高效实现。 </p>",
+ "sobol-u3": "<p>基数为 2 的基数反演，比不依赖基数的 <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#RadicalInverse\"><tt>RadicalInverse()</tt></a> 函数所用的方法更高效。关键在于利用数字计算机本来就以二进制表示数值这一事实。如果 {0} 是一个 64 位值，根据式&nbsp;(<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#eq:rad-inv-num-val\">8.18</a>)，有 </p>",
+ "sobol-u4": "<p>其中 {0} 是它的各个二进制位。首先，将这些位反转，但仍将结果表示为整数，得到 </p>",
+ "sobol-u5": "<p>然后将此值除以 {0}，得到 </p>",
+ "sobol-u6": "<p>它等于 {0}（回顾式&nbsp;(<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#eq:radical-inverse\">8.19</a>)）。因此，基数为 2 的基数反演等价于反转二进制位后再除以 2 的幂。除法可以替换为乘以对应的 2 的幂的倒数；在 IEEE 浮点运算中，结果相同。有些处理器提供可直接反转寄存器中各位的原生指令；否则可用 {1} 次操作完成，其中 {2} 是位数。（参见第&nbsp;<a href=\"../Utilities/Mathematical_Infrastructure.html#sec:bit-ops\">B.2.7</a> 节 <a href=\"../Utilities/Mathematical_Infrastructure.html#ReverseBits32\"><tt>ReverseBits32()</tt></a> 的实现。） </p>",
+ "sobol-u7": "<p>虽然可以针对第一维 {0} 优化 Halton 点生成函数，但其余维度的性能不会提升，因此总体收益很小。Sobol&rsquo; 序列在所有维度中都使用 {1}，所以在所有情况下都能利用计算机内部采用二进制表示的优势。为使每个维度具有不同的样本值，它为每个维度使用不同的<em>生成矩阵</em>；这些矩阵经过精心选择，使产生的序列具有低差异性。 </p>",
+ "sobol-u8": "<p>要了解生成矩阵的用法，考虑一个以 {2} 为基数的 {0} 位数字 {1}，其中 {4} 的第 {3} 位数码是 {5}，并给定一个 {6} 生成矩阵 {7}。相应的样本点 {8} 定义为 </p>",
+ "sobol-u9": "<p>其中，所有运算都在环 {0} 中进行（也就是说，所有操作都对 {1} 取模）。当 {3} 从 {4} 变化到 {5} 时，这种构造会产生总共 {2} 个点。如果生成矩阵是单位矩阵，那么该定义就对应于基数为 {6} 的常规基数反演。（继续阅读前，不妨先确认自己理解了式&nbsp;(<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#eq:radical-inverse\">8.19</a>) 与式&nbsp;(<a href=\"#eq:generator-matrix-sample\">8.22</a>) 之间的联系。） </p>",
+ "sobol-u10": "<p>本节只使用 {0} 和 {1}。虽然为样本生成算法的每个维度引入一个 {2} 矩阵似乎并不能提升性能，但最终我们会看到，采样代码可转换为只用少量位操作的实现，从而极为高效地完成计算。 </p>",
+ "sobol-u11": "<p>实现高性能的第一步来自我们使用二进制这一事实：{0} 的所有元素都只能是&nbsp;0 或&nbsp;1，因此可用一个无符号 32 位整数表示矩阵的每一行或每一列。我们选择用 <tt>uint32_t</tt> 表示矩阵列；这样便可高效地将 {1} 列向量与 {2} 相乘。 </p>",
+ "sobol-u12": "<p>现在考虑计算矩阵 {0} 与向量的乘积；根据矩阵与向量乘法的定义，有： </p>",
+ "sobol-u13": "<p> 换句话说，{0} 中每有一位的值为&nbsp;1，就要将 {1} 中与该位对应的列加进来。在 {2} 中，这种加法可以高效地完成，因为这里的加法等价于按位<span style=\"font-variant: small-caps;\">异或</span>运算。（可以枚举两个操作数 0 和 1 的所有组合，对比它们相加 {3} 与按位<span style=\"font-variant: small-caps;\">异或</span>的结果。）因此，计算乘积 {4} 时，只需把 {6} 中与 {7} 值为 1 的各位对应的列 {5} 按位<span style=\"font-variant: small-caps;\">异或</span>起来。这一计算由 <tt>MultiplyGenerator()</tt> 函数实现。 </p>",
+ "sobol-u14": "<p>回到式&nbsp;(<a href=\"#eq:generator-matrix-sample\">8.22</a>)，将相乘得到的列向量记为 {0}，考虑向量乘积 </p>",
+ "sobol-u15": "<p>沿用前文推导高效二进制基数反演算法的思路，该值也可以通过反转 {0} 的二进制位，再除以 {1} 来计算。为免去反转位所需的少量开销，也可以在将生成矩阵的各列传给 <a href=\"#MultiplyGenerator\"><tt>MultiplyGenerator()</tt></a> 之前先反转它们的各个位。以下我们都采用这种约定。 </p>",
+ "sobol-u16": "<p>此处不讨论如何推导 Sobol&rsquo; 矩阵以产生低差异序列；“延伸阅读”一节提供了更多细节的参考资料。图&nbsp;<a href=\"#fig:sobol-4-matrices\">8.34</a> 展示了前几个 Sobol&rsquo; 生成矩阵。注意，第一个是单位矩阵，对应 van der Corput 序列；后续维度的矩阵元素则呈现各种类似分形的结构。 </p>",
+ "sobol-u17": "<figcaption class=\"caption\">图 8.34：<span class=\"legend\">Sobol&rsquo; 序列前四维的生成矩阵。注意它们规则的结构。</span></figcaption>",
+ "sobol-u18": "<h3>8.7.1 在基本区间上分层</h3>"
+}

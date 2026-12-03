@@ -1,0 +1,149 @@
+== Page: Sampling_and_Reconstruction/Halton_Sampler.html
+== Chunk m06-05: 21 units, ~476 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[halton-u85] <td> {0} </td>
+      {0}: math: ( 1.750000 , 1.666667 )
+
+[halton-u86] <td> {0} </td>
+      {0}: math: ( 0.062500 , 0.888889 )
+
+[halton-u87] <td> {0} </td>
+      {0}: math: ( 0.125000 , 2.666667 )
+
+[halton-u88] <td> {0} </td>
+      {0}: math: ( 0.562500 , 0.037037 )
+
+[halton-u89] <td> {0} </td>
+      {0}: math: ( 1.125000 , 0.111111 )
+
+[halton-u90] <td> {0} </td>
+      {0}: math: ( 0.312500 , 0.370370 )
+
+[halton-u91] <td> {0} </td>
+      {0}: math: ( 0.625000 , 1.111111 )
+
+[halton-u92] <td> {0} </td>
+      {0}: math: ( 0.812500 , 0.703704 )
+
+[halton-u93] <td> {0} </td>
+      {0}: math: ( 1.625000 , 2.111111 )
+
+[halton-u94] <td> {0} </td>
+      {0}: math: ( 0.187500 , 0.148148 )
+
+[halton-u95] <td> {0} </td>
+      {0}: math: ( 0.375000 , 0.444444 )
+
+[halton-u96] <td>{0}</td>
+      {0}: math: vertical-ellipsis
+
+[halton-u97] <p>To map the first two dimensions of samples from {0} to pixel coordinates, the <tt>HaltonSampler</tt> finds the smallest scale factor {1} that is larger than the lower of either the image resolution or <tt>MaxHaltonResolution</tt> in each dimension. (We will explain shortly how this specific choice of scales makes it easy to see which pixel a sample lands in.) After scaling, any samples outside the image extent will be simply ignored. </p>
+      {0}: math: [ 0 , 1 ) squared
+      {1}: math: ( 2 Superscript j Baseline , 3 Superscript k Baseline )
+
+[halton-u98] <p>For images with resolution greater than <tt>MaxHaltonResolution</tt> in one or both dimensions, a tile of Halton points is repeated across the image. This resolution limit helps maintain sufficient floating-point precision in the computed sample values. </p>
+
+[halton-u99] <p>For each dimension, <tt>baseScales</tt> holds the scale factor, {0} or {1}, and <tt>baseExponents</tt> holds the exponents {2} and {3}. </p>
+      {0}: math: 2 Superscript j
+      {1}: math: 3 Superscript k
+      {2}: math: j
+      {3}: math: k
+
+[halton-u100] <p>To see why the <tt>HaltonSampler</tt> uses this scheme to map samples to pixel coordinates, consider the effect of scaling a value computed with the radical inverse base {0} by a factor {1}. If the digits of {2} expressed in base {3} are {4}, then recall that the radical inverse is the value {5} in base {6}. If we multiply this value by {7}, for example, we have {8} the first two digits have moved to the left of the radix point, and the fractional component of the value starts with {9}. </p>
+      {0}: math: b
+      {1}: math: b Superscript m
+      {2}: math: a
+      {3}: math: b
+      {4}: math: d Subscript i Baseline ( a )
+      {5}: math: 0 . d 1 ( a ) d 2 ( a ) ellipsis
+      {6}: math: b
+      {7}: math: b squared
+      {8}: math: d 1 ( a ) d 2 ( a ) . d 3 ( a ) ellipsis semicolon
+      {9}: math: d 3 ( a )
+
+[halton-u101] <p>This operation&mdash;scaling by {0}&mdash;forms the core of being able to determine which sample indices land in which pixels. Considering the first two digits in the above example, we can see that the integer component of the scaled value ranges from {1} to {2} and that as {3} increases, its last two digits in base {4} take on any particular value after each {5} sample index values. </p>
+      {0}: math: b Superscript m
+      {1}: math: 0
+      {2}: math: b squared minus 1
+      {3}: math: a
+      {4}: math: b
+      {5}: math: b squared
+
+[halton-u102] <p>Given a value {0}, {1}, we can find the first value {2} that gives the value {3} in the integer components. By definition, the digits of {4} in base {5} are {6}. Thus, if {7} and {8}, then the scaled value of {9}&rsquo;s radical inverse will have an integer component equal to {10}. </p>
+      {0}: math: x
+      {1}: math: 0 <= x <= b squared minus 1
+      {2}: math: a
+      {3}: math: x
+      {4}: math: x
+      {5}: math: b
+      {6}: math: d 2 ( x ) d 1 ( x )
+      {7}: math: d 1 ( a ) equals d 2 ( x )
+      {8}: math: d 2 ( a ) equals d 1 ( x )
+      {9}: math: a
+      {10}: math: x
+
+[halton-u103] <p>Computing the index of the first sample in a given pixel {0} where the samples have been scaled by {1} involves computing the inverse radical inverse of the last {2} digits of {3} in base 2, which we will denote by {4}, and of the last {5} digits of {6} in base 3, {7}. This gives us a system of equations </p>
+      {0}: math: ( x , y )
+      {1}: math: ( 2 Superscript j Baseline , 3 Superscript k Baseline )
+      {2}: math: j
+      {3}: math: x
+      {4}: math: x Subscript r
+      {5}: math: k
+      {6}: math: y
+      {7}: math: y Subscript r
+
+[halton-u104] <p> where the index {0} that satisfies these equations is the index of a sample that lies within the given pixel, after scaling. </p>
+      {0}: math: i
+
+[halton-u105] <p>Given this insight, we can now finally implement the <tt>StartPixelSample()</tt> method. The code that solves Equation&nbsp;(<a href="#eq:halton-inverse-for-pixel">8.21</a>) for {0} is in the &lt;&lt;<span class="fragmentname">Compute Halton sample index for first sample in pixel <tt>p</tt></span>&gt;&gt;, which is not included here in the book; see Gr&uuml;nschlo&szlig; et al. (<a href="Further_Reading.html#cite:Grunschloss2012">2012</a>) for details of the algorithm. </p>
+      {0}: math: i

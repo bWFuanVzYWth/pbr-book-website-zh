@@ -1,0 +1,91 @@
+== Page: Sampling_and_Reconstruction/Further_Reading.html
+== Chunk m09-02: 15 units, ~1122 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleread-u16] <p>After the introduction of jittered sampling, Mitchell (<a href="#cite:Mitchell87">1987</a>) introduced an approach to generate sampling patterns with good blue noise characteristics using error diffusion and later developed an algorithm for generating sampling patterns that were also optimized for sampling motion blur and depth of field (<a href="#cite:Mitchell91">Mitchell 1991</a>). A key observation in the second paper was that a {0}-dimensional Poisson disk distribution is not the ideal one for general integration problems in graphics; while it is useful for the projection of the first two dimensions on the image plane to have the Poisson-disk property, it is important that the other dimensions be more widely distributed than the Poisson-disk quality alone guarantees. </p>
+      {0}: math: d
+
+[sampleread-u17] <p>The utility of such approaches was recently understood more widely after work by Georgiev and Fajardo (<a href="#cite:Georgiev2016">2016</a>), who also described a method to generate tables of samples where nearby points are decorrelated for such applications. Heitz and Belcour (<a href="#cite:Heitz2019:seeds">2019</a>) developed a technique that permutes random seeds across nearby pixels in order to decorrelate the <em>error</em> in the image, rather than just the sample values themselves. </p>
+
+[sampleread-u18] <p>The blue noise points provided via the <a href="../Sampling_and_Reconstruction/Sampling_Theory.html#BlueNoise"><tt>BlueNoise()</tt></a> function are thanks to Peters (<a href="#cite:Peters2016">2016</a>) and were generated using Ulichney&rsquo;s &ldquo;void and cluster&rdquo; algorithm (<a href="#cite:Ulichney1993">1993</a>). </p>
+
+[sampleread-u19] <p> Chiu, Shirley, and Wang (<a href="#cite:Chiu94">1994</a>) suggested a <em>multi-jittered</em> 2D sampling technique based on randomly shuffling the {0} and {1} coordinates of a canonical jittered pattern that combines the properties of stratified and Latin hypercube sampling patterns. More recently, Kensler (<a href="#cite:Kensler2013">2013</a>) showed that using the same permutation for both dimensions with their method gives much better results than independent permutations; he showed that this approach gives lower discrepancy than the Sobol&rsquo; pattern while also maintaining the perceptual advantages of turning aliasing into noise due to using jittered samples. Christensen et&nbsp;al. further improved this approach (<a href="#cite:Christensen2018pmj">2018</a>), generating point sets that were also stratified with respect to the elementary intervals and had good blue noise properties. Pharr (<a href="#cite:Pharr2019">2019</a>) proposed a more efficient algorithm to generate these points, though Gr&uuml;nschlo&szlig; et&nbsp;al. (<a href="#cite:Gruenschloss08">2008</a>) had earlier developed an efficient elementary interval test that is similar to the one described there. </p>
+      {0}: math: x
+      {1}: math: y
+
+[sampleread-u20] <p>Lagae and Dutr&eacute; (<a href="#cite:Lagae08c">2008c</a>) surveyed the state of the art in generating Poisson disk sample patterns and compared the quality of the point sets that various algorithms generated. Reinert et al. (<a href="#cite:Reinert2015">2015</a>) proposed a construction for {0}-dimensional Poisson disk samples that retain their characteristic sample separation under projection onto lower-dimensional subsets, which ensures good performance if the variation in the function is focused along only some of the dimensions. </p>
+      {0}: math: d
+
+[sampleread-u21] <p>Jarosz et&nbsp;al. (<a href="#cite:Jarosz2019">2019</a>) applied <em>orthogonal array sampling</em> to generating multidimensional sample points that retain good distribution across lower-dimensional projections and showed that this approach gives much better results than randomly padding lower-dimensional samples as <tt>pbrt</tt> does in the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a>, for example. </p>
+
+[sampleread-u22] <p>The error analysis framework derived in &Ouml;ztireli&rsquo;s paper (<a href="#cite:Oztireli2020">2020</a>) further makes it possible to express the desired properties of a point set in a form that is suitable to solve as an optimization problem. This made it possible to generate point sets with superior antialiasing capabilities to previous approaches. (That paper also includes an extensive review of the state of the art in blue noise and Poisson disk sample point generation.) </p>
+
+[sampleread-u23] <h4>Low-Discrepancy Sampling and QMC</h4>
+
+[sampleread-u24] <p>Shirley (<a href="#cite:Shirley91">1991</a>) first introduced the use of discrepancy to evaluate the quality of sample patterns in computer graphics. This work was built upon by Mitchell (<a href="#cite:Mitchell92">1992</a>), Dobkin and Mitchell (<a href="#cite:Dobkin93">1993</a>), and Dobkin, Eppstein, and Mitchell (<a href="#cite:Dobkin96">1996</a>). One important observation in Dobkin et al.&rsquo;s paper is that the box discrepancy measure used in this chapter and in other work that applies discrepancy to pixel sampling patterns is not particularly appropriate for measuring a sampling pattern&rsquo;s accuracy at randomly oriented edges through a pixel and that a discrepancy measure based on random edges should be used instead. </p>
+
+[sampleread-u25] <p>Mitchell&rsquo;s first paper on discrepancy introduced the idea of using deterministic low-discrepancy sequences for sampling, removing all randomness in the interest of lower discrepancy (<a href="#cite:Mitchell92">Mitchell 1992</a>). The seminal book on quasi-random sampling and algorithms for generating low-discrepancy patterns was written by Niederreiter (<a href="#cite:Niederreiter92">1992</a>). For a more recent treatment, see Dick and Pillichshammer&rsquo;s excellent book (<a href="#cite:Dick2010">2010</a>). </p>
+
+[sampleread-u26] <p>Keller and collaborators have investigated quasi-random sampling patterns for a variety of applications in graphics (<a href="#cite:Keller96">Keller 1996</a>, <a href="#cite:Keller97">1997</a>, <a href="#cite:Keller01">2001</a>, <a href="#cite:Kollig00">Kollig and Keller 2000</a>). Keller&rsquo;s &ldquo;Quasi-Monte Carlo image synthesis in a nutshell&rdquo; (<a href="#cite:Keller2012">2012</a>) is a good introduction to quasi&ndash;Monte Carlo for rendering. Friedel and Keller (<a href="#cite:Friedel2002">2002</a>) described an approach for efficient evaluation of the radical inverse based on reusing some values across multiple sample points. Both the sampling approach based on {0}-sequences that is used in the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a> and the algorithm implemented in the <a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#BinaryPermuteScrambler"><tt>BinaryPermuteScrambler</tt></a> are described in a paper by Kollig and Keller (<a href="#cite:Kollig02">2002</a>). Basu and Owen (<a href="#cite:Basu2016">2016</a>) analyzed the effect of the distortion from warping uniform samples in the context of quasi&ndash;Monte Carlo. </p>
+      {0}: math: ( 0 , 2 )
+
+[sampleread-u27] <p>The discrepancy bounds for jittered sampling in Equation&nbsp;(<a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#eq:jittered-discrepancy">8.17</a>) are due to Pausinger and Steinerberger (<a href="#cite:Pausinger2016">2016</a>). </p>
+
+[sampleread-u28] <p>{0}-sequences are one instance of a general type of low-discrepancy sequence known as {1}-sequences and {2}-nets. These were discussed further by Niederreiter (<a href="#cite:Niederreiter92">1992</a>) and Dick and Pillichshammer (<a href="#cite:Dick2010">2010</a>). </p>
+      {0}: math: ( 0 , 2 )
+      {1}: math: ( t , s )
+      {2}: math: ( t , m , s )
+
+[sampleread-u29] <p>Sobol&rsquo; (<a href="#cite:Sobol67">1967</a>) introduced the family of generator matrices used in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sobol_Samplers.html#sec:sobol-sampler">8.7</a>. Antonov and Saleev&nbsp;(<a href="#cite:Antonov1979">1979</a>) showed that enumerating Sobol&rsquo; sample points in Gray code order leads to a highly efficient implementation; see also Bratley and Fox&nbsp;(<a href="#cite:Bratley1988">1988</a>) and W&auml;chter&rsquo;s Ph.D. dissertation&nbsp;(<a href="#cite:Wachter2008">2008</a>) for further discussion of high-performance implementation of base-2 generator matrix operations. The Sobol&rsquo; generator matrices our implementation uses are enhanced versions derived by Joe and Kuo (<a href="#cite:Joe2008">2008</a>) that improve the 2D projections of sample points. Gr&uuml;nschlo&szlig; and collaborators found generator matrices for 2D sampling that satisfy the base-2 elementary intervals and are also optimized to improve the sampling pattern&rsquo;s blue noise properties (Gr&uuml;nschlo&szlig; et al. <a href="#cite:Gruenschloss08">2008</a>, Gr&uuml;nschlo&szlig; and Keller <a href="#cite:Gruenschloss09">2009</a>). </p>
+
+[sampleread-u30] <p>Braaten and Weller introduced the idea of using digit permutations to improve Halton sample points (<a href="#cite:Braaten1979">1979</a>); they used a single permutation for all the digits in a given base, but determined permutations incrementally in order to optimize the {0}-dimensional distribution of points. Better results can be had by using per-digit permutations (as is done in the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#DigitPermutation"><tt>DigitPermutation</tt></a> class) and by using carefully constructed deterministic permutations (as is not). Faure (<a href="#cite:Faure1992">1992</a>) described a deterministic approach for computing permutations for scrambled radical inverses; more recently, Faure and Lemieux (<a href="#cite:Faure2009">2009</a>) surveyed a variety of approaches for doing so and proposed a new approach that ensures that the 1- and 2-dimensional projections of scrambled sample points are well distributed. </p>
+      {0}: math: d

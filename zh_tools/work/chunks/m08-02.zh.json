@@ -1,0 +1,22 @@
+{
+  "reconstruct-u21": "<p>该函数定义中有一点微妙之处：它根据传入采样器的类型进行模板化。如果传入 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 类型的值，就会使用 <tt>pbrt</tt> 常见的动态分派机制，调用相应 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 实现的方法。不过，如果传入具体的采样器类型（例如 <tt>HaltonSampler</tt>），就可以直接调用相应方法（通常会在函数内联展开）。<tt>pbrt</tt> 的 GPU 渲染路径利用了这一能力来提升性能；见第&nbsp;<a href=\"../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-camera-rays\">15.3.3</a> 节。 </p>",
+  "reconstruct-u22": "<p>滤波器的 <tt>Sample()</tt> 方法返回 <tt>FilterSample</tt> 后，将滤波器采样得到的偏移量加到像素坐标上，即可得到图像样本位置；之后在每个维度上平移 {0}，以完成从离散像素坐标到连续坐标的映射（回顾第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts\">8.1.4</a> 节）。滤波器的权重会传递到 <tt>CameraSample</tt> 中，以便调用 <a href=\"../Cameras_and_Film/Film_and_Imaging.html#Film\"><tt>Film</tt></a> 的 <tt>AddSample()</tt> 方法时使用。 </p>",
+  "reconstruct-u23": "<h3>8.8.2 FilterSampler</h3>",
+  "reconstruct-u24": "<p>并非所有 <tt>Filter</tt> 都能方便地从其滤波函数分布中采样。因此，<tt>pbrt</tt> 提供了 <tt>FilterSampler</tt> 类，封装了根据滤波器表格化表示进行采样的细节。 </p>",
+  "reconstruct-u25": "<p>构造函数只接收 <tt>Filter</tt> 和一个分配器。我们发现，让调用者指定用于构建采样表的滤波函数采样率并没有特别的用处，因此直接将其设为每个维度上、每单位滤波器范围采样 32 次。 </p>",
+  "reconstruct-u26": "<p><tt>domain</tt> 给出滤波器的范围，<tt>f</tt> 存储表格化后的滤波函数值。 </p>",
+  "reconstruct-u27": "<p><tt>pbrt</tt> 当前实现的所有滤波器都关于原点对称，因此可以只在一个 {0} 象限中对它们进行表格化。此外，它们都可以分离为两个一维函数的乘积。利用这两种性质中的任意一种，都可以减少采样表所需的存储空间。不过，为了允许灵活定义其他滤波函数，<a href=\"#FilterSampler\"><tt>FilterSampler</tt></a> 仍会在整个定义域内以等间距位置计算滤波器值，并初始化 <tt>f</tt> 数组。 </p>",
+  "reconstruct-u28": "<p>给定一个表格化函数后，初始化采样分布就很容易了。 </p>",
+  "reconstruct-u29": "<p><tt>Sample()</tt> 方法的实现中有两个重要细节。首先，它不使用 <a href=\"#Filter::Evaluate\"><tt>Filter::Evaluate()</tt></a> 计算滤波函数，而是使用 <tt>f</tt> 中的表格化版本。通过使用滤波函数的分段常数近似，样本点 {1} 的返回权重 {0} 对常数 {3} 始终为 {2}。否则，对于非恒定滤波函数，返回权重会有所变化，因为采样分布并非与滤波函数完全成比例。图&nbsp;<a href=\"#fig:filter-sampler-zero-crossing-challenge\">8.50</a> 展示了这一问题。 </p>",
+  "reconstruct-u30": "<figcaption class=\"caption\">图 8.50：<span class=\"legend\">滤波函数 {0}，以及在每个单元中心对其求值后得到的分段常数采样分布 {1}，<a href=\"#FilterSampler\"><tt>FilterSampler</tt></a> 就采用了这种做法。如果从 {2} 中采样滤波器位置，并使用比值 {3} 对贡献加权，不同样本的贡献可能相差很大。例如，图中的两个点在 {5} 值上相差 {4}。滤波器权重的这种变化会导致图像出现方差，因此 <a href=\"#FilterSampler\"><tt>FilterSampler</tt></a> 计算时也使用 {6} 的分段常数近似，与采样时使用的版本一致。</span> </figcaption>",
+  "reconstruct-u31": "<p>第二个重要细节是：使用 <a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample\"><tt>PiecewiseConstant2D::Sample()</tt></a> 返回的样本整数坐标对 <tt>f</tt> 进行索引，以计算滤波函数值。如果改为将点 <tt>p</tt> 乘以 <tt>f</tt> 数组各维的大小，再转换为整数，由于浮点舍入误差，所得结果偶尔会与 <a href=\"../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D\"><tt>PiecewiseConstant2D</tt></a> 在采样时计算出的整数坐标不同。（使用第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a> 节的记号来说，问题在于浮点运算下 {0}。）这同样会导致方差，因为比值 {1} 可能不等于 {2}。 </p>",
+  "reconstruct-u32": "<h3>8.8.3 盒式滤波器</h3>",
+  "reconstruct-u33": "<p>图形学中最常用的滤波器之一是<em>盒式滤波器</em>（事实上，如果不明确处理滤波和重建，盒式滤波器往往就是<em>默认选择</em>）。盒式滤波器对图像中方形区域内的所有样本赋予相同权重。尽管计算效率很高，它几乎是最差的滤波器。回顾第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:ideal-sampling\">8.1.2</a> 节的讨论，盒式滤波器会让样本数据中的高频成分泄漏到重建值中。这会造成后混叠：即使原样本值的频率足以避免混叠，糟糕的滤波本身仍会引入误差。 </p>",
+  "reconstruct-u34": "<figcaption class=\"caption\">图 8.51：<span class=\"legend\">(a) 盒式滤波器和 (b) 帐篷滤波器的曲线。二者都算不上特别好的滤波器，但计算效率高、易于实现，也适合作为评估其他滤波器的基准。</span> </figcaption>",
+  "reconstruct-u35": "<figcaption class=\"caption\">图 8.52：<span class=\"legend\">盒式滤波器重建 (a)&nbsp;阶跃函数和 (b)&nbsp;频率随 {0} 增大而逐渐升高的正弦函数。正如预期，盒式滤波器处理阶跃函数效果不错，但处理正弦函数的效果极差。</span> </figcaption>",
+  "reconstruct-u36": "<p>图&nbsp;<a href=\"#fig:box-tri-filter\">8.51</a>(a) 展示了盒式滤波器的曲线，图&nbsp;<a href=\"#fig:box-recon-examples\">8.52</a> 则展示了使用盒式滤波器重建两个一维函数的结果。 </p>",
+  "reconstruct-u37": "<p>对于此前用于说明 Gibbs 现象的阶跃函数，盒式滤波器处理得还算可以。然而，对于沿 {0} 轴频率逐渐升高的正弦函数，结果要差得多。盒式滤波器不仅在频率较低时也无法很好地重建该函数，使原本平滑的函数出现不连续结果；当函数频率接近并超过奈奎斯特上限时，它的重建效果更是极差。 </p>",
+  "reconstruct-u38": "<p>对于该滤波器及后续所有滤波器，这里都不列出基础构造函数和 <tt>Radius()</tt> 方法的实现。 </p>",
+  "reconstruct-u39": "<p>计算盒式滤波器的值时，需要检查给定点是否位于盒内。 </p>",
+  "reconstruct-u40": "<p>采样也很简单：使用随机样本 <tt>u</tt> 在滤波器范围内进行线性插值。由于采样是精确的且滤波函数为正，权重始终为&nbsp;1。 </p>"
+}

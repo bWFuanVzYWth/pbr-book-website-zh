@@ -1,0 +1,82 @@
+== Page: Sampling_and_Reconstruction/Further_Reading.html
+== Chunk m09-01: 15 units, ~808 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sampleread-u1] <h2>Further Reading</h2>
+
+[sampleread-u2] <p>Heckbert (<a href="#cite:Heckbert90pixel">1990a</a>) wrote an article that explains possible pitfalls when using floating-point coordinates for pixels and develops the conventions that are introduced in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>. </p>
+
+[sampleread-u3] <h4>Sampling Theory and Aliasing</h4>
+
+[sampleread-u4] <p>One of the best books on signal processing, sampling, reconstruction, and the Fourier transform is Bracewell&rsquo;s <em>The Fourier Transform and Its Applications</em> (<a href="#cite:Bracewell:Fourier">2000</a>). Glassner&rsquo;s <em>Principles of Digital Image Synthesis</em> (<a href="#cite:Glassner:PODIS">1995</a>) has a series of chapters on the theory and application of uniform and nonuniform sampling and reconstruction to computer graphics. For an extensive survey of the history of and techniques for interpolation of sampled data, including the sampling theorem, see Meijering (<a href="#cite:Meijering02">2002</a>). Unser (<a href="#cite:Unser00">2000</a>) also surveyed developments in sampling and reconstruction theory, including the move away from focusing purely on band-limited functions. For more recent work in this area, see Eldar and Michaeli (<a href="#cite:Eldar2009">2009</a>). </p>
+
+[sampleread-u5] <p>Crow (<a href="#cite:Crow77">1977</a>) was the first to identify aliasing as a major source of artifacts in computer-generated images. Using nonuniform sampling to turn aliasing into noise was introduced by Cook (<a href="#cite:Cook86">1986</a>) and Dipp&eacute; and Wold (<a href="#cite:Dippe85">1985</a>); their work was based on experiments by Yellot (<a href="#cite:Yellot83">1983</a>), who investigated the distribution of photoreceptors in the eyes of monkeys. Dipp&eacute; and Wold also first introduced the pixel filtering equation to graphics and developed a Poisson sample pattern with a minimum distance between samples. </p>
+
+[sampleread-u6] <p>Mitchell (<a href="#cite:Mitchell87">1987</a>, <a href="#cite:Mitchell91">1991</a>) extensively investigated sampling patterns for ray tracing. His papers on this topic have many key insights, especially on the importance of blue noise distributions for sampling patterns. See also Ulichney (<a href="#cite:Ulichney1988">1988</a>), who demonstrated the effectiveness of blue noise in the context of dithering. </p>
+
+[sampleread-u7] <p>Compressed sensing is an alternative approach to sampling where the required sampling rate depends on the sparsity of the signal, not its frequency content. Sen and Darabi (<a href="#cite:Sen2011">2011</a>) applied compressed sensing to rendering, allowing them to generate high-quality images at very low sampling rates. </p>
+
+[sampleread-u8] <p>Lessig et al.&nbsp;(<a href="#cite:Lessig2014">2014</a>) proposed a general framework for constructing quadrature rules tailored to specific integration problems such as stochastic ray tracing, spherical harmonics projection, and scattering by surfaces. When targeting band-limited functions, their approach subsumes the frequency space approach presented in this chapter. An excellent tutorial about the underlying theory of <em>reproducing kernel bases</em> is provided in the article&rsquo;s supplemental material. </p>
+
+[sampleread-u9] <h4>Analysis of Monte Carlo Integration</h4>
+
+[sampleread-u10] <p>Starting with Ramamoorthi and Hanrahan&rsquo;s (<a href="#cite:Ramamoorthi2004">2004</a>) and Durand et&nbsp;al.&rsquo;s foundational work (<a href="#cite:Durand2005">2005</a>), a number of researchers have analyzed light transport and Monte Carlo integration using Fourier analysis. Singh et&nbsp;al.&rsquo;s survey (<a href="#cite:Singh2019:star">2019a</a>) has comprehensive coverage of work in this area. </p>
+
+[sampleread-u11] <p>Durand (<a href="#cite:Durand2011">2011</a>) was the first to express variance using Fourier analysis, converting the Monte Carlo estimator to the continuous form (our Equation&nbsp;(<a href="../Sampling_and_Reconstruction/Sampling_and_Integration.html#eq:mc-estimator-continuous">8.10</a>)) in order to demonstrate that the sampling rate only has to equal the function&rsquo;s highest frequency in order to achieve zero variance. He further derived the variance in terms of the integral of the product of the function&rsquo;s and sampling pattern&rsquo;s power spectra. </p>
+
+[sampleread-u12] <p>Subr and Kautz (<a href="#cite:Subr2013">2013</a>) subsequently expressed variance in terms of a product of the variance of the sampling pattern and the function being integrated in frequency space. Pilleboue et&nbsp;al. (<a href="#cite:Pilleboue2015">2015</a>) applied homogenization to sampling patterns in order to express variance in terms of the power spectra in a more general setting than Durand (<a href="#cite:Durand2011">2011</a>) and extended the analysis to functions on the sphere. They further derived asymptotic convergence rates for various sampling techniques and showed that they matched empirical measurements. These results not only provided a theoretical basis to explain earlier measurements made by Mitchell (<a href="#cite:Mitchell96">1996</a>) but included the surprising result that Poisson disk patterns have asymptotically worse convergence rates than simple jittered patterns. </p>
+
+[sampleread-u13] <p>&Ouml;ztireli (<a href="#cite:Oztireli2016">2016</a>) applied point process statistics to study stochastic sampling patterns for integration, deriving closed-form expressions for bias and variance of a number of approaches and analyzing integrands with discontinuities due to visibility. Singh and Jarosz (<a href="#cite:Singh2017">2017</a>) analyzed the variance of anisotropic sampling patterns (of which jittered sampling is a notable example), and Singh et&nbsp;al. (<a href="#cite:Singh2017:line">2017</a>) investigated the variance of sampling with line segments rather than points. The use of Fourier series to analyze sampling patterns was introduced by Singh et&nbsp;al. (<a href="#cite:Singh2019:fourier">2019b</a>), which allowed the analysis of nonhomogeneous sampling patterns and also made it possible to incorporate the effect of importance sampling. </p>
+
+[sampleread-u14] <p>&Ouml;ztireli (<a href="#cite:Oztireli2020">2020</a>) provided a comprehensive review of work in blue noise sampling for rendering through 2019 and then applied the theory of stochastic point processes to derive the expected error spectrum from sampling a function with a given sampling technique in terms of the associated power spectra. This result makes clear why having minimal power in the low frequencies and as close to uniform unit power as possible at higher frequencies is best for antialiasing. </p>
+
+[sampleread-u15] <h4>Sample Generation Algorithms</h4>

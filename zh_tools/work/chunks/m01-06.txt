@@ -1,0 +1,103 @@
+== Page: Sampling_and_Reconstruction/Sampling_Theory.html
+== Chunk m01-06: 16 units, ~908 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[theory-u101] <p>A useful property of the PSD is that the PSD of the product of two functions {0} and {1} in the spatial domain is given by the convolution of their PSDs in the Fourier domain: </p>
+      {0}: math: f
+      {1}: math: g
+
+[theory-u102] <p> This property follows directly from Equation&nbsp;(<a href="#eq:fourier-convolution-first">8.3</a>). Therefore, if we have a point-sampling technique represented by a function {0} that is defined as a sum of Dirac delta distributions (as the shah function was), then the frequency content from sampling a function {1} is given by the convolution of {2} and {3}. </p>
+      {0}: math: s ( x )
+      {1}: math: f
+      {2}: math: script upper P Subscript f
+      {3}: math: script upper P Subscript s
+
+[theory-u103] <p>In some cases, the PSD of a sampling pattern can be derived analytically: doing so is easy for uniform random sampling, for example. For stochastic sampling patterns without an analytic PSD, the PSD can be computed numerically by averaging over random instances of the sample points. Because each sample point is represented as a Dirac delta distribution, their Fourier transform, Equation&nbsp;(<a href="#eq:fourier-analysis">8.1</a>), ends up as a sum over the sample points.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[theory-u104] <p>The ideal sampling pattern&rsquo;s PSD would have a single delta distribution spike at the origin and be zero everywhere else: in that case, sampling would exactly replicate {0}. Unfortunately, such a sampling pattern would require an infinite sampling density. (This can be understood by considering the inverse Fourier transform of {1}, which is a constant function.) </p>
+      {0}: math: script upper P Subscript f
+      {1}: math: upper S ( omega ) equals delta ( omega )
+
+[theory-u105] <p>The PSD makes it possible to analyze the effects of stochastic sampling. One way to do so is through <em>jittering</em>, which adds uniform random offsets to regularly spaced sample points. With a uniform random number {0} between&nbsp;0 and&nbsp;1, a random set of samples based on the impulse train is </p>
+      {0}: math: xi Subscript
+
+[theory-u106] <p>It is possible to derive the expectation of the analytic PSD of this sampling strategy,{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[theory-u107] <p> This function is graphed in Figure&nbsp;<a href="#fig:psd-jittered">8.13</a>. Note that there is a spike at the origin, that its value is otherwise close to&nbsp;0 in the low frequencies, and that it settles in to an increasingly narrow range around&nbsp;1 at the higher frequencies. </p>
+
+[theory-u108] <figcaption class="caption">Figure 8.13: <span class="legend"> Graph of the PSD of jittered samples with {0}, as given by Equation&nbsp;(<a href="#eq:jittered-psd">8.7</a>).</span> </figcaption>
+      {0}: math: upper T equals 1
+
+[theory-u109] <p>We can use the PSD to compare the effect of undersampling a function in two different ways: using regularly spaced samples and using jittered samples. Figure&nbsp;<a href="#fig:jittered-sampling-and-aliasing">8.14</a>(a) shows the frequency space representation of a function with energy in frequencies {0}, which is the maximum frequency content that can be perfectly reconstructed with regular sampling with {1}. Figure&nbsp;<a href="#fig:jittered-sampling-and-aliasing">8.14</a>(b) then shows the result of convolving the function&rsquo;s PSD with regular samples and Figure&nbsp;<a href="#fig:jittered-sampling-and-aliasing">8.14</a>(c) shows the result with jittered samples. </p>
+      {0}: math: StartAbsoluteValue omega EndAbsoluteValue greater-than 1 slash 2
+      {1}: math: upper T equals 1
+
+[theory-u110] <figcaption class="caption">Figure 8.14: The Effect of Jittered Sampling on Aliasing. <span class="legend"> (a)&nbsp;The power spectral density of a function that cannot be perfectly reconstructed with regularly spaced samples at a rate {0}. (b)&nbsp;The PSD from sampling the function with a shah function with {1} (red), which is given by the convolution of their PSDs. The original function is shown in blue and the extent of the ideal reconstruction filter is shown with dashed lines. (c)&nbsp;The PSD from jittered sampling (red), which is given by convolving {2} with Equation&nbsp;(<a href="#eq:jittered-psd">8.7</a>). (The original function is again in blue and the perfect reconstruction filter is indicated by the dashed box.) </span> </figcaption>
+      {0}: math: upper T equals 1
+      {1}: math: upper T equals 1
+      {2}: math: script upper P Subscript f
+
+[theory-u111] <p>In general, aliasing is reduced most effectively if there is minimal energy in the PSD of the sampling function at low frequencies. This characteristic prevents higher frequencies in the function being sampled from appearing as aliases at lower frequencies. (It is implicit in this assumption that the function {0}&rsquo;s energy is concentrated in the lower frequencies. This is the case for most natural images, though if this is not the case, then the behavior of the sampling function&rsquo;s PSD at the lower frequencies does not matter as much.) </p>
+      {0}: math: f
+
+[theory-u112] <p>While the shah function is effective by this measure, the uniformity of its sampling rate can lead to structured error, as was shown in Figure&nbsp;<a href="#fig:jittered-sampling-and-aliasing">8.14</a>. With jittered sampling, the copies of the sampled signal end up being randomly shifted, so that when reconstruction is performed the result is random error rather than coherent aliasing. Because jittered sampling has roughly the same amount of energy in all the higher frequencies of its PSD, it spreads high-frequency energy in the function being sampled over many frequencies, converting aliasing into high-frequency noise, which is more visually pleasing to human observers than lower-frequency aliasing. </p>
+
+[theory-u113] <p>PSDs are sometimes described in terms of their color. For example, a <em>white noise</em> distribution has equal power at all frequencies, just as white light has (more or less) equal power at all visible frequencies. <em>Blue noise</em> corresponds to a distribution with its power concentrated at the higher frequencies and less power at low frequencies, again corresponding to the relationship between power and frequency exhibited by blue light. </p>
+
+[theory-u114] <p>We will occasionally find precomputed 2D tables of values that have blue noise characteristics to be useful; <tt>pbrt</tt> includes a number of such tables that are made available through the following function. Tables are reused once the provided <tt>tableIndex</tt> value goes past their number. </p>
+
+[theory-u115] <p>Figure&nbsp;<a href="#fig:white-vs-blue-noise">8.15</a> shows one such table along with a white noise image. With a blue noise distribution, the values at nearby pixels differ, corresponding to higher-frequency variation. Because the white noise image does not have this characteristic, there are visible clumps of pixels with similar values. </p>
+
+[theory-u116] <figcaption class="caption">Figure 8.15: <span class="legend"> {0} pixels with (a)&nbsp;values distributed with white noise characteristics, and (b)&nbsp;with blue noise. <em>(Blue noise table courtesy of Christoph Peters.)</em> </span> </figcaption>
+      {0}: math: 256 times 256

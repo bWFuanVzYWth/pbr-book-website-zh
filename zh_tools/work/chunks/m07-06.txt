@@ -1,0 +1,78 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-06: 12 units, ~845 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u91] <p>In the case of a power-of-2 sample count, the single remaining bit in <tt>mortonIndex</tt> is handled specially, though following the same approach as the other digits: the higher-order bits and dimension are hashed to choose a permutation. In this case, there are only two possible permutations, and as with the <a href="#BinaryPermuteScrambler"><tt>BinaryPermuteScrambler</tt></a>, an exclusive <span style="font-variant: small-caps;">or</span> is sufficient to apply whichever of them was selected. </p>
+
+[sobol-u92] <h3>8.7.7 Evaluation</h3>
+
+[sobol-u93] <p> In this section we have defined three <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>s, each of which supports four randomization algorithms, giving a total of 12 different ways of generating samples. All are effective samplers, though their characteristics vary. In the interest of space, we will not include evaluations of every one of them here but will focus on the most significant differences among them. </p>
+
+[sobol-u94] <figcaption class="caption">Figure 8.43: Power Spectral Density of the Sobol&rsquo; Point Set. <span class="legend"> (a)&nbsp;Unscrambled, (b)&nbsp;scrambled using random digit permutations, (c)&nbsp;scrambled using the <a href="#FastOwenScrambler"><tt>FastOwenScrambler</tt></a>, (d)&nbsp;scrambled using hashed Owen scrambling. The unscrambled Sobol&rsquo; points have a remarkably bad power spectral density (PSD) and random digit permutations are of only slight benefit. Owen scrambling greatly improves the PSD.</span> </figcaption>
+
+[sobol-u95] <p>Figure&nbsp;<a href="#fig:sobol-sample-psds">8.43</a>(a) shows the PSD of the unscrambled 2D Sobol&rsquo; point set; it is an especially bad power spectrum. Like the Halton points, the 2D Sobol&rsquo; points have low energy along the two axes thanks to well-distributed 1D projections, but there is significant structured variation at higher off-axis frequencies, including regions with very high PSD values. As seen in Figure&nbsp;<a href="#fig:sobol-sample-psds">8.43</a>(b), randomizing the Sobol&rsquo; points with random digit permutations only slightly improves the power spectrum. Only with the Owen scrambling algorithms does the power spectrum start to become uniform at higher frequencies, though some structure still remains (Figures&nbsp;<a href="#fig:sobol-sample-psds">8.43</a>(c) and&nbsp;(d)). </p>
+
+[sobol-u96] <p>These well-distributed 1D projections are one reason why low-discrepancy sequences are generally more effective than stratified patterns: they are more robust with respect to preserving their good distribution properties after being transformed to other domains. Figure&nbsp;<a href="#fig:mc-strat-02-warp">8.44</a> shows what happens when a set of 16 sample points are transformed to be points on a skinny quadrilateral by scaling them to cover its surface; samples from the Sobol&rsquo; sequence remain well distributed, but samples from a stratified pattern fare worse. </p>
+
+[sobol-u97] <figcaption class="caption">Figure 8.44: <span class="legend"> (a) Transforming a {0} stratified sampling pattern to points on a long and thin quadrilateral light source effectively gives fewer than 16 well-distributed samples; stratification in the vertical direction is not helpful. (b)&nbsp;Samples from the Sobol&rsquo; sequence remain well distributed even after this transformation.</span> </figcaption>
+      {0}: math: 4 times 4
+
+[sobol-u98] <figcaption class="caption">Figure 8.45: Comparisons of the Halton and Various Sobol&rsquo; Samplers for Rendering Depth of Field. <span class="legend"> Mean squared error is reported normalized to that of the stratified sampler. (a)&nbsp;An image rendered using the <a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler"><tt>StratifiedSampler</tt></a> (normalized MSE 1), (b)&nbsp;an image rendered using the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#HaltonSampler"><tt>HaltonSampler</tt></a> (normalized MSE 1.44), (c)&nbsp;an image rendered using the <a href="#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a> (normalized MSE 0.96), (d)&nbsp;an image rendered using the <a href="#SobolSampler"><tt>SobolSampler</tt></a> (normalized MSE 0.64), and (e)&nbsp;an image rendered using the <a href="#ZSobolSampler"><tt>ZSobolSampler</tt></a> (normalized MSE 0.84). All the low-discrepancy samplers use hashed Owen scrambling for randomization and 16 samples per pixel. </span> </figcaption>
+
+[sobol-u99] <p>Returning to the simple scene with defocus blur that was used in Figure&nbsp;<a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#fig:sample-uniform-stratified">8.23</a>, Figure&nbsp;<a href="#fig:dof-halton-sobol">8.45</a> compares using the Halton sampler to the three Sobol&rsquo; samplers for rendering that scene. We can see that the Halton sampler has higher error than the <a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler"><tt>StratifiedSampler</tt></a>, which is due to its 2D projections (as are used for sampling the lens) not necessarily being well distributed. The <a href="#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a> gives little benefit over the stratified sampler, since for sampling a lens, the {0} stratification is the most important one and both fulfill that. The <a href="#SobolSampler"><tt>SobolSampler</tt></a> has remarkably low error, even though the rendered image shows the characteristic structure of 2D projections of the Sobol&rsquo; sequence. The <a href="#ZSobolSampler"><tt>ZSobolSampler</tt></a> combines reasonably low error with the visual benefit of distributing its error with blue noise. </p>
+      {0}: math: 4 times 4
+
+[sobol-u100] <p>Figure&nbsp;<a href="#fig:sobol-eval-functions">8.46</a> shows the performance of Sobol&rsquo; sample points with the two test functions. It does well with both, but especially so with Owen scrambled points and the smooth Gaussian function, where it has an asymptotically faster rate of convergence. Figure&nbsp;<a href="#fig:sobol-sampler-mse-plot">8.47</a> graphs MSE versus the sample count for the blurry dragon test scene from Figure&nbsp;<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#fig:scene-rendered-various-samplers">8.32</a>. Both the Halton and Sobol&rsquo; samplers have roughly 10% lower MSE than independent sampling at equivalent sample counts. </p>
+
+[sobol-u101] <figcaption class="caption">Figure 8.46: Error When Integrating Simple 2D Functions with Sobol&rsquo; Samples. <span class="legend"> (a)&nbsp;Sobol&rsquo; sampling exhibits lower error and a faster asymptotic rate of convergence than independent sampling does. For a smooth function like the Gaussian, Owen scrambling the sample points gives an even better rate of convergence, especially at power-of-two numbers of sample points. (b)&nbsp;Using Sobol&rsquo; points is also effective for the rotated checkerboard function. Owen scrambling gives a further benefit, though without the substantial improvement in rate of convergence that was seen with the Gaussian. </span> </figcaption>
+
+[sobol-u102] <figcaption class="caption">Figure 8.47: Log&ndash;Log Plot of MSE When Rendering the Scene in Figure&nbsp;<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#fig:scene-rendered-various-samplers">8.32</a> with Low-Discrepancy Samplers. <span class="legend"> For this scene, both the Halton and Sobol&rsquo; samplers are similarly effective.</span> </figcaption>

@@ -1,0 +1,23 @@
+{
+  "halton-u1": "<h2>8.6 Halton 采样器{0} </h2>",
+  "halton-u2": "<p><a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler\"><tt>StratifiedSampler</tt></a> 的目标是生成一组分布良好且经过随机化的样本点：任意两个样本点都不会过于接近，样本空间中也不会出现过大的空白区域。如图&nbsp;<a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#fig:sampling-patterns\">8.24</a> 所示，抖动分层采样模式比独立均匀随机模式更能满足这一要求，不过，如果相邻层中的样本恰好靠近两层的公共边界，其质量就可能下降。 </p>",
+  "halton-u3": "<p>本节将介绍 <tt>HaltonSampler</tt>。它基于能直接生成低差异样本点的算法，可使样本在所有维度上同时分布良好，而不像 <tt>StratifiedSampler</tt> 那样一次只考虑一两个维度。 </p>",
+  "halton-u4": "<h3>8.6.1 Hammersley 点与 Halton 点</h3>",
+  "halton-u5": "<p>Hammersley 点和 Halton 点是两类紧密相关的低差异点，它们通过<em>基反演函数</em>构造。基反演函数利用了这样一个事实：正整数 {0} 可以用基数&nbsp;{1} 表示为一串数字 {2}，且这些数字由下式唯一确定： </p>",
+  "halton-u6": "<p>其中所有数字 {0} 都介于 0 和 {1} 之间。 </p>",
+  "halton-u7": "<p>基数为 {1} 的基反演函数 {0} 将非负整数 {2} 转换为区间 {3} 内的分数值，方法是将这些数字围绕基数点反转： </p>",
+  "halton-u8": "<p>最简单的低差异序列之一是<em>van der Corput 序列</em>，它是一维序列，由基数&nbsp;2 下的基反演函数给出： </p>",
+  "halton-u9": "<p>其中 {0}。注意，van der Corput 点构成点序列，因为可以连续生成任意数量的点，无需预先指定总数。（不过，如果点数 {1} 不是 2 的幂，点之间的间隔就会有大有小。） </p>",
+  "halton-u10": "<p>表&nbsp;<a href=\"#table:radical-inverse-2\">8.2</a> 展示了 van der Corput 序列的前几个值。注意，该序列会递归地将一维区间一分为二，并在每个子区间的中心生成一个样本点。 </p>",
+  "halton-u11": "<figcaption class=\"caption\">表 8.2：<span class=\"legend\">以基数&nbsp;2 计算出的前几个非负整数对应的基反演值 {0}。注意，{1} 的连续取值都不会接近先前的任何 {2} 值。随着序列不断生成更多值，样本必然会逐渐靠近先前的样本，但其最小间距仍能保证相当理想。</span> </figcaption>",
+  "halton-u12": "<th>基数&nbsp;2</th>",
+  "halton-u13": "<th>{0}</th>",
+  "halton-u14": "<td>{0}</td>",
+  "halton-u15": "<td>{0}</td>",
+  "halton-u16": "<td>{0}</td>",
+  "halton-u17": "<td>{0}</td>",
+  "halton-u18": "<td>{0}</td>",
+  "halton-u19": "<td>{0}</td>",
+  "halton-u20": "<p>该序列的差异度为： </p>",
+  "halton-u21": "<p>这是最优的。 </p>"
+}

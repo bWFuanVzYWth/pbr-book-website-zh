@@ -1,0 +1,9 @@
+{
+ "indep-u1": "<h2>8.4 独立采样器</h2>",
+ "indep-u2": "<p><tt>IndependentSampler</tt> 可能是 <tt>Sampler</tt> 接口最简单的正确实现。每次请求都返回独立均匀的样本值，省去了改善样本分布的额外工作。若关心图像质量，应选择其他采样器。<tt>IndependentSampler</tt> 则适合充当比较基线。</p>",
+ "indep-u3": "<p>与下面许多采样器一样，<tt>IndependentSampler</tt> 接收一个种子，用于初始化生成样本值的伪随机数生成器。用不同的种子，多次运行渲染器时就能生成相互独立的样本集，便于测量不同采样算法的收敛情况。</p>",
+ "indep-u4": "<p>用一个 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 类实例生成样本坐标。</p>",
+ "indep-u5": "<p>为使 <a href=\"#IndependentSampler\"><tt>IndependentSampler</tt></a> 对给定像素样本总是返回同样的值，必须把 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 重置到确定的状态，避免受到上一个像素样本结束时留下的状态影响。为此，利用 <tt>pbrt</tt> 的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a> 支持在 {0} 个伪随机序列中选取一个，并可指定序列内的偏移量这一性质。下面的实现根据像素坐标和种子确定序列，再按样本索引求出起始偏移，使同一像素的不同样本从序列中相隔很远的位置开始。若指定了非零起始维度，则用附加偏移跳过前面的维度。</p>",
+ "indep-u6": "<p>给定已经设好种子的 <a href=\"../Utilities/Mathematical_Infrastructure.html#RNG\"><tt>RNG</tt></a>，返回一维和二维样本的方法都很简单。注意 <tt>Get2D()</tt> 采用 C++ 的统一初始化语法，保证两次 <tt>Uniform()</tt> 调用遵循确定的顺序，从而在不同编译器下也能得到一致的结果。</p>",
+ "indep-u7": "<p>第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_and_Integration.html#sec:evaluating-sampling-patterns\">8.2</a> 节分析采样模式的各种方法一致表明，<tt>IndependentSampler</tt> 的采样质量很差。独立均匀样本在所有频率上的功率相同，这正是白噪声，因而它不会将混叠推向高频。均匀随机样本在最坏情况下的差异度也是&nbsp;1。（例如，各维的样本值全是&nbsp;0 或&nbsp;1 时就可看出这一点。）不过，当被积函数在相对于采样率的高频部分有相当多能量时，它的效果仍能与更复杂的采样器大致相当。</p>"
+}

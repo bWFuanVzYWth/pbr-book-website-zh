@@ -1,0 +1,23 @@
+{
+  "halton-u22": "<p>{0} 维 Halton 序列通过基数为 {1} 的基反演函数定义，每个维度使用不同的基。所用基必须两两互素，因此自然的选择是使用前 {2} 个素数 {3}）： </p>",
+  "halton-u23": "<p>与 van der Corput 序列一样，即使事先不知道所需样本总数，也可以使用 Halton 序列；该序列的任意前缀都分布良好，因此追加样本后仍能保持低差异性。（不过，当样本总数是基数 {0} 的幂的乘积时，序列分布最佳，其中 {1} 为整数。） </p>",
+  "halton-u24": "<p>{0} 维 Halton 序列的差异度为： </p>",
+  "halton-u25": "<p>这是渐近最优的。 </p>",
+  "halton-u26": "<p>如果样本数 {0} 固定，可以使用<em>Hammersley 点集</em>，其差异度会略低。Hammersley 点集定义如下： </p>",
+  "halton-u27": "<p>同样，其中 {0}，{1} 是要生成的样本总数；与前面一样，所有基数 {2} 两两互素。图&nbsp;<a href=\"#fig:halton-hammersley\">8.27</a>(a) 展示了二维 Halton 序列的前 216 个点，图&nbsp;<a href=\"#fig:halton-hammersley\">8.27</a>(b) 则展示了 256 个 Hammersley 点集。（图中使用 216 个 Halton 点，因为它们基于基数&nbsp;2 和&nbsp;3 的基反演函数，且 {3}。） </p>",
+  "halton-u28": "<figcaption class=\"caption\">图 8.27：二维中两种低差异序列的前几个点。<span class=\"legend\">(a)&nbsp;Halton（216 个点）；(b)&nbsp;Hammersley（256 个点）。</span> </figcaption>",
+  "halton-u29": "<p><a href=\"#RadicalInverse\"><tt>RadicalInverse()</tt></a> 函数以第 <tt>baseIndex</tt> 个素数作为基数，计算给定数值 <tt>a</tt> 的基反演值。（它及相关函数定义在 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/lowdiscrepancy.h\"><tt>util/lowdiscrepancy.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/lowdiscrepancy.cpp\"><tt>util/lowdiscrepancy.cpp</tt></a> 文件中。）函数先从 {1} 开始计算数字 {0}，再计算一系列 {2}，其中 {3}、{4}，使得： </p>",
+  "halton-u30": "<p>（例如，基数为 10 时，会将 1234 转换为 4321。）完全通过整数算术就可以求得 {0} 的值，不会累积任何舍入误差。 </p>",
+  "halton-u31": "<p>然后将基反演值转换为浮点数，并乘以 {0}，其中 {1} 是该数值的位数，从而得到式&nbsp;(<a href=\"#eq:radical-inverse\">8.19</a>) 中的值。处理各位数字时，会在 <tt>invBaseM</tt> 中逐步累积这一乘法因子。 </p>",
+  "halton-u32": "<p>下一轮循环中的 <tt>a</tt> 值通过除以基数求得；余数就是当前 <tt>a</tt> 的最低有效位。 </p>",
+  "halton-u33": "<p>计算基反演函数的逆函数也很有用。<tt>InverseRadicalInverse()</tt> 接收给定基数下逆序排列的整数数字（对应于 <a href=\"#RadicalInverse\"><tt>RadicalInverse()</tt></a> 函数最终的 <tt>reversedDigits</tt> 值），并返回对应的索引 <tt>a</tt>。注意，要正确计算逆函数，必须提供原始值的数字总数。例如，基反演算法只用整数运算的部分处理后，1234 和 123400 都会变成 4321；末尾的零会变成开头的零，而开头的零会丢失。 </p>",
+  "halton-u34": "<h3>8.6.2 通过扰码实现随机化</h3>",
+  "halton-u35": "<p>Hammersley 点集和 Halton 序列完全确定，因此无法通过多次独立估计积分来估计方差，这是它们的一个缺点。此外，随着基数 {0} 增大，样本值的低维投影可能呈现规则图案（见图&nbsp;<a href=\"#fig:halton-and-scrambled\">8.28</a>(a)）。例如，这些点的二维投影会用于光源采样，因此这些图案可能导致渲染图像出现可见误差。 </p>",
+  "halton-u36": "<figcaption class=\"caption\">图 8.28：Halton 样本值在扰码前后的分布。<span class=\"legend\">(a)&nbsp;在较高维度中，样本值的投影开始呈现规则结构。图中显示了维度 {0} 中的点。(b)&nbsp;基于式&nbsp;(<a href=\"#eq:scrambled-radical-inverse\">8.20</a>) 的扰码序列通过置换样本索引的数字，打散了这种结构。</span> </figcaption>",
+  "halton-u37": "<p>可以通过随机化这些算法生成的点来解决上述问题，同时仍保持低差异性。这类技术通常会对每个样本坐标的数字进行随机置换。对所有置换取平均后，每个坐标值在 {0} 上均匀分布，这与原始点不同。这些技术通常称为<em>扰码</em>。 </p>",
+  "halton-u38": "<p>可以为每个基数 {1} 定义一组置换 {0} 来执行扰码，其中每个数字都对应一个不同的 {2} 置换。（下文只考虑对 {3} 维样本点的一个维度进行扰码，因此省略基数 {4} 的记号，默认其隐含存在。实践中，每个维度都会独立扰码。） </p>",
+  "halton-u39": "<p>给定这样一组置换，就可以定义扰码后的基反演函数：对每个数字应用对应的置换： </p>",
+  "halton-u40": "<p>注意，给定基数的所有样本点都必须使用相同的置换 {0}。 </p>",
+  "halton-u41": "<p>这些置换有几个细节需要注意。首先，对于常规基反演函数，只要剩余数字 {0} 为&nbsp;0，就可以停止计算样本维度的值，因为它们不会影响最终结果。对于扰码后的基反演函数，则必须继续处理这些零数字。否则，扰码就只相当于对每个维度中未经扰码的样本值进行置换，无法在 {1} 上得到均匀分布。（实践中，只需处理足够多的数字，使得受浮点精度限制，再多的数字也不会改变结果。） </p>",
+  "halton-u42": "<p>其次，每个数字都必须有自己的置换。末尾的&nbsp;0 数字可以说明其原因：如果它们都使用同一个置换，那么所有扰码值的末尾都会无限重复同一个数字值。这样一来，{0} 又无法均匀采样。 </p>"
+}

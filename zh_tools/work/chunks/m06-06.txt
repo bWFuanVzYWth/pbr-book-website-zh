@@ -1,0 +1,103 @@
+== Page: Sampling_and_Reconstruction/Halton_Sampler.html
+== Chunk m06-06: 17 units, ~1257 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[halton-u106] <p>Given the index into the Halton sequence that corresponds to the first sample for the pixel, we need to find the index for the requested sample, <tt>sampleIndex</tt>. Because the bases {0} and {1} used in the <tt>HaltonSampler</tt> for pixel samples are relatively prime, it follows that if the sample values are scaled by some {2}, then any particular pixel in the range {3} will be visited once every {4} samples. That product is stored in <tt>sampleStride</tt> and the final Halton index is found by adding the product of that and the current <tt>sampleIndex</tt>. </p>
+      {0}: math: b equals 2
+      {1}: math: b equals 3
+      {2}: math: ( 2 Superscript j Baseline , 3 Superscript k Baseline )
+      {3}: math: ( 0 , 0 ) right-arrow ( 2 Superscript j Baseline minus 1 , 3 Superscript k Baseline minus
+      {4}: math: 2 Superscript j Baseline 3 Superscript k
+
+[halton-u107] <p>The methods that generate Halton sample dimensions are straightforward; they just increment the <tt>dimension</tt> member variable based on how many dimensions they have consumed and call the appropriate radical inverse function. In the unlikely case that the maximum supported number of dimensions have been used, the implementation wraps around to the start and then skips over the first two dimensions, which are used solely for pixel samples. </p>
+
+[halton-u108] <p>The <tt>SampleDimension()</tt> method takes care of calling the appropriate radical inverse function for the current sample in the current dimension according to the selected randomization strategy. </p>
+
+[halton-u109] <p>The <tt>Get2D()</tt> method is easily implemented using <tt>SampleDimension()</tt>. </p>
+
+[halton-u110] <p><tt>GetPixel2D()</tt> has to account for two important details in the rest of the <tt>HaltonSampler</tt> implementation. First, because the computation of the sample index, <tt>haltonIndex</tt>, in <tt>StartPixelSample()</tt> does not account for random digit permutations, those must not be included in the samples returned for the first two dimensions: a call to <tt>RadicalInverse()</tt> is always used here. </p>
+
+[halton-u111] <p>Second, because the first <tt>baseExponents[i]</tt> digits of the first two dimensions&rsquo; radical inverses are used to select which pixel is sampled, these digits must be discarded before computing the radical inverse for the first two dimensions of the sample, since the <tt>GetPixel2D()</tt> method is supposed to return the fractional offset in {0} within the pixel being sampled. This is most easily done by removing the trailing digits of the sample index before computing the radical inverse. Because the first dimension is base&nbsp;2, this can efficiently be done using a shift, though a divide is necessary for base&nbsp;3 in the second dimension. </p>
+      {0}: math: [ 0 , 1 ) squared
+
+[halton-u112] <h3>8.6.4 Evaluation</h3>
+
+[halton-u113] <p>Figure&nbsp;<a href="#fig:halton-sampler-power-spectra">8.29</a> shows plots of the power spectra for the <a href="#HaltonSampler"><tt>HaltonSampler</tt></a> with each of the three randomization strategies. The frequency space perspective is revealing. First, note that all three strategies have low energy along the two axes: this indicates that they all do well with functions that mostly vary in only one dimension. This behavior can be understood from their construction: because each dimension uses an independent radical inverse, 1D projections of the sample points are stratified. (Consider in comparison the jittered sampling pattern&rsquo;s PSD, which had a radially symmetric distribution around the origin. Given {0} 2D stratified samples, only {1} are guaranteed to be stratified along either of the dimensions, whereas with the Halton sampler, all {2} are.) </p>
+      {0}: math: n
+      {1}: math: StartRoot n EndRoot
+      {2}: math: n
+
+[halton-u114] <figcaption class="caption">Figure 8.29: Power Spectra of Points Generated by the <a href="#HaltonSampler"><tt>HaltonSampler</tt></a>. <span class="legend"> (a)&nbsp;Using no randomization, with substantial variation in power at the higher frequencies. (b)&nbsp;Using random digit scrambling, which improves the regularity of the PSD but still contains some spikes. (c)&nbsp;Using Owen scrambling, which gives near unit power at the higher frequencies, making it especially effective for antialiasing and integration.</span> </figcaption>
+
+[halton-u115] <p>However, the non-randomized Halton sampler has wide variation in its PSD at higher frequencies. Ideally, those frequencies would all have roughly unit energy, but in this case, some frequencies have over a hundred times more and others a hundred times less. Results will be poor if the frequencies of the function match the ones with high power in the PSD. This issue can be seen in rendered images; Figure&nbsp;<a href="#fig:lowdiscrep-comparisons">8.30</a> compares the visual results from sampling a checkerboard texture using a Halton-based sampler to using the stratified sampler from the previous section. Note the unpleasant pattern along edges in the foreground and toward the horizon. </p>
+
+[halton-u116] <figcaption class="caption">Figure 8.30: Comparison of the Stratified Sampler to a Low-Discrepancy Sampler Based on Halton Points on the Image Plane. <span class="legend"> (a)&nbsp;The stratified sampler with a single sample per pixel and (b)&nbsp;the Halton sampler with a single sample per pixel and no scrambling. Note that although the Halton pattern is able to reproduce the checker pattern farther toward the horizon than the stratified pattern, there is a regular structure to the error that is visually distracting; it does not turn aliasing into less objectionable noise as well as jittering does.</span> </figcaption>
+
+[halton-u117] <p>Returning to the power spectra in Figure&nbsp;<a href="#fig:halton-sampler-power-spectra">8.29</a>, we can see that random digit permutations give a substantial improvement in the power spectrum, though there is still clear structure, with some frequencies having very low power and others still having high power. The benefit of Owen scrambling in this case is striking: it gives a uniform power spectrum at higher frequencies while maintaining low power along the axes. </p>
+
+[halton-u118] <figcaption class="caption">Figure 8.31: Mean Squared Error When Integrating Two Simple 2D Functions. <span class="legend"> Both are plotted using a log&ndash;log scale so that the asymptotic convergence rate can be seen from the slopes of the lines. For the stratified sampler, only square {0} stratifications are plotted. (a)&nbsp;With the smooth Gaussian function shown, the Halton sampler has a higher asymptotic rate of convergence than both stratified and independent sampling. Its performance is particularly good for sample counts of {1} for integer {2}. (b)&nbsp;With the rotated checkerboard, stratified sampling is initially no better than independent sampling since the strata are not aligned with the checks. However, once the strata start to become smaller than the checks (around 256 samples), its asymptotic rate of convergence improves. </span> </figcaption>
+      {0}: math: n times n
+      {1}: math: 2 Superscript i Baseline 3 Superscript i
+      {2}: math: i
+
+[halton-u119] <p>It can also be illuminating to measure the performance of samplers with simple functions that can be integrated analytically.{0} Figure&nbsp;<a href="#fig:halton-eval-functions">8.31</a> shows plots of mean squared error (MSE) for using the independent, stratified, and Halton samplers for integrating a Gaussian and a checkerboard function (shown in the plots). In this case, using a log&ndash;log scale has the effect of causing convergence rates of the form {1} to appear as lines with slope {2}, which makes it easier to compare asymptotic convergence of various techniques. For both functions, both stratified and Halton sampling have a higher rate of convergence than the {3} of independent sampling, as can be seen by the steeper slopes of their error curves. The Halton sampler does especially well with the Gaussian, achieving nearly two thousand times lower MSE than independent sampling at 4,096 samples. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+      {1}: math: upper O ( n Superscript c Baseline )
+      {2}: math: c
+      {3}: math: upper O ( 1 slash n )
+
+[halton-u120] <p>Figure&nbsp;<a href="#fig:scene-rendered-various-samplers">8.32</a> shows the image of a test scene that we will use for comparing samplers. It features a moving camera, defocus blur, illumination from an environment map light source, and multiply scattered light from sources to give an integral with tens of dimensions. Figure&nbsp;<a href="#fig:mse-for-sampler-rendered-images">8.33</a> is a log&ndash;log plot of MSE versus number of samples for these samplers with this scene. With a more complex integrand than the simple ones in Figure&nbsp;<a href="#fig:halton-eval-functions">8.31</a>, the Halton sampler does not have the enormous benefit it did there. Nevertheless, it makes a significant improvement to error&mdash;for example, MSE is {0} lower than independent sampling at 4,096 samples per pixel. </p>
+      {0}: math: 1.09 times
+
+[halton-u121] <figcaption class="caption">Figure 8.32: Test Scene for Sampler Evaluation. <span class="legend"> This scene requires integrating a function of tens of dimensions, including defocus blur, a moving camera, and multiply scattered illumination from an environment map light source. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[halton-u122] <figcaption class="caption">Figure 8.33: Log&ndash;Log Plot of MSE versus Number of Samples for the Scene in Figure&nbsp;<a href="#fig:scene-rendered-various-samplers">8.32</a>. <span class="legend"> The Halton sampler gives consistently lower error than both the independent and stratified samplers and converges at a slightly higher rate. </span> </figcaption>

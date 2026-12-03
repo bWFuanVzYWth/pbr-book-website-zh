@@ -1,0 +1,22 @@
+{
+ "sampleint-u41": "<p> 其中 {0}。给定由 {1} 个样本点组成的集合 {2}，{3} 相对于 {4} 的差异度为{5} </p>",
+ "sampleint-u42": "<p> 其中，{0} 是落在 {1} 内的点数，{2} 是 {3} 的体积。 </p>",
+ "sampleint-u43": "<p>式&nbsp;(<a href=\"#eq:discrepancy\">8.13</a>) 之所以能合理衡量点集质量，是因为可以把 {0} 看作这组点 {2} 对盒子 {1} 体积的近似。差异度因此是用这种方法近似体积时在所有盒子上产生的最大误差。当形状集合 {3} 由一个角位于原点的盒子构成时，这个量称为<em>星差异度</em> {4}。{5} 的另一个常见选择是所有轴对齐的盒子，无须将任何一个角限制在原点。 </p>",
+ "sampleint-u44": "<p>有些点集的差异度可以通过解析计算得到。例如，考虑下列一维点集： </p>",
+ "sampleint-u45": "<p> 可以看出，{0} 的星差异度为 </p>",
+ "sampleint-u46": "<p> 例如，取区间 {0}，则 {1}，而 {2}。在这个区间以及 {3} 等区间中，体积与落在该区间内的点数比例之间的差最大。 </p>",
+ "sampleint-u47": "<p>稍微改动这个点集就能降低它的星差异度： </p>",
+ "sampleint-u48": "<p> 此时 </p>",
+ "sampleint-u49": "<p> 已有研究证明，一维点序列的星差异度满足以下界： </p>",
+ "sampleint-u50": "<p> 因此，前面式&nbsp;(<a href=\"#eq:shifted-regular-1d\">8.14</a>) 中的集合达到了序列在一维中可能达到的最低差异度。一般来说，分析并计算一维序列的差异度界要比高维容易得多。无法解析求得某种采样技术的差异度时，可以构造大量形状 {0}，分别计算其差异度，再报告其中的最大值，以作数值估计。 </p>",
+ "sampleint-u51": "<p>细心的读者会注意到，按差异度衡量，一维均匀序列是最优的，但 Fourier 分析却表明抖动采样优于均匀采样。好在更高维的低差异图样远没有一维时那么规则，因此实践中作为采样图样通常能取得不错的效果。不过，低差异图样本身具有均匀性，所以相比有伪随机变化的图样，更容易引起显眼的混叠伪影。 </p>",
+ "sampleint-u52": "<p>如果一个 {0} 维点序列的差异度的量级为以下数值，就称其具有<em>低差异</em>： </p>",
+ "sampleint-u53": "<p> 这些是目前对任意 {0} 已知的最优界。 </p>",
+ "sampleint-u54": "<p>低差异点集和序列通常用确定性算法生成，第&nbsp;<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#sec:halton-sampler\">8.6</a>&nbsp;和&nbsp;<a href=\"../Sampling_and_Reconstruction/Sobol_Samplers.html#sec:sobol-sampler\">8.7</a>&nbsp;节会介绍若干这样的算法。用这类点采样函数以进行积分，就得到了<em>拟蒙特卡洛</em>（QMC）方法。可以证明，常规蒙特卡洛算法中使用的许多技术对这类<em>拟随机</em>样本点也同样有效。 </p>",
+ "sampleint-u55": "<p><em>Koksma–Hlawka 不等式</em>将用于积分的点集的差异度与函数 {0} 积分估计的误差联系起来。不等式为 </p>",
+ "sampleint-u56": "<p> 其中 {0} 是被积函数 {1} 的<em>全变差</em>，定义为 </p>",
+ "sampleint-u57": "<p> 对 {0} 域在各点 {1} 处作出的所有划分取上确界。全变差反映函数值在各点之间总共可以变化多少，差异度则反映用于积分的点捕捉这些变化的能力。 </p>",
+ "sampleint-u58": "<p> 根据式&nbsp;(<a href=\"#eq:ld-definition\">8.15</a>) 中低差异的定义，由 Koksma–Hlawka 不等式可见，随着被积函数的维数 {0} 增大，使用低差异点积分的误差趋近于 {1}，在渐近意义上仍远优于蒙特卡洛积分的 {2} 误差，见第&nbsp;<a href=\"../Monte_Carlo_Integration/Monte_Carlo_Basics.html#sec:mc-error\">2.1.4</a>&nbsp;节。这些误差界也是渐近的，实践中 QMC 的收敛速度通常更快。 </p>",
+ "sampleint-u59": "<p>由于 QMC 积分是确定性的，无法用方差衡量估计量的质量，当然仍可计算均方误差。也可以精心设计随机化方法，在不损害差异度的前提下随机化样本点。本章后面会看到，随机化甚至能加快收敛。这类方法称为<em>随机化拟蒙特卡洛</em>（RQMC）方法，因而可以再次使用方差衡量估计量。RQMC 是 <tt>pbrt</tt> 中大多数蒙特卡洛积分算法的基础。 </p>",
+ "sampleint-u60": "<p>在本书大部分内容中，我们简略处理了蒙特卡洛、QMC 和 RQMC 之间的区别，将三者之间的选择交给本章的 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a>。这样做可能带来细微的错误：如果 <a href=\"../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler\"><tt>Sampler</tt></a> 生成拟随机样本点，而 <a href=\"../Introduction/pbrt_System_Overview.html#Integrator\"><tt>Integrator</tt></a> 把它们用在不适合拟蒙特卡洛方法的算法中，就会出错。不过，本书介绍的积分器没有这种用法。 </p>"
+}

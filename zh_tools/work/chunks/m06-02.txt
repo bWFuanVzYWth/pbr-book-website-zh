@@ -1,0 +1,126 @@
+== Page: Sampling_and_Reconstruction/Halton_Sampler.html
+== Chunk m06-02: 21 units, ~985 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[halton-u22] <p>The {0}-dimensional Halton sequence is defined using the radical inverse base {1}, with a different base for each dimension. The bases used must all be relatively prime to each other, so a natural choice is to use the first {2} prime numbers {3}): </p>
+      {0}: math: d
+      {1}: math: b
+      {2}: math: d
+      {3}: math: ( p 1 , ellipsis , p Subscript d Baseline
+
+[halton-u23] <p>Like the van der Corput sequence, the Halton sequence can be used even if the total number of samples needed is not known in advance; all prefixes of the sequence are well distributed, so as additional samples are added to the sequence, low discrepancy will be maintained. (However, its distribution is best when the total number of samples is the product of powers of the bases {0} for integer {1}.) </p>
+      {0}: math:  upper Pi p Subscript i Superscript k Super Subscript i
+      {1}: math: k Subscript i
+
+[halton-u24] <p>The discrepancy of a {0}-dimensional Halton sequence is </p>
+      {0}: math: d
+
+[halton-u25] <p> which is asymptotically optimal. </p>
+
+[halton-u26] <p>If the number of samples {0} is fixed, the <em>Hammersley point set</em> can be used, giving slightly lower discrepancy. Hammersley point sets are defined by </p>
+      {0}: math: n
+
+[halton-u27] <p> again with {0} where {1} is the total number of samples to be taken, and as before all the bases {2} are relatively prime. Figure&nbsp;<a href="#fig:halton-hammersley">8.27</a>(a) shows a plot of the first 216 points of the 2D Halton sequence and Figure&nbsp;<a href="#fig:halton-hammersley">8.27</a>(b) shows a set of 256 Hammersley points. (216 Halton points were used in this figure, since they are based on the radical inverses in base&nbsp;2 and&nbsp;3, and {3}.) </p>
+      {0}: math: a equals 0 , 1 , ellipsis ,
+      {1}: math: n
+      {2}: math: b Subscript i
+      {3}: math: 2 cubed 3 cubed equals 216
+
+[halton-u28] <figcaption class="caption">Figure 8.27: The First Points of Two Low-Discrepancy Sequences in 2D. <span class="legend"> (a)&nbsp;Halton (216 points), (b)&nbsp;Hammersley (256 points).</span> </figcaption>
+
+[halton-u29] <p>The <a href="#RadicalInverse"><tt>RadicalInverse()</tt></a> function computes the radical inverse for a given number <tt>a</tt> using the <tt>baseIndex</tt>th prime number as the base. (It and related functions are defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/lowdiscrepancy.h"><tt>util/lowdiscrepancy.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/lowdiscrepancy.cpp"><tt>util/lowdiscrepancy.cpp</tt></a>.) It does so by computing the digits {0} starting with {1} and then computing a series {2} where {3}, {4}, such that </p>
+      {0}: math: d Subscript i
+      {1}: math: d 1
+      {2}: math: v Subscript i
+      {3}: math: v 1 equals d 1
+      {4}: math: v 2 equals b d 1 plus d 2
+
+[halton-u30] <p> (For example, with base 10, it would convert the value 1234 to 4321.) The value of {0} can be found entirely using integer arithmetic, without accumulating any round-off error. </p>
+      {0}: math: v Subscript n
+
+[halton-u31] <p>The final value of the radical inverse is then found by converting to floating-point and multiplying by {0}, where {1} is the number of digits in the value, to get the value in Equation&nbsp;(<a href="#eq:radical-inverse">8.19</a>). The factor for this multiplication is built up in <tt>invBaseM</tt> as the digits are processed. </p>
+      {0}: math: 1 slash b Superscript m
+      {1}: math: m
+
+[halton-u32] <p>The value of <tt>a</tt> for the next loop iteration is found by dividing by the base; the remainder is the least significant digit of the current value of <tt>a</tt>. </p>
+
+[halton-u33] <p>It will also be useful to be able to compute the inverse of the radical inverse function; the <tt>InverseRadicalInverse()</tt> function takes the reversed integer digits in a given base, corresponding to the final value of <tt>reversedDigits</tt> in the <a href="#RadicalInverse"><tt>RadicalInverse()</tt></a> function, and returns the index <tt>a</tt> that corresponds to them. Note that in order to be able to compute the inverse correctly, the total number of digits in the original value must be provided: for example, both 1234 and 123400 are converted to 4321 after the integer-only part of the radical inverse algorithm; trailing zeros become leading zeros, which are lost. </p>
+
+[halton-u34] <h3>8.6.2 Randomization via Scrambling</h3>
+
+[halton-u35] <p>One disadvantage of the fact that the Hammersley set and Halton sequence are both fully deterministic is that it is not possible to estimate variance by computing multiple independent estimates of an integral with them. Furthermore, they both have the shortcoming that as the base {0} increases, lower-dimensional projections of sample values can exhibit regular patterns (see Figure&nbsp;<a href="#fig:halton-and-scrambled">8.28</a>(a)). Because, for example, 2D projections of these points are used for sampling points on light sources, these patterns can lead to visible error in rendered images. </p>
+      {0}: math: b
+
+[halton-u36] <figcaption class="caption">Figure 8.28: Plot of Halton Sample Values with and without Scrambling. <span class="legend"> (a)&nbsp;In higher dimensions, projections of sample values start to exhibit regular structure. Here, points from the dimensions {0} are shown. (b)&nbsp;Scrambled sequences based on Equation&nbsp;(<a href="#eq:scrambled-radical-inverse">8.20</a>) break up this structure by permuting the digits of sample indices. </span> </figcaption>
+      {0}: math: ( upper Phi 29 ( a ) , upper Phi 31 ( a ) )
+
+[halton-u37] <p>These issues can be addressed using techniques that randomize the points that are generated by these algorithms while still maintaining low discrepancy. A family of such techniques are based on randomizing the digits of each sample coordinate with random permutations. Over all permutations, each coordinate value is then uniformly distributed over {0}, unlike as with the original point. These techniques are often referred to as <em>scrambling</em>. </p>
+      {0}: math: [ 0 , 1 )
+
+[halton-u38] <p>Scrambling can be performed by defining a set of permutations {0} for each base {1}, where each digit has a distinct permutation of {2} associated with it. (In the following, we will consider scrambling a single dimension of a {3}-dimensional sample point and thus drop the base {4} from our notation, leaving it implicit. In practice, all dimensions are independently scrambled.) </p>
+      {0}: math: pi Subscript i
+      {1}: math: b
+      {2}: math: StartSet 0 , 1 , ellipsis , b minus 1 EndSet
+      {3}: math: d
+      {4}: math: b
+
+[halton-u39] <p>Given such a set of permutations, we can define the scrambled radical inverse where a corresponding permutation is applied to each digit: </p>
+
+[halton-u40] <p> Note that the same permutations {0} must be used for generating all the sample points for a given base. </p>
+      {0}: math: pi Subscript i
+
+[halton-u41] <p>There are a few subtleties related to the permutations. First, with the regular radical inverse, computation of a sample dimension&rsquo;s value can stop once the remaining digits {0} are&nbsp;0, as they will have no effect on the final result. With the scrambled radical inverse, the zero digits must continue to be processed. If they are not, then scrambling only corresponds to a permutation of the unscrambled sample values in each dimension, which does not give a uniform distribution over {1}. (In practice, it is only necessary to consider enough digits so that any more digits make no difference to the result given the limits of floating-point precision.) </p>
+      {0}: math: d Subscript i
+      {1}: math: [ 0 , 1 )
+
+[halton-u42] <p>Second, it is important that each digit has its own permutation. One way to see why this is important is to consider the trailing&nbsp;0 digits: if the same permutation is used for all of them, then all scrambled values will have the same digit value repeating infinitely at their end. Once again, {0} would not be sampled uniformly. </p>
+      {0}: math: [ 0 , 1 )

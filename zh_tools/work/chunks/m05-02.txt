@@ -1,0 +1,81 @@
+== Page: Sampling_and_Reconstruction/Stratified_Sampler.html
+== Chunk m05-02: 12 units, ~590 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[strat-u14] <p>The <tt>StratifiedSampler</tt> constructor takes a specification of how many 2D strata should be used via specification of {0} and {1} sample counts. Parameters that specify whether jittering is enabled and a seed for the random number generator can also be provided to the constructor. </p>
+      {0}: math: x
+      {1}: math: y
+
+[strat-u15] <p>The total number of samples in each pixel is the product of the two dimensions&rsquo; sample counts. </p>
+
+[strat-u16] <p>This sampler needs to keep track of the current pixel, sample index, and dimension for use in the sample generation methods. After recording them in member variables, the <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> is seeded so that deterministic values are returned for the sample point, following the same approach as was used in <a href="../Sampling_and_Reconstruction/Independent_Sampler.html#IndependentSampler::StartPixelSample"><tt>IndependentSampler::StartPixelSample()</tt></a>. </p>
+
+[strat-u17] <p>The <tt>StratifiedSampler</tt>&rsquo;s implementation is made more complex by the fact that its task is not to generate a full set of sample points for all of the pixel samples at once. If that was the task of the sampler, then the following code suggests how 1D stratified samples for some dimension might be generated: each array element is first initialized with a random point in its corresponding stratum and then the array is randomly shuffled. </p>
+
+[strat-u18] <p>This shuffling operation is necessary for padding, so that there is no correlation between the pixel sample index and which stratum its sample comes from. If this shuffling was not done, then the sample dimensions&rsquo; values would be correlated in a way that would lead to errors in images&mdash;for example, the first 2D sample used to choose the film location, as well as the first 2D lens sample, would always each be in the lower left stratum adjacent to the origin. </p>
+
+[strat-u19] <p>In the context of <tt>pbrt</tt>&rsquo;s sampling interface, we would like to perform this random sample shuffling without explicitly representing all the dimension&rsquo;s sample values. The <tt>StratifiedSampler</tt> therefore uses a random permutation of the sample index to determine which stratum to sample. Given the stratum index, generating a 1D sample is easy. </p>
+
+[strat-u20] <p>It is possible to perform the sample index permutation without representing the permutation explicitly thanks to the <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> routine, which is defined in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:hashing-and-permutations">B.2.8</a>. It takes an index, a total permutation size, and a random seed, and returns the element that the given index is mapped to, doing so in such a way that a valid permutation is returned across all indices up to the permutation size. Thus, we just need to compute a consistent seed value that is the same whenever a particular dimension is sampled at a particular pixel. <a href="../Utilities/Mathematical_Infrastructure.html#Hash"><tt>Hash()</tt></a> takes care of this, though note that <tt>sampleIndex</tt> must not be included in the hashed values, as doing so would lead to different permutations for different samples in a pixel. </p>
+
+[strat-u21] <p>Generating a 2D sample follows a similar approach, though the stratum index has to be mapped into separate {0} and {1} stratum coordinates. Given these, the remainder of the sampling operation is straightforward. </p>
+      {0}: math: x
+      {1}: math: y
+
+[strat-u22] <p>The pixel sample is not handled differently than other 2D samples with this sampler, so the <tt>GetPixel2D()</tt> method just calls <tt>Get2D()</tt>. </p>
+
+[strat-u23] <p>With a {0}-dimensional stratification, the star discrepancy of jittered points has been shown to&nbsp;be </p>
+      {0}: math: d
+
+[strat-u24] <p> which means that stratified samples do not qualify as having low discrepancy. </p>
+
+[strat-u25] <p>The PSD of 2D stratified samples was plotted earlier, in Figure&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_and_Integration.html#fig:jittered-poisson-disk-psds">8.17</a>(a). Other than the central spike at the origin (at the center of the image), power is low at low frequencies and settles in to be fairly constant at higher frequencies, which means that this sampling approach is effective at transforming aliasing into high-frequency noise. </p>

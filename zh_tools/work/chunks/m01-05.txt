@@ -1,0 +1,104 @@
+== Page: Sampling_and_Reconstruction/Sampling_Theory.html
+== Chunk m01-05: 20 units, ~1117 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[theory-u81] <p> Sampling all of these dimensions well is an important part of generating high-quality imagery efficiently. For example, if we ensure that nearby {0} positions on the image tend to have dissimilar {1} positions on the lens, the resulting rendered images will have less error because each sample is more likely to account for information about the scene that its neighboring samples do not. The <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> class implementations later in this chapter will address the issue of sampling all of these dimensions effectively. </p>
+      {0}: math: ( x , y )
+      {1}: math: ( u , v )
+
+[theory-u82] <h4>Sources of Aliasing</h4>
+
+[theory-u83] <figcaption class="caption">Figure 8.11: Illustration of the Gibbs Phenomenon. <span class="legend"> When a function has not been sampled at the Nyquist rate and the set of aliased samples is reconstructed with the sinc filter, the reconstructed function will have &ldquo;ringing&rdquo; artifacts, where it oscillates around the true function. Here a 1D step function (dashed line) has been sampled with a sample spacing of {0}. When reconstructed with the sinc, the ringing appears (solid line).</span> </figcaption>
+      {0}: math: 0.125
+
+[theory-u84] <p>Geometry is one of the most common causes of aliasing in rendered images. When projected onto the image plane, an object&rsquo;s boundary introduces a step function&mdash;the image function&rsquo;s value instantaneously jumps from one value to another. Not only do step functions have infinite frequency content as mentioned earlier, but, even worse, the perfect reconstruction filter causes artifacts when applied to aliased samples: ringing artifacts appear in the reconstructed function, an effect known as the <em>Gibbs phenomenon</em>. Figure&nbsp;<a href="#fig:sinc-gibbs-ringing">8.11</a> shows an example of this effect for a 1D function. Choosing an effective reconstruction filter in the face of aliasing requires a mix of science, artistry, and personal taste, as we will see later in this chapter. </p>
+
+[theory-u85] <p>Very small objects in the scene can also cause geometric aliasing. If the geometry is small enough that it falls between samples on the image plane, it can unpredictably disappear and reappear over multiple frames of an animation. </p>
+
+[theory-u86] <p>Another source of aliasing can come from the texture and materials on an object. <em>Shading aliasing</em> can be caused by textures that have not been filtered correctly (addressing this problem is the topic of much of Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a>) or from small highlights on shiny surfaces. If the sampling rate is not high enough to sample these features adequately, aliasing will result. Furthermore, a sharp shadow cast by an object introduces another step function in the final image. While it is possible to identify the position of step functions from geometric edges on the image plane, detecting step functions from shadow boundaries is more difficult. </p>
+
+[theory-u87] <p>The inescapable conclusion about aliasing in rendered images is that we can never remove all of its sources, so we must develop techniques to mitigate its impact on the quality of the final image. </p>
+
+[theory-u88] <h4>Adaptive Sampling</h4>
+
+[theory-u89] <p>One approach that has been applied to combat aliasing is <em>adaptive supersampling:</em> if we can identify the regions of the signal with frequencies higher than the Nyquist limit, we can take additional samples in those regions without needing to incur the computational expense of increasing the sampling frequency everywhere. It can be difficult to get this approach to work well in practice, because finding all the places where supersampling is needed is difficult. Most techniques for doing so are based on examining adjacent sample values and finding places where there is a significant change in value between the two; the assumption is that the signal has high frequencies in that region. </p>
+
+[theory-u90] <p>In general, adjacent sample values cannot tell us with certainty what is really happening between them: even if the values are the same, the functions may have huge variation between them. Alternatively, adjacent samples may have substantially different values without any aliasing actually being present. For example, the texture-filtering algorithms in Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a> work hard to eliminate aliasing due to image maps and procedural textures on surfaces in the scene; we would not want an adaptive sampling routine to needlessly take extra samples in an area where texture values are changing quickly but no excessively high frequencies are actually present. </p>
+
+[theory-u91] <h4>Prefiltering</h4>
+
+[theory-u92] <p>Another approach to eliminating aliasing that sampling theory offers is to filter (i.e., blur) the original function so that no high frequencies remain that cannot be captured accurately at the sampling rate being used. This approach is applied in the texture functions of Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a>. While this technique changes the character of the function being sampled by removing information from it, blurring is generally less objectionable than aliasing. </p>
+
+[theory-u93] <p>Recall that we would like to multiply the original function&rsquo;s spectrum with a box filter with width chosen so that frequencies above the Nyquist limit are removed. In the spatial domain, this corresponds to convolving the original function with a sinc filter, </p>
+
+[theory-u94] <p> In practice, we can use a filter with finite extent that works well. The frequency space representation of this filter can help clarify how well it approximates the behavior of the ideal sinc filter. </p>
+
+[theory-u95] <p>Figure&nbsp;<a href="#fig:prefiltered-oned-func">8.12</a> shows the function {0} convolved with a variant of the sinc with finite extent that will be introduced in Section&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>. Note that the high-frequency details have been eliminated; this function can be sampled and reconstructed at the sampling rate used in Figure&nbsp;<a href="#fig:aliasing-basic">8.9</a> without aliasing. </p>
+      {0}: math: 1 plus cosine ( 4 pi x squared )
+
+[theory-u96] <figcaption class="caption">Figure 8.12: <span class="legend"> Graph of the function {0} convolved with a filter that removes frequencies beyond the Nyquist limit for a sampling rate of {1}. High-frequency detail has been removed from the function, so that the new function can at least be sampled and reconstructed without aliasing.</span> </figcaption>
+      {0}: math: 1 plus cosine ( 4 pi x squared )
+      {1}: math: upper T equals 0.125
+
+[theory-u97] <h3>8.1.6 Spectral Analysis of Sampling Patterns</h3>
+
+[theory-u98] <p>Given a fixed sampling rate, the remaining option to improve image quality is to consider how the distribution of sample positions affects the result. We can understand the behavior of deterministic sampling patterns like the shah function in frequency space by considering the convolution of its frequency space representation with a function&rsquo;s frequency space representation. However, we will find it worthwhile to consider <em>stochastic sampling</em> methods where the sample positions are specified by one or more random variables. In that case, we will distinguish between the statistical properties of all the sets of samples that the algorithm may generate and a single set of points generated by it (which we will call a <em>sample pattern</em>); the former gives much more insight about an algorithm&rsquo;s behavior. </p>
+
+[theory-u99] <p>A concept known as the <em>power spectral density</em> (PSD) is helpful for this task. For a function {0} that is represented by {1} in the Fourier basis, the PSD is defined as: </p>
+      {0}: math: f ( x )
+      {1}: math: upper F ( omega )
+
+[theory-u100] <p> where {0} is the complex conjugate of {1}. (Under the assumption of an even function {2}, {3}.) Because the PSD discards information about the phase of the signal, the original Fourier coefficients cannot be recovered from it. </p>
+      {0}: math: ModifyingAbove upper F ( omega ) With bar
+      {1}: math: upper F ( omega )
+      {2}: math: f ( x )
+      {3}: math: script upper P Subscript f Baseline ( omega ) equals upper F ( omega ) squared

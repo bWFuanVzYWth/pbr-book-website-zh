@@ -1,0 +1,117 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-02: 18 units, ~941 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u19] <p>The first two dimensions of the Sobol&rsquo; sequence are stratified in a very general way that makes them particularly effective in integration. For example, the first 16 samples satisfy the stratification constraint from stratified sampling in Section&nbsp;<a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#sec:stratified-sampling">8.5</a>, meaning there is just one sample in each of the boxes of extent {0}. However, they are also stratified over all the boxes of extent {1} and {2}. Furthermore, there is only one sample in each of the boxes of extent {3} and {4}. Figure&nbsp;<a href="#fig:elementary-intervals">8.35</a> shows all the possibilities for dividing the domain into regions where the first 16 Sobol&rsquo; samples satisfy these stratification properties. </p>
+      {0}: math: ( one-fourth , one-fourth )
+      {1}: math: ( one-sixteenth , 1 )
+      {2}: math: ( 1 , one-sixteenth )
+      {3}: math: ( one-half , one-eighth )
+      {4}: math: ( one-eighth , one-half )
+
+[sobol-u20] <figcaption class="caption">Figure 8.35: <span class="legend"> A sampling pattern that has a single sample in all the base-2 elementary intervals.</span> </figcaption>
+
+[sobol-u21] <p>Not only are corresponding stratification constraints obeyed by any power-of-2 set of samples starting from the beginning of the sequence, but subsequent power-of-2-sized sets of samples fulfill them as well. More formally, any sequence of length {0} (where {1} is a nonnegative integer) satisfies this general stratification constraint. The set of <em>elementary intervals</em> in two dimensions, base&nbsp;2, is defined&nbsp;as </p>
+      {0}: math: 2 Superscript l 1 plus l 2
+      {1}: math: l Subscript i
+
+[sobol-u22] <p> where the integer {0}. One sample from each of the first {1} values in the sequence will be in each of the elementary intervals. Furthermore, the same property is true for each subsequent set of {2} values. Such a sequence is called a <em>{3}-sequence</em>. </p>
+      {0}: math: a Subscript i Baseline equals 0 , 1 , 2 , 3 , ellipsis , 2 Superscript l Super Subscript i
+      {1}: math: 2 Superscript l 1 plus l 2
+      {2}: math: 2 Superscript l 1 plus l 2
+      {3}: math: ( 0 , 2 )
+
+[sobol-u23] <h3>8.7.2 Randomization and Scrambling</h3>
+
+[sobol-u24] <p>For the same reasons as were discussed in Section&nbsp;<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#sec:halton-scrambling">8.6.2</a> in the context of the Halton sequence, it is also useful to be able to scramble the Sobol&rsquo; sequence. We will now define a few small classes that scramble a given sample value using various approaches. As with the generation of Sobol&rsquo; samples, scrambling algorithms for them can also take advantage of their base-2 representation to improve their efficiency. </p>
+
+[sobol-u25] <p>All the following randomization classes take an unsigned 32-bit integer that they should interpret as a fixed-point number with 0&nbsp;digits before and 32 digits after the radix point. Put another way, after randomization, this value will be divided by {0} to yield the final sample value in {1}. </p>
+      {0}: math: 2 Superscript 32
+      {1}: math: [ 0 , 1 )
+
+[sobol-u26] <p>The simplest approach is not to randomize the sample at all. In that case, the value is returned unchanged; this is implemented by <tt>NoRandomizer</tt>. </p>
+
+[sobol-u27] <p>Alternatively, random permutations can be applied to the digits, such as was done using the <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#DigitPermutation"><tt>DigitPermutation</tt></a> class with the Halton sampler. In base&nbsp;2, however, a random permutation of {0} can be represented with a single bit, as there are only two unique permutations. If the permutation {1} is denoted by a bit with value&nbsp;1 and the permutation {2} is denoted by&nbsp;0, then the permutation can be applied by computing the exclusive <span style="font-variant: small-caps;">or</span> of the permutation bit with a digit&rsquo;s bit. Therefore, the permutation for all 32 bits can be represented by a 32-bit integer and all of the permutations can be applied in a single operation by computing the exclusive <span style="font-variant: small-caps;">or</span> of the provided value with the permutation. </p>
+      {0}: math: StartSet 0 , 1 EndSet
+      {1}: math: StartSet 1 , 0 EndSet
+      {2}: math: StartSet 0 , 1 EndSet
+
+[sobol-u28] <p>Owen scrambling is also effective with Sobol&rsquo; points. <tt>pbrt</tt> provides two implementations of it, both of which take advantage of their base-2 representation. <tt>FastOwenScrambler</tt> implements a highly efficient approach, though the spectral properties of the resulting points are not quite as good as a true Owen scramble. </p>
+
+[sobol-u29] <p>Its implementation builds on the fact that in base 2, if a number is multiplied by an even value, then the value of any particular bit in it only affects the bits above it in the result. Equivalently, for any bit in the result, it is only affected by the bits below it and the even multiplicand. One way to see why this is so is to consider long multiplication (as taught in grade school) applied to binary numbers. Given two {0}-digit binary numbers {1} and {2} where {3} is the {4}th digit of {5}, then using Equation&nbsp;(<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#eq:rad-inv-num-val">8.18</a>), we have </p>
+      {0}: math: n
+      {1}: math: a
+      {2}: math: b
+      {3}: math: d Subscript i Baseline ( b )
+      {4}: math: i
+      {5}: math: b
+
+[sobol-u30] <p> Thus, for any digit {0} where {1} is one, the value of {2} is shifted {3} bits to the left and added to the final result and so any digit of the result only depends on lower digits of {4}. </p>
+      {0}: math: i greater-than 1
+      {1}: math: d Subscript i Baseline ( b )
+      {2}: math: a
+      {3}: math: i minus 1
+      {4}: math: a
+
+[sobol-u31] <p>The bits in the value provided to the randomization class must be reversed so that the low bit corresponds to {0} in the final sample value. Then, the properties illustrated in Equation&nbsp;(<a href="#eq:binary-mult-even">8.25</a>) can be applied: the product of an even value with the sample value <tt>v</tt> can be interpreted as a bitwise permutation as was done in the <a href="#BinaryPermuteScrambler"><tt>BinaryPermuteScrambler</tt></a>, allowing the use of an exclusive <span style="font-variant: small-caps;">or</span> to permute all the bits. After a few rounds of this and a few operations to mix the seed value in, the bits are reversed again before being returned. </p>
+      {0}: math: 1 slash 2
+
+[sobol-u32] <p>The <tt>OwenScrambler</tt> class implements a full Owen scramble, operating on each bit in turn. </p>
+
+[sobol-u33] <p>The first bit (corresponding to {0} in the final sample value) is handled specially, since there are no bits that precede it to affect its randomization. It is randomly flipped according to the seed value provided to the constructor. </p>
+      {0}: math: 1 slash 2
+
+[sobol-u34] <p>For all the following bits, a bit mask is computed such that the bitwise <span style="font-variant: small-caps;">and</span> of the mask with the value gives the bits above <tt>b</tt>&mdash;the values of which should determine the permutation that is used for the current bit. Those are run through <tt>MixBits()</tt> to get a hashed value that is then used to determine whether or not to flip the current bit. </p>
+
+[sobol-u35] <h3>8.7.3 Sobol&rsquo; Sample Generation</h3>
+
+[sobol-u36] <p>We now have the pieces needed to implement functions that generate Sobol&rsquo; samples. The <tt>SobolSample()</tt> function performs this task for a given sample index <tt>a</tt> and dimension, applying the provided randomizer to the sample before returning it. </p>

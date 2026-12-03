@@ -1,0 +1,104 @@
+== Page: Sampling_and_Reconstruction/Image_Reconstruction.html
+== Chunk m08-03: 20 units, ~724 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reconstruct-u41] <p>Finally, the integral is equal to the filter&rsquo;s area. </p>
+
+[reconstruct-u42] <h3>8.8.4 Triangle Filter</h3>
+
+[reconstruct-u43] <p>The triangle filter gives slightly better results than the box: the weight falls off linearly from the filter center over the square extent of the filter. See Figure&nbsp;<a href="#fig:box-tri-filter">8.51</a>(b) for a graph of the triangle filter. </p>
+
+[reconstruct-u44] <p>Evaluating the triangle filter is simple: it is the product of two linear functions that go to&nbsp;0 after the width of the filter in both the {0} and {1} directions. Here we have defined the filter to have a slope of {2}, though the filter could alternatively have been defined to have a value of 1 at the origin and a slope that depends on the radius. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: plus-or-minus 1
+
+[reconstruct-u45] <p>Because the filter is separable, its PDF is as well, and so each dimension can be sampled independently. The sampling method uses a separate <tt>SampleTent()</tt> utility function that is defined in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_1D_Functions.html#sec:sampling-tent-function">A.4.1</a>. Once again, the weight returned in the <a href="#FilterSample"><tt>FilterSample</tt></a> is always&nbsp;1 because the filter is positive and sampling is exact. </p>
+
+[reconstruct-u46] <p>Finally, the triangle filter is easily integrated. </p>
+
+[reconstruct-u47] <h3>8.8.5 Gaussian Filter</h3>
+
+[reconstruct-u48] <p>Unlike the box and triangle filters, the Gaussian filter gives a reasonably good result in practice. This filter applies a Gaussian bump that is centered at the pixel and radially symmetric around it. Figure&nbsp;<a href="#fig:gaussian-mitchell-filter">8.53</a> compares plots of the Gaussian filter and the Mitchell filter (described in Section&nbsp;<a href="#sec:Mitchell-filter">8.8.6</a>). The Gaussian does tend to cause slight blurring of the final image compared to some of the other filters, but this blurring can help mask any remaining aliasing. This filter is the default one used in <tt>pbrt</tt>. </p>
+
+[reconstruct-u49] <figcaption class="caption">Figure 8.53: <span class="legend"> Graphs of (a)&nbsp;the Gaussian filter and (b)&nbsp;the Mitchell filter with {0} and {1}, each with a width of&nbsp;2. The Gaussian gives images that tend to be a bit blurry, while the negative lobes of the Mitchell filter help to accentuate and sharpen edges in final images.</span> </figcaption>
+      {0}: math: upper B equals one-third
+      {1}: math: upper C equals one-third
+
+[reconstruct-u50] <p>The <em>Gaussian function</em> is parameterized by the position of the peak {0} and the standard deviation {1}: </p>
+      {0}: math: mu
+      {1}: math: sigma
+
+[reconstruct-u51] <p> Larger values of {0} cause a slower falloff, which leads to a blurrier image when the Gaussian is used as a filter. </p>
+      {0}: math: sigma
+
+[reconstruct-u52] <p>The <tt>GaussianFilter</tt> is centered at the origin, so {0}. Further, the filter function subtracts the value of the Gaussian at the end of its extent {1} from the filter value in order to make the filter go to&nbsp;0 at its limit: </p>
+      {0}: math: mu equals 0
+      {1}: math: r
+
+[reconstruct-u53] <p> For efficiency, the constructor precomputes the constant term for {0} in each direction. </p>
+      {0}: math: g ( r , 0 , sigma )
+
+[reconstruct-u54] <p>The product of the two 1D Gaussian functions gives the overall filter value according to Equation&nbsp;(<a href="#eq:gaussian-filter-function">8.26</a>). The calls to <tt>std::max()</tt> ensure that the value of&nbsp;0 is returned for points outside of the filter&rsquo;s extent. </p>
+
+[reconstruct-u55] <p>The integral of the Gaussian is </p>
+
+[reconstruct-u56] <p> where {0} is the error function. <a href="../Utilities/Mathematical_Infrastructure.html#GaussianIntegral"><tt>GaussianIntegral()</tt></a> evaluates its value over a given range. The filter function&rsquo;s integral can be computed by evaluating the Gaussian&rsquo;s integral over the filter&rsquo;s range and subtracting the integral of the offset that takes the filter to zero at the end of its extent. </p>
+      {0}: math: e r f
+
+[reconstruct-u57] <p>It is possible to sample from the Gaussian function using a polynomial approximation to the inverse error function, though that is not sufficient in this case, given the presence of the second term of the filter function in Equation&nbsp;(<a href="#eq:gaussian-filter-function">8.26</a>). <tt>pbrt</tt>&rsquo;s <tt>GaussianFilter</tt> implementation therefore uses a <a href="#FilterSampler"><tt>FilterSampler</tt></a> for sampling. </p>
+
+[reconstruct-u58] <h3>8.8.6 Mitchell Filter</h3>
+
+[reconstruct-u59] <p>Filter design is notoriously difficult, mixing mathematical analysis and perceptual experiments. Mitchell and Netravali (<a href="Further_Reading.html#cite:Mitchell88">1988</a>) developed a family of parameterized filter functions in order to be able to explore this space in a systematic manner. After analyzing test subjects&rsquo; subjective responses to images filtered with a variety of parameter values, they developed a filter that tends to do a good job of trading off between <em>ringing</em> (phantom edges next to actual edges in the image) and <em>blurring</em> (excessively blurred results)&mdash;two common artifacts from poor reconstruction filters. </p>
+
+[reconstruct-u60] <p>Note from the graph in Figure&nbsp;<a href="#fig:gaussian-mitchell-filter">8.53</a>(b) that this filter function takes on negative values out by its edges; it has <em>negative lobes</em>. In practice these negative regions improve the sharpness of edges, giving crisper images (reduced blurring). If they become too large, however, ringing tends to start to enter the image. Furthermore, because the final pixel values can become negative, they will eventually need to be clamped to a legal output range. </p>

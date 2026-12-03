@@ -1,0 +1,91 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-04: 18 units, ~698 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u55] <h3>8.7.5 Padded Sobol&rsquo; Sampler</h3>
+
+[sobol-u56] <p>The <a href="#SobolSampler"><tt>SobolSampler</tt></a> generates sample points that have low discrepancy over all of their {0} dimensions. However, the distribution of samples in two-dimensional slices of the {1}- dimensional space is not necessarily particularly good. Figure&nbsp;<a href="#fig:sobol-first-256-bleh">8.36</a> shows an example. </p>
+      {0}: math: d
+      {1}: math: d
+
+[sobol-u57] <figcaption class="caption">Figure 8.36: <span class="legend"> Plot of the first 256 points from dimensions&nbsp;4 and&nbsp;5 of the Sobol&rsquo; sequence. The 2D projection of these two dimensions is not well distributed and is not stratified over elementary intervals.</span> </figcaption>
+
+[sobol-u58] <p>For rendering, this state of affairs means that, for example, the samples taken over the surface of a light source at a given pixel may not be well distributed. It is of only slight solace to know that the full set of {0}-dimensional samples are well distributed in return. Figure&nbsp;<a href="#fig:sobol-checkerboard-artifacts">8.37</a> shows this problem in practice with the <a href="#SobolSampler"><tt>SobolSampler</tt></a>: 2D projections of the form shown in Figure&nbsp;<a href="#fig:sobol-first-256-bleh">8.36</a> end up generating a characteristic checkerboard pattern in the image at low sampling rates. </p>
+      {0}: math: d
+
+[sobol-u59] <figcaption class="caption">Figure 8.37: Scene Rendered Using the <a href="#SobolSampler"><tt>SobolSampler</tt></a> at a Low Sampling Rate. <span class="legend"> With that sampler, these sorts of checkerboard patterns can result due to structure in the lower-dimensional projections of the form shown in Figure&nbsp;<a href="#fig:sobol-first-256-bleh">8.36</a>. <em>(Killeroo model courtesy of headus/Rezard.)</em> </span> </figcaption>
+
+[sobol-u60] <p>Therefore, the <tt>PaddedSobolSampler</tt> generates samples from the Sobol&rsquo; sequence in a way that focuses on returning good distributions for the dimensions used by each 1D and 2D sample independently. It does so via padding samples, similarly to the <a href="../Sampling_and_Reconstruction/Stratified_Sampler.html#StratifiedSampler"><tt>StratifiedSampler</tt></a>, but here using Sobol&rsquo; samples rather than jittered samples. </p>
+
+[sobol-u61] <p>The constructor, not included here, initializes the following member variables from provided values. As with the <a href="#SobolSampler"><tt>SobolSampler</tt></a>, using a pixel sample count that is not a power of&nbsp;2 will give suboptimal results; a warning is issued in this case. </p>
+
+[sobol-u62] <p><tt>StartPixelSample()</tt><span class="anchor" id="PaddedSobolSampler::StartPixelSample"></span>, also not included here, just records the specified pixel, sample index, and dimension. </p>
+
+[sobol-u63] <p>1D samples are generated by randomly shuffling a randomized van der Corput sequence. </p>
+
+[sobol-u64] <p>Here, the permutation used for padding is based on the current pixel and dimension. It must not be based on the sample index, as the same permutation should be applied to all sample indices of a given dimension in a given pixel. </p>
+
+[sobol-u65] <p>Given the permuted sample index value <tt>index</tt>, a separate method, <tt>SampleDimension()</tt>, takes care of generating the corresponding Sobol&rsquo; sample. The high bits of the hash value are reused for the sample&rsquo;s randomization; doing so should be safe, since <a href="../Utilities/Mathematical_Infrastructure.html#PermutationElement"><tt>PermutationElement()</tt></a> uses the hash it is passed in an entirely different way than any of the sample randomization schemes&nbsp;do. </p>
+
+[sobol-u66] <p><tt>SampleDimension()</tt> follows the same approach as the corresponding method in <a href="#SobolSampler"><tt>SobolSampler</tt></a>, creating the appropriate randomizer before calling <tt>SobolSample()</tt>. </p>
+
+[sobol-u67] <p>Padded 2D samples are generated starting with a similar permutation of sample indices. </p>
+
+[sobol-u68] <p>Randomization also parallels the 1D case; again, bits from <tt>hash</tt> are used both for the random permutation of sample indices and for sample randomization. </p>
+
+[sobol-u69] <p>For this sampler, pixel samples are generated in the same manner as all other 2D samples, so the sample generation request is forwarded on to <tt>Get2D()</tt>. </p>
+
+[sobol-u70] <h3>8.7.6 Blue Noise Sobol&rsquo; Sampler</h3>
+
+[sobol-u71] <p><tt>ZSobolSampler</tt> is a third sampler based on the Sobol&rsquo; sequence. It is also based on padding 1D and 2D Sobol&rsquo; samples, but uses sample indices in a way that leads to a blue noise distribution of sample values. This tends to push error to higher frequencies, which in turn makes it appear more visually pleasing. Figure&nbsp;<a href="#fig:padded-vs-zsobol-rendered">8.38</a> compares a scene rendered with the <a href="#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a> and the <a href="#ZSobolSampler"><tt>ZSobolSampler</tt></a>; both have essentially the same MSE, but the one rendered using <a href="#ZSobolSampler"><tt>ZSobolSampler</tt></a> looks better to most human observers. This <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> is the default one used by <tt>pbrt</tt> if no sampler is specified in the scene description. </p>
+
+[sobol-u72] <figcaption class="caption">Figure 8.38: The Benefit of Blue Noise with Padded Sobol&rsquo; Points. <span class="legend"> (a)&nbsp;Rendered using the <a href="#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a>. (b)&nbsp;Rendered with the <a href="#ZSobolSampler"><tt>ZSobolSampler</tt></a>. Both images are rendered using&nbsp;1 sample per pixel and have the same overall error, but the second image looks much better thanks to a blue noise distribution of error. <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>

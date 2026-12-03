@@ -248,8 +248,43 @@ CHROME = {
     "(Previous: Aggregates)": "（上一页：聚合体）",
     "(Previous: Bounding Volume Hierarchies)": "（上一页：包围体层次结构）",
 
-    # links into chapters that are not translated yet
+    # chapter 8
     "Sampling and Reconstruction": "采样与重建",
+    "Sampling Theory": "采样理论",
+    "Sampling and Integration": "采样与积分",
+    "Sampling Interface": "采样接口",
+    "Independent Sampler": "独立采样器",
+    "Stratified Sampler": "分层采样器",
+    "Halton Sampler": "Halton 采样器",
+    "Sobol&rsquo; Samplers": "Sobol 采样器",
+    "Image Reconstruction": "图像重建",
+    "(a)_Box_filter24": "重建滤波器对比",
+    "(a) Box filter": "(a) 盒式滤波器",
+    "(b) Gaussian": "(b) Gaussian 滤波器",
+    "(c) Mitchell-Netravali": "(c) Mitchell–Netravali 滤波器",
+    "(a)_Poor_sampling19": "采样方式对比",
+    "(a) Poor sampling": "(a) 较差的采样",
+    "(b) Better sampling": "(b) 较好的采样",
+    "(a)_PaddedSobolSampler22": "两种 Sobol 采样器对比",
+    "(a) PaddedSobolSampler": "(a) PaddedSobolSampler",
+    "(b) ZSobolSampler": "(b) ZSobolSampler",
+    "(a)_Stratified_Sampler23": "各采样器渲染结果对比",
+    "(a) Stratified Sampler": "(a) 分层采样器",
+    "(b) Halton Sampler": "(b) Halton 采样器",
+    "(c) Padded Sobol Sampler": "(c) 填充式 Sobol 采样器",
+    "(d) Sobol Sampler": "(d) Sobol 采样器",
+    "(e) ZSobol Sampler": "(e) ZSobol 采样器",
+    "(a)_Reference20": "独立采样与分层采样对比",
+    "(a) Reference": "(a) 参考图像",
+    "(b) Independent sampling": "(b) 独立采样",
+    "(c) Stratified sampling": "(c) 分层采样",
+    "(a)_Reference21": "均匀样本与抖动样本对比",
+    "(b) 1 Uniform sample": "(b) 1 个均匀样本",
+    "(c) 1 Jittered sample": "(c) 1 个抖动样本",
+    "(d) 4 Jittered samples": "(d) 4 个抖动样本",
+
+    # links into chapters that are not translated yet
+    "Reflection Models": "反射模型",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -272,6 +307,63 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "Randomly permuting the current digit based on either\n"
+    "the previous digits or their permuted values is equivalent in terms of Owen\nscrambling.":
+        "就 Owen 扰码而言，依据前面各位的原值，或依据它们置换后的值，来随机置换当前位，二者等价。",
+    "The\nfollowing implementation scales by no more than 128, so multiple instances\n"
+    "are usually required to cover the full image.  Some of the samples may\n"
+    "fall outside the image; they are simply not considered.":
+        "下面的实现最多放大 128 倍，因此通常需要多个实例才能覆盖整幅图像。"
+        "可能有一些样本落在图像之外，忽略即可。",
+    "The data for these\nplots was gathered using <tt>pbrt</tt>&rsquo;s <tt>FunctionIntegrator</tt>, which is not\n"
+    "discussed further in the text.  It is a simple <tt>Integrator</tt>\n"
+    "that can evaluate integrals of a handful of simple 2D functions with the\nspecified sampler.":
+        "这些图的数据由 <tt>pbrt</tt> 的 <tt>FunctionIntegrator</tt> 生成，正文不再详述。"
+        "这是一个简单的 <tt>Integrator</tt>，可用指定的采样器计算若干简单二维函数的积分。",
+    "We will continue to stick with 1D for Fourier analysis,\n"
+    "though as before, all concepts extend naturally to multiple dimensions.":
+        "我们仍以一维情形为例介绍 Fourier 分析，前面的概念同样可以自然地推广到多维。",
+    "Some\nof the sampling patterns that we will see later in the\n"
+    "chapter have anisotropic PSDs, in which case a radial average loses some\n"
+    "information about their behavior, though these two patterns are both\n"
+    "isotropic and thus radially symmetric.":
+        "本章后面的一些采样模式具有各向异性的 PSD，这时取径向平均会丢失其行为的一些信息。"
+        "不过这里的两种模式都是各向同性的，因而具有径向对称性。",
+    "The sup\noperator, also referred to as the <em>least upper bound</em>, gives the\n"
+    "tightest-possible upper bound of the value of the function over its domain.":
+        "sup 运算符给出函数在其定义域上所有取值的<em>最小上界</em>，即可能的最紧上界。",
+    "In this book, we will ignore issues related to\n"
+    "the characteristics of physical display pixels and will work under the\n"
+    "assumption that the display performs the ideal reconstruction process\n"
+    "described later in this section.  This assumption is patently at odds with\n"
+    "how actual displays work, but it avoids unnecessary complication of the\n"
+    "analysis here. Chapter&nbsp;3 of Glassner (1995) has a good treatment of\n"
+    "nonidealized display devices and their impact on the image sampling and\n"
+    "reconstruction process.":
+        "本书略去实际显示像素特性带来的问题，假定显示器按照本节后面所述的理想过程重建图像。"
+        "这一假设显然简化了真实显示器的工作方式，但可以避免分析过于复杂。"
+        "Glassner（1995）第&nbsp;3 章详细讨论了非理想显示设备及其对图像采样和重建的影响。",
+    "The\nreader should be warned that the constants in front\n"
+    "of these integrals are not always the same in different fields.  For\n"
+    "example, some authors (including many in the physics community) prefer to\n"
+    "multiply both integrals by 1/&radic;(2&pi;).":
+        "须留意，不同领域采用的积分前置常数并不总相同。例如，有些作者（包括许多物理学家）"
+        "习惯给两个积分都乘以 1/&radic;(2&pi;)。",
+    "In this chapter, we will use the\n&amp;omega; symbol to denote frequency.  Throughout the rest of the book,\n"
+    "&amp;omega; denotes normalized direction vectors.  This overloading of\n"
+    "notation should never be confusing, given the contexts where these symbols\n"
+    "are used.  Similarly, when we refer to a function&rsquo;s &ldquo;spectrum&rdquo; in this\n"
+    "chapter, we are\nreferring to its distribution of frequencies in its frequency space\nrepresentation.":
+        "本章用 &amp;omega; 表示频率。本书其他章节用 &amp;omega; 表示归一化的方向向量，"
+        "按使用语境即可区分两种含义。类似地，本章所说的函数「频谱」指函数在频域表示中的频率分布。",
+    "The <tt>pspec</tt> program, found in the file\n<tt>cmd/pspec.cpp</tt> in the <tt>pbrt</tt> distribution, efficiently computes\n"
+    "high-quality visualizations of various sampling patterns&rsquo; power spectra,\n"
+    "using the GPU when one is available.":
+        "<tt>pbrt</tt> 发行版中 <tt>cmd/pspec.cpp</tt> 文件的 <tt>pspec</tt> 程序可以高效生成"
+        "多种采样模式功率谱的可视化结果。有 GPU 时，程序会使用它来加速。",
+    "In the following, when we speak of the PSD of a\nstochastic sampling method, we mean the expectation of its PSD, but we\n"
+    "will often omit that qualifier.":
+        "下文所说的随机采样方法的 PSD 指其 PSD 的期望，行文中常省略「期望」二字。",
     "The previous version of <tt>pbrt</tt> used 7&nbsp;GB of memory\n"
     "when rendering this scene, with most of that difference due to less\n"
     "memory-efficient <tt>Primitive</tt> representations, virtual function pointers\n"
@@ -620,6 +712,14 @@ def lookup(text):
         return CHROME[text]
     if text in FOOTNOTES:
         return FOOTNOTES[text]
+    if " / " in text:
+        section = text.split(" / ")
+        if all(part in CHROME for part in section):
+            return " / ".join(CHROME[part] for part in section)
+    if text.startswith("(Previous: ") and text.endswith(")"):
+        title = CHROME.get(text[len("(Previous: "):-1])
+        if title is not None:
+            return "（上一页：%s）" % title
     if "<svg" in text:
         marked, tags = marking.mark(text)
         if marked in MARKED_FOOTNOTES:

@@ -1,0 +1,110 @@
+== Page: Sampling_and_Reconstruction/Image_Reconstruction.html
+== Chunk m08-02: 20 units, ~1035 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[reconstruct-u21] <p>One subtlety in the definition of this function is that it is templated based on the type of the sampler passed to it. If a value of type <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> is passed to this method, then it proceeds using <tt>pbrt</tt>&rsquo;s usual dynamic dispatch mechanism to call the corresponding methods of the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> implementation. However, if a concrete sampler type (e.g., <tt>HaltonSampler</tt>) is passed to it, then the corresponding methods can be called directly (and are generally expanded inline in the function). This capability is used to improve performance in <tt>pbrt</tt>&rsquo;s GPU rendering path; see Section&nbsp;<a href="../Wavefront_Rendering_on_GPUs/Path_Tracer_Implementation.html#sec:gpu-camera-rays">15.3.3</a>. </p>
+
+[reconstruct-u22] <p>After the filter&rsquo;s <tt>Sample()</tt> method has returned a <tt>FilterSample</tt>, the image sample position can be found by adding the filter&rsquo;s sampled offset to the pixel coordinate before a shift of {0} in each dimension accounts for the mapping from discrete to continuous pixel coordinates (recall Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:pixel-concepts">8.1.4</a>). The filter&rsquo;s weight is passed along in the <tt>CameraSample</tt> so that it is available to the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> when its <tt>AddSample()</tt> method is called. </p>
+      {0}: math: 0.5
+
+[reconstruct-u23] <h3>8.8.2 FilterSampler</h3>
+
+[reconstruct-u24] <p>Not all <tt>Filter</tt>s are able to easily sample from the distributions of their filter functions. Therefore, <tt>pbrt</tt> provides a <tt>FilterSampler</tt> class that wraps up the details of sampling based on a tabularized representation of the filter. </p>
+
+[reconstruct-u25] <p>Only the <tt>Filter</tt> and an allocator are provided to the constructor. We have not found it particularly useful to allow the caller to specify the rate at which the filter function is sampled to construct the table used for sampling, so instead hardcode a sampling rate of 32 times per unit filter extent in each dimension. </p>
+
+[reconstruct-u26] <p><tt>domain</tt> gives the bounds of the filter and <tt>f</tt> stores tabularized filter function values. </p>
+
+[reconstruct-u27] <p>All the filters currently implemented in <tt>pbrt</tt> are symmetric about the origin, which means that they could be tabularized over a single {0} quadrant. Further, they are all separable into the product of two 1D functions. Either of these properties could be exploited to reduce the amount of storage required for the tables used for sampling. However, to allow full flexibility with the definition of additional filter functions, the <a href="#FilterSampler"><tt>FilterSampler</tt></a> simply evaluates the filter at equally spaced positions over its entire domain to initialize the <tt>f</tt> array. </p>
+      {0}: math: x y
+
+[reconstruct-u28] <p>Given a tabularized function, it is easy to initialize the sampling distribution. </p>
+
+[reconstruct-u29] <p>There are two important details in the implementation of its <tt>Sample()</tt> method. First, the implementation does not use <a href="#Filter::Evaluate"><tt>Filter::Evaluate()</tt></a> to evaluate the filter function but instead uses the tabularized version of it in <tt>f</tt>. By using the piecewise constant approximation of the filter function, it ensures that the returned weight {0} for a sampled point {1} is always {2} for a constant {3}. If it did not do this, there would be variation in the returned weight for non-constant filter functions, due to the sampling distribution not being exactly proportional to the filter function&mdash;see Figure&nbsp;<a href="#fig:filter-sampler-zero-crossing-challenge">8.50</a>, which illustrates the issue. </p>
+      {0}: math: f ( p prime ) slash p ( p prime )
+      {1}: math:  p prime
+      {2}: math: plus-or-minus c
+      {3}: math: c
+
+[reconstruct-u30] <figcaption class="caption">Figure 8.50: <span class="legend"> Filter function {0} and a piecewise-constant sampling distribution {1} found by evaluating it at the center of each cell, as is done by the <a href="#FilterSampler"><tt>FilterSampler</tt></a>. If filter positions are found by sampling from {2} and contributions are weighted using the ratio {3}, then different samples may have very different contributions. For example, the two points shown have a {4} difference in their {5} values. This variation in filter weights can lead to variance in images and therefore the <a href="#FilterSampler"><tt>FilterSampler</tt></a> uses the same piecewise-constant approximation of {6} for evaluation as is used for sampling.</span> </figcaption>
+      {0}: math: f ( x )
+      {1}: math: p ( x )
+      {2}: math: p ( x )
+      {3}: math: f ( x ) slash p ( x )
+      {4}: math: 10 times
+      {5}: math: f ( x ) slash p ( x )
+      {6}: math: f ( x )
+
+[reconstruct-u31] <p>A second important detail is that the integer coordinates of the sample returned by <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D::Sample"><tt>PiecewiseConstant2D::Sample()</tt></a> are used to index into <tt>f</tt> for filter function evaluation. If instead the point <tt>p</tt> was scaled up by the size of the <tt>f</tt> array in each dimension and converted to an integer, the result would occasionally differ from the integer coordinates computed during sampling by <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#PiecewiseConstant2D"><tt>PiecewiseConstant2D</tt></a> due to floating-point round-off error. (Using the notation of Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a>, the issue is that with floating-point arithmetic, {0}.) Again, variance would result, as the ratio {1} might not be {2}. </p>
+      {0}: math: ( a circled-division-slash b ) circled-times b not-equals ( a slash b ) b equals a
+      {1}: math: f ( x ) slash p ( x )
+      {2}: math: plus-or-minus c
+
+[reconstruct-u32] <h3>8.8.3 Box Filter</h3>
+
+[reconstruct-u33] <p>One of the most commonly used filters in graphics is the <em>box filter</em> (and, in fact, when filtering and reconstruction are not addressed explicitly, the box filter is the <em>de facto</em> result). The box filter equally weights all samples within a square region of the image. Although computationally efficient, it is just about the worst filter possible. Recall from the discussion in Section&nbsp;<a href="../Sampling_and_Reconstruction/Sampling_Theory.html#sec:ideal-sampling">8.1.2</a> that the box filter allows high-frequency sample data to leak into the reconstructed values. This causes postaliasing&mdash;even if the original sample values were at a high enough frequency to avoid aliasing, errors are introduced by poor filtering. </p>
+
+[reconstruct-u34] <figcaption class="caption">Figure 8.51: <span class="legend"> Graphs of the (a) box filter and (b) triangle filter. Although neither of these is a particularly good filter, they are both computationally efficient, easy to implement, and good baselines for evaluating other filters.</span> </figcaption>
+
+[reconstruct-u35] <figcaption class="caption">Figure 8.52: <span class="legend"> The box filter reconstructing (a)&nbsp;a step function and (b)&nbsp;a sinusoidal function with increasing frequency as {0} increases. This filter does well with the step function, as expected, but does an extremely poor job with the sinusoidal function.</span> </figcaption>
+      {0}: math: x
+
+[reconstruct-u36] <p>Figure&nbsp;<a href="#fig:box-tri-filter">8.51</a>(a) shows a graph of the box filter, and Figure&nbsp;<a href="#fig:box-recon-examples">8.52</a> shows the result of using the box filter to reconstruct two 1D functions. </p>
+
+[reconstruct-u37] <p>For the step function we used previously to illustrate the Gibbs phenomenon, the box does reasonably well. However, the results are much worse for a sinusoidal function that has increasing frequency along the {0} axis. Not only does the box filter do a poor job of reconstructing the function when the frequency is low, giving a discontinuous result even though the original function was smooth, but it also does an extremely poor job of reconstruction as the function&rsquo;s frequency approaches and passes the Nyquist limit. </p>
+      {0}: math: x
+
+[reconstruct-u38] <p>For this filter and all the following ones, we will not include the rudimentary constructors and <tt>Radius()</tt> method implementations. </p>
+
+[reconstruct-u39] <p>Evaluating the box filter requires checking that the given point is inside the box. </p>
+
+[reconstruct-u40] <p>Sampling is also easy: the random sample <tt>u</tt> is used to linearly interpolate within the filter&rsquo;s extent. Since sampling is exact and the filter function is positive, the weight is always&nbsp;1. </p>

@@ -92,7 +92,7 @@ python zh_tools/linkcheck.py           # 离线检查已生成站点的本地链
 
 ## 新增一页
 
-1. 往 `layout.PAGES` 加页面路径，往 `layout.PAGE_KEYS` 加短前缀；
+1. 在 `layout.PAGE_KEYS` 中按原书顺序添加页面路径和短前缀；
 2. （可选）在 `chunking.SPLITS` 里定义切块范围，不定义则整页一块；
 3. 需要的框架文字加进 `strings.py`；
 4. `python zh_tools/run.py extract`，然后翻译、`apply`、`build`。

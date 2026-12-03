@@ -1,0 +1,105 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-05: 18 units, ~1163 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u73] <p>This sampler generates blue noise samples by taking advantage of the properties of {0}-sequences. To understand the idea behind its implementation, first consider rendering a two-pixel image using&nbsp;16 samples per pixel where a set of 2D samples are used for area light source sampling in each pixel. If the first&nbsp;16 samples from a {1}-sequence are used for the first pixel and the next&nbsp;16 for the second, then not only will each pixel individually use well-stratified samples, but the set of all 32 samples will collectively be well stratified thanks to the stratification of {2}-sequences over elementary intervals (Section&nbsp;<a href="#sec:elementary-intervals">8.7.1</a>). Consequently, the samples used in each pixel will generally be in different locations than in the other pixel, which is precisely the sample decorrelation exhibited by blue noise. (See Figure&nbsp;<a href="#fig:first-64-sobol-grouped-in-16">8.39</a>.) </p>
+      {0}: math: ( 0 , 2 )
+      {1}: math: ( 0 , 2 )
+      {2}: math: ( 0 , 2 )
+
+[sobol-u74] <figcaption class="caption">Figure 8.39: The First 64 2D Sobol&rsquo; Points, Colored in Sets of 16. <span class="legend"> If four adjacent pixels each use one of these sets for sampling, then each would not only have well-distributed points individually, but the points collectively would be decorrelated due to being from a {0}-sequence.</span> </figcaption>
+      {0}: math: ( 0 , 2 )
+
+[sobol-u75] <p>More generally, if all the pixels in an image take different power-of-2 aligned and sized segments of samples from a single large set of Sobol&rsquo; samples in a way that nearby pixels generally take adjacent segments, then the distribution of samples across the entire image will be such that pixels generally use different sample values than their neighbors. Allocating segments of samples in scanline order would give good distributions along scanlines, but it would not do much from scanline to scanline. The Morton curve, which was introduced earlier in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:hlbvh">7.3.3</a> in the context of linear bounding volume hierarchies, gives a better mechanism for this task: if we compute the Morton code for each pixel {0} and then use that to determine the pixel&rsquo;s starting index into the full set of Sobol&rsquo; samples, then nearby pixels&mdash;those that are nearby in both {1} and {2}&mdash;will tend to use nearby segments of the samples. This idea is illustrated in Figure&nbsp;<a href="#fig:allocate-sobol-morton-curve">8.40</a>. </p>
+      {0}: math: ( x , y )
+      {1}: math: x
+      {2}: math: y
+
+[sobol-u76] <figcaption class="caption">Figure 8.40: Allocating Sobol&rsquo; Samples in Morton Curve Order. <span class="legend"> With a {0} pixel image rendered using&nbsp;2 samples per pixel, we can take the full set of {1} Sobol&rsquo; samples and then allocate segments of samples to pixels according to their Morton indices. For example, pixel {2} has Morton index&nbsp;6, so it uses samples with indices&nbsp;12 and&nbsp;13.</span> </figcaption>
+      {0}: math: 4 times 4
+      {1}: math: 2 times 4 times 4
+      {2}: math: ( 2 , 1 )
+
+[sobol-u77] <figcaption class="caption">Figure 8.41: <span class="legend"> If a regular Morton curve without permutations is used to allocate Sobol&rsquo; indices in pixels, visible structure will be present in the rendered image. (Compare with Figure&nbsp;<a href="#fig:padded-vs-zsobol-rendered">8.38</a>(b) where such a permutation is used.) <em>(Dragon model courtesy of the Stanford Computer Graphics Laboratory.)</em> </span> </figcaption>
+
+[sobol-u78] <p>Used directly in this manner, the Morton curve can lead to visible structure in the image; see Figure&nbsp;<a href="#fig:rendered-zsobol-morton">8.41</a>, where samples were allocated in that way. This issue can be addressed with a random permutation of the Morton indices interpreted as base-4 numbers, which effectively groups pairs of one bit from {0} and one bit from {1} in the Morton index into single base-4 digits. Randomly permuting these digits still maintains much of the spatial coherence of the Morton curve; see Figure&nbsp;<a href="#fig:sampling-random-morton-permutations">8.42</a> for an illustration of the permutation approach. Figure&nbsp;<a href="#fig:padded-vs-zsobol-rendered">8.38</a>(b) shows the resulting improvement in a rendered image. </p>
+      {0}: math: x
+      {1}: math: y
+
+[sobol-u79] <figcaption class="caption">Figure 8.42: <span class="legend"> If pixels&rsquo; Morton indices are interpreted as base-4 numbers and their digits are randomly permuted, the resulting curve is still spatially coherent. (a)&nbsp;Applying the permutation shown to the first base-4 digit for a {0} pixel image causes the {1} blocks of pixels to be visited in a different order than the usual Morton curve. (b)&nbsp;If the second base-4 digit is also permuted (here with different permutations for each {2} block, not shown), then the pixels within each block are also visited in different orders.</span> </figcaption>
+      {0}: math: 4 times 4
+      {1}: math: 2 times 2
+      {2}: math: 2 times 2
+
+[sobol-u80] <p>A second problem with the approach as described so far is that it does not randomize the order of sample indices within a pixel, as is necessary for padding samples across different dimensions. This shortcoming can be addressed by appending the bits of the sample index within a pixel to the pixel&rsquo;s Morton code and then including those in the index randomization as well. </p>
+
+[sobol-u81] <p>In addition to the usual configuration parameters, the <tt>ZSobolSampler</tt> constructor also stores the base-2 logarithm of the number of samples per pixel as well as the number of base-4 digits in the full extended Morton index that includes the sample index. </p>
+
+[sobol-u82] <p>The <tt>StartPixelSample()</tt> method&rsquo;s main task is to construct the initial unpermuted sample index by computing the pixel&rsquo;s Morton code and then appending the sample index, using a left shift to make space for it. This value is stored in <tt>mortonIndex</tt>. </p>
+
+[sobol-u83] <p>Sample generation is similar to the <a href="#PaddedSobolSampler"><tt>PaddedSobolSampler</tt></a> with the exception that the index of the sample is found with a call to the <tt>GetSampleIndex()</tt> method (shown next), which randomizes <tt>mortonIndex</tt>. The &lt;&lt;<span class="fragmentname">Generate 1D Sobol {0} sample at <tt>sampleIndex</tt></span>&gt;&gt; fragment then calls <a href="#SobolSample"><tt>SobolSample()</tt></a> to generate the <tt>sampleIndex</tt>th sample using the appropriate randomizer. It is otherwise effectively the same as the <a href="#PaddedSobolSampler::SampleDimension"><tt>PaddedSobolSampler::SampleDimension()</tt></a> method, so its implementation is not included here. </p>
+      {0}: math: prime
+
+[sobol-u84] <p>2D samples are generated in a similar manner, using the first two Sobol&rsquo; sequence dimensions and a sample index returned by <tt>GetSampleIndex()</tt>. Here as well, the fragment that dispatches calls to <a href="#SobolSample"><tt>SobolSample()</tt></a> corresponding to the chosen randomization scheme is not included. </p>
+
+[sobol-u85] <p>Pixel samples are generated the same way as other 2D sample distributions. </p>
+
+[sobol-u86] <p>The <tt>GetSampleIndex()</tt> method is where most of the complexity of this sampler lies. It computes a random permutation of the digits of <tt>mortonIndex</tt>, including handling the case where the number of samples per pixel is only a power of&nbsp;2 but not a power of&nbsp;4; that case needs special treatment since the total number of bits in the index is odd, which means that only one of the two bits needed for the last base-4 digit is available. </p>
+
+[sobol-u87] <p>We will find it useful to have all of the {0} permutations of four elements explicitly enumerated; they are stored in the <tt>permutations</tt> array. </p>
+      {0}: math: 4 factorial equals 24
+
+[sobol-u88] <p>The digits are randomized from most significant to least significant. In the case of the number of samples only being a power of&nbsp;2, the loop terminates before the last bit, which is handled specially since it is not a full base-4 digit. </p>
+
+[sobol-u89] <p>After the current digit is extracted from <tt>mortonIndex</tt>, it is permuted using the selected permutation before being shifted back into place to be added to <tt>sampleIndex</tt>. </p>
+
+[sobol-u90] <p>Which permutation to use is determined by hashing both the higher-order digits and the current sample dimension. In this way, the index is hashed differently for different dimensions, which randomizes the association of samples in different dimensions for padding. The use of the higher-order digits in this way means that this approach bears some resemblance to Owen scrambling, though here it is applied to sample indices rather than sample values. The result is a top-down hierarchical randomization of the Morton curve. </p>

@@ -1,0 +1,131 @@
+== Page: Sampling_and_Reconstruction/Sobol_Samplers.html
+== Chunk m07-01: 18 units, ~886 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Sampling terminology:
+  sample 样本    sampling 采样    sampler 采样器    pixel sample 像素样本
+  independent sampling 独立采样    stratified sampling 分层采样    jitter 抖动
+  sampling rate 采样率    undersampling 欠采样    aliasing 混叠    antialiasing 抗锯齿
+  signal 信号    band-limited 带限    Nyquist frequency Nyquist 频率
+  impulse 冲激    impulse train 冲激序列    delta distribution δ 分布
+  Fourier transform Fourier 变换    frequency domain 频域    power spectrum 功率谱
+  power spectral density (PSD) 功率谱密度    blue noise 蓝噪声    white noise 白噪声
+  discrepancy 差异度    low-discrepancy sequence 低差异序列
+  quasi-Monte Carlo (QMC) 拟蒙特卡洛    radical inverse 基反演函数
+  permutation 置换    scrambling 扰码    Owen scrambling Owen 扰码
+  digital net 数字网    elementary interval 基本区间    generating matrix 生成矩阵
+  reconstruction 重建    convolution 卷积    separable 可分离
+  box filter 盒式滤波器    triangle filter 三角形滤波器
+  Gaussian filter Gaussian 滤波器    Mitchell filter Mitchell 滤波器
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[sobol-u1] <h2>8.7 Sobol&rsquo; Samplers{0} </h2>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[sobol-u2] <p>While the Halton sequence is effective for Monte Carlo integration, each radical inverse computation requires one integer division for each digit. The integer division instruction is one of the slowest ones on most processors, which can affect overall rendering performance, especially in highly optimized renderers. Therefore, in this section we will describe three <tt>Sampler</tt>s that are based on the Sobol&rsquo; sequence, a low-discrepancy sequence that is defined entirely in base 2, which leads to efficient implementations. </p>
+
+[sobol-u3] <p>The base-2 radical inverse can be computed more efficiently than the way that the base-agnostic <a href="../Sampling_and_Reconstruction/Halton_Sampler.html#RadicalInverse"><tt>RadicalInverse()</tt></a> function computes it. The key is to take advantage of the fact that numbers are already represented in base&nbsp;2 on digital computers. If {0} is a 64-bit value, then from Equation&nbsp;(<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#eq:rad-inv-num-val">8.18</a>), </p>
+      {0}: math: a
+
+[sobol-u4] <p> where {0} are its bits. First, consider reversing its bits, still represented as an integer value, which gives </p>
+      {0}: math: d Subscript i Baseline ( a )
+
+[sobol-u5] <p> If we then divide this value by {0}, we have </p>
+      {0}: math: 2 Superscript 64
+
+[sobol-u6] <p> which equals {0} (recall Equation&nbsp;(<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#eq:radical-inverse">8.19</a>)). Thus, the base-2 radical inverse can equivalently be computed using a bit reverse and a power-of-two division. The division can be replaced with multiplication by the corresponding inverse power-of-two, which gives the same result with IEEE floating point. Some processors provide a native instruction that directly reverses the bits in a register; otherwise it can be done in {1} operations, where {2} is the number of bits. (See the implementation of <a href="../Utilities/Mathematical_Infrastructure.html#ReverseBits32"><tt>ReverseBits32()</tt></a> in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:bit-ops">B.2.7</a>.) </p>
+      {0}: math:  upper Phi 2 ( a )
+      {1}: math: upper O ( log Subscript 2 Baseline n )
+      {2}: math: n
+
+[sobol-u7] <p>While the implementation of a function that generates Halton points could be optimized by taking advantage of this for the first dimension where {0}, performance would not improve for any of the remaining dimensions, so the overall benefit would be low. The Sobol&rsquo; sequence uses {1} for all dimensions, which allows it to benefit in all cases from computers&rsquo; use of base&nbsp;2 internally. So that each dimension has a different set of sample values, it uses a different <em>generator matrix</em> for each dimension, where the generator matrices are carefully chosen so that the resulting sequence has low discrepancy. </p>
+      {0}: math: b equals 2
+      {1}: math: b equals 2
+
+[sobol-u8] <p>To see how generator matrices are used, consider an {0}-digit number {1} in base {2}, where the {3}th digit of {4} is {5} and where we have an {6} generator matrix {7}. Then the corresponding sample point {8} is defined by </p>
+      {0}: math: n
+      {1}: math: a
+      {2}: math: b
+      {3}: math: i
+      {4}: math: a
+      {5}: math: d Subscript i Baseline ( a )
+      {6}: math: n times n
+      {7}: math: bold upper C
+      {8}: math: x Subscript a Baseline in [ 0 , 1 )
+
+[sobol-u9] <p> where all arithmetic is performed in the ring {0} (in other words, when all operations are performed modulo {1}). This construction gives a total of {2} points as {3} ranges from {4} to {5}. If the generator matrix is the identity matrix, then this definition corresponds to the regular radical inverse, base {6}. (It is worth pausing to make sure you see this connection between Equations&nbsp;(<a href="../Sampling_and_Reconstruction/Halton_Sampler.html#eq:radical-inverse">8.19</a>) and&nbsp;(<a href="#eq:generator-matrix-sample">8.22</a>) before continuing.) </p>
+      {0}: math: bold upper Z Subscript b
+      {1}: math: b
+      {2}: math: b Superscript n
+      {3}: math: a
+      {4}: math: 0
+      {5}: math: b Superscript n Baseline minus 1
+      {6}: math: b
+
+[sobol-u10] <p>In this section, we will exclusively use {0} and {1}. While introducing a {2} matrix to each dimension of the sample generation algorithm may not seem like a step toward better performance, we will see that in the end the sampling code can be mapped to an implementation that uses a small number of bit operations that perform this computation in an extremely efficient manner. </p>
+      {0}: math: b equals 2
+      {1}: math: n equals 32
+      {2}: math: 32 times 32
+
+[sobol-u11] <p>The first step toward high performance comes from the fact that we are working in base 2; as such, all entries of {0} are either&nbsp;0 or&nbsp;1 and thus we can represent either each row or each column of the matrix with a single unsigned 32-bit integer. We will choose to represent columns of the matrix as <tt>uint32_t</tt>s; this choice leads to an efficient algorithm for multiplying the {1} column vector by {2}. </p>
+      {0}: math: bold upper C
+      {1}: math: d Subscript i
+      {2}: math: bold upper C
+
+[sobol-u12] <p>Now consider the task of computing the {0} matrix-vector product; using the definition of matrix-vector multiplication, we have: </p>
+      {0}: math: bold upper C [ d Subscript i Baseline ( a ) ] Superscript upper T
+
+[sobol-u13] <p> In other words, for each digit of {0} that has a value of&nbsp;1, the corresponding column of {1} should be summed. This addition can in turn be performed efficiently in {2}: in that setting, addition corresponds to the bitwise exclusive <span style="font-variant: small-caps;">or</span> operation. (Consider the combinations of the two possible operand values&mdash;0 and 1&mdash;and the result of adding them {3}, and compare to the values computed by exclusive <span style="font-variant: small-caps;">or</span> with the same operand values.) Thus, the multiplication {4} is just a matter of exclusive <span style="font-variant: small-caps;">or</span>ing together the columns {5} of {6} where {7}&rsquo;s bit is 1. This computation is implemented in the <tt>MultiplyGenerator()</tt> function. </p>
+      {0}: math: d Subscript i
+      {1}: math: bold upper C
+      {2}: math: bold upper Z 2
+      {3}: math:  m o d 2
+      {4}: math: bold upper C [ d Subscript i Baseline ( a ) ] Superscript upper T
+      {5}: math: i
+      {6}: math: bold upper C
+      {7}: math: d Subscript i Baseline ( a )
+
+[sobol-u14] <p>Going back to Equation&nbsp;(<a href="#eq:generator-matrix-sample">8.22</a>), if we denote the column vector from the product {0}, then consider the vector product </p>
+      {0}: math: v equals bold upper C [ d Subscript i Baseline ( a ) ] Superscript upper T
+
+[sobol-u15] <p> Applying the same ideas as we did before to derive an efficient base-2 radical inverse algorithm, this value can also be computed by reversing the bits of {0} and dividing by {1}. To save the small cost of reversing the bits, we can equivalently reverse the bits in all the columns of the generator matrix before passing it to <a href="#MultiplyGenerator"><tt>MultiplyGenerator()</tt></a>. We will use that convention in what follows. </p>
+      {0}: math: v
+      {1}: math: 2 Superscript 32
+
+[sobol-u16] <p>We will not discuss how the Sobol&rsquo; matrices are derived in a way that leads to a low-discrepancy sequence; the &ldquo;Further Reading&rdquo; section has pointers to more details. However, the first few Sobol&rsquo; generator matrices are shown in Figure&nbsp;<a href="#fig:sobol-4-matrices">8.34</a>. Note that the first is the identity, corresponding to the van der Corput sequence. Subsequent dimensions have various fractal-like structures to their entries. </p>
+
+[sobol-u17] <figcaption class="caption">Figure 8.34: <span class="legend"> Generator matrices for the first four dimensions of the Sobol&rsquo; sequence. Note their regular structure.</span> </figcaption>
+
+[sobol-u18] <h3>8.7.1 Stratification over Elementary Intervals</h3>

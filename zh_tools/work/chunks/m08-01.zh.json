@@ -1,0 +1,22 @@
+{
+  "reconstruct-u1": "<h2>8.8 图像重建</h2>",
+  "reconstruct-u2": "<p>如第&nbsp;<a href=\"../Cameras_and_Film/Film_and_Imaging.html#sec:film-filtering-samples\">5.4.3</a> 节所述，<a href=\"../Cameras_and_Film/Film_and_Imaging.html#Film\"><tt>Film</tt></a> 中的每个像素都估计滤波函数与图像函数样本之积的积分。第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sampling-theory\">8.1</a> 节介绍了采样理论，它为如何执行这一滤波操作以获得抗混叠结果提供了数学基础。原则上，我们应当： </p>",
+  "reconstruct-u3": "<li>根据图像样本重建连续图像函数。",
+  "reconstruct-u4": "<li>对该函数进行预滤波，去除高于像素间距对应奈奎斯特上限的频率。",
+  "reconstruct-u5": "<li>在像素位置对预滤波后的函数采样，计算最终像素值。 </ol>",
+  "reconstruct-u6": "<p>由于我们知道只会在像素位置对函数重新采样，因此无需显式构造该函数的表示。可以用一个滤波函数合并前两个步骤。 </p>",
+  "reconstruct-u7": "<p>回顾一下，如果原函数以高于奈奎斯特频率的频率均匀采样，并使用 sinc 滤波器重建，那么第一步得到的重建函数将与原图像函数完全一致——仅凭点样本就能做到这一点，相当了不起。不过，由于图像函数的频率几乎总是高于采样率所能涵盖的范围（例如边缘带来的频率），我们选择非均匀采样，以噪声换取较少的混叠。 </p>",
+  "reconstruct-u8": "<p>理想重建理论依赖于样本均匀间隔这一条件。虽然人们曾多次尝试将理论扩展到非均匀采样，但该问题尚无公认的解决方法。此外，既然已知采样率不足以捕获函数，就不可能完美重建。近年来，采样理论研究重新审视了重建问题，并明确承认实践中通常无法实现完美重建。视角上的这一微小转变带来了强大的新重建技术。具体而言，重建理论的研究目标已从完美重建转为开发能够证明可最小化重建函数与原函数之间误差的技术，<em>无论原函数是否带限</em>。 </p>",
+  "reconstruct-u9": "<p>sinc 滤波器在这里并不合适：回顾一下，如果底层函数含有高于奈奎斯特上限的频率，理想 sinc 滤波器容易产生振铃，这意味着图像边缘会在相邻像素中产生微弱的重复边缘（Gibbs 现象；见第&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#sec:sample-alias-rendering\">8.1.5</a> 节）。此外，sinc 滤波器具有<em>无限支撑</em>：离开中心有限距离后，它的值也不会降为零，因此每个输出像素都需要对所有图像样本进行滤波。实践中不存在唯一最佳的滤波函数。针对特定场景选择最佳滤波器，需要结合定量评估和定性判断。因此，<tt>pbrt</tt> 提供了多种选择。 </p>",
+  "reconstruct-u10": "<p>图&nbsp;<a href=\"#fig:filter-comparisons\">8.48</a> 比较了使用本节多种滤波器重建像素值后，渲染图像中放大区域的效果。 </p>",
+  "reconstruct-u11": "<figcaption class=\"caption\">图 8.48：<span class=\"legend\">将图像样本转换为像素值时所用的像素重建滤波器，会明显影响最终图像的观感。这里展示了帝王皇冠模型的一个放大区域，分别使用 (a)&nbsp;盒式滤波器、(b)&nbsp;Gaussian 滤波器和 (c)&nbsp;Mitchell–Netravali 滤波器进行滤波。注意，Mitchell 滤波器生成的图像最锐利，而 Gaussian 滤波器会使图像模糊。盒式滤波器最不理想，因为它会让高频混叠泄漏到最终图像中。（例如，注意金色亮边上的阶梯状图案。）<em>（皇冠模型由 Martin Lubich 提供。）</em> </span> </figcaption>",
+  "reconstruct-u12": "<h3>8.8.1 滤波器接口</h3>",
+  "reconstruct-u13": "<p><tt>Filter</tt> 类定义了 <tt>pbrt</tt> 中像素重建滤波器的接口，定义在文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/filter.h\"><tt>base/filter.h</tt></a> 中。 </p>",
+  "reconstruct-u14": "<figcaption class=\"caption\">图 8.49：<span class=\"legend\"><tt>pbrt</tt> 中滤波器的范围由原点到截断点的半径指定。滤波器的支撑范围是其非零范围的总长度，这里等于半径的两倍。</span> </figcaption>",
+  "reconstruct-u15": "<p>所有滤波器都是以原点为中心的二维函数，并定义了一个半径；超过该半径后，函数值为&nbsp;0。它们在 {0} 和 {1} 方向上的半径不同，但假设在各方向上对称。滤波器通过 <tt>Radius()</tt> 方法返回其半径。滤波器在每个方向上的总范围（即其<em>支撑</em>）为相应半径的两倍（见图&nbsp;<a href=\"#fig:filter-width-support\">8.49</a>）。 </p>",
+  "reconstruct-u16": "<p><tt>Filter</tt> 实现还必须提供计算滤波函数值的方法。传入的点可能位于滤波器半径之外；这种情况下，实现负责检测并返回&nbsp;0。<tt>Evaluate()</tt> 返回的滤波器值无需积分为&nbsp;1，因为用于计算像素值的估计量——式&nbsp;(<a href=\"../Cameras_and_Film/Film_and_Imaging.html#eq:pixel-contribution-weighted-sum\">5.13</a>)——会自行归一化。 </p>",
+  "reconstruct-u17": "<p>滤波器还必须能够返回其积分值。大多数滤波器都可以用闭式形式计算该值。因此，若调用代码需要归一化滤波函数，只需将 <tt>Evaluate()</tt> 返回的值除以积分即可。 </p>",
+  "reconstruct-u18": "<p>滤波器还必须提供重要性采样方法 <tt>Sample</tt>，该方法接收 {0} 中的随机样本 <tt>u</tt>。 </p>",
+  "reconstruct-u19": "<p>返回的 <tt>FilterSample</tt> 结构体同时存储采样位置 <tt>p</tt> 和权重；权重等于滤波函数在 <tt>p</tt> 处的值除以该位置用于采样的 PDF 值。由于有些滤波器能够从其分布中精确采样，直接返回这一比值可避免计算这两个值的开销，并始终返回权重&nbsp;1。 </p>",
+  "reconstruct-u20": "<p>有了这个接口规范，现在可以实现 <tt>GetCameraSample()</tt> 函数；大多数积分器会用它计算传递给 <a href=\"../Cameras_and_Film/Camera_Interface.html#Camera::GenerateRay\"><tt>Camera::GenerateRay()</tt></a> 方法的 <tt>CameraSample</tt>。 </p>"
+}

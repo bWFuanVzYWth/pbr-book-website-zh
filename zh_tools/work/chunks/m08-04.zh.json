@@ -1,0 +1,20 @@
+{
+  "reconstruct-u61": "<p>图&nbsp;<a href=\"#fig:mitchell-recon-examples\">8.54</a> 展示了使用该滤波器重建两个测试函数的结果。它对两者的重建效果都非常好：对阶跃函数仅产生轻微振铃；对正弦函数也能很好地重建，直到采样率不足以捕捉函数的细节为止。 </p>",
+  "reconstruct-u62": "<figcaption class=\"caption\">图 8.54：使用 Mitchell&ndash;Netravali 滤波器重建示例函数。<span class=\"legend\">它对这两个函数的重建效果都很好：(a)&nbsp;阶跃函数仅出现轻微振铃；(b)&nbsp;能够准确表示正弦函数，直到欠采样导致的混叠开始占据主导。</span> </figcaption>",
+  "reconstruct-u63": "<p>Mitchell 滤波器有两个参数，称为 {0} 和 {1}。尽管这些参数可以取任意值，Mitchell 和 Netravali 建议它们满足直线 {2}。 </p>",
+  "reconstruct-u64": "<p>Mitchell&ndash;Netravali 滤波器是 {0} 和 {1} 方向上的一维滤波函数的乘积，因此具有可分离性。 </p>",
+  "reconstruct-u65": "<p>Mitchell 滤波器使用的一维函数是定义在范围 {0} 上的偶函数。该函数由定义在 {1} 上的三次多项式与另一个定义在 {2} 上的三次多项式拼接而成。再将这个组合多项式关于 {3} 平面对称反射，得到完整函数。这些多项式由参数 {4} 和 {5} 控制，并经过精心选择，以保证在 {8}、{9} 和 {10} 处具有 {6} 阶和 {7} 阶连续性。多项式如下： </p>",
+  "reconstruct-u66": "<p>函数 <tt>Mitchell1D()</tt><span class=\"anchor\" id=\"MitchellFilter::Mitchell1D\"></span> 用于计算该函数。它的实现很直接，因此这里不再列出。 </p>",
+  "reconstruct-u67": "<p>由于这是一个三次多项式，直接对该滤波函数采样需要求解一个四次方程。因此，<tt>MitchellFilter</tt> 使用 <a href=\"#FilterSampler\"><tt>FilterSampler</tt></a> 进行采样。 </p>",
+  "reconstruct-u68": "<p>不过，该函数很容易积分。积分结果与 {0} 和 {1} 的取值无关。 </p>",
+  "reconstruct-u69": "<h3>8.8.7 窗函数化 sinc 滤波器</h3>",
+  "reconstruct-u70": "<p>最后，<a href=\"#LanczosSincFilter\"><tt>LanczosSincFilter</tt></a> 类实现了一种基于 sinc 函数的滤波器。实际使用中，通常会将 sinc 滤波器与另一个在一定距离后趋于&nbsp;0 的函数相乘，从而得到有限支撑范围的滤波函数。另一个参数 {0} 控制 sinc 函数经过多少个周期后会被截断为&nbsp;0。图&nbsp;<a href=\"#fig:sinc-and-window-graphs\">8.55</a> 展示了 sinc 函数的三个周期，以及我们使用的窗函数（由 Lanczos 提出）。Lanczos 窗就是 sinc 函数的中央瓣，缩放后覆盖 {1} 个周期： </p>",
+  "reconstruct-u71": "<p>图&nbsp;<a href=\"#fig:sinc-and-window-graphs\">8.55</a> 还展示了这里将要实现的滤波器，它是 sinc 函数与窗函数的乘积。该滤波器由工具函数 <tt>WindowedSinc()</tt> 计算。 </p>",
+  "reconstruct-u72": "<p>它的实现使用了 <tt>Sinc()</tt> 函数，而后者又通过数值上稳健的 <tt>SinXOverX()</tt> 函数实现。 </p>",
+  "reconstruct-u73": "<figcaption class=\"caption\">图 8.55：sinc 滤波器的图像。<span class=\"legend\">(a)&nbsp;截断在三个周期处的 sinc 函数（蓝线）以及 Lanczos 窗函数（红线）。(b)&nbsp;这两个函数的乘积，即 <a href=\"#LanczosSincFilter\"><tt>LanczosSincFilter</tt></a> 的实现。</span> </figcaption>",
+  "reconstruct-u74": "<p>图&nbsp;<a href=\"#fig:sinc-recon-examples\">8.56</a> 展示了窗函数化 sinc 对均匀一维样本的重建结果。得益于窗函数，重建的阶跃函数振铃远少于使用无限支撑范围 sinc 函数进行重建的结果（参见图&nbsp;<a href=\"../Sampling_and_Reconstruction/Sampling_Theory.html#fig:sinc-gibbs-ringing\">8.11</a>）。窗函数化 sinc 滤波器对正弦函数的重建效果也非常好，直到预混叠开始出现。 </p>",
+  "reconstruct-u75": "<figcaption class=\"caption\">图 8.56：使用窗函数化 sinc 滤波器重建示例函数的结果。<span class=\"legend\">此处，{0}。(a)&nbsp;与无限 sinc 一样，它重建阶跃函数时会产生振铃，不过窗函数化版本的振铃要小得多。(b)&nbsp;该滤波器对正弦函数的重建效果则相当好。</span> </figcaption>",
+  "reconstruct-u76": "<p>其计算方法可以很容易地用 <tt>WindowedSinc()</tt> 函数实现。 </p>",
+  "reconstruct-u77": "<p>窗函数化 sinc 函数的分布没有方便的闭式采样方法，因此这里同样使用 <a href=\"#FilterSampler\"><tt>FilterSampler</tt></a>。 </p>",
+  "reconstruct-u78": "<p>该滤波器的积分没有闭式表达式，因此其 <tt>Integral()</tt> 方法（此处不列出）使用黎曼和进行近似。 </p>"
+}

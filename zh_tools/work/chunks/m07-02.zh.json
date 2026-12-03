@@ -1,0 +1,20 @@
+{
+ "sobol-u19": "<p>Sobol&rsquo; 序列的前两个维度以一种非常一般的方式进行分层，因此特别适用于积分。例如，前 16 个样本满足第&nbsp;<a href=\"../Sampling_and_Reconstruction/Stratified_Sampler.html#sec:stratified-sampling\">8.5</a> 节分层采样中的分层约束，即范围为 {0} 的每个盒子中恰有一个样本。不过，它们也在范围为 {1} 和 {2} 的所有盒子上分层。此外，范围为 {3} 和 {4} 的每个盒子中也恰有一个样本。图&nbsp;<a href=\"#fig:elementary-intervals\">8.35</a> 展示了所有可能的区域划分，在这些划分中，前 16 个 Sobol&rsquo; 样本都满足上述分层性质。 </p>",
+ "sobol-u20": "<figcaption class=\"caption\">图 8.35：<span class=\"legend\">一种采样模式，其中每个二进制基本区间内恰有一个样本。</span> </figcaption>",
+ "sobol-u21": "<p>不仅从序列开头开始的任意 2 的幂数量样本都满足相应的分层约束，之后任意连续的 2 的幂数量样本集合也满足这些约束。更形式化地说，任意长度为 {0} 的序列（其中 {1} 是非负整数）都满足这一一般分层约束。二维、基数为&nbsp;2 的<em>基本区间</em>集合定义为： </p>",
+ "sobol-u22": "<p>其中整数 {0}。序列前 {1} 个值中每个值各有一个样本落入每个基本区间。此外，之后每组 {2} 个值也满足同样性质。这样的序列称为 <em>{3}-序列</em>。 </p>",
+ "sobol-u23": "<h3>8.7.2 随机化与扰码</h3>",
+ "sobol-u24": "<p>出于第&nbsp;<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#sec:halton-scrambling\">8.6.2</a> 节讨论 Halton 序列时提到的相同原因，Sobol&rsquo; 序列也需要能够进行扰码。现在我们将定义几个小型类，介绍以不同方法对给定样本值进行扰码。与生成 Sobol&rsquo; 样本一样，扰码算法也可以利用二进制表示来提高效率。 </p>",
+ "sobol-u25": "<p>以下所有随机化类接收一个无符号 32 位整数，并将其解释为定点数：基数点前有 0 位，基数点后有 32 位。换句话说，随机化后将此值除以 {0}，得到 {1} 中的最终样本值。 </p>",
+ "sobol-u26": "<p>最简单的做法是不对样本随机化。此时原值直接返回，由 <tt>NoRandomizer</tt> 实现。 </p>",
+ "sobol-u27": "<p>另一种做法是对各数位施加随机置换，类似 Halton 采样器的 <a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#DigitPermutation\"><tt>DigitPermutation</tt></a> 类。但在二进制下，{0} 只有两种不同的置换，因此可以用一个位表示随机置换。若以&nbsp;1 表示置换 {1}、以&nbsp;0 表示置换 {2}，就可以通过对置换位与相应数位作<span style=\"font-variant: small-caps;\">异或</span>来施加置换。因此，全部 32 位的置换都可用一个 32 位整数表示，只需把给定值和表示置换的数作一次<span style=\"font-variant: small-caps;\">异或</span>，就能应用所有置换。 </p>",
+ "sobol-u28": "<p>Owen 扰码对 Sobol&rsquo; 点也很有效。<tt>pbrt</tt> 提供了两种实现，都利用了这些点的二进制表示。<tt>FastOwenScrambler</tt> 实现了一种高效方法，尽管所得点的谱性质不如真正的 Owen 扰码。 </p>",
+ "sobol-u29": "<p>其实现基于这样一个事实：在二进制中，若一个数乘以偶数，则该数中某一位的取值只会影响乘积中位于它上方的各位。等价地说，乘积中任一位只受其下方的位和偶数乘数影响。可以通过回顾小学所学的二进制长乘法来理解这一点。给定两个 {0} 位二进制数 {1} 和 {2}，其中 {5} 的第 {4} 位是 {3}，根据式&nbsp;(<a href=\"../Sampling_and_Reconstruction/Halton_Sampler.html#eq:rad-inv-num-val\">8.18</a>)，有 </p>",
+ "sobol-u30": "<p>因此，对于任意一位 {0}，如果 {1} 为 1，则 {2} 的值会左移 {3} 位并加到最终结果中，所以结果的任意一位只取决于 {4} 中较低位的数值。 </p>",
+ "sobol-u31": "<p>必须先反转传给随机化类的值的位序，使最低位对应最终样本值中的 {0}。接着可以应用式&nbsp;(<a href=\"#eq:binary-mult-even\">8.25</a>) 展示的性质：和 <a href=\"#BinaryPermuteScrambler\"><tt>BinaryPermuteScrambler</tt></a> 所用的方法相同，偶数与样本值 <tt>v</tt> 的乘积可解释为对各位施加的置换，因此可以用<span style=\"font-variant: small-caps;\">异或</span>置换所有位。执行几轮这项操作，并通过若干操作混入种子值后，再次反转位序，随后返回结果。 </p>",
+ "sobol-u32": "<p><tt>OwenScrambler</tt> 类依次处理每一位，实现完整的 Owen 扰码。 </p>",
+ "sobol-u33": "<p>第一位（对应最终样本值中的 {0}）需要特殊处理，因为它前面没有可影响其随机化的位。根据构造函数提供的种子值，随机翻转该位。 </p>",
+ "sobol-u34": "<p>对于后续各位，需要计算一个位掩码，使它与数值作按位<span style=\"font-variant: small-caps;\">与</span>后得到 <tt>b</tt> 以上的各位，因为这些位的值应该决定当前位所用的置换。将这些位传入 <tt>MixBits()</tt> 得到哈希值，然后据此决定是否翻转当前位。 </p>",
+ "sobol-u35": "<h3>8.7.3 Sobol&rsquo; 样本生成</h3>",
+ "sobol-u36": "<p>现在，所需构件都已具备，可以实现生成 Sobol&rsquo; 样本的函数。<tt>SobolSample()</tt> 函数根据给定的样本索引 <tt>a</tt> 和维度生成样本，并在返回前应用指定的随机化器。 </p>"
+}
