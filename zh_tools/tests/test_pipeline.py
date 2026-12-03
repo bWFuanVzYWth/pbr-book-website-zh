@@ -10,6 +10,9 @@ tag scanning, attribute parsing with nested markup, and the round-trip.
 import os
 import sys
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if TOOLS not in sys.path:
@@ -20,6 +23,7 @@ from zhtrans import marking                 # noqa: E402
 from zhtrans import verify                  # noqa: E402
 from zhtrans import validate                # noqa: E402
 from zhtrans import layout                  # noqa: E402
+from zhtrans import importer, io            # noqa: E402
 
 
 class TestScanTags(unittest.TestCase):
@@ -111,17 +115,39 @@ class TestValidation(unittest.TestCase):
         self.assertTrue(any("element count" in e for e in errors))
 
     def test_accepts_reordered_inline_elements(self):
-        # Chinese word order moves inline elements around; only counts matter.
+        # Chinese word order can move sibling inline elements.
         en = '<p>see <a href="x">the docs</a> and <tt>Foo()</tt></p>'
         zh = "<p>请参见 <tt>Foo()</tt>，详见 <a href=\"x\">文档</a></p>"
         errors, _ = validate.validate(en, zh, [], set())
         self.assertEqual(errors, [])
 
     def test_rejects_unbalanced_tags(self):
+        # Dropping a close tag changes the element counts, which is caught.
         en = "<p><em>x</em></p>"
         zh = "<p><em>x</p>"
         errors, _ = validate.validate(en, zh, [], set())
-        self.assertTrue(any("nest" in e or "count" in e for e in errors))
+        self.assertTrue(any("count" in e for e in errors))
+
+    def test_rejects_crossed_tags_with_matching_counts(self):
+        en = "<p><em><i>x</i></em></p>"
+        zh = "<p><em><i>x</em></i></p>"
+        errors, _ = validate.validate(en, zh, [], set())
+        self.assertTrue(any("nesting" in e for e in errors))
+
+    def test_rejects_changed_link_target(self):
+        en = '<p><a href="#source">x</a></p>'
+        zh = '<p><a href="#changed">x</a></p>'
+        errors, _ = validate.validate(en, zh, [], set())
+        self.assertTrue(any("attributes" in e for e in errors))
+
+    def test_accepts_html_shorthand_fragments(self):
+        # A unit is a fragment: HTML lets <li>/<p> end implicitly, and a list's
+        # closing </ul> lands in the last item's unit.  Counts match, so this
+        # must be accepted even though naive nesting analysis would object.
+        en = "<li> <tt>base</tt>: header files. </ul>"
+        zh = "<li> <tt>base</tt>：头文件。 </ul>"
+        errors, _ = validate.validate(en, zh, [], set())
+        self.assertEqual(errors, [])
 
     def test_rejects_unknown_string_ref(self):
         en = "<p>See {0}.</p>"
@@ -163,6 +189,20 @@ class TestValidation(unittest.TestCase):
         errors, warnings = validate.validate(en, zh, [], set())
         self.assertEqual(errors, [])
         self.assertTrue(warnings)
+
+
+class TestImport(unittest.TestCase):
+    def test_incomplete_chunk_does_not_write_accepted_units(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "p13.zh.json"
+            io.save_json(path, {"proceed-u1": "<h2>1.4 如何阅读本书</h2>"})
+            with patch.object(importer, "apply_units") as apply_units:
+                report = importer.import_chunks([path])
+        apply_units.assert_not_called()
+        entry = report["Introduction/How_to_Proceed_through_This_Book.html"]
+        self.assertEqual(entry["applied"], 0)
+        self.assertIn(("proceed-u2", "error", "missing from chunk p13"),
+                      entry["problems"])
 
 
 @unittest.skipUnless(os.path.isdir(layout.SRC), "English source not present")

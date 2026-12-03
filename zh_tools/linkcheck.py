@@ -1,31 +1,60 @@
-"""Check that every local href/src in the rendered pages resolves."""
-import re
+"""Check local links, assets and HTML anchors in the generated site."""
+from functools import lru_cache
+from html import unescape
+from pathlib import Path
 import sys
-import urllib.request
+from urllib.parse import unquote, urljoin, urlsplit
 
-BASE = "http://127.0.0.1:8123/"
-PAGES = ["4ed-zh/contents.html", "4ed-zh/Monte_Carlo_Integration.html"] + [
-    "4ed-zh/Monte_Carlo_Integration/" + n for n in [
-        "Monte_Carlo_Basics.html", "Improving_Efficiency.html",
-        "Sampling_Using_the_Inversion_Method.html",
-        "Transforming_between_Distributions.html", "Further_Reading.html",
-        "Exercises.html"]]
+from zhtrans import htmlscan, layout, postprocess
 
-bad = 0
-for p in PAGES:
-    html = urllib.request.urlopen(BASE + p).read().decode("utf-8")
-    urls = set(re.findall(r'(?:href|src)="([^"]+)"', html))
-    for u in sorted(urls):
-        if u.startswith(("http", "#", "data:", "mailto:")):
+ROOT = Path(layout.REPO_ROOT)
+
+
+@lru_cache(maxsize=None)
+def anchors(path):
+    html = path.read_text(encoding="utf-8")
+    return {
+        unescape(value)
+        for kind, tag in htmlscan.tokenize(html)
+        if kind == "tag"
+        for attr in ("id", "name")
+        if (value := htmlscan.get_attr(tag, attr)) is not None
+    }
+
+
+def check_page(page):
+    source = page.relative_to(ROOT).as_posix()
+    html = page.read_text(encoding="utf-8")
+    urls = {url for _, url in postprocess.LINK_RE.findall(html)}
+    urls.update(url for _, url in postprocess.STYLE_URL_RE.findall(html))
+    urls.update(postprocess.JERI_IMAGE_RE.findall(html))
+    for url in sorted(urls):
+        target = urlsplit(urljoin("/" + source, unescape(url)))
+        if target.scheme or target.netloc:
             continue
-        if u.startswith("/"):
-            full = BASE + u.lstrip("/")
-        else:
-            full = BASE + p.rsplit("/", 1)[0] + "/" + u
-        try:
-            urllib.request.urlopen(full).getcode()
-        except Exception as e:
-            print("BROKEN", p, "->", u, e)
+        path = ROOT / unquote(target.path.lstrip("/"))
+        if path.is_dir():
+            path /= "index.html"
+        if not path.is_file():
+            yield url, "missing file"
+        elif target.fragment and path.suffix == ".html":
+            if unquote(target.fragment) not in anchors(path):
+                yield url, "missing anchor"
+
+
+def main():
+    pages = sorted(Path(layout.DST).rglob("*.html"))
+    if not pages:
+        print("No generated pages. Run zh_tools/run.py build first.")
+        return 1
+    bad = 0
+    for page in pages:
+        for url, detail in check_page(page):
+            print("BROKEN", page.relative_to(ROOT), "->", url, detail)
             bad += 1
-print("broken links:", bad)
-sys.exit(1 if bad else 0)
+    print("checked %d pages, broken links: %d" % (len(pages), bad))
+    return int(bad > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -127,8 +127,9 @@ def chunk_names():
     return [(name, page) for page, entries in SPLITS.items() for name, _ in entries]
 
 
-def chunk_units(page, span):
-    data = extract.build_page(page)
+def chunk_units(page, span, data=None):
+    if data is None:
+        data = extract.build_page(page)
     units = list(extract.iter_units(data))
     if span is None:
         return units

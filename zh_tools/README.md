@@ -25,9 +25,11 @@ python zh_tools/run.py build           # extract → strings → render → asse
                                        # 最后自动做往返校验
 python zh_tools/run.py verify          # 只做往返校验
 python zh_tools/run.py chunks          # 生成 work/chunks/cNN.txt 给译者
-python zh_tools/run.py check  <file>   # 校验译文，不写入
-python zh_tools/run.py apply  <file>   # 校验并导入
+python zh_tools/run.py check  <file>   # 校验完整分块，不写入
+python zh_tools/run.py apply  <file>   # 整批校验通过后导入，可传多个文件
 python zh_tools/run.py strings-todo    # 列出还没译的框架字符串
+python zh_tools/review.py              # 审校已保存的译文，按单元标出问题
+python zh_tools/linkcheck.py           # 离线检查已生成站点的本地链接与锚点
 ```
 
 测试：`cd zh_tools && python -m unittest discover -s tests -t .`
@@ -59,12 +61,12 @@ python zh_tools/run.py strings-todo    # 列出还没译的框架字符串
 整块作为 `raw` 原样保留，不进入翻译。
 
 **校验规则**（`validate.py`）：
-- 元素**计数**必须与原文一致（顺序可以变——中文语序会移动行内元素，
-  这是正当翻译而不是损坏），且标签必须正确嵌套；
-- `{n}` 集合与重数一致，不得丢失或重复；
-- 不得引入未定义的 `@@S@@`；
-- 译文非空。
-`<tt>` 里的标识符、人名、书名、URL 保留英文属正常，只报警告不报错。
+- HTML 标签、属性、块级标签顺序和行内标签的嵌套关系须与原文一致。同一层级的行内元素可按中文语序调整。
+- `{n}` 和 `@@S@@` 的重数须与原文一致，`@@S@@` 须在该页定义。
+- 译文须非空，行内代码与参考文献条目沿用原文。
+- 分块须覆盖分配给该块的全部单元，校验报错时本批译文不会导入。
+
+英文残留为审校提示。人名、书名和技术缩写可按约定保留。
 
 ## 模块职责
 
@@ -97,6 +99,7 @@ python zh_tools/run.py strings-todo    # 列出还没译的框架字符串
 ## 约定
 
 - 译文风格与术语见 [TRANSLATE.md](TRANSLATE.md)。
+- 并行翻译时每人负责独立的 `*.zh.json` 分块，合并时统一运行 `check`、`apply` 和 `build`。
 - 插图与英文原版逐字节相同，因此**不复制**进 `4ed-zh/`，
   由 `postprocess.py` 把引用改写到 `/4ed/…`（仓库因此只有 1.6 MB 而不是 8.8 MB）。
 - 尚未翻译的章节，链接自动回落到英文原版。

@@ -73,15 +73,11 @@ def cmd_chunks(args):
     return 0
 
 
-def _report(result):
+def _report(result, action):
     bad = 0
     for page, entry in result.items():
-        if page == "?":
-            for _name, kind, detail in entry["problems"]:
-                print("!! %s" % detail)
-                bad += 1
-            continue
-        print("%-62s applied %d" % (page, entry["applied"]))
+        if page != "?":
+            print("%-62s %s %d" % (page, action, entry["applied"]))
         for unit_id, kind, detail in entry["problems"]:
             print("   %s %s: %s" % ("!!" if kind == "error" else "~~", unit_id, detail))
             if kind == "error":
@@ -91,14 +87,14 @@ def _report(result):
 
 def cmd_check(args):
     result = importer.import_chunks(args.paths, dry_run=True)
-    bad = _report(result)
+    bad = _report(result, "validated")
     print("errors:", bad)
     return 1 if bad else 0
 
 
 def cmd_apply(args):
     result = importer.import_chunks(args.paths, dry_run=False)
-    bad = _report(result)
+    bad = _report(result, "applied")
     print("errors:", bad)
     return 1 if bad else 0
 

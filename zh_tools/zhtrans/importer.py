@@ -4,15 +4,15 @@ Translator output is `work/chunks/<name>.zh.json`, a mapping from unit id to
 translated marked HTML.  `import_chunks()` validates every unit and merges the
 accepted ones into the per-page unit file, which is the source of truth.
 
-Validation errors reject a unit; warnings (leftover English from `<tt>`,
-names, URLs) are reported but accepted.  Nothing is written unless the whole
-payload parses and every id resolves, so a partial import cannot silently
-drop work.
+Each chunk must cover its assigned units. Validate the entire batch before
+writing anything, then merge each affected page once. Warnings about retained
+English prose are reported without blocking the import.
 """
 import json
 import os
 
 from . import extract
+from . import chunking
 from . import layout
 from . import validate
 from . import io
@@ -39,14 +39,20 @@ def apply_units(page, accepted, data=None):
     """Merge accepted translations into the unit document and save it."""
     if data is None:
         data = extract.build_page(page)
-    for part in data["parts"]:
-        if part["t"] != "region":
-            continue
-        for block in part["blocks"]:
-            if block["t"] == "unit" and block["id"] in accepted:
-                block["zh"] = accepted[block["id"]]
+    for unit in extract.iter_units(data):
+        if unit["id"] in accepted:
+            unit["zh"] = accepted[unit["id"]]
     io.save_json(layout.unit_path(page), data)
     return data
+
+
+def _unique_keys(pairs):
+    payload = {}
+    for key, value in pairs:
+        if key in payload:
+            raise ValueError("duplicate JSON key %r" % key)
+        payload[key] = value
+    return payload
 
 
 def import_chunks(paths, dry_run=False):
@@ -55,33 +61,54 @@ def import_chunks(paths, dry_run=False):
     Returns a report: {page: {"applied": n, "problems": [...]}}.
     """
     report = {}
+    pages = {}
+    pending = {}
     for path in paths:
-        with open(path, encoding="utf-8") as f:
-            payload = json.load(f)
-        # a chunk may cover one page; find it from the file name
         name = os.path.basename(path).split(".")[0]
-        page = page_for_chunk(name)
+        page, span = _chunk_location(name)
+        entry = report.setdefault(page or "?", {"applied": 0, "problems": []})
+        problems = entry["problems"]
         if page is None:
-            report.setdefault("?", {"applied": 0,
-                                    "problems": [(name, "error", "unknown chunk")]})
+            problems.append((name, "error", "unknown chunk"))
             continue
-        data = extract.build_page(page)
-        accepted, problems = import_payload(payload, page, data)
-        entry = report.setdefault(page, {"applied": 0, "problems": []})
-        entry["problems"].extend(problems)
-        if not dry_run and accepted:
-            apply_units(page, accepted, data)
-        entry["applied"] += len(accepted)
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                payload = json.load(f, object_pairs_hook=_unique_keys)
+            if not isinstance(payload, dict):
+                raise ValueError("expected a JSON object mapping unit id to translation")
+        except (OSError, ValueError) as exc:
+            problems.append((name, "error", str(exc)))
+            continue
+        if page not in pages:
+            pages[page] = extract.build_page(page)
+        data = pages[page]
+        units = {u["id"]: u for u in chunking.chunk_units(page, span, data)}
+        for uid in sorted(units.keys() - payload.keys()):
+            problems.append((uid, "error", "missing from chunk " + name))
+        accepted, issues = validate.validate_translation_table(
+            payload, units, known_string_keys(data))
+        problems.extend(issues)
+        page_pending = pending.setdefault(page, {})
+        for uid, zh in accepted.items():
+            if uid in page_pending and page_pending[uid] != zh:
+                problems.append((uid, "error", "conflicting translations in batch"))
+            page_pending[uid] = zh
+    if any(kind == "error" for entry in report.values()
+           for _, kind, _ in entry["problems"]):
+        return report
+    for page, accepted in pending.items():
+        if not dry_run:
+            apply_units(page, accepted, pages[page])
+        report[page]["applied"] = len(accepted)
     return report
 
 
-def page_for_chunk(name):
-    from .chunking import SPLITS
-    for page, entries in SPLITS.items():
-        for chunk_name, _span in entries:
+def _chunk_location(name):
+    for page, entries in chunking.SPLITS.items():
+        for chunk_name, span in entries:
             if chunk_name == name:
-                return page
-    return None
+                return page, span
+    return None, None
 
 
 def export_missing_strings():

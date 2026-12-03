@@ -30,6 +30,18 @@ LANG_FROM = '<html lang="en">'
 LANG_TO = '<html lang="zh-CN">'
 SWITCHER_ANCHOR = '    <span class="navbar-text">&nbsp;&nbsp;</span>\n'
 
+# Broken anchors in the English source and their targets in the online edition.
+SOURCE_LINK_FIXES = {
+    "Introduction/How_to_Proceed_through_This_Book.html": {
+        "../Textures_and_Materials.html#chap:materials":
+            "../Textures_and_Materials.html#chap:texture",
+    },
+    "Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html": {
+        "Further_Reading.html#cite:DisneyMoana":
+            "../Processing_the_Scene_Description/Further_Reading.html#cite:DisneyMoana",
+    },
+}
+
 
 def exists_in_dst(rel_path):
     return os.path.exists(os.path.join(layout.DST, rel_path.replace("/", os.sep)))
@@ -49,9 +61,11 @@ def _fallback(url, base):
 def rewrite_references(html, page):
     """Point every reference 4ed-zh lacks at the English original."""
     base = posixpath.dirname(page)
+    corrections = SOURCE_LINK_FIXES.get(page, {})
 
     def link_repl(m):
         attr, url = m.group(1), m.group(2)
+        url = corrections.get(url, url)
         if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
             return m.group(0)
         if url.startswith("/"):
@@ -61,7 +75,7 @@ def rewrite_references(html, page):
                     return '%s="/4ed-zh/%s"' % (attr, tail)
             return m.group(0)
         fallback = _fallback(url, base)
-        return m.group(0) if fallback is None else '%s="%s"' % (attr, fallback)
+        return '%s="%s"' % (attr, fallback if fallback is not None else url)
 
     def style_repl(m):
         fallback = _fallback(m.group(2), base)

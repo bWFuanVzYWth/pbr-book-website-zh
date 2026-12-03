@@ -81,12 +81,12 @@
 <a href="#"><i class="fas fa-link "></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:pbrt-system-overview"></span><h2>1.3 pbrt: System Overview</h2><p>
+<span class="anchor" id="sec:pbrt-system-overview"></span><h2>1.3 pbrt：系统概述</h2><p>
 
 
 
 </p>
-<p> <tt>pbrt</tt> is structured using standard object-oriented techniques: for each of a number of fundamental types, the system specifies an interface that implementations of that type must fulfill. For example, <tt>pbrt</tt> requires the implementation of a particular shape that represents geometry in a scene to provide a set of methods including one that returns the shape&rsquo;s bounding box, and another that tests for intersection with a given ray. In turn, the majority of the system can be implemented purely in terms of those interfaces; for example, the code that checks for occluding objects between a light source and a point being shaded calls the shape intersection methods without needing to consider which particular types of shapes are present in the scene.</p>
+<p> <tt>pbrt</tt> 采用标准的面向对象技术来组织：对于若干基本类型，系统规定一个接口，该类型的各种实现都必须满足这个接口。例如，<tt>pbrt</tt> 要求场景中表示几何形状的某个具体形状实现提供一组方法，其中包括返回该形状包围盒的方法，以及测试与给定光线是否相交的方法。反过来，系统的大部分内容都可以纯粹依据这些接口来实现；例如，检查光源与被着色点之间是否存在遮挡物的代码会调用形状的求交方法，而无需考虑场景中究竟出现了哪些具体的形状类型。</p>
 <p>
 
 </p>
@@ -95,11 +95,11 @@
 <span class="anchor" id="fig:plug-in-types"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
 </p>
-<figcaption class="caption">Table 1.1: Main Interface Types. <span class="legend"> Most of <tt>pbrt</tt> is implemented in terms of 14 key base types, listed here. Implementations of each of these can easily be added to the system to extend its functionality.</span></figcaption><p>
+<figcaption class="caption">表 1.1：主要接口类型。<span class="legend"> <tt>pbrt</tt> 的大部分内容都是依据 14 个关键基类型实现的，此处一一列出。为其中每个基类型添加新的实现都很容易，可借此扩展系统的功能。</span></figcaption><p>
 
 
 <table class="table table-hover table-light table-sm"><thead><tr>
-<th>Base type</th><th> Source Files</th><th> Section</th></tr>
+<th>基类型</th><th>源文件</th><th>章节</th></tr>
 </thead>
 <tbody>
 <tr>
@@ -138,13 +138,13 @@
 
 
 </p>
-<p>There are a total of 14 of these key base types, summarized in Table&nbsp;<a href="#fig:plug-in-types">1.1</a>. Adding a new implementation of one of these types to the system is straightforward; the implementation must provide the required methods, it must be compiled and linked into the executable, and the scene object creation routines must be modified to create instances of the object as needed as the scene description file is parsed. Section&nbsp;<a href="/4ed/Processing_the_Scene_Description/Adding_New_Object_Implementations.html#sec:adding-plugins">C.4</a> discusses extending the system in more&nbsp;detail.</p>
-<p>Conventional practice in C++ would be to specify the interfaces for each of these types using abstract base classes that define pure virtual functions and to have implementations inherit from those base classes and implement the required virtual functions. In turn, the compiler would take care of generating the code that calls the appropriate method, given a pointer to any object of the base class type. That approach was used in the three previous versions of <tt>pbrt</tt>, but the addition of support for rendering on graphics processing units (GPUs) in this version motivated a more portable approach based on <em>tag-based dispatch</em>, where each specific type implementation is assigned a unique integer that determines its type at runtime. (See Section&nbsp;<a href="../Introduction/Using_and_Understanding_the_Code.html#sec:dynamic-dispatch">1.5.7</a> for more information about this topic.) The polymorphic types that are implemented in this way in <tt>pbrt</tt> are all defined in header files in the <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/"><tt>base/</tt></a> directory.</p>
-<p>This version of <tt>pbrt</tt> is capable of running on GPUs that support C++17 and provide APIs for ray intersection tests.<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> 移植到提供这些能力的其他体系结构上并不困难。">
+<p>这样的关键基类型共有 14 个，汇总于表&nbsp;<a href="#fig:plug-in-types">1.1</a>。为这些类型之一添加新的实现是很直接的：该实现必须提供所要求的方法，必须被编译并链接进可执行文件，而且在解析场景描述文件时，创建场景对象的例程必须被修改，以便在需要时创建该对象的实例。第&nbsp;<a href="/4ed/Processing_the_Scene_Description/Adding_New_Object_Implementations.html#sec:adding-plugins">C.4</a> 节更详细地讨论了如何扩展系统。</p>
+<p>C++ 中的传统做法是，用定义纯虚函数的抽象基类来为这些类型分别规定接口，让各实现继承这些基类并实现所需的虚函数；接下来，只要给出指向基类类型对象的指针，编译器就会负责生成调用相应方法的代码。前三版 <tt>pbrt</tt> 采用的就是这种做法，但本版新增了对在图形处理器（GPU）上渲染的支持，这促使我们改用一种更可移植的做法：<em>基于标签的分派</em>。在这种做法中，每个具体的类型实现都被赋予一个唯一的整数，在运行时由它确定对象的类型。（关于这一主题的更多信息，参见第&nbsp;<a href="../Introduction/Using_and_Understanding_the_Code.html#sec:dynamic-dispatch">1.5.7</a> 节。）<tt>pbrt</tt> 中以这种方式实现的多态类型都定义在 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/"><tt>base/</tt></a> 目录下的头文件中。</p>
+<p>本版 <tt>pbrt</tt> 能够运行在支持 C++17 并提供光线求交测试 API 的 GPU 上。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> 移植到提供这些能力的其他体系结构上并不困难。">
  <sup>&dagger;</sup>
-    </button> We have carefully designed the system so that almost all of <tt>pbrt</tt>&rsquo;s implementation runs on both CPUs and GPUs, just as it is presented in Chapters&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> through&nbsp;<a href="/4ed/Light_Sources.html#chap:lights">12</a>. We will therefore generally say little about the CPU versus the GPU in most of the following.</p>
-<p>The main differences between the CPU and GPU rendering paths in <tt>pbrt</tt> are in their data flow and how they are parallelized&mdash;effectively, how the pieces are connected together. Both the basic rendering algorithm described later in this chapter and the light transport algorithms described in Chapters&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> and&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> are only available on the CPU. The GPU rendering pipeline is discussed in Chapter&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>, though it, too, is also capable of running on the CPU (not as efficiently as the CPU-targeted light transport algorithms, however).</p>
-<p>While <tt>pbrt</tt> can render many scenes well with its current implementation, it has frequently been extended by students, researchers, and developers. Throughout this section are a number of notable images from those efforts. Figures&nbsp;<a href="#fig:competition-snow">1.13</a>, <a href="#fig:ice-cave">1.14</a>, and&nbsp;<a href="#fig:cotton-candy">1.15</a> were each created by students in a rendering course where the final class project was to extend <tt>pbrt</tt> with new functionality in order to render an image that it could not have rendered before. These images are among the best from that course.</p>
+    </button>我们精心设计了系统，使得 <tt>pbrt</tt> 几乎全部实现都能同时运行在 CPU 和 GPU 上，正如第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章至第&nbsp;<a href="/4ed/Light_Sources.html#chap:lights">12</a> 章所呈现的那样。因此在下文的大部分内容中，我们对 CPU 与 GPU 的区别一般不多作区分。</p>
+<p><tt>pbrt</tt> 中 CPU 与 GPU 渲染路径的主要区别在于它们的数据流以及并行方式——实质上是各个部件如何连接在一起。本章后面介绍的基本渲染算法，以及第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章和第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章介绍的光传输算法，都只在 CPU 上可用。GPU 渲染流水线在第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章讨论，不过它同样也能在 CPU 上运行（只是效率不及针对 CPU 的光传输算法）。</p>
+<p>虽然 <tt>pbrt</tt> 以当前的实现就能渲染好许多场景，但学生、研究者与开发者一直在频繁地扩展它。本节各处出现了若干来自这些工作的出色图像。图&nbsp;<a href="#fig:competition-snow">1.13</a>、图&nbsp;<a href="#fig:ice-cave">1.14</a> 与图&nbsp;<a href="#fig:cotton-candy">1.15</a> 都出自同一门渲染课程的期末作业，该作业要求用新功能扩展 <tt>pbrt</tt>，以渲染出它此前无法渲染的图像。这些图像是那门课程中的佳作。</p>
 <p>
 
 </p>
@@ -159,7 +159,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.13: <span class="legend"> Guillaume Poncin and Pramod Sharma extended <tt>pbrt</tt> in numerous ways, implementing a number of complex rendering algorithms, to make this prize-winning image for Stanford&rsquo;s CS348b rendering competition. The trees are modeled procedurally with L-systems, a glow image processing filter increases the apparent realism of the lights on the tree, snow was modeled procedurally with metaballs, and a subsurface scattering algorithm gave the snow its realistic appearance by accounting for the effect of light that travels beneath the snow for some distance before leaving it.</span></figcaption><p>
+<figcaption class="caption">图 1.13：<span class="legend"> Guillaume Poncin 与 Pramod Sharma 以多种方式扩展了 <tt>pbrt</tt>，实现了一系列复杂的渲染算法，从而为斯坦福 CS348b 渲染竞赛创作出这幅获奖图像。树木用 L-系统程序化建模；一个光晕图像处理滤镜增强了树上灯光的真实感；雪用元球程序化建模；而次表面散射算法通过考虑光在雪层下方行进一段距离后才离开的效果，赋予雪以真实的外观。</span></figcaption><p>
 
 
 </p>
@@ -178,7 +178,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.14: <span class="legend"> Abe Davis, David Jacobs, and Jongmin Baek rendered this amazing image of an ice cave to take the grand prize in the 2009 Stanford CS348b rendering competition. They first implemented a simulation of the physical process of glaciation, the process where snow falls, melts, and refreezes over the course of many years, forming stratified layers of ice. They then simulated erosion of the ice due to melted water runoff before generating a geometric model of the ice. Scattering of light inside the volume was simulated with volumetric photon mapping; the blue color of the ice is entirely due to modeling the wavelength-dependent absorption of light in the ice volume.</span></figcaption><p>
+<figcaption class="caption">图 1.14：<span class="legend"> Abe Davis、David Jacobs 与 Jongmin Baek 渲染了这幅令人惊叹的冰洞图像，赢得 2009 年斯坦福 CS348b 渲染竞赛的大奖。他们首先实现了冰川作用这一物理过程的模拟——雪落下、融化、再冻结，历经多年形成层状的冰；然后模拟了融水径流对冰的侵蚀，之后才生成冰的几何模型。光在介质内部的散射用体积光子映射来模拟；冰的蓝色完全来自对冰体积内与波长相关的光吸收的建模。</span></figcaption><p>
 
 
 </p>
@@ -197,7 +197,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.15: <span class="legend"> Chenlin Meng, Hubert Teo, and Jiren Zhu rendered this tasty-looking image of cotton candy in a teacup to win the grand prize in the 2018 Stanford CS348b rendering competition. They modeled the cotton candy with multiple layers of curves and then filled the center with a participating medium to efficiently model scattering in its interior.</span></figcaption><p>
+<figcaption class="caption">图 1.15：<span class="legend"> Chenlin Meng、Hubert Teo 与 Jiren Zhu 渲染了这幅茶杯中棉花糖的诱人图像，赢得 2018 年斯坦福 CS348b 渲染竞赛的大奖。他们用多层曲线对棉花糖建模，再用参与介质填充其中心，以高效地模拟其内部的散射。</span></figcaption><p>
 
 
 </p>
@@ -216,7 +216,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.16: <span class="legend"> Martin Lubich modeled this scene of the Austrian Imperial Crown using <em>Blender</em>; it was originally rendered using <em>LuxRender,</em> which started out as a fork of the <tt>pbrt-v1</tt> codebase. The crown consists of approximately 3.5 million triangles that are illuminated by six area light sources with emission spectra based on measured data from a real-world light source. It was originally rendered with 1280 samples per pixel in 73 hours of computation on a quad-core CPU. On a modern GPU, <tt>pbrt</tt> renders this scene at the same sampling rate in 184 seconds.</span></figcaption><p>
+<figcaption class="caption">图 1.16：<span class="legend"> Martin Lubich 使用 <em>Blender</em> 为奥地利帝国王冠建立了这个场景的模型；它最初是用 <em>LuxRender</em> 渲染的，而后者最初是从 <tt>pbrt-v1</tt> 代码库分叉而来。王冠由约 350 万个三角形组成，由六个面光源照明，这些光源的发射光谱基于对真实世界光源的实测数据。它最初在四核 CPU 上以每像素 1280 个样本渲染，耗时 73 小时。在现代 GPU 上，<tt>pbrt</tt> 以相同的采样率渲染该场景只需 184 秒。</span></figcaption><p>
 
 
 </p>
@@ -240,13 +240,13 @@
 <a href="#PhasesofExecution"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="PhasesofExecution"></span><h3>1.3.1 Phases of Execution</h3><p>
+<span id="PhasesofExecution"></span><h3>1.3.1 执行阶段</h3><p>
 
 
 </p>
-<p> <tt>pbrt</tt> can be conceptually divided into three phases of execution. First, it parses the scene description file provided by the user. The scene description is a text file that specifies the geometric shapes that make up the scene, their material properties, the lights that illuminate them, where the virtual camera is positioned in the scene, and parameters to all the individual algorithms used throughout the system. The scene file format is documented on the <tt>pbrt</tt> website, <a href="https://pbrt.org">pbrt.org</a>.</p>
-<p>The result of the parsing phase is an instance of the <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> class, which stores the scene specification, but not in a form yet suitable for rendering. In the second phase of execution, <tt>pbrt</tt> creates specific objects corresponding to the scene; for example, if a perspective projection has been specified, it is in this phase that a <a href="/4ed/Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera"><tt>PerspectiveCamera</tt></a> object corresponding to the specified viewing parameters is created. Previous versions of <tt>pbrt</tt> intermixed these first two phases, but for this version we have separated them because the CPU and GPU rendering paths differ in some of the ways that they represent the scene in memory.</p>
-<p>In the third phase, the main rendering loop executes. This phase is where <tt>pbrt</tt> usually spends the majority of its running time, and most of this book is devoted to code that executes during this phase. To orchestrate the rendering, <tt>pbrt</tt> implements an <em>integrator</em>, so-named because its main task is to evaluate the integral in Equation&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>).</p>
+<p> 在概念上，可以把 <tt>pbrt</tt> 划分为三个执行阶段。首先，它解析用户提供的场景描述文件。场景描述是一个文本文件，其中规定了构成场景的几何形状、它们的材质属性、照亮它们的光源、虚拟相机在场景中的位置，以及系统各处所用各个算法的参数。场景文件格式记录在 <tt>pbrt</tt> 网站 <a href="https://pbrt.org">pbrt.org</a> 上。</p>
+<p>解析阶段的结果是一个 <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> 类的实例，它保存着场景的描述，但尚未采用适合渲染的形式。在第二个执行阶段，<tt>pbrt</tt> 创建与场景相对应的具体对象；例如，若指定了透视投影，那么正是在这个阶段，会根据给定的观察参数创建一个 <a href="/4ed/Cameras_and_Film/Projective_Camera_Models.html#PerspectiveCamera"><tt>PerspectiveCamera</tt></a> 对象。前几版 <tt>pbrt</tt> 把前两个阶段混在一起，但本版将它们分开，因为 CPU 与 GPU 渲染路径在内存中表示场景的某些方式上有所不同。</p>
+<p>在第三个阶段，主渲染循环开始执行。这个阶段通常是 <tt>pbrt</tt> 绝大部分运行时间所在，本书的大部分内容也都用于讲解在这一阶段执行的代码。为了组织渲染过程，<tt>pbrt</tt> 实现了一个<em>积分器</em>，之所以这样命名，是因为它的主要任务是计算式&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>) 中的积分。</p>
 <p>
 
 </p>
@@ -263,12 +263,12 @@
 <a href="#xttpbrtttrsquosmainFunction"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:pbrt-main"></span><span id="xttpbrtttrsquosmainFunction"></span><h3>1.3.2 <tt>pbrt</tt>&rsquo;s main() Function</h3><p>
+<span class="anchor" id="sec:pbrt-main"></span><span id="xttpbrtttrsquosmainFunction"></span><h3>1.3.2 <tt>pbrt</tt> 的 main() 函数</h3><p>
 
 
 
 </p>
-<p>The <tt>main()</tt> function for the <tt>pbrt</tt> executable is defined in the file <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cmd/pbrt.cpp"><tt>cmd/pbrt.cpp</tt></a> in the directory that holds the <tt>pbrt</tt> source code, <tt>src/pbrt</tt> in the <tt>pbrt</tt> distribution. It is only a hundred and fifty or so lines of code, much of it devoted to processing command-line arguments and related bookkeeping.</p>
+<p><tt>pbrt</tt> 可执行文件的 <tt>main()</tt> 函数定义在存放 <tt>pbrt</tt> 源代码的目录中，即 <tt>pbrt</tt> 发行版里的 <tt>src/pbrt</tt> 目录下，文件名为 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cmd/pbrt.cpp"><tt>cmd/pbrt.cpp</tt></a>。它只有大约一百五十行代码，其中大部分用于处理命令行参数和相关的记录工作。</p>
 <p>
 
 </p>
@@ -377,13 +377,13 @@
 
 
 </p>
-<p>Rather than operate on the <tt>argv</tt> values provided to the <tt>main()</tt> function directly, <tt>pbrt</tt> converts the provided arguments to a vector of <tt>std::string</tt>s. It does so not only for the greater convenience of the <tt>string</tt> class, but also to support non-ASCII character sets. Section&nbsp;<a href="/4ed/Utilities/User_Interaction.html#sec:character-encoding">B.3.2</a> has more information about character encodings and how they are handled in <tt>pbrt</tt>.</p>
+<p><tt>pbrt</tt> 并不直接处理传给 <tt>main()</tt> 函数的 <tt>argv</tt> 值，而是把给定的参数转换成一个 <tt>std::string</tt> 的向量。这样做不仅是为了更方便地使用 <tt>string</tt> 类，也是为了支持非 ASCII 字符集。第&nbsp;<a href="/4ed/Utilities/User_Interaction.html#sec:character-encoding">B.3.2</a> 节给出了关于字符编码以及 <tt>pbrt</tt> 如何处理它们的更多信息。</p>
 <p></p>
 <span class="anchor" id="fragment-Convertcommand-lineargumentstovectorofstrings-0"></span><div class="fragmentname">&lt;&lt;Convert command-line arguments to vector of strings&gt;&gt;=&nbsp;</div><div class="fragmentcode">std::vector&lt;std::string&gt; args = <a href="/4ed/Utilities/User_Interaction.html#GetCommandLineArguments" class="code">GetCommandLineArguments</a>(argv);</div><p>
 
 
 </p>
-<p>We will only include the definitions of some of the <tt>main</tt> function&rsquo;s fragments in the book text here. Some, such as the one that handles parsing command-line arguments provided by the user, are both simple enough and long enough that they are not worth the few pages that they would add to the book&rsquo;s length. However, we will include the fragment that declares the variables in which the option values are stored.</p>
+<p>在本书正文中，我们只收录 <tt>main</tt> 函数部分片段的定义。有些片段——例如处理用户提供的命令行参数的那一个——既足够简单又足够长，不值得为它们增加本书的篇幅。不过，我们会收录声明存储选项值的那些变量的片段。</p>
 <p></p>
 <span class="anchor" id="fragment-Declarevariablesforparsedcommandline-0"></span><div class="fragmentname">&lt;&lt;Declare variables for parsed command line&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#PBRTOptions" class="code">PBRTOptions</a> options;
 std::vector&lt;std::string&gt; filenames;
@@ -391,11 +391,11 @@ std::vector&lt;std::string&gt; filenames;
 
 
 </p>
-<p>The <a href="/4ed/Utilities/User_Interaction.html#GetCommandLineArguments"><tt>GetCommandLineArguments()</tt></a> function and <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#PBRTOptions"><tt>PBRTOptions</tt></a> type appear in a <em>mini-index</em> in the page margin, along with the number of the page where they are defined. The mini-indices have pointers to the definitions of almost all the functions, classes, methods, and member variables used or referred to on each page. (In the interests of brevity, we will omit very widely used classes such as <tt>Ray</tt> from the mini-indices, as well as types or methods that were just introduced in the preceding few pages.)</p>
+<p><a href="/4ed/Utilities/User_Interaction.html#GetCommandLineArguments"><tt>GetCommandLineArguments()</tt></a> 函数与 <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#PBRTOptions"><tt>PBRTOptions</tt></a> 类型会出现在页面边缘的<em>迷你索引</em>中，并附有定义它们的页码。迷你索引指向每页所用或所提及的几乎全部函数、类、方法与成员变量的定义。（为简洁起见，我们会把 <tt>Ray</tt> 之类使用极为广泛的类，以及刚在前几页介绍过的类型或方法，排除在迷你索引之外。）</p>
 <p>
 
 </p>
-<p>The <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#PBRTOptions"><tt>PBRTOptions</tt></a> class stores various rendering options that are generally more suited to be specified on the command line rather than in scene description files&mdash;for example, how chatty <tt>pbrt</tt> should be about its progress during rendering. It is passed to the <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT"><tt>InitPBRT()</tt></a> function, which aggregates the various system-wide initialization tasks that must be performed before any other work is done. For example, it initializes the logging system and launches a group of threads that are used for the parallelization of <tt>pbrt</tt>.</p>
+<p><a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#PBRTOptions"><tt>PBRTOptions</tt></a> 类保存各种渲染选项，这些选项通常更适合在命令行中指定，而不是写在场景描述文件里——例如 <tt>pbrt</tt> 在渲染过程中应当多详细地报告进度。它被传给 <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT"><tt>InitPBRT()</tt></a> 函数，后者汇总了必须在进行其他任何工作之前完成的各项系统级初始化任务。例如，它初始化日志系统，并启动一组用于 <tt>pbrt</tt> 并行化的线程。</p>
 <p></p>
 <span class="anchor" id="fragment-Initializepbrt-0"></span><div class="fragmentname">&lt;&lt;Initialize pbrt&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT" class="code">InitPBRT</a>(options);</div><p>
 
@@ -404,7 +404,7 @@ std::vector&lt;std::string&gt; filenames;
 <p>
 
 </p>
-<p>After the arguments have been parsed and validated, the <a href="/4ed/Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParseFiles"><tt>ParseFiles()</tt></a> function takes over to handle the first of the three phases of execution described earlier. With the assistance of two classes, <a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> and <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>, which are respectively described in Sections&nbsp;<a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder">C.2</a> and&nbsp;<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a>, it loops over the provided filenames, parsing each file in turn. If <tt>pbrt</tt> is run with no filenames provided, it looks for the scene description from standard input. The mechanics of tokenizing and parsing scene description files will not be described in this book, but the parser implementation can be found in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h"><tt>parser.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp"><tt>parser.cpp</tt></a> in the <tt>src/pbrt</tt> directory.</p>
+<p>参数解析并校验完毕之后，由 <a href="/4ed/Processing_the_Scene_Description/Tokenizing_and_Parsing.html#ParseFiles"><tt>ParseFiles()</tt></a> 函数接手前文所述三个执行阶段中的第一个。在两个类的协助下——分别是 <a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder"><tt>BasicSceneBuilder</tt></a> 与 <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a>，它们分别在第&nbsp;<a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#sec:basic-scene-builder">C.2</a> 节与第&nbsp;<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a> 节介绍——它遍历给定的文件名，依次解析每个文件。若运行 <tt>pbrt</tt> 时未提供任何文件名，它会从标准输入读取场景描述。本书不会讲述场景描述文件的词法分析与语法分析机制，但解析器的实现可以在 <tt>src/pbrt</tt> 目录下的 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.h"><tt>parser.h</tt></a> 与 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/parser.cpp"><tt>parser.cpp</tt></a> 两个文件中找到。</p>
 <p></p>
 <span class="anchor" id="fragment-Parseprovidedscenedescriptionfiles-0"></span><div class="fragmentname">&lt;&lt;Parse provided scene description files&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene" class="code">BasicScene</a> scene;
 <a href="/4ed/Processing_the_Scene_Description/Managing_the_Scene_Description.html#BasicSceneBuilder" class="code">BasicSceneBuilder</a> builder(&amp;scene);
@@ -412,8 +412,8 @@ std::vector&lt;std::string&gt; filenames;
 
 
 </p>
-<p>After the scene description has been parsed, one of two functions is called to render the scene. <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a> supports both the CPU and GPU rendering paths, processing a million or so image samples in parallel. It is the topic of Chapter&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>. <tt>RenderCPU()</tt><span class="anchor" id="RenderCPU"></span> renders the scene using an <a href="#Integrator"><tt>Integrator</tt></a> implementation and is only available when running on the CPU. It uses much less parallelism than <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a>, rendering only as many image samples as there are CPU threads in parallel.</p>
-<p>Both of these functions start by converting the <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> into a form suitable for efficient rendering and then pass control to a processor-specific integrator. (More information about this process is available in Section&nbsp;<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a>.) We will for now gloss past the details of this transformation in order to focus on the main rendering loop in <tt>RenderCPU()</tt>, which is much more interesting. For that, we will take the efficient scene representation as a given.</p>
+<p>场景描述解析完毕之后，会调用两个函数之一来渲染场景。<a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a> 同时支持 CPU 与 GPU 渲染路径，并行地处理约上百万个图像样本。它是第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章的主题。<tt>RenderCPU()</tt><span class="anchor" id="RenderCPU"></span> 使用一个 <a href="#Integrator"><tt>Integrator</tt></a> 实现来渲染场景，且仅在 CPU 上运行时可用。它的并行度远低于 <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront"><tt>RenderWavefront()</tt></a>，只并行渲染与 CPU 线程数同样多的图像样本。</p>
+<p>这两个函数都先把 <a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#BasicScene"><tt>BasicScene</tt></a> 转换成适合高效渲染的形式，然后把控制权交给相应的处理器专用积分器。（关于这一过程的更多信息见第&nbsp;<a href="/4ed/Processing_the_Scene_Description/BasicScene_and_Final_Object_Creation.html#sec:basic-scene">C.3</a> 节。）这里我们先略过这一转换的细节，把注意力放在 <tt>RenderCPU()</tt> 中的主渲染循环上，因为那要有趣得多。为此，我们把这种高效的场景表示当作已知条件。</p>
 <p></p>
 <span class="anchor" id="fragment-Renderthescene-0"></span><div class="fragmentname">&lt;&lt;Render the scene&gt;&gt;=&nbsp;</div><div class="fragmentcode">if (<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::useGPU" class="code">useGPU</a> || <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#Options" class="code">Options</a>-&gt;<a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#BasicPBRTOptions::wavefront" class="code">wavefront</a>)
     <a href="/4ed/Wavefront_Rendering_on_GPUs/Mapping_Path_Tracing_to_the_GPU.html#RenderWavefront" class="code">RenderWavefront</a>(scene);
@@ -422,7 +422,7 @@ else
 
 
 </p>
-<p>After the image has been rendered, <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#CleanupPBRT"><tt>CleanupPBRT()</tt></a> takes care of shutting the system down gracefully, including, for example, terminating the threads launched by <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT"><tt>InitPBRT()</tt></a>.</p>
+<p>图像渲染完毕之后，由 <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#CleanupPBRT"><tt>CleanupPBRT()</tt></a> 负责让系统优雅地关闭，例如终止由 <a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#InitPBRT"><tt>InitPBRT()</tt></a> 启动的那些线程。</p>
 <p></p>
 <span class="anchor" id="fragment-Cleanupafterrenderingthescene-0"></span><div class="fragmentname">&lt;&lt;Clean up after rendering the scene&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/System_Startup,_Cleanup,_and_Options.html#CleanupPBRT" class="code">CleanupPBRT</a>();</div><p>
 
@@ -444,12 +444,12 @@ else
 <a href="#IntegratorInterface"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:integrator-intro"></span><span id="IntegratorInterface"></span><h3>1.3.3 Integrator Interface</h3><p>
+<span class="anchor" id="sec:integrator-intro"></span><span id="IntegratorInterface"></span><h3>1.3.3 积分器接口</h3><p>
 
 
 
 </p>
-<p>In the <a href="#RenderCPU"><tt>RenderCPU()</tt></a> rendering path, an instance of a class that implements the <tt>Integrator</tt> interface is responsible for rendering. Because <tt>Integrator</tt> implementations only run on the CPU, we will define <tt>Integrator</tt> as a standard base class with pure virtual methods. <tt>Integrator</tt> and the various implementations are each defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.h"><tt>cpu/integrator.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.cpp"><tt>cpu/integrator.cpp</tt></a>.</p>
+<p>在 <a href="#RenderCPU"><tt>RenderCPU()</tt></a> 渲染路径中，由实现了 <tt>Integrator</tt> 接口的类的实例负责渲染。由于 <tt>Integrator</tt> 的实现只在 CPU 上运行，我们把 <tt>Integrator</tt> 定义为一个带纯虚方法的标准基类。<tt>Integrator</tt> 与各种实现分别定义在 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.h"><tt>cpu/integrator.h</tt></a> 与 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.cpp"><tt>cpu/integrator.cpp</tt></a> 两个文件中。</p>
 <p></p>
 <span class="anchor" id="fragment-IntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;Integrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="Integrator"></span>Integrator {
   public:
@@ -493,7 +493,7 @@ else
 <p>
 
 </p>
-<p>The base <a href="#Integrator"><tt>Integrator</tt></a> constructor takes a single <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> that represents all the geometric objects in the scene as well as an array that holds all the lights in the scene.</p>
+<p><a href="#Integrator"><tt>Integrator</tt></a> 基类的构造函数接受一个表示场景中所有几何对象的 <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a>，以及一个保存场景中所有光源的数组。</p>
 <p></p>
 <span class="anchor" id="fragment-IntegratorProtectedMethods-0"></span><div class="fragmentname">&lt;&lt;Integrator Protected Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#Integrator" class="code">Integrator</a>(<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> aggregate, std::vector&lt;<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights)
     : aggregate(aggregate), lights(lights) {
@@ -507,14 +507,14 @@ else
 
 
 </p>
-<p>Each geometric object in the scene is represented by a <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a>, which is primarily responsible for combining a <a href="/4ed/Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> that specifies its geometry and a <a href="/4ed/Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> that describes its appearance (e.g., the object&rsquo;s color, or whether it has a dull or glossy finish). In turn, all the geometric primitives in a scene are collected into a single aggregate primitive that is stored in the <a href="#Integrator::aggregate"><tt>Integrator::aggregate</tt></a> member variable. This aggregate is a special kind of primitive that itself holds references to many other primitives. The aggregate implementation stores all the scene&rsquo;s primitives in an acceleration data structure that reduces the number of unnecessary ray intersection tests with primitives that are far away from a given ray. Because it implements the <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> interface, it appears no different from a single primitive to the rest of the system.</p>
+<p>场景中的每个几何对象都由一个 <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> 表示，它的主要职责是把规定几何形状的 <a href="/4ed/Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 与描述外观（例如物体的颜色，或表面是暗淡还是光亮）的 <a href="/4ed/Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a> 组合起来。反过来，场景中所有几何图元又被汇集到一个单一的聚合图元中，保存在 <a href="#Integrator::aggregate"><tt>Integrator::aggregate</tt></a> 成员变量里。这个聚合物是一种特殊的图元，它自身持有对其他许多图元的引用。聚合物的实现把场景的所有图元存放在一种加速数据结构中，从而减少与离给定光线较远的图元进行的不必要的求交测试。由于它实现了 <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a> 接口，在系统其余部分看来它与单个图元并无差别。</p>
 <p></p>
 <span class="anchor" id="fragment-IntegratorPublicMembers-0"></span><div class="fragmentname">&lt;&lt;Integrator Public Members&gt;&gt;=&nbsp;<a href="#fragment-IntegratorPublicMembers-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> <span class="anchor" id="Integrator::aggregate"></span>aggregate;
 std::vector&lt;<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; <span class="anchor" id="Integrator::lights"></span>lights;</div><p>
 
 
 </p>
-<p> Each light source in the scene is represented by an object that implements the <a href="/4ed/Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> interface, which allows the light to specify its shape and the distribution of energy that it emits. Some lights need to know the bounding box of the entire scene, which is unavailable when they are first created. Therefore, the <tt>Integrator</tt> constructor calls their <tt>Preprocess()</tt> methods, providing those bounds. At this point any &ldquo;infinite&rdquo; lights are also stored in a separate array. This sort of light, which will be introduced in Section&nbsp;<a href="/4ed/Light_Sources/Infinite_Area_Lights.html#sec:infinite-area-lights">12.5</a>, models infinitely far away sources of light, which is a reasonable model for skylight as received on Earth&rsquo;s surface, for example. Sometimes it will be necessary to loop over just those lights, and for scenes with thousands of light sources it would be inefficient to loop over all of them just to find&nbsp;those.</p>
+<p> 场景中的每个光源都由一个实现了 <a href="/4ed/Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> 接口的对象表示，该接口允许光源规定自身的形状及其发射的能量分布。有些光源需要知道整个场景的包围盒，而在它们刚被创建时这个信息还不可得。因此，<tt>Integrator</tt> 构造函数会调用它们的 <tt>Preprocess()</tt> 方法，把包围盒传进去。此时，所有&ldquo;无穷远&rdquo;光源也会被存入一个单独的数组。这类光源将在第&nbsp;<a href="/4ed/Light_Sources/Infinite_Area_Lights.html#sec:infinite-area-lights">12.5</a> 节介绍，它模拟无限远处的光源，例如地表所接收的天光就是一个合理的模型。有时需要只遍历这些光源，而对于有成千上万个光源的场景，为了找出这些光源而遍历全部光源是很低效的。</p>
 <p></p>
 <span class="anchor" id="fragment-Integratorconstructorimplementation-0"></span><div class="fragmentname">&lt;&lt;Integrator constructor implementation&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a> sceneBounds = <a href="#Integrator::aggregate" class="code">aggregate</a> ? <a href="#Integrator::aggregate" class="code">aggregate</a>.<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive::Bounds" class="code">Bounds</a>() : <a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f" class="code">Bounds3f</a>();
 for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
@@ -530,13 +530,13 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p><a href="#Integrator"><tt>Integrator</tt></a>s must provide an implementation of the <tt>Render()</tt> method, which takes no further arguments. This method is called by the <a href="#RenderCPU"><tt>RenderCPU()</tt></a> function once the scene representation has been initialized. The task of integrators is to render the scene as specified by the aggregate and the lights. Beyond that, it is up to the specific integrator to define what it means to render the scene, using whichever other classes that it needs to do so (e.g., a camera model). This interface is intentionally very general to permit a wide range of implementations&mdash;for example, one could implement an <a href="#Integrator"><tt>Integrator</tt></a> that measures light only at a sparse set of points distributed through the scene rather than generating a regular 2D image.</p>
+<p><a href="#Integrator"><tt>Integrator</tt></a> 必须提供 <tt>Render()</tt> 方法的实现，该方法不接受更多参数。场景表示初始化完成后，该方法由 <a href="#RenderCPU"><tt>RenderCPU()</tt></a> 函数调用。积分器的任务是按照聚合物与光源所描述的内容渲染场景。除此之外，具体如何定义&ldquo;渲染场景&rdquo;由各个积分器自行决定，并可使用它所需要的其他任何类（例如某个相机模型）。这个接口有意设计得非常通用，以容许各种各样的实现——例如，可以实现一个只在散布于场景中的稀疏点集上测量光的 <a href="#Integrator"><tt>Integrator</tt></a>，而不生成规则的二维图像。</p>
 <p></p>
 <span class="anchor" id="fragment-IntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;Integrator Public Methods&gt;&gt;=&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer.html#fragment-IntegratorPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">virtual void <span class="anchor" id="Integrator::Render"></span>Render() = 0;</div><p>
 
 
 </p>
-<p>The <a href="#Integrator"><tt>Integrator</tt></a> class provides two methods related to ray&ndash;primitive intersection for use of its subclasses. <tt>Intersect()</tt> takes a ray and a maximum parametric distance <tt>tMax</tt>, traces the given ray into the scene, and returns a <a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> object corresponding to the closest primitive that the ray hit, if there is an intersection along the ray before <tt>tMax</tt>. (The <a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> structure is defined in Section&nbsp;<a href="/4ed/Shapes/Basic_Shape_Interface.html#sec:shape-intersection-tests">6.1.3</a>.) One thing to note is that this method uses the type <tt>pstd::optional</tt> for the return value rather than <tt>std::optional</tt> from the C++ standard library; we have reimplemented parts of the standard library in the <tt>pstd</tt> namespace for reasons that are discussed in Section&nbsp;<a href="../Introduction/Using_and_Understanding_the_Code.html#sec:pstd">1.5.5</a>.</p>
+<p><a href="#Integrator"><tt>Integrator</tt></a> 类提供了两个与光线–图元求交相关的方法，供其子类使用。<tt>Intersect()</tt> 接受一条光线与一个最大参数距离 <tt>tMax</tt>，把给定光线投射到场景中，若在 <tt>tMax</tt> 之前有交点，则返回与光线所击中最近图元相对应的 <a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> 对象。（<a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> 结构在第&nbsp;<a href="/4ed/Shapes/Basic_Shape_Interface.html#sec:shape-intersection-tests">6.1.3</a> 节定义。）需要注意的一点是，该方法的返回值类型用的是 <tt>pstd::optional</tt> 而非 C++ 标准库的 <tt>std::optional</tt>；我们在 <tt>pstd</tt> 命名空间中重新实现了标准库的一部分，原因见第&nbsp;<a href="../Introduction/Using_and_Understanding_the_Code.html#sec:pstd">1.5.5</a> 节。</p>
 <p>
 
 </p>
@@ -549,7 +549,7 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p>Also note the capitalized floating-point type <a href="#Float"><tt>Float</tt></a> in <tt>Intersect()</tt>&rsquo;s signature: almost all floating-point values in <tt>pbrt</tt> are declared as <span class="anchor" id="Float"></span><tt>Float</tt>s. (The only exceptions are a few cases where a 32-bit <tt>float</tt> or a 64-bit <tt>double</tt> is specifically needed (e.g., when saving binary values to files).) Depending on the compilation flags of <tt>pbrt</tt>, <tt>Float</tt> is an alias for either <tt>float</tt> or <tt>double</tt>, though single precision <tt>float</tt> is almost always sufficient in practice. The definition of <tt>Float</tt> is in the <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h"><tt>pbrt.h</tt></a> header file, which is included by all other source files in <tt>pbrt</tt>.</p>
+<p>还请留意 <tt>Intersect()</tt> 签名中首字母大写的浮点类型 <a href="#Float"><tt>Float</tt></a>：<tt>pbrt</tt> 中几乎所有的浮点值都声明为 <span class="anchor" id="Float"></span><tt>Float</tt>。（只有少数情况例外，例如在把二进制值写入文件时，确实需要 32 位的 <tt>float</tt> 或 64 位的 <tt>double</tt>。）取决于 <tt>pbrt</tt> 的编译选项，<tt>Float</tt> 是 <tt>float</tt> 或 <tt>double</tt> 的别名，不过在实践中单精度的 <tt>float</tt> 几乎总是够用。<tt>Float</tt> 的定义位于 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/pbrt.h"><tt>pbrt.h</tt></a> 头文件中，该头文件被 <tt>pbrt</tt> 中所有其他源文件包含。</p>
 <p></p>
 <span class="anchor" id="fragment-FloatTypeDefinitions-0"></span><div class="fragmentname">&lt;&lt;Float Type Definitions&gt;&gt;=&nbsp;<a href="/4ed/Shapes/Managing_Rounding_Error.html#fragment-FloatTypeDefinitions-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">#ifdef PBRT_FLOAT_AS_DOUBLE
     using Float = double;
@@ -559,7 +559,7 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p> <a href="#Integrator::IntersectP"><tt>Integrator::IntersectP()</tt></a> is closely related to the <tt>Intersect()</tt> method. It checks for the existence of intersections along the ray but only returns a Boolean indicating whether an intersection was found. (The &ldquo;P&rdquo; in its name indicates that it is a function that evaluates a predicate, using a common naming convention from the Lisp programming language.) Because it does not need to search for the closest intersection or return additional geometric information about intersections, <tt>IntersectP()</tt> is generally more efficient than <a href="#Integrator::Intersect"><tt>Integrator::Intersect()</tt></a>. This routine is used for shadow rays.</p>
+<p> <a href="#Integrator::IntersectP"><tt>Integrator::IntersectP()</tt></a> 与 <tt>Intersect()</tt> 方法密切相关。它检查光线路径上是否存在交点，但只返回一个布尔值，表示是否找到交点。（其名称中的 &ldquo;P&rdquo; 表示它是一个求谓词值的函数，这沿用了 Lisp 编程语言的常见命名惯例。）由于它无需搜索最近的交点，也无需返回关于交点的额外几何信息，<tt>IntersectP()</tt> 通常比 <a href="#Integrator::Intersect"><tt>Integrator::Intersect()</tt></a> 更高效。这个例程用于阴影光线。</p>
 <p></p>
 <span class="anchor" id="fragment-IntegratorMethodDefinitions-1"></span><div class="fragmentname">&lt;&lt;Integrator Method Definitions&gt;&gt;+=&nbsp;<a href="#fragment-IntegratorMethodDefinitions-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="Integrator::IntersectP"></span><a href="#Integrator" class="code">Integrator</a>::<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive::IntersectP" class="code">IntersectP</a>(const <a href="/4ed/Geometry_and_Transformations/Rays.html#Ray" class="code">Ray</a> &amp;ray, Float tMax) const {
     if (<a href="#Integrator::aggregate" class="code">aggregate</a>) return <a href="#Integrator::aggregate" class="code">aggregate</a>.<a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive::IntersectP" class="code">IntersectP</a>(ray, tMax);
@@ -584,13 +584,13 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 <a href="#ImageTileIntegratorandtheMainRenderingLoop"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:image-tile-integrator"></span><span id="ImageTileIntegratorandtheMainRenderingLoop"></span><h3>1.3.4 ImageTileIntegrator and the Main Rendering Loop</h3><p>
+<span class="anchor" id="sec:image-tile-integrator"></span><span id="ImageTileIntegratorandtheMainRenderingLoop"></span><h3>1.3.4 ImageTileIntegrator 与主渲染循环</h3><p>
 
 
 
 </p>
-<p>Before implementing a basic integrator that simulates light transport to render an image, we will define two <a href="#Integrator"><tt>Integrator</tt></a> subclasses that provide additional common functionality used by that integrator as well as many of the integrator implementations to come. We start with <tt>ImageTileIntegrator</tt>, which inherits from <a href="#Integrator"><tt>Integrator</tt></a>. The next section defines <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>, which inherits from <tt>ImageTileIntegrator</tt>.</p>
-<p>All of <tt>pbrt</tt>&rsquo;s CPU-based integrators render images using a camera model to define the viewing parameters, and all parallelize rendering by splitting the image into tiles and having different processors work on different tiles. Therefore, <tt>pbrt</tt> includes an <tt>ImageTileIntegrator</tt> that provides common functionality for those tasks.</p>
+<p>在实现一个通过模拟光传输来渲染图像的基本积分器之前，我们先定义两个 <a href="#Integrator"><tt>Integrator</tt></a> 子类，它们提供了该积分器以及后续许多积分器实现都要用到的额外通用功能。首先是 <tt>ImageTileIntegrator</tt>，它继承自 <a href="#Integrator"><tt>Integrator</tt></a>。下一节将定义 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>，它继承自 <tt>ImageTileIntegrator</tt>。</p>
+<p><tt>pbrt</tt> 中所有基于 CPU 的积分器都用相机模型来定义观察参数，并以划分图像瓦片、让不同处理器处理不同瓦片的方式来并行渲染。因此 <tt>pbrt</tt> 提供了 <tt>ImageTileIntegrator</tt>，为这些任务提供通用的功能。</p>
 <span class="anchor" id="fragment-ImageTileIntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;ImageTileIntegrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="ImageTileIntegrator"></span>ImageTileIntegrator : public <a href="#Integrator" class="code">Integrator</a> {
   public:
     &lt;&lt;<span class="fragmentname"><a href="#fragment-ImageTileIntegratorPublicMethods-0">ImageTileIntegrator Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-17" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-17"><i></i></a><div id="fragbit-17" class="collapse"><div class="fragmentcode">       <a href="#ImageTileIntegrator" class="code">ImageTileIntegrator</a>(<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> <a href="#ImageTileIntegrator::camera" class="code">camera</a>, <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler,
@@ -607,8 +607,8 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p>In addition to the aggregate and the lights, the <tt>ImageTileIntegrator</tt> constructor takes a <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> that specifies the viewing and lens parameters such as position, orientation, focus, and field of view. <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> stored by the camera handles image storage. The <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> classes are the subject of most of Chapter&nbsp;<a href="/4ed/Cameras_and_Film.html#chap:camera">5</a>, and <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> is described in Section&nbsp;<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a>. The <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> is responsible for writing the final image to a file.</p>
-<p>The constructor also takes a <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>; its role is more subtle, but its implementation can substantially affect the quality of the images that the system generates. First, the sampler is responsible for choosing the points on the image plane that determine which rays are initially traced into the scene. Second, it is responsible for supplying random sample values that are used by integrators for estimating the value of the light transport integral, Equation&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>). For example, some integrators need to choose random points on light sources to compute illumination from area lights. Generating a good distribution of these samples is an important part of the rendering process that can substantially affect overall efficiency; this topic is the main focus of Chapter&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>.</p>
+<p>除了聚合物与光源之外，<tt>ImageTileIntegrator</tt> 的构造函数还接受一个 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a>，用于规定位置、朝向、对焦与视场角等观察和镜头参数。相机所保存的 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 负责图像存储。<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 类构成了第&nbsp;<a href="/4ed/Cameras_and_Film.html#chap:camera">5</a> 章的大部分内容，而 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 在第&nbsp;<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a> 节介绍。<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> 负责把最终图像写入文件。</p>
+<p>构造函数还接受一个 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>；它的作用较为微妙，但其实现会显著影响系统所生成图像的质量。首先，采样器负责选择图像平面上的点，从而决定最初向场景中追踪哪些光线。其次，它负责提供随机样本值，供积分器估计光传输积分即式&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>) 的值。例如，有些积分器需要在光源上随机选点以计算面光源的照明。生成分布良好的这些样本是渲染过程中的重要一环，会显著影响整体效率；这个话题是第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章的主要焦点。</p>
 <p></p>
 <span class="anchor" id="fragment-ImageTileIntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;ImageTileIntegrator Public Methods&gt;&gt;=&nbsp;<a href="#fragment-ImageTileIntegratorPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="#ImageTileIntegrator" class="code">ImageTileIntegrator</a>(<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> <a href="#ImageTileIntegrator::camera" class="code">camera</a>, <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler,
         <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> aggregate, std::vector&lt;<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights)
@@ -623,8 +623,8 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p>For all of <tt>pbrt</tt>&rsquo;s integrators, the final color computed at each pixel is based on random sampling algorithms. If each pixel&rsquo;s final value is computed as the average of multiple samples, then the quality of the image improves. At low numbers of samples, sampling error manifests itself as grainy high-frequency noise in images, though error goes down at a predictable rate as the number of samples increases. (This topic is discussed in more depth in Section&nbsp;<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#sec:mc-error">2.1.4</a>.) <tt>ImageTileIntegrator::Render()</tt> therefore renders the image in <em>waves</em> of a few samples per pixel. For the first two waves, only a single sample is taken in each pixel. In the next wave, two samples are taken, with the number of samples doubling after each wave up to a limit. While it makes no difference to the final image if the image was rendered in waves or with all the samples being taken in a pixel before moving on to the next one, this organization of the computation means that it is possible to see previews of the final image during rendering where all pixels have some samples, rather than a few pixels having many samples and the rest having none.</p>
-<p>Because <tt>pbrt</tt> is parallelized to run using multiple threads, there is a balance to be struck with this approach. There is a cost for threads to acquire work for a new image tile, and some threads end up idle at the end of each wave once there is no more work for them to do but other threads are still working on the tiles they have been assigned. These considerations motivated the capped doubling approach.</p>
+<p>对于 <tt>pbrt</tt> 的所有积分器，每个像素上计算出的最终颜色都基于随机采样算法。若把每个像素的最终值取为多个样本的平均，图像质量就会提高。在样本数较少时，采样误差表现为图像中颗粒状的高频噪声，不过随着样本数增加，误差会以可预测的速率下降。（这一话题在第&nbsp;<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#sec:mc-error">2.1.4</a> 节有更深入的讨论。）因此 <tt>ImageTileIntegrator::Render()</tt> 以每像素若干样本为一<em>波</em>的方式渲染图像。前两波中，每个像素只取一个样本。在下一波中取两个样本，此后每波之后样本数翻倍，直到某个上限。虽然以分波方式渲染与逐像素取完全部样本再转向下一像素对最终图像并无差别，但这种计算组织方式意味着：在渲染过程中就能看到最终图像的预览，此时所有像素都有一些样本，而不是少数像素有许多样本、其余像素一个也没有。</p>
+<p>由于 <tt>pbrt</tt> 被并行化为多线程运行，这种做法需要权衡。线程为新的图像瓦片获取工作是有代价的，而且在每一波结束时，当某些线程已无工作可做、其他线程仍在处理各自分配的瓦片时，前一些线程会闲置。这些考虑促成了这种带上限的翻倍策略。</p>
 <p>
 
 </p>
@@ -670,23 +670,23 @@ for (auto &amp;light : <a href="#Integrator::lights" class="code">lights</a>) {
 
 
 </p>
-<p>Before rendering begins, a few additional variables are required. First, the integrator implementations will need to allocate small amounts of temporary memory to store surface scattering properties in the course of computing each ray&rsquo;s contribution. The large number of resulting allocations could easily overwhelm the system&rsquo;s regular memory allocation routines (e.g., <tt>new</tt>), which must coordinate multi-threaded maintenance of elaborate data structures to track free memory. A naive implementation could potentially spend a fairly large fraction of its computation time in the memory allocator.</p>
-<p>To address this issue, <tt>pbrt</tt> provides a <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> class that manages a small preallocated buffer of memory. <tt>ScratchBuffer</tt> allocations are very efficient, just requiring the increment of an offset. The <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> does not allow independently freeing allocations; instead, all must be freed at once, but doing so only requires resetting that offset.</p>
-<p>Because <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a>s are not safe for use by multiple threads at the same time, an individual one is created for each thread using the <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> template class. Its constructor takes a lambda function that returns a fresh instance of the object of the type it manages; here, calling the default <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> constructor is sufficient. <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> then handles the details of maintaining distinct copies of the object for each thread, allocating them on demand.</p>
+<p>在渲染开始之前，还需要几个额外的变量。首先，积分器实现在计算每条光线的贡献时，需要分配少量临时内存来保存表面散射属性。由此产生的大量分配很容易压垮系统常规的内存分配例程（例如 <tt>new</tt>），因为这些例程必须协调多线程对复杂数据结构的维护，以跟踪空闲内存。一个朴素的实现可能会把相当大一部分计算时间花在内存分配器上。</p>
+<p>为解决这一问题，<tt>pbrt</tt> 提供了 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 类，它管理一小块预分配的内存。<tt>ScratchBuffer</tt> 的分配非常高效，只需递增一个偏移量。<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 不允许单独释放某次分配；所有分配必须一次性释放，而这只需重置那个偏移量。</p>
+<p>由于 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 不适合多个线程同时使用，因此借助 <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> 模板类为每个线程单独创建一个。它的构造函数接受一个 lambda 函数，该函数返回其管理的类型的一个新实例；在这里，调用 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 的默认构造函数就够了。随后 <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> 负责为每个线程维护该对象各自副本的细节，按需分配它们。</p>
 <p></p>
 <span class="anchor" id="fragment-Declarecommonvariablesforrenderingimageintiles-0"></span><div class="fragmentname">&lt;&lt;Declare common variables for rendering image in tiles&gt;&gt;=&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a>&gt; scratchBuffers(
     []() { return <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a>(); } );</div><p>
 
 
 </p>
-<p>Most <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> implementations find it useful to maintain some state, such as the coordinates of the current pixel. This means that multiple threads cannot use a single <tt>Sampler</tt> concurrently and <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> is also used for <tt>Sampler</tt> management. <tt>Sampler</tt>s provide a <tt>Clone()</tt> method that creates a new instance of their sampler type. The <tt>Sampler</tt> first provided to the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> constructor, <tt>samplerPrototype</tt>, provides those copies here.</p>
+<p>多数 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 实现都需要维护一些状态，例如当前像素的坐标。这意味着多个线程不能并发使用同一个 <tt>Sampler</tt>，因此 <tt>Sampler</tt> 的管理同样借助 <a href="/4ed/Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a>。<tt>Sampler</tt> 提供 <tt>Clone()</tt> 方法，用于创建其采样器类型的新实例。最初传给 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 构造函数的那个 <tt>Sampler</tt>（即 <tt>samplerPrototype</tt>）在这里提供这些副本。</p>
 <p></p>
 <span class="anchor" id="fragment-Declarecommonvariablesforrenderingimageintiles-1"></span><div class="fragmentname">&lt;&lt;Declare common variables for rendering image in tiles&gt;&gt;+=&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ThreadLocal" class="code">ThreadLocal</a>&lt;<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a>&gt; samplers(
     [this]() { return <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerPrototype</a>.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Clone" class="code">Clone</a>(); });</div><p>
 
 
 </p>
-<p>It is helpful to provide the user with an indication of how much of the rendering work is done and an estimate of how much longer it will take. This task is handled by the <a href="/4ed/Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> class, which takes as its first parameter the total number of items of work. Here, the total amount of work is the number of samples taken in each pixel times the total number of pixels. It is important to use 64-bit precision to compute this value, since a 32-bit <tt>int</tt> may be insufficient for high-resolution images with many samples per pixel.</p>
+<p>向用户提示渲染工作已完成多少、以及还需多久，是很有帮助的。这项任务由 <a href="/4ed/Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> 类处理，它把工作项总数作为第一个参数。这里，工作总量等于每个像素所取样本数乘以像素总数。计算这个值时必须使用 64 位精度，因为对于每像素样本数很多的高分辨率图像，32 位的 <tt>int</tt> 可能不够。</p>
 <p></p>
 <span class="anchor" id="fragment-Declarecommonvariablesforrenderingimageintiles-2"></span><div class="fragmentname">&lt;&lt;Declare common variables for rendering image in tiles&gt;&gt;+=&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode"><a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> pixelBounds = <a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GetFilm" class="code">GetFilm</a>().<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::PixelBounds" class="code">PixelBounds</a>();
 int spp = <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerPrototype</a>.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::SamplesPerPixel" class="code">SamplesPerPixel</a>();
@@ -701,13 +701,13 @@ int spp = <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerP
 <p>
 
 </p>
-<p>In the following, the range of samples to be taken in the current wave is given by <tt>waveStart</tt> and <tt>waveEnd</tt>; <tt>nextWaveSize</tt> gives the number of samples to be taken in the next wave.</p>
+<p>下文中，当前这一波要取的样本范围由 <tt>waveStart</tt> 与 <tt>waveEnd</tt> 给出；<tt>nextWaveSize</tt> 给出下一波要取的样本数。</p>
 <p></p>
 <span class="anchor" id="fragment-Declarecommonvariablesforrenderingimageintiles-3"></span><div class="fragmentname">&lt;&lt;Declare common variables for rendering image in tiles&gt;&gt;+=&nbsp;<a href="#fragment-Declarecommonvariablesforrenderingimageintiles-2"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">int waveStart = 0, waveEnd = 1, nextWaveSize = 1;</div><p>
 
 
 </p>
-<p>With these variables in hand, rendering proceeds until the required number of samples have been taken in all pixels.</p>
+<p>有了这些变量，渲染就会一直进行，直至所有像素都取够所需的样本数。</p>
 <p></p>
 <span class="anchor" id="fragment-Renderimageinwaves-0"></span><div class="fragmentname">&lt;&lt;Render image in waves&gt;&gt;=&nbsp;</div><div class="fragmentcode">while (waveStart &lt; spp) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-Rendercurrentwavesimagetilesinparallel-0">Render current wave&rsquo;s image tiles in parallel</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-26" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-26"><i></i></a><div id="fragbit-26" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Parallelism.html#ParallelFor2D" class="code">ParallelFor2D</a>(pixelBounds, [&amp;](<a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> tileBounds) {
@@ -739,7 +739,7 @@ int spp = <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerP
 
 
 </p>
-<p>The <tt>ParallelFor2D()</tt> function loops over image tiles, running multiple loop iterations concurrently; it is part of the parallelism-related utility functions that are introduced in Section B.6. A C++ lambda expression provides the loop body. <a href="/4ed/Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a> automatically chooses a tile size to balance two concerns: on one hand, we would like to have significantly more tiles than there are processors in the system. It is likely that some of the tiles will take less processing time than others, so if there was for example a 1:1 mapping between processors and tiles, then some processors will be idle after finishing their work while others continue to work on their region of the image. (Figure&nbsp;<a href="#fig:task-time-distribution">1.17</a> graphs the distribution of time taken to render tiles of an example image, illustrating this concern.) On the other hand, having too many tiles also hurts efficiency. There is a small fixed overhead for a thread to acquire more work in the parallel <tt>for</tt> loop and the more tiles there are, the more times this overhead must be paid. <tt>ParallelFor2D()</tt> therefore chooses a tile size that accounts for both the extent of the region to be processed and the number of processors in the system.</p>
+<p><tt>ParallelFor2D()</tt> 函数遍历图像瓦片，并发地执行多次循环迭代；它是第 B.6 节介绍的并行相关实用函数之一。一个 C++ lambda 表达式提供循环体。<a href="/4ed/Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a> 会自动选择瓦片尺寸，以平衡两方面考虑：一方面，我们希望瓦片数明显多于系统中的处理器数。有些瓦片很可能比其他瓦片耗时更少，因此假如处理器与瓦片之间是 1:1 的映射，那么一些处理器在完成自己的工作后就会闲置，而另一些仍在处理它们负责的图像区域。（图&nbsp;<a href="#fig:task-time-distribution">1.17</a> 绘出了一幅示例图像中各瓦片渲染耗时的分布，正说明了这一顾虑。）另一方面，瓦片过多同样损害效率。线程在并行 <tt>for</tt> 循环中获取更多工作有一笔很小的固定开销，瓦片越多，这笔开销就要付越多次。因此 <tt>ParallelFor2D()</tt> 会综合考虑待处理区域的尺寸与系统中的处理器数来选择瓦片尺寸。</p>
 <p></p>
 <span class="anchor" id="fragment-Rendercurrentwavesimagetilesinparallel-0"></span><div class="fragmentname">&lt;&lt;Render current wave&rsquo;s image tiles in parallel&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Parallelism.html#ParallelFor2D" class="code">ParallelFor2D</a>(pixelBounds, [&amp;](<a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds2i" class="code">Bounds2i</a> tileBounds) {
     &lt;&lt;<span class="fragmentname"><a href="#fragment-RenderimagetilegivenbymonotileBounds-0">Render image tile given by <tt>tileBounds</tt></a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-31" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-31"><i></i></a><div id="fragbit-31" class="collapse"><div class="fragmentcode">       <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer = scratchBuffers.<a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
@@ -769,7 +769,7 @@ int spp = <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerP
 
 
 </p>
-<figcaption class="caption">Figure 1.17: Histogram of Time Spent Rendering Each Tile for the Scene in Figure&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:intro-raytracing-example">1.11</a>. <span class="legend"> The horizontal axis measures time in seconds. Note the wide variation in execution time, illustrating that different parts of the image required substantially different amounts of computation.</span></figcaption><p>
+<figcaption class="caption">图 1.17：图&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:intro-raytracing-example">1.11</a> 中场景各瓦片渲染耗时的直方图。<span class="legend"> 横轴以秒为单位度量时间。请注意执行时间的巨大差异，这说明图像的不同部分所需计算量差别很大。</span></figcaption><p>
 
 
 </p>
@@ -777,8 +777,8 @@ int spp = <a href="#ImageTileIntegrator::samplerPrototype" class="code">samplerP
 
 
 </p>
-<p>Given a tile to render, the implementation starts by acquiring the <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> and <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> for the currently executing thread. As described earlier, the <a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get"><tt>ThreadLocal::Get()</tt></a> method takes care of the details of allocating and returning individual ones of them for each thread.</p>
-<p>With those in hand, the implementation loops over all the pixels in the tile using a range-based <tt>for</tt> loop that uses iterators provided by the <a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds2"><tt>Bounds2</tt></a> class before informing the <a href="/4ed/Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> about how much work has been completed.</p>
+<p>给定一个待渲染的瓦片，实现首先为当前执行的线程获取 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 与 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>。如前所述，<a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get"><tt>ThreadLocal::Get()</tt></a> 方法负责为每个线程分配并返回各自的实例。</p>
+<p>拿到这些之后，实现用基于范围的 <tt>for</tt> 循环遍历瓦片中的所有像素，该循环使用 <a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds2"><tt>Bounds2</tt></a> 类提供的迭代器；随后告知 <a href="/4ed/Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> 已完成多少工作。</p>
 <p></p>
 <span class="anchor" id="fragment-RenderimagetilegivenbymonotileBounds-0"></span><div class="fragmentname">&lt;&lt;Render image tile given by <tt>tileBounds</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer = scratchBuffers.<a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> &amp;sampler = samplers.<a href="/4ed/Utilities/Parallelism.html#ThreadLocal::Get" class="code">Get</a>();
@@ -793,7 +793,7 @@ progress.<a href="/4ed/Utilities/User_Interaction.html#ProgressReporter::Update"
 
 
 </p>
-<p>Given a pixel to take one or more samples in, the thread&rsquo;s <tt>Sampler</tt> is notified that it should start generating samples for the current pixel via <tt>StartPixelSample()</tt>, which allows it to set up any internal state that depends on which pixel is currently being processed. The integrator&rsquo;s <tt>EvaluatePixelSample()</tt> method is then responsible for determining the specified sample&rsquo;s value, after which any temporary memory it may have allocated in the <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> is freed with a call to <tt>ScratchBuffer::Reset()</tt>.</p>
+<p>给定一个要取一个或多个样本的像素，线程的 <tt>Sampler</tt> 会通过 <tt>StartPixelSample()</tt> 被告知应开始为当前像素生成样本，这使得它可以设置任何依赖于当前正在处理哪个像素的内部状态。随后积分器的 <tt>EvaluatePixelSample()</tt> 方法负责确定指定样本的值，之后它可能已在 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 中分配的临时内存通过调用 <tt>ScratchBuffer::Reset()</tt> 释放。</p>
 <p></p>
 <span class="anchor" id="fragment-RendersamplesinpixelmonopPixel-0"></span><div class="fragmentname">&lt;&lt;Render samples in pixel <tt>pPixel</tt>&gt;&gt;=&nbsp;</div><div class="fragmentcode">for (int sampleIndex = waveStart; sampleIndex &lt; waveEnd; ++sampleIndex) {
     sampler.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::StartPixelSample" class="code">StartPixelSample</a>(pPixel, sampleIndex);
@@ -803,14 +803,14 @@ progress.<a href="/4ed/Utilities/User_Interaction.html#ProgressReporter::Update"
 
 
 </p>
-<p>Having provided an implementation of the pure virtual <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> method, <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> now imposes the requirement on its subclasses that they implement the following <tt>EvaluatePixelSample()</tt> method.</p>
+<p>在提供了纯虚方法 <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> 的实现之后，<a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 现在要求其子类实现如下的 <tt>EvaluatePixelSample()</tt> 方法。</p>
 <p></p>
 <span class="anchor" id="fragment-ImageTileIntegratorPublicMethods-1"></span><div class="fragmentname">&lt;&lt;ImageTileIntegrator Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-ImageTileIntegratorPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">virtual void <span class="anchor" id="ImageTileIntegrator::EvaluatePixelSample"></span>EvaluatePixelSample(<a href="/4ed/Geometry_and_Transformations/Points.html#Point2i" class="code">Point2i</a> pPixel, int sampleIndex,
     <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer) = 0;</div><p>
 
 
 </p>
-<p>After the parallel <tt>for</tt> loop for the current wave completes, the range of sample indices to be processed in the next wave is computed.</p>
+<p>当前这一波的并行 <tt>for</tt> 循环结束之后，就会计算下一波要处理的样本下标范围。</p>
 <p></p>
 <span class="anchor" id="fragment-Updatestartandendwave-0"></span><div class="fragmentname">&lt;&lt;Update start and end wave&gt;&gt;=&nbsp;</div><div class="fragmentcode">waveStart = waveEnd;
 waveEnd = std::min(spp, waveEnd + nextWaveSize);
@@ -819,7 +819,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p>If the user has provided the <tt>&ndash;write-partial-images</tt> command-line option, the in-progress image is written to disk before the next wave of samples is processed. We will not include here the fragment that takes care of this, &lt;&lt;<span class="fragmentname">Optionally write current image to disk</span>&gt;&gt;.</p>
+<p>若用户提供了 <tt>&ndash;write-partial-images</tt> 命令行选项，则在处理下一波样本之前会把进行中的图像写入磁盘。我们在此不收录负责此事的片段，即 &lt;&lt;<span class="fragmentname">Optionally write current image to disk</span>&gt;&gt;。</p>
 <p>
 
 </p>
@@ -839,11 +839,11 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 <a href="#RayIntegratorImplementation"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="RayIntegratorImplementation"></span><h3>1.3.5 RayIntegrator Implementation</h3><p>
+<span id="RayIntegratorImplementation"></span><h3>1.3.5 RayIntegrator 实现</h3><p>
 
 
 </p>
-<p>Just as the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> centralizes functionality related to integrators that decompose the image into tiles, <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> provides commonly used functionality to integrators that trace ray paths starting from the camera. All of the integrators implemented in Chapters&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> and&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> inherit from <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>.</p>
+<p>正如 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 集中了与&ldquo;把图像划分为瓦片&rdquo;这类积分器相关的功能，<a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为&ldquo;从相机出发追踪光线路径&rdquo;这类积分器提供常用功能。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中实现的所有积分器都继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>。</p>
 <p></p>
 <span class="anchor" id="fragment-RayIntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;RayIntegrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RayIntegrator"></span>RayIntegrator : public <a href="#ImageTileIntegrator" class="code">ImageTileIntegrator</a> {
   public:
@@ -859,7 +859,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p>Its constructor does nothing more than pass along the provided objects to the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> constructor.</p>
+<p>它的构造函数除了把给定的对象传递给 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 的构造函数之外，什么也不做。</p>
 <p></p>
 <span class="anchor" id="fragment-RayIntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;RayIntegrator Public Methods&gt;&gt;=&nbsp;<a href="#fragment-RayIntegratorPublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">RayIntegrator(<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera" class="code">Camera</a> camera, <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler, <a href="/4ed/Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive" class="code">Primitive</a> aggregate,
               std::vector&lt;<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a>&gt; lights)
@@ -867,7 +867,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p><tt>RayIntegrator</tt> implements the pure virtual <tt>EvaluatePixelSample()</tt> method from <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a>. At the given pixel, it uses its <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> and <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> to generate a ray into the scene and then calls the <tt>Li()</tt> method, which is provided by the subclass, to determine the amount of light arriving at the image plane along that ray. As we will see in following chapters, the units of the value returned by this method are related to the incident spectral radiance at the ray origin, which is generally denoted by the symbol <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p><tt>RayIntegrator</tt> 实现了来自 <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> 的纯虚方法 <tt>EvaluatePixelSample()</tt>。在给定像素处，它用自己的 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 与 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 生成一条射入场景的光线，然后调用由子类提供的 <tt>Li()</tt> 方法，以确定沿该光线到达图像平面的光量。正如我们将在后续各章看到的，该方法返回值的量纲与光线起点处的入射光谱辐射亮度有关，在公式中通常用符号 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper L Subscript normal i</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
@@ -877,8 +877,8 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
  <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
 </g>
-</svg> in equations&mdash;thus, the method name. This value is passed to the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>, which records the ray&rsquo;s contribution to the image.</p>
-<p>Figure&nbsp;<a href="#fig:main-render-loop-classes">1.18</a> summarizes the main classes used in this method and the flow of data among them.</p>
+</svg> 表示——方法名即由此而来。该值被传给 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>，由它记录该光线对图像的贡献。</p>
+<p>图&nbsp;<a href="#fig:main-render-loop-classes">1.18</a> 汇总了此方法中所用的主要类以及它们之间的数据流。</p>
 <p></p>
 <span class="anchor" id="fig:main-render-loop-classes"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -892,7 +892,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<figcaption class="caption">Figure 1.18: Class Relationships for <tt>RayIntegrator::EvaluatePixelSample()</tt>&rsquo;s computation. <span class="legend"> The <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> provides sample values for each image sample to be taken. The <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> turns a sample into a corresponding ray from the film plane, and the <tt>Li()</tt> method computes the radiance along that ray arriving at the film. The sample and its radiance are passed to the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>, which stores their contribution in an image.</span></figcaption><p>
+<figcaption class="caption">图 1.18：<tt>RayIntegrator::EvaluatePixelSample()</tt> 计算过程中的类关系。<span class="legend"> <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 为每个待取的图像样本提供样本值。<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 把样本转换成从胶片平面出发的相应光线，<tt>Li()</tt> 方法则计算沿该光线到达胶片的辐射亮度。样本及其辐射亮度被传给 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>，由它把它们的贡献存入图像。</span></figcaption><p>
 
 
 </p>
@@ -940,7 +940,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 
 
 </p>
-<p>Each ray carries radiance at a number of discrete wavelengths <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.355ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 583.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>每条光线携带若干离散波长 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.355ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 583.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">lamda</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D706" d="M548 -1c0 -3 -1 -9 -11 -10h-22c-27 0 -37 0 -53 22c-16 23 -64 176 -105 281l-241 -284c-8 -10 -17 -21 -33 -21s-30 12 -30 29c0 13 6 19 18 31l276 274l-97 272c-25 68 -32 74 -65 80c0 0 -9 2 -9 10c0 11 13 11 18 11c47 0 101 -13 122 -71l204 -569 c7 -20 13 -35 23 -46c3 -4 5 -6 5 -9Z"></path>
@@ -948,7 +948,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D706" x="0" y="0"></use>
 </g>
-</svg> (four, by default). When computing the color at each pixel, <tt>pbrt</tt> chooses different wavelengths at different pixel samples so that the final result better reflects the correct result over all wavelengths. To choose these wavelengths, a sample value <tt>lu</tt> is first provided by the <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>. This value will be uniformly distributed and in the range <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 上的辐射亮度（默认为四个）。在计算每个像素的颜色时，<tt>pbrt</tt> 会在不同的像素样本上选择不同的波长，使最终结果更好地反映跨越所有波长的正确结果。为选择这些波长，先由 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 提供一个样本值 <tt>lu</tt>。该值服从均匀分布，位于区间 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
@@ -964,7 +964,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
  <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
 </g>
-</svg>. The <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::SampleWavelengths"><tt>Film::SampleWavelengths()</tt></a> method then maps this sample to a set of specific wavelengths, taking into account its model of film sensor response as a function of wavelength. Most <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> implementations ensure that if multiple samples are taken in a pixel, those samples are in the aggregate well distributed over <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 内。随后 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::SampleWavelengths"><tt>Film::SampleWavelengths()</tt></a> 方法把这个样本映射为一组具体波长，并会考虑它所建模的胶片传感器响应随波长变化的特性。多数 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 实现都会保证：若在一个像素中取多个样本，则这些样本总体上在 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
@@ -980,21 +980,21 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
  <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
 </g>
-</svg>. In turn, they ensure that the sampled wavelengths are also well distributed across the range of valid wavelengths, improving image quality.</p>
+</svg> 上分布良好。这进而保证所采样的波长在有效波长范围内也分布良好，从而提高图像质量。</p>
 <p></p>
 <span class="anchor" id="fragment-Samplewavelengthsfortheray-0"></span><div class="fragmentname">&lt;&lt;Sample wavelengths for the ray&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float lu = sampler.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get1D" class="code">Get1D</a>();
 <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> lambda = <a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GetFilm" class="code">GetFilm</a>().<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::SampleWavelengths" class="code">SampleWavelengths</a>(lu);</div><p>
 
 
 </p>
-<p>The <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> structure records the position on the film for which the camera should generate a ray. This position is affected by both a sample position provided by the sampler and the reconstruction filter that is used to filter multiple sample values into a single value for the pixel. <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#GetCameraSample"><tt>GetCameraSample()</tt></a> handles those calculations. <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> also stores a time that is associated with the ray as well as a lens position sample, which are used when rendering scenes with moving objects and for camera models that simulate non-pinhole apertures, respectively.</p>
+<p><a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> 结构记录相机应在胶片上的哪个位置生成光线。该位置同时受采样器给出的样本位置，以及用于把多个样本值滤波成该像素单一值的重建滤波器的影响。<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#GetCameraSample"><tt>GetCameraSample()</tt></a> 负责这些计算。<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> 还保存与该光线相关联的时间，以及一个镜头位置样本，它们分别用于渲染带有运动物体的场景，以及模拟非针孔光圈的相机模型。</p>
 <p></p>
 <span class="anchor" id="fragment-InitializemonoCameraSampleforcurrentsample-0"></span><div class="fragmentname">&lt;&lt;Initialize <tt>CameraSample</tt> for current sample&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#Filter" class="code">Filter</a> filter = <a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GetFilm" class="code">GetFilm</a>().<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::GetFilter" class="code">GetFilter</a>();
 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample" class="code">CameraSample</a> cameraSample = <a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#GetCameraSample" class="code">GetCameraSample</a>(sampler, pPixel, filter);</div><p>
 
 
 </p>
-<p>The <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> interface provides two methods to generate rays: <tt>GenerateRay()</tt>, which returns the ray for a given image sample position, and <tt>GenerateRayDifferential()</tt>, which returns a <em>ray differential</em>, which incorporates information about the rays that the camera would generate for samples that are one pixel away on the image plane in both the <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p><a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 接口提供两个生成光线的方法：<tt>GenerateRay()</tt> 返回给定图像样本位置处的光线；<tt>GenerateRayDifferential()</tt> 返回一条<em>光线微分</em>，其中包含相机为图像平面上沿 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.33ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 572.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">x</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
@@ -1002,7 +1002,7 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="0" y="0"></use>
 </g>
-</svg> and <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 与 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.139ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 490.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">y</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
@@ -1010,15 +1010,15 @@ nextWaveSize = std::min(2 * nextWaveSize, 64);
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="0" y="0"></use>
 </g>
-</svg> directions. Ray differentials are used to get better results from some of the texture functions defined in Chapter&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a>, by making it possible to compute how quickly a texture varies with respect to the pixel spacing, which is a key component of texture antialiasing.</p>
-<p>Some <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> values may not correspond to valid rays for a given camera. Therefore, <tt>pstd::optional</tt> is used for the <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> returned by the camera.</p>
+</svg> 方向各偏移一个像素的样本所生成光线的情况。光线微分用于让第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章定义的某些纹理函数取得更好的结果：它使我们能够计算纹理随像素间距变化的快慢，而这正是纹理抗锯齿的关键一环。</p>
+<p>某些 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> 值对于给定相机可能并不对应有效的光线。因此，相机返回的 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> 使用 <tt>pstd::optional</tt> 来承载。</p>
 <p></p>
 <span class="anchor" id="fragment-Generatecamerarayforcurrentsample-0"></span><div class="fragmentname">&lt;&lt;Generate camera ray for current sample&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential" class="code">CameraRayDifferential</a>&gt; cameraRay =
     <a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GenerateRayDifferential" class="code">GenerateRayDifferential</a>(cameraSample, lambda);</div><p>
 
 
 </p>
-<p>If the camera ray is valid, it is passed along to the <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> subclass&rsquo;s <tt>Li()</tt> method implementation after some additional preparation. In addition to returning the radiance along the ray <tt>L</tt>, the subclass is also responsible for initializing an instance of the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> class, which records geometric information about the surface the ray intersects (if any) at each pixel for the use of <tt>Film</tt> implementations like the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#GBufferFilm"><tt>GBufferFilm</tt></a> that store more information than just color at each pixel.</p>
+<p>若相机光线有效，则在做一些额外准备之后，它会被传给 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 子类的 <tt>Li()</tt> 方法实现。除了返回沿光线 <tt>L</tt> 的辐射亮度之外，子类还负责初始化一个 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> 类的实例，用于记录光线在每个像素处所交表面的几何信息（若有），以供 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#GBufferFilm"><tt>GBufferFilm</tt></a> 之类在每个像素上存储不止颜色的 <tt>Film</tt> 实现使用。</p>
 <p></p>
 <span class="anchor" id="fragment-TracemonocameraRayifvalid-0"></span><div class="fragmentname">&lt;&lt;Trace <tt>cameraRay</tt> if valid&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> L(0.);
 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface" class="code">VisibleSurface</a> visibleSurface;
@@ -1045,7 +1045,7 @@ if (cameraRay) {
 
 
 </p>
-<p>Before the ray is passed to the <tt>Li()</tt> method, the <tt>ScaleDifferentials()</tt> method scales the differential rays to account for the actual spacing between samples on the film plane when multiple samples are taken per pixel.</p>
+<p>在光线被传给 <tt>Li()</tt> 方法之前，<tt>ScaleDifferentials()</tt> 方法会缩放微分光线，以计入每像素取多个样本时胶片平面上样本之间的实际间距。</p>
 <p></p>
 <span class="anchor" id="fragment-Scalecameraraydifferentialsbasedonimagesamplingrate-0"></span><div class="fragmentname">&lt;&lt;Scale camera ray differentials based on image sampling rate&gt;&gt;=&nbsp;</div><div class="fragmentcode">Float rayDiffScale =
     std::max&lt;Float&gt;(.125f, 1 / std::sqrt((Float)sampler.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::SamplesPerPixel" class="code">SamplesPerPixel</a>()));
@@ -1053,8 +1053,8 @@ cameraRay-&gt;ray.<a href="/4ed/Geometry_and_Transformations/Rays.html#RayDiffer
 
 
 </p>
-<p>For <tt>Film</tt> implementations that do not store geometric information at each pixel, it is worth saving the work of populating the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> class. Therefore, a pointer to this class is only passed in the call to the <tt>Li()</tt> method if it is necessary, and a null pointer is passed otherwise. Integrator implementations then should only initialize the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> if it is non-null.</p>
-<p><a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> also carries a weight associated with the ray that is used to scale the returned radiance value. For simple camera models, each ray is weighted equally, but camera models that more accurately simulate the process of image formation by lens systems may generate some rays that contribute more than others. Such a camera model might simulate the effect of less light arriving at the edges of the film plane than at the center, an effect called <em>vignetting</em>.</p>
+<p>对于不在每个像素上存储几何信息的 <tt>Film</tt> 实现而言，填充 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> 类的工作就白做了。因此，只有在确有必要时才会在调用 <tt>Li()</tt> 时传入指向该类的指针，否则传入空指针。相应地，积分器实现只应在该指针非空时才初始化 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a>。</p>
+<p><a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> 还携带一个与该光线相关联的权重，用于缩放所返回的辐射亮度值。对于简单的相机模型，每条光线的权重相同；但更精确地模拟镜头系统成像过程的相机模型可能会让某些光线的贡献大于其他光线。这类相机模型可以模拟到达胶片平面边缘的光比中心更少的效果，这种效果称为<em>渐晕</em>。</p>
 <p></p>
 <span class="anchor" id="fragment-Evaluateradiancealongcameraray-0"></span><div class="fragmentname">&lt;&lt;Evaluate radiance along camera ray&gt;&gt;=&nbsp;</div><div class="fragmentcode">bool initializeVisibleSurface = <a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GetFilm" class="code">GetFilm</a>().<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::UsesVisibleSurface" class="code">UsesVisibleSurface</a>();
 L = cameraRay-&gt;<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRayDifferential::weight" class="code">weight</a> *
@@ -1063,7 +1063,7 @@ L = cameraRay-&gt;<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRay
 
 
 </p>
-<p><tt>Li()</tt> is a pure virtual method that <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> subclasses must implement. It returns the incident radiance at the origin of a given ray, sampled at the specified wavelengths.</p>
+<p><tt>Li()</tt> 是 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 子类必须实现的纯虚方法。它返回给定光线起点处的入射辐射亮度，并在指定波长上采样。</p>
 <p></p>
 <span class="anchor" id="fragment-RayIntegratorPublicMethods-1"></span><div class="fragmentname">&lt;&lt;RayIntegrator Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-RayIntegratorPublicMethods-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">virtual <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="RayIntegrator::Li"></span>Li(
     <a href="/4ed/Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> ray, <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda, <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler,
@@ -1071,11 +1071,11 @@ L = cameraRay-&gt;<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRay
 
 
 </p>
-<p>A common side effect of bugs in the rendering process is that impossible radiance values are computed. For example, division by zero results in radiance values equal to either the IEEE floating-point infinity or a &ldquo;not a number&rdquo; value. The renderer looks for these possibilities and prints an error message when it encounters them. Here we will not include the fragment that does this, &lt;&lt;<span class="fragmentname">Issue warning if unexpected radiance value is returned</span>&gt;&gt;. See the implementation in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.cpp"><tt>cpu/integrator.cpp</tt></a> if you are interested in its details.</p>
+<p>渲染过程中出现缺陷的一个常见后果是算出不可能成立的辐射亮度值。例如，除以零会得到等于 IEEE 浮点无穷大或&ldquo;非数&rdquo;的辐射亮度值。渲染器会检查这些可能性，并在遇到时打印错误消息。这里我们不收录负责此事的片段，即 &lt;&lt;<span class="fragmentname">Issue warning if unexpected radiance value is returned</span>&gt;&gt;。若对其细节感兴趣，请参阅 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.cpp"><tt>cpu/integrator.cpp</tt></a> 中的实现。</p>
 <p>
 
 </p>
-<p>After the radiance arriving at the ray&rsquo;s origin is known, a call to <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::AddSample"><tt>Film::AddSample()</tt></a> updates the corresponding pixel in the image, given the weighted radiance for the sample. The details of how sample values are recorded in the film are explained in Sections&nbsp;<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a> and&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>.</p>
+<p>在得知到达光线起点的辐射亮度之后，调用 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::AddSample"><tt>Film::AddSample()</tt></a> 以该样本的加权辐射亮度更新图像中相应的像素。样本值如何记录到胶片中的细节在第&nbsp;<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a> 节与第&nbsp;<a href="/4ed/Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a> 节讲解。</p>
 <p></p>
 <span class="anchor" id="fragment-Addcamerarayscontributiontoimage-0"></span><div class="fragmentname">&lt;&lt;Add camera ray&rsquo;s contribution to image&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="#ImageTileIntegrator::camera" class="code">camera</a>.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GetFilm" class="code">GetFilm</a>().<a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#Film::AddSample" class="code">AddSample</a>(pPixel, L, lambda, &amp;visibleSurface,
                            cameraSample.<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample::filterWeight" class="code">filterWeight</a>);</div><p>
@@ -1098,14 +1098,14 @@ L = cameraRay-&gt;<a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraRay
 <a href="#RandomWalkIntegrator"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:random-walk-integrator"></span><span id="RandomWalkIntegrator"></span><h3>1.3.6 Random Walk Integrator</h3><p>
+<span class="anchor" id="sec:random-walk-integrator"></span><span id="RandomWalkIntegrator"></span><h3>1.3.6 随机游走积分器</h3><p>
 
 
 
 </p>
-<p>Although it has taken a few pages to go through the implementation of the integrator infrastructure that culminated in <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>, we can now turn to implementing light transport integration algorithms in a simpler context than having to start implementing a complete <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> method. The <tt>RandomWalkIntegrator</tt> that we will describe in this section inherits from <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> and thus all the details of multi-threading, generating the initial ray from the camera and then adding the radiance along that ray to the image, are all taken care of. The integrator operates in a simpler context: a ray has been provided and its task is to compute the radiance arriving at its origin.</p>
-<p>Recall that in Section&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#sec:intro-ray-propagation">1.2.7</a> we mentioned that in the absence of participating media, the light carried by a ray is unchanged as it passes through free space. We will ignore the possibility of participating media in the implementation of this integrator, which allows us to take a first step: given the first intersection of a ray with the geometry in the scene, the radiance arriving at the ray&rsquo;s origin is equal to the radiance leaving the intersection point toward the ray&rsquo;s origin. That outgoing radiance is given by the light transport equation (<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>), though it is hopeless to evaluate it in closed form. Numerical approaches are required, and the ones used in <tt>pbrt</tt> are based on Monte Carlo integration, which makes it possible to estimate the values of integrals based on pointwise evaluation of their integrands. Chapter&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> provides an introduction to Monte Carlo integration, and additional Monte Carlo techniques will be introduced as they are used throughout the book.</p>
-<p>In order to compute the outgoing radiance, the <tt>RandomWalkIntegrator</tt> implements a simple Monte Carlo approach that is based on incrementally constructing a <em>random walk</em>, where a series of points on scene surfaces are randomly chosen in succession to construct light-carrying paths starting from the camera. This approach effectively models image formation in the real world in reverse, starting from the camera rather than from the light sources. Going backward in this respect is still physically valid because the physical models of light that <tt>pbrt</tt> is based on are time-reversible.</p>
+<p>虽然我们花了几页篇幅讲完以 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> 为顶点的积分器基础设施实现，但现在我们可以在一个更简单的语境中实现光传输积分算法，而不必从头实现完整的 <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> 方法。本节要介绍的 <tt>RandomWalkIntegrator</tt> 继承自 <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>，因此多线程、从相机生成初始光线、以及把沿该光线的辐射亮度累加到图像中这些细节，都已安排妥当。这个积分器工作在更简单的语境中：一条光线已被提供，它的任务是计算到达该光线起点的辐射亮度。</p>
+<p>回忆第&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#sec:intro-ray-propagation">1.2.7</a> 节曾提到，在没有参与介质的情况下，光线在自由空间中传播时携带的光保持不变。在实现这个积分器时我们忽略参与介质的可能性，这使我们得以迈出第一步：给定光线与场景几何的第一次交点，到达光线起点的辐射亮度就等于从该交点朝光线起点方向射出的辐射亮度。该出射辐射亮度由光传输方程（<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>）给出，但指望求得其闭式解是没有希望的。必须采用数值方法，而 <tt>pbrt</tt> 所用的方法基于蒙特卡洛积分——它使我们能够通过对被积函数逐点求值来估计积分的值。第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章介绍了蒙特卡洛积分，其他蒙特卡洛技术将在本书各处用到时再行介绍。</p>
+<p>为了计算出射辐射亮度，<tt>RandomWalkIntegrator</tt> 实现了一种简单的蒙特卡洛方法，其基础是逐步构造一条<em>随机游走</em>路径：依次随机选取场景表面上的一系列点，从而构造出从相机出发的携带光能的路径。这种做法实际上是把现实世界中的成像过程反过来建模，从相机而不是从光源出发。在这方面倒着走仍然是物理上成立的，因为 <tt>pbrt</tt> 所依据的光的物理模型是时间可逆的。</p>
 <p></p>
 <span class="anchor" id="fig:random-walk-integrator-image"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -1120,7 +1120,7 @@ Jeri.renderViewer(document.getElementById('random-walk-insanity.exr1'), { image:
 <button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
 
 </p>
-<figcaption class="caption">Figure 1.19: A View of the <em>Watercolor</em> Scene, Rendered with the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. <span class="legend"> Because the <tt>RandomWalkIntegrator</tt> does not handle perfectly specular surfaces, the two glasses on the table are black. Furthermore, even with the 8,192 samples per pixel used to render this image, the result is still peppered with high-frequency noise. (Note, for example, the far wall and the base of the chair.) <em>(Scene courtesy of Angelo Ferretti.)</em></span></figcaption><p>
+<figcaption class="caption">图 1.19：用 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 渲染的<em>水彩</em>场景视图。<span class="legend"> 由于 <tt>RandomWalkIntegrator</tt> 不处理完全镜面的表面，桌上的两只玻璃杯呈黑色。此外，即便渲染此图用了每像素 8,192 个样本，结果中仍布满高频噪声。（例如请注意远处的墙面与椅子的底座。）<em>（场景由 Angelo Ferretti 提供。）</em></span></figcaption><p>
 
 
 </p>
@@ -1128,7 +1128,7 @@ Jeri.renderViewer(document.getElementById('random-walk-insanity.exr1'), { image:
 
 
 </p>
-<p>Although the implementation of the random walk sampling algorithm is in total just over twenty lines of code, it is capable of simulating complex lighting and shading effects; Figure&nbsp;<a href="#fig:random-walk-integrator-image">1.19</a> shows an image rendered using it. (That image required many hours of computation to achieve that level of quality, however.) For the remainder of this section, we will gloss over a few of the mathematical details of the integrator&rsquo;s implementation and focus on an intuitive understanding of the approach, though subsequent chapters will fill in the gaps and explain this and more sophisticated techniques more rigorously.</p>
+<p>尽管随机游走采样算法的实现总共只有二十来行代码，它却能模拟复杂的光照与着色效果；图&nbsp;<a href="#fig:random-walk-integrator-image">1.19</a> 展示了用它渲染的一幅图像。（不过那幅图像达到那种质量水平需要许多小时的计算。）在本节的其余部分，我们将略过该积分器实现中的若干数学细节，侧重对该方法的直观理解；后续各章会补上这些缺口，并更严谨地解释这一技术以及更复杂的技术。</p>
 <p></p>
 <span class="anchor" id="fragment-RandomWalkIntegratorDefinition-0"></span><div class="fragmentname">&lt;&lt;RandomWalkIntegrator Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">class <span class="anchor" id="RandomWalkIntegrator"></span>RandomWalkIntegrator : public <a href="#RayIntegrator" class="code">RayIntegrator</a> {
   public:
@@ -1181,7 +1181,7 @@ Jeri.renderViewer(document.getElementById('random-walk-insanity.exr1'), { image:
 <p>
 
 </p>
-<p>This integrator recursively evaluates the random walk. Therefore, its <tt>Li()</tt> method implementation does little more than start the recursion, via a call to the <tt>LiRandomWalk()</tt> method. Most of the parameters to <tt>Li()</tt> are just passed along, though the <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> is ignored for this simple integrator and an additional parameter is added to track the depth of recursion.</p>
+<p>这个积分器以递归方式计算随机游走。因此，它的 <tt>Li()</tt> 方法实现除了通过调用 <tt>LiRandomWalk()</tt> 方法启动递归之外，几乎不做别的事。<tt>Li()</tt> 的大多数参数只是原样传递，不过对于这个简单的积分器 <a href="/4ed/Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> 被忽略，另外还增加了一个参数来跟踪递归深度。</p>
 <p></p>
 <span class="anchor" id="fragment-RandomWalkIntegratorPublicMethods-0"></span><div class="fragmentname">&lt;&lt;RandomWalkIntegrator Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <span class="anchor" id="RandomWalkIntegrator::Li"></span>Li(<a href="/4ed/Geometry_and_Transformations/Rays.html#RayDifferential" class="code">RayDifferential</a> ray, <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledWavelengths" class="code">SampledWavelengths</a> &amp;lambda,
         <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler" class="code">Sampler</a> sampler, <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer" class="code">ScratchBuffer</a> &amp;scratchBuffer,
@@ -1221,7 +1221,7 @@ Jeri.renderViewer(document.getElementById('random-walk-insanity.exr1'), { image:
 
 
 </p>
-<p>The first step is to find the closest intersection of the ray with the shapes in the scene. If no intersection is found, the ray has left the scene. Otherwise, a <a href="/4ed/Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> that is returned as part of the <a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> structure provides information about the local geometric properties of the intersection point.</p>
+<p>第一步是求出光线与场景中形状的最近交点。若未找到交点，说明光线已离开场景。否则，作为 <a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> 结构的一部分返回的 <a href="/4ed/Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> 会提供交点处局部几何性质的信息。</p>
 <p></p>
 <span class="anchor" id="fragment-Intersectraywithsceneandreturnifnointersection-0"></span><div class="fragmentname">&lt;&lt;Intersect ray with scene and return if no intersection&gt;&gt;=&nbsp;</div><div class="fragmentcode">pstd::optional&lt;<a href="/4ed/Shapes/Basic_Shape_Interface.html#ShapeIntersection" class="code">ShapeIntersection</a>&gt; si = <a href="#Integrator::Intersect" class="code">Intersect</a>(ray);
 if (!si) {
@@ -1234,7 +1234,7 @@ if (!si) {
 
 
 </p>
-<p>If no intersection was found, radiance still may be carried along the ray due to light sources such as the <a href="/4ed/Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a> that do not have geometry associated with them. The <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le"><tt>Light::Le()</tt></a> method allows such lights to return their radiance for a given ray.</p>
+<p>若未找到交点，光线仍可能因 <a href="/4ed/Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a> 之类不与几何相关联的光源而携带辐射亮度。<a href="/4ed/Light_Sources/Light_Interface.html#Light::Le"><tt>Light::Le()</tt></a> 方法让这类光源能够返回其沿给定光线的辐射亮度。</p>
 <p></p>
 <span class="anchor" id="fragment-Returnemittedlightfrominfinitelightsources-0"></span><div class="fragmentname">&lt;&lt;Return emitted light from infinite light sources&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">Le</a>(0.f);
 for (<a href="/4ed/Light_Sources/Light_Interface.html#Light" class="code">Light</a> light : <a href="#Integrator::infiniteLights" class="code">infiniteLights</a>)
@@ -1243,7 +1243,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 
 
 </p>
-<p>If a valid intersection has been found, we must evaluate the light transport equation at the intersection point. The first term, <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.181ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3952.9 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>若找到了有效交点，我们就必须在交点处对光传输方程求值。第一项 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.181ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3952.9 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper L Subscript normal e Superscript Baseline left-parenthesis normal p Subscript Baseline comma omega Subscript normal o Baseline right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
@@ -1267,14 +1267,14 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 </g>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="3563" y="0"></use>
 </g>
-</svg>, which is the emitted radiance, is easy: emission is part of the scene specification and the emitted radiance is available by calling the <a href="/4ed/Light_Sources/Area_Lights.html#SurfaceInteraction::Le"><tt>SurfaceInteraction::Le()</tt></a> method, which takes the outgoing direction of interest. Here, we are interested in radiance emitted back along the ray&rsquo;s direction. If the object is not emissive, that method returns a zero-valued spectral distribution.</p>
+</svg>（即发射辐射亮度）很容易：发射是场景描述的一部分，而发射辐射亮度可以通过调用 <a href="/4ed/Light_Sources/Area_Lights.html#SurfaceInteraction::Le"><tt>SurfaceInteraction::Le()</tt></a> 方法得到，该方法接受所关注的出射方向。这里，我们关注的是沿光线方向反向发出的辐射亮度。若物体不发光，该方法返回零值光谱分布。</p>
 <p></p>
 <span class="anchor" id="fragment-Getemittedradianceatsurfaceintersection-0"></span><div class="fragmentname">&lt;&lt;Get emitted radiance at surface intersection&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wo = -ray.<a href="/4ed/Geometry_and_Transformations/Rays.html#Ray::d" class="code">d</a>;
 <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> <a href="/4ed/Light_Sources/Area_Lights.html#SurfaceInteraction::Le" class="code">Le</a> = isect.<a href="/4ed/Light_Sources/Area_Lights.html#SurfaceInteraction::Le" class="code">Le</a>(wo, lambda);</div><p>
 
 
 </p>
-<p>Evaluating the second term of the light transport equation requires computing an integral over the sphere of directions around the intersection point <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>计算光传输方程的第二项，需要在交点 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">normal p Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
@@ -1282,7 +1282,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNMAIN-70" x="0" y="0"></use>
 </g>
-</svg>. Application of the principles of Monte Carlo integration can be used to show that if directions <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 周围的方向球面上求一个积分。运用蒙特卡洛积分的原理可以证明：若在所有可能方向上以相等概率选取方向 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega prime Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
@@ -1292,15 +1292,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="880" y="513"></use>
 </g>
-</svg> are chosen with equal probability over all possible directions, then an estimate of the integral can be computed as a weighted product of the BSDF <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.283ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 552.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
-<title id="MathJax-SVG-1-Title">f</title>
-<defs aria-hidden="true">
-<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
-</defs>
-<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
- <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
-</g>
-</svg>, which describes the light scattering properties of the material at <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>，则该积分的估计值可以表示为下面几项的加权乘积——描述 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.293ex" height="2.009ex" style="vertical-align: -0.671ex;" viewBox="0 -576.1 556.5 865.1" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">normal p Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-70" d="M521 216c0 -129 -104 -227 -223 -227c-76 0 -118 54 -123 70v-9v-168c0 -45 11 -45 78 -45v-31l-113 3l-112 -3v31c67 0 78 0 78 45v468c0 44 -7 50 -78 50v31l144 11v-66c20 22 62 66 140 66c112 0 209 -99 209 -226zM438 216c0 113 -61 201 -134 201 c-51 0 -100 -29 -129 -80v-223c0 -20 0 -21 14 -42c27 -41 65 -61 105 -61c74 0 144 84 144 205Z"></path>
@@ -1308,7 +1300,15 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
  <use xlink:href="#E1-LATINMODERNMAIN-70" x="0" y="0"></use>
 </g>
-</svg>, the incident lighting, <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg> 处材质光散射特性的 BSDF <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.283ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 552.5 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">f</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D453" d="M552 636c0 -38 -29 -60 -55 -60c-19 0 -37 12 -37 35c0 15 10 50 54 54c-19 18 -45 18 -49 18c-21 0 -38 -15 -47 -34c-6 -12 -20 -83 -24 -104c-11 -58 -10 -56 -21 -114h83c17 0 27 0 27 -11c0 -20 -10 -20 -30 -20h-86l-60 -317c-1 -7 -24 -128 -56 -191 c-18 -38 -58 -97 -113 -97c-41 0 -85 24 -85 69c0 38 29 60 55 60c19 0 37 -12 37 -35c0 -15 -9 -51 -55 -54c19 -18 44 -18 48 -18c52 0 69 91 87 188l75 395h-66c-19 0 -28 0 -28 12c0 19 11 19 30 19h69c24 126 27 136 33 157c30 99 93 117 127 117c41 0 87 -23 87 -69Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D453" x="0" y="0"></use>
+</g>
+</svg>、入射光照 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper L Subscript normal i</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
@@ -1318,7 +1318,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
 </g>
-</svg>, and a cosine factor:</p>
+</svg>，以及一个余弦因子：</p>
 
 </div> <!-- col-md-10 col-lg-8 -->
 <div class="col-md-1 col-lg-2">
@@ -1478,7 +1478,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 
 
 </p>
-<p>In other words, given a random direction <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>换句话说，给定一个随机方向 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega prime Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
@@ -1488,7 +1488,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="880" y="513"></use>
 </g>
-</svg>, estimating the value of the integral requires evaluating the terms in the integrand for that direction and then scaling by a factor of <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.487ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 1071 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>，估计该积分的值需要先求出被积函数在该方向上的各项，再乘以因子 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.487ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 1071 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">4 pi</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-34" d="M471 165h-100v-87c0 -36 2 -47 76 -47h21v-31c-41 3 -94 3 -136 3s-94 0 -135 -3v31h21c74 0 76 11 76 47v87h-266v31l307 469c8 12 11 12 20 12c16 0 16 -6 16 -26v-455h100v-31zM300 196v373l-244 -373h244Z"></path>
@@ -1498,8 +1498,8 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNMAIN-34" x="0" y="0"></use>
  <use xlink:href="#E1-LATINMODERNNORMAL-1D70B" x="500" y="0"></use>
 </g>
-</svg>. (This factor, which is derived in Section&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unisample-hemi">A.5.2</a>, relates to the surface area of a unit sphere.) Since only a single direction is considered, there is almost always error in the Monte Carlo estimate compared to the true value of the integral. However, it can be shown that estimates like this one are correct <em>in expectation</em>: informally, that they give the correct result on average. Averaging multiple independent estimates generally reduces this error&mdash;hence, the practice of taking multiple samples per pixel.</p>
-<p>The BSDF and the cosine factor of the estimate are easily evaluated, leaving us with <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>。（这个因子在第&nbsp;<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unisample-hemi">A.5.2</a> 节推导，与单位球的表面积有关。）由于只考虑了一个方向，与积分的真值相比，这个蒙特卡洛估计几乎总是存在误差。然而可以证明，这样的估计<em>在期望意义下</em>是正确的：通俗地说，它们平均而言给出正确结果。对多个独立估计取平均通常能减小这一误差——这正是每像素取多个样本的道理。</p>
+<p>估计式中的 BSDF 与余弦因子都很容易求值，剩下未知的只有入射辐射亮度 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.272ex" height="2.509ex" style="vertical-align: -0.671ex;" viewBox="0 -791.3 978.4 1080.4" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper L Subscript normal i</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D43F" d="M643 247c0 0 0 -3 -4 -14l-79 -216c-6 -17 -7 -17 -31 -17h-463c-18 0 -27 0 -27 11c0 20 10 20 27 20c79 0 81 8 91 47l134 537c3 12 4 15 4 19c0 13 -9 14 -27 16c-17 2 -38 2 -38 2c-19 0 -28 0 -28 11c0 20 12 20 19 20l133 -3l148 3c5 0 16 0 16 -12 c0 -19 -8 -19 -38 -19c-94 0 -97 -11 -106 -47l-135 -540c-5 -18 -5 -20 -5 -23c0 -8 3 -9 13 -10c6 -1 8 -1 22 -1h94c173 0 217 114 251 206c7 16 8 21 17 21s12 -7 12 -11Z"></path>
@@ -1509,8 +1509,8 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D43F" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNMAIN-69" x="963" y="-213"></use>
 </g>
-</svg>, the incident radiance, unknown. However, note that we have found ourselves right back where we started with the initial call to <tt>LiRandomWalk()</tt>: we have a ray for which we would like to find the incident radiance at the origin&mdash;that, a recursive call to <tt>LiRandomWalk()</tt> will provide.</p>
-<p>Before computing the estimate of the integral, we must consider terminating the recursion. The <tt>RandomWalkIntegrator</tt> stops at a predetermined maximum depth, <tt>maxDepth</tt>. Without this termination criterion, the algorithm might never terminate (imagine, e.g., a hall-of-mirrors scene). This member variable is initialized in the constructor based on a parameter that can be set in the scene description file.</p>
+</svg>。不过请注意，我们恰好回到了最初调用 <tt>LiRandomWalk()</tt> 时的处境：我们有一条光线，想求其起点处的入射辐射亮度——而递归调用 <tt>LiRandomWalk()</tt> 就能给出它。</p>
+<p>在计算积分估计之前，我们必须考虑如何终止递归。<tt>RandomWalkIntegrator</tt> 在预设的最大深度 <tt>maxDepth</tt> 处停止。若没有这一终止条件，算法可能永不终止（例如设想一个&ldquo;镜厅&rdquo;场景）。这个成员变量在构造函数中依据一个可在场景描述文件中设置的参数来初始化。</p>
 <p></p>
 <span class="anchor" id="fragment-RandomWalkIntegratorPrivateMembers-0"></span><div class="fragmentname">&lt;&lt;RandomWalkIntegrator Private Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">int <span class="anchor" id="RandomWalkIntegrator::maxDepth"></span>maxDepth;</div><p>
 
@@ -1522,14 +1522,14 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
 
 
 </p>
-<p>If the random walk is not terminated, the <tt>SurfaceInteraction::GetBSDF()</tt> method is called to find the BSDF at the intersection point. It evaluates texture functions to determine surface properties and then initializes a representation of the BSDF. It generally needs to allocate memory for the objects that constitute the BSDF&rsquo;s representation; because this memory only needs to be active when processing the current ray, the <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> is provided to it to use for its allocations.</p>
+<p>若随机游走未被终止，就调用 <tt>SurfaceInteraction::GetBSDF()</tt> 方法求交点处的 BSDF。它会求值纹理函数以确定表面属性，然后初始化 BSDF 的一种表示。它通常需要为构成 BSDF 表示的各个对象分配内存；由于这些内存在处理当前光线时才需要处于有效状态，因此把 <a href="/4ed/Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> 提供给它用于分配。</p>
 <p></p>
 <span class="anchor" id="fragment-ComputeBSDFatrandomwalkintersectionpoint-0"></span><div class="fragmentname">&lt;&lt;Compute BSDF at random walk intersection point&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Reflection_Models/BSDF_Representation.html#BSDF" class="code">BSDF</a> bsdf = isect.<a href="/4ed/Textures_and_Materials/Material_Interface_and_Implementations.html#SurfaceInteraction::GetBSDF" class="code">GetBSDF</a>(ray, lambda, camera, scratchBuffer, sampler);
 </div><p>
 
 
 </p>
-<p>Next, we need to sample a random direction <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>接下来，我们需要采样一个随机方向 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega prime Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
@@ -1539,7 +1539,7 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="880" y="513"></use>
 </g>
-</svg> to compute the estimate in Equation&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>). The <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a> function returns a uniformly distributed direction on the unit sphere, given two uniform values in <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>，以计算式&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>) 中的估计值。<a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a> 函数在给定 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="4.91ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 2114.2 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">left-bracket 0 comma 1 right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-5B" d="M256 -230c0 -11 -9 -20 -20 -20h-122v1000h122c11 0 20 -9 20 -20s-9 -20 -20 -20h-82v-920h82c11 0 20 -9 20 -20Z"></path>
@@ -1555,17 +1555,17 @@ return <a href="/4ed/Light_Sources/Light_Interface.html#Light::Le" class="code">
  <use xlink:href="#E1-LATINMODERNMAIN-31" x="1224" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="1724" y="0"></use>
 </g>
-</svg> that are provided here by the sampler.</p>
+</svg> 中两个均匀值（这里由采样器提供）的情况下，返回单位球面上均匀分布的一个方向。</p>
 <p></p>
 <span class="anchor" id="fragment-Randomlysampledirectionleavingsurfaceforrandomwalk-0"></span><div class="fragmentname">&lt;&lt;Randomly sample direction leaving surface for random walk&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Geometry_and_Transformations/Points.html#Point2f" class="code">Point2f</a> u = sampler.<a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Get2D" class="code">Get2D</a>();
 <a href="/4ed/Geometry_and_Transformations/Vectors.html#Vector3f" class="code">Vector3f</a> wp = <a href="/4ed/Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere" class="code">SampleUniformSphere</a>(u);</div><p>
 
 
 </p>
-<p>All the factors of the Monte Carlo estimate other than the incident radiance can now be readily evaluated. The <a href="/4ed/Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> class provides an <tt>f()</tt> method that evaluates the BSDF for a pair of specified directions, and the cosine of the angle with the surface normal can be computed using the <a href="/4ed/Geometry_and_Transformations/Vectors.html#AbsDot"><tt>AbsDot()</tt></a> function, which returns the absolute value of the dot product between two vectors. If the vectors are normalized, as both are here, this value is equal to the absolute value of the cosine of the angle between them (Section&nbsp;<a href="/4ed/Geometry_and_Transformations/Vectors.html#sec:dot-cross-product">3.3.2</a>).</p>
-<p>It is possible that the BSDF will be zero-valued for the provided directions and thus that <tt>fcos</tt> will be as well&mdash;for example, the BSDF is zero if the surface is not transmissive but the two directions are on opposite sides of it.<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="要检查 BSDF 是否只具有反射性、并只在光线所在的表面一侧采样方向，本来是很容易做到的，但对于这个简单的积分器我们就不费这个事了。">
+<p>除入射辐射亮度之外，蒙特卡洛估计式中的其他因子现在都能直接求值。<a href="/4ed/Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> 类提供 <tt>f()</tt> 方法，用于求给定一对方向的 BSDF 值；而与表面法线夹角的余弦可以用 <a href="/4ed/Geometry_and_Transformations/Vectors.html#AbsDot"><tt>AbsDot()</tt></a> 函数计算，它返回两个向量点积的绝对值。若两个向量都已归一化（这里两者都是），该值就等于它们夹角余弦的绝对值（第&nbsp;<a href="/4ed/Geometry_and_Transformations/Vectors.html#sec:dot-cross-product">3.3.2</a> 节）。</p>
+<p>有可能对于给定的方向 BSDF 取值为零，从而 <tt>fcos</tt> 也为零——例如，若表面不透射而两个方向分处其两侧，则 BSDF 为零。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="要检查 BSDF 是否只具有反射性、并只在光线所在的表面一侧采样方向，本来是很容易做到的，但对于这个简单的积分器我们就不费这个事了。">
       <sup>&dagger;</sup>
-    </button> In that case, there is no reason to continue the random walk, since subsequent points will make no contribution to the result.</p>
+    </button>在这种情况下，没有理由继续随机游走，因为后续各点对结果都不会有贡献。</p>
 <p></p>
 <span class="anchor" id="fragment-EvaluateBSDFatsurfaceforsampleddirection-0"></span><div class="fragmentname">&lt;&lt;Evaluate BSDF at surface for sampled direction&gt;&gt;=&nbsp;</div><div class="fragmentcode"><a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum" class="code">SampledSpectrum</a> fcos = bsdf.<a href="/4ed/Reflection_Models/BSDF_Representation.html#BSDF::f" class="code">f</a>(wo, wp) * <a href="/4ed/Geometry_and_Transformations/Vectors.html#AbsDot" class="code">AbsDot</a>(wp, isect.shading.<a href="/4ed/Geometry_and_Transformations/Interactions.html#SurfaceInteraction::shading::n" class="code">n</a>);
 if (!fcos)
@@ -1573,7 +1573,7 @@ if (!fcos)
 
 
 </p>
-<p>The remaining task is to compute the new ray leaving the surface in the sampled direction <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>剩下的任务是计算沿采样方向 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="2.347ex" height="2.343ex" style="vertical-align: -0.338ex;" viewBox="0 -863.1 1010.6 1008.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">omega prime Subscript</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D714" d="M604 372c0 -40 -12 -90 -23 -133c-30 -121 -93 -250 -197 -250c-67 0 -102 44 -113 106c-38 -62 -90 -106 -153 -106c-76 0 -105 62 -105 143c0 35 5 74 15 112c16 63 41 127 82 184c5 6 12 9 18 9c3 0 6 0 9 -2c5 -3 9 -8 9 -14c0 -4 -2 -9 -5 -13 c-38 -53 -74 -109 -89 -169c-5 -22 -8 -45 -8 -65c0 -63 26 -113 87 -113c55 0 103 39 136 93c1 29 5 59 13 90c5 22 15 47 34 47c14 0 19 -11 19 -26c0 -8 -2 -17 -4 -26c-7 -30 -17 -60 -30 -88c9 -52 42 -90 98 -90c79 0 137 92 160 183c3 12 4 25 4 37 c0 35 -13 66 -38 88c-7 7 -11 15 -11 25c0 11 5 22 14 32c10 10 23 16 35 16c9 0 17 -3 23 -9c15 -13 20 -35 20 -61Z"></path>
@@ -1583,7 +1583,7 @@ if (!fcos)
  <use xlink:href="#E1-LATINMODERNNORMAL-1D714" x="0" y="0"></use>
  <use transform="scale(0.707)" xlink:href="#E1-LATINMODERNVARIANTS-2032" x="880" y="513"></use>
 </g>
-</svg>. This task is handled by the <tt>SpawnRay()</tt> method, which returns a ray leaving an intersection in the provided direction, ensuring that the ray is sufficiently offset from the surface that it does not incorrectly reintersect it due to round-off error. Given the ray, the recursive call to <tt>LiRandomWalk()</tt> can be made to estimate the incident radiance, which completes the estimate of Equation&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>).</p>
+</svg> 离开表面的新光线。这项任务由 <tt>SpawnRay()</tt> 方法处理，它返回一条从交点沿给定方向离开的光线，并确保该光线与表面偏移足够远，以免因舍入误差而错误地再次与同一表面相交。有了这条光线，就可以递归调用 <tt>LiRandomWalk()</tt> 来估计入射辐射亮度，从而完成式&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>) 的估计。</p>
 <p></p>
 <span class="anchor" id="fragment-Recursivelytraceraytoestimateincidentradianceatsurface-0"></span><div class="fragmentname">&lt;&lt;Recursively trace ray to estimate incident radiance at surface&gt;&gt;=&nbsp;</div><div class="fragmentcode">ray = isect.<a href="/4ed/Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#SurfaceInteraction::SpawnRay" class="code">SpawnRay</a>(wp);
 return Le  + fcos * <a href="#RandomWalkIntegrator::LiRandomWalk" class="code">LiRandomWalk</a>(ray, lambda, sampler, scratchBuffer,
@@ -1591,8 +1591,8 @@ return Le  + fcos * <a href="#RandomWalkIntegrator::LiRandomWalk" class="code">L
 
 
 </p>
-<p>This simple approach has many shortcomings. For example, if the emissive surfaces are small, most ray paths will not find any light and many rays will need to be traced to form an accurate image. In the limit case of a point light source, the image will be black, since there is zero probability of intersecting such a light source. Similar issues apply with BSDF models that scatter light in a concentrated set of directions. In the limiting case of a perfect mirror that scatters incident light along a single direction, the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> will never be able to randomly sample that direction.</p>
-<p>Those issues and more can be addressed through more sophisticated application of Monte Carlo integration techniques. In subsequent chapters, we will introduce a succession of improvements that lead to much more accurate results. The integrators that are defined in Chapters&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> through&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> are the culmination of those developments. All still build on the same basic ideas used in the <tt>RandomWalkIntegrator</tt>, but are much more efficient and robust than it is. Figure&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> compares the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> to one of the improved integrators and gives a sense of how much improvement is possible.</p>
+<p>这种简单做法有许多缺陷。例如，若发光表面很小，多数光线路径都找不到光源，需要追踪大量光线才能形成准确的图像。在点光源这一极限情形下，图像将是全黑的，因为与该光源相交的概率为零。对于把光散射到一组集中的方向上的 BSDF 模型，也存在类似问题。在完美镜面沿单一方向散射入射光这一极限情形下，<a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 永远无法随机采样到那个方向。</p>
+<p>上述问题以及其他问题，都可以通过更精细地运用蒙特卡洛积分技术来解决。在后续各章中，我们将陆续引入一系列改进，从而得到准确得多的结果。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章至第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章定义的积分器正是这些发展的结晶。它们仍然建立在 <tt>RandomWalkIntegrator</tt> 所用的基本思想之上，但比它高效、稳健得多。图&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> 把 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 与改进后的积分器之一作了对比，可借此体会改进空间有多大。</p>
 <p></p>
 <span class="anchor" id="fig:randomwalk-vs-path-integrator"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -1609,7 +1609,7 @@ Jeri.renderViewer(document.getElementById('xa_RandomWalkIntegrator2'), {
 <button data-toggle="tooltip" data-placement="left" class="btn yojeri" title="此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，按 '?' 键可查看键盘操作说明。"><i class="fa fa-snowflake fa-border"></i></button><p>
 
 </p>
-<figcaption class="caption">Figure 1.20: <em>Watercolor</em> Scene Rendered Using 32 Samples per Pixel. <span class="legend"> (a)&nbsp;Rendered using the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. (b)&nbsp;Rendered using the <a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, which follows the same general approach but uses more sophisticated Monte Carlo techniques. The <a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> gives a substantially better image for roughly the same amount of work, with <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.942ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2558.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<figcaption class="caption">图 1.20：以每像素 32 个样本渲染的<em>水彩</em>场景。<span class="legend"> (a)&nbsp;用 <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 渲染。(b)&nbsp;用 <a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 渲染，它遵循同样的总体思路，但使用了更精细的蒙特卡洛技术。在大致相同的计算量下，<a href="/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> 给出的图像明显更好，均方误差降低了 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="5.942ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 2558.5 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">54.5 times</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-35" d="M449 201c0 -127 -102 -223 -218 -223c-112 0 -181 97 -181 183c0 46 35 53 49 53c33 0 50 -25 50 -49s-17 -49 -50 -49c-11 0 -14 1 -17 2c17 -59 74 -112 147 -112c46 0 83 26 107 65c24 42 24 102 24 137c0 50 -2 89 -18 126c-8 18 -33 64 -85 64 c-81 0 -118 -54 -129 -70c-4 -6 -6 -9 -13 -9c-14 0 -14 8 -14 26v296c0 16 0 24 10 24c0 0 4 0 12 -3c47 -21 93 -28 133 -28c67 0 116 20 136 29c5 3 8 3 8 3c7 0 10 -5 10 -11c0 -13 -70 -104 -193 -104c-32 0 -65 7 -85 13v-195c36 35 79 51 127 51 c108 0 190 -100 190 -219Z"></path>
@@ -1624,7 +1624,7 @@ Jeri.renderViewer(document.getElementById('xa_RandomWalkIntegrator2'), {
  <use xlink:href="#E1-LATINMODERNMAIN-35" x="1279" y="0"></use>
  <use xlink:href="#E1-LATINMODERNMAIN-D7" x="1780" y="0"></use>
 </g>
-</svg> reduction in mean squared error.</span></figcaption><p>
+</svg>。</span></figcaption><p>
 
 
 </p>

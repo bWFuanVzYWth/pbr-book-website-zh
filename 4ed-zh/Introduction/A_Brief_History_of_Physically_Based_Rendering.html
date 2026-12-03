@@ -81,16 +81,16 @@
 <a href="#"><i class="fas fa-link "></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:pbr-history"></span><h2>1.6 A Brief History of Physically Based Rendering</h2><p>
+<span class="anchor" id="sec:pbr-history"></span><h2>1.6 基于物理的渲染简史</h2><p>
 
 
 
 
 </p>
-<p>Through the early years of computer graphics in the 1970s, the most important problems to solve were fundamental issues like visibility algorithms and geometric representations. When a megabyte of RAM was a rare and expensive luxury and when a computer capable of a million floating-point operations per second cost hundreds of thousands of dollars, the complexity of what was possible in computer graphics was correspondingly limited, and any attempt to accurately simulate physics for rendering was infeasible.</p>
-<p>As computers have become more capable and less expensive, it has become possible to consider more computationally demanding approaches to rendering, which in turn has made physically based approaches viable. This progression is neatly explained by <em>Blinn&rsquo;s law</em>: &ldquo;as technology advances, rendering time remains constant.&rdquo;</p>
-<p>Jim Blinn&rsquo;s simple statement captures an important constraint: given a certain number of images that must be rendered (be it a handful for a research paper or over a hundred thousand for a feature film), it is only possible to take so much processing time for each one. One has a certain amount of computation available and one has some amount of time available before rendering must be finished, so the maximum computation per image is necessarily limited.</p>
-<p>Blinn&rsquo;s law also expresses the observation that there remains a gap between the images people would like to be able to render and the images that they can render: as computers have become faster, content creators have continued to use increased computational capability to render more complex scenes with more sophisticated rendering algorithms, rather than rendering the same scenes as before, just more quickly. Rendering continues to consume all computational capabilities made available to it.</p>
+<p>在 20 世纪 70 年代计算机图形学的早期岁月里，最亟待解决的问题是诸如可见性算法与几何表示之类的基本问题。当时，一兆字节的内存还是稀有而昂贵的奢侈品，而一台每秒能执行一百万次浮点运算的计算机要花费数十万美元，因此计算机图形学所能达到的复杂度也相应地受到限制，任何为渲染而精确模拟物理的尝试都是不可行的。</p>
+<p>随着计算机变得更为强大、价格更为低廉，考虑计算量更大的渲染方法成为可能，而这反过来又使基于物理的方法变得可行。这一进程可以用 <em>Blinn 定律</em>来简洁地概括：「随着技术进步，渲染时间保持不变。」</p>
+<p>Jim Blinn 这句简单的话道出了一个重要约束。渲染的图像数量一旦确定，无论是论文中的几张，还是电影长片中的十余万帧，每张图像能分到的处理时间都有限。可用算力与渲染期限共同决定了每张图像的计算量上限。</p>
+<p>Blinn 定律还表达了这样一个观察结果：人们希望自己能够渲染出的图像与他们实际能够渲染出的图像之间始终存在差距——随着计算机变快，内容创作者一直在利用增加的计算能力去渲染更复杂的场景、使用更精细的渲染算法，而不是仅仅更快地渲染和以前一样的场景。渲染始终会消耗掉为其提供的全部计算能力。</p>
 <p>
 
 </p>
@@ -107,14 +107,14 @@
 <a href="#Research"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="Research"></span><h3>1.6.1 Research</h3><p>
+<span id="Research"></span><h3>1.6.1 研究</h3><p>
 
 
 </p>
-<p>Physically based approaches to rendering started to be seriously considered by graphics researchers in the 1980s. Whitted&rsquo;s paper (<a href="Further_Reading.html#cite:Whitted80">1980</a>) introduced the idea of using ray tracing for global lighting effects, opening the door to accurately simulating the distribution of light in scenes. The rendered images his approach produced were markedly different from any that had been seen before, which spurred excitement about this approach.</p>
-<p>Another notable early advancement in physically based rendering was Cook and Torrance&rsquo;s reflection model (<a href="Further_Reading.html#cite:Cook81">1981</a>, <a href="Further_Reading.html#cite:Cook82">1982</a>), which introduced microfacet reflection models to graphics. Among other contributions, they showed that accurately modeling microfacet reflection made it possible to render metal surfaces accurately; metal was not well rendered by earlier approaches.</p>
-<p>Shortly afterward, Goral et al. (<a href="Further_Reading.html#cite:Goral1984">1984</a>) made connections between the thermal transfer literature and rendering, showing how to incorporate global diffuse lighting effects using a physically based approximation of light transport. This method was based on finite-element techniques, where areas of surfaces in the scene exchanged energy with each other. This approach came to be referred to as &ldquo;radiosity,&rdquo; after a related physical unit. Following work by Cohen and Greenberg (<a href="Further_Reading.html#cite:Cohen1985">1985</a>) and Nishita and Nakamae (<a href="Further_Reading.html#cite:Nishita1985">1985</a>) introduced important improvements. Once again, a physically based approach led to images with lighting effects that had not previously been seen in rendered images, which led to many researchers pursuing improvements in this area.</p>
-<p>While the radiosity approach was based on physical units and conservation of energy, in time it became clear that it would not lead to practical rendering algorithms: the asymptotic computational complexity was a difficult-to-manage <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.032ex" height="3.009ex" style="vertical-align: -0.838ex;" viewBox="0 -934.9 2596.9 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<p>图形学研究者从 20 世纪 80 年代开始认真考虑基于物理的渲染方法。Whitted 的论文（<a href="Further_Reading.html#cite:Whitted80">1980</a>）引入了用光线追踪生成全局光照效果的思想，为精确模拟场景中光的分布打开了大门。他的方法所生成的渲染图像与以往所见过的任何图像都有显著不同，这激发了人们对这一方法的热情。</p>
+<p>基于物理的渲染另一项值得注意的早期进展是 Cook 与 Torrance 的反射模型（<a href="Further_Reading.html#cite:Cook81">1981</a>、<a href="Further_Reading.html#cite:Cook82">1982</a>），它把微表面反射模型引入了图形学。除其他贡献之外，他们表明精确地对微表面反射建模使准确渲染金属表面成为可能；而在早期的各种方法下，金属的渲染效果并不好。</p>
+<p>此后不久，Goral 等人（<a href="Further_Reading.html#cite:Goral1984">1984</a>）把热传递理论与渲染联系起来，展示了如何通过基于物理的光传输近似来模拟全局漫反射光照。该方法基于有限元技术，即场景中各表面区域彼此交换能量。这种方法后来被称为「辐射度」（radiosity），得名于一个相关的物理单位。随后，Cohen 与 Greenberg（<a href="Further_Reading.html#cite:Cohen1985">1985</a>）以及 Nishita 与 Nakamae（<a href="Further_Reading.html#cite:Nishita1985">1985</a>）的工作引入了重要的改进。基于物理的方法再一次带来了此前渲染图像中从未出现过的光照效果，这吸引了许多研究者在这一领域继续加以改进。</p>
+<p>尽管辐射度方法建立在物理单位与能量守恒之上，但人们逐渐发现它难以发展成实用的渲染算法。它的渐近时间复杂度为 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="6.032ex" height="3.009ex" style="vertical-align: -0.838ex;" viewBox="0 -934.9 2596.9 1295.7" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">upper O left-parenthesis n squared right-parenthesis</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNNORMAL-1D442" d="M740 436c0 -239 -223 -458 -435 -458c-144 0 -256 101 -256 267c0 233 220 460 436 460c149 0 255 -108 255 -269zM651 475c0 149 -90 205 -172 205c-79 0 -177 -52 -246 -156c-77 -117 -91 -263 -91 -307c0 -132 70 -213 169 -213c84 0 166 59 214 120 c99 123 126 279 126 351Z"></path>
@@ -132,10 +132,10 @@
 </g>
  <use xlink:href="#E1-LATINMODERNMAIN-29" x="2207" y="0"></use>
 </g>
-</svg>, and it was necessary to retessellate geometric models along shadow boundaries for good results; researchers had difficulty developing robust and efficient tessellation algorithms for this purpose. Radiosity&rsquo;s adoption in practice was limited.</p>
-<p>During the radiosity years, a small group of researchers pursued physically based approaches to rendering that were based on ray tracing and Monte Carlo integration. At the time, many looked at their work with skepticism; objectionable noise in images due to Monte Carlo integration error seemed unavoidable, while radiosity-based methods quickly gave visually pleasing results, at least on relatively simple scenes.</p>
-<p>In 1984, Cook, Porter, and Carpenter introduced distributed ray tracing, which generalized Whitted&rsquo;s algorithm to compute motion blur and defocus blur from cameras, blurry reflection from glossy surfaces, and illumination from area light sources (Cook et&nbsp;al.&nbsp;<a href="Further_Reading.html#cite:Cook84">1984</a>), showing that ray tracing was capable of generating a host of important soft lighting effects.</p>
-<p>Shortly afterward, Kajiya (<a href="Further_Reading.html#cite:Kajiya86">1986</a>) introduced path tracing; he set out a rigorous formulation of the rendering problem (the light transport integral equation) and showed how to apply Monte Carlo integration to solve it. This work required immense amounts of computation: to render a <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.815ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 4225.9 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+</svg>，计算开销很难控制。要获得良好的效果，还必须沿阴影边界重新剖分几何模型，而研究者难以为此开发既稳健又高效的剖分算法。因此，辐射度在实践中的应用相当有限。</p>
+<p>在辐射度盛行的那些年里，一小群研究者一直在探索基于光线追踪与蒙特卡洛积分的、基于物理的渲染方法。当时，许多人都以怀疑的眼光看待他们的工作：由蒙特卡洛积分误差引起的、令人不快的图像噪声似乎不可避免，而基于辐射度的方法很快就能给出视觉上令人满意的结果，至少在相对简单的场景上如此。</p>
+<p>1984 年，Cook、Porter 与 Carpenter 提出了分布式光线追踪，它推广了 Whitted 的算法，使其能够计算运动模糊与相机失焦模糊、光泽表面的模糊反射，以及面光源的照明（Cook et&nbsp;al.&nbsp;<a href="Further_Reading.html#cite:Cook84">1984</a>），从而表明光线追踪能够生成许多重要的柔和光照效果。</p>
+<p>此后不久，Kajiya（<a href="Further_Reading.html#cite:Kajiya86">1986</a>）提出了路径追踪。他给出了渲染问题（光传输积分方程）的严格表述，并展示了如何应用蒙特卡洛积分来求解它。这项工作需要庞大的计算量：用路径追踪渲染一幅 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="9.815ex" height="2.176ex" style="vertical-align: -0.338ex;" viewBox="0 -791.3 4225.9 936.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
 <title id="MathJax-SVG-1-Title">256 times 256</title>
 <defs aria-hidden="true">
 <path stroke-width="1" id="E1-LATINMODERNMAIN-32" d="M449 174l-28 -174h-371c0 24 0 26 11 37l192 214c55 62 105 141 105 221c0 82 -43 163 -134 163c-58 0 -112 -37 -135 -102c3 1 5 1 13 1c35 0 53 -26 53 -52c0 -41 -35 -53 -52 -53c-3 0 -53 0 -53 56c0 89 74 181 187 181c122 0 212 -80 212 -194 c0 -100 -60 -154 -216 -292l-106 -103h180c22 0 88 0 95 8c10 15 17 59 22 89h25Z"></path>
@@ -154,12 +154,12 @@
  <use xlink:href="#E1-LATINMODERNMAIN-36" x="1001" y="0"></use>
 </g>
 </g>
-</svg> pixel image of two spheres with path tracing required 7 hours of computation on an IBM 4341 computer, which cost roughly $280,000 when it was first released (Farmer&nbsp;<a href="Further_Reading.html#cite:Farmer1981">1981</a>). With von Herzen, Kajiya also introduced the volume-rendering equation to graphics (Kajiya and von Herzen <a href="Further_Reading.html#cite:Kajiya84">1984</a>); this equation describes the scattering of light in participating media.</p>
-<p>Both Cook et&nbsp;al.&rsquo;s and Kajiya&rsquo;s work once again led to images unlike any that had been seen before, demonstrating the value of physically based methods. In subsequent years, important work on Monte Carlo for realistic image synthesis was described in papers by Arvo and Kirk (<a href="Further_Reading.html#cite:Arvo90pt">1990</a>) and Kirk and Arvo (<a href="Further_Reading.html#cite:Kirk91">1991</a>). Shirley&rsquo;s Ph.D. dissertation (<a href="Further_Reading.html#cite:Shirley90phd">1990</a>) and follow-on work by Shirley et al. (<a href="Further_Reading.html#cite:Shirley96">1996</a>) were important contributions to Monte Carlo&ndash;based efforts. Hall&rsquo;s book, <em>Illumination and Color in Computer Generated Imagery</em> (<a href="Further_Reading.html#cite:Hall89">1989</a>), was one of the first books to present rendering in a physically based framework, and Andrew Glassner&rsquo;s <em>Principles of Digital Image Synthesis</em> laid out foundations of the field (<a href="Further_Reading.html#cite:Glassner:PODIS">1995</a>). Ward&rsquo;s <em>Radiance</em> rendering system was an early open source physically based rendering system, focused on lighting design (Ward&nbsp;<a href="Further_Reading.html#cite:Ward94">1994</a>), and Slusallek&rsquo;s <em>Vision</em> renderer was designed to bridge the gap between physically based approaches and the then widely used <em>RenderMan</em> interface, which was not physically based (Slusallek&nbsp;<a href="Further_Reading.html#cite:SlusallekThesis">1996</a>).</p>
-<p>Following Torrance and Cook&rsquo;s work, much of the research in the Program of Computer Graphics at Cornell University investigated physically based approaches. The motivations for this work were summarized by Greenberg et al. (<a href="Further_Reading.html#cite:Greenberg:1997:AFF">1997</a>), who made a strong argument for a physically accurate rendering based on measurements of the material properties of real-world objects and on deep understanding of the human visual system.</p>
-<p>A crucial step forward for physically based rendering was Veach&rsquo;s work, described in detail in his dissertation (Veach&nbsp;<a href="Further_Reading.html#cite:VeachThesis">1997</a>). Veach advanced key theoretical foundations of Monte Carlo rendering while also developing new algorithms like multiple importance sampling, bidirectional path tracing, and Metropolis light transport that greatly improved its efficiency. Using Blinn&rsquo;s law as a guide, we believe that these significant improvements in efficiency were critical to practical adoption of these approaches.</p>
-<p>Around this time, as computers became faster and more parallel, a number of researchers started pursuing real-time ray tracing; Wald, Slusallek, and Benthin wrote an influential paper that described a highly optimized ray tracer that was much more efficient than previous ray tracers (Wald et&nbsp;al.&nbsp;<a href="Further_Reading.html#cite:Wald01b">2001b</a>). Many subsequent papers introduced increasingly more efficient ray-tracing algorithms. Though most of this work was not physically based, the results led to great progress in ray-tracing acceleration structures and performance of the geometric components of ray tracing. Because physically based rendering generally makes substantial use of ray tracing, this work has in turn had the same helpful effect as faster computers have, making it possible to render more complex scenes with physical approaches.</p>
-<p>We end our summary of the key steps in the research progress of physically based rendering at this point, though much more has been done. The &ldquo;Further Reading&rdquo; sections in all the subsequent chapters of this book cover this work in detail.</p>
+</svg> 像素、包含两个球体的图像，在 IBM 4341 计算机上需要计算 7 个小时，而该机器刚发布时的售价约为 28 万美元（Farmer&nbsp;<a href="Further_Reading.html#cite:Farmer1981">1981</a>）。Kajiya 还与 von Herzen 一起把体渲染方程引入图形学（Kajiya and von Herzen <a href="Further_Reading.html#cite:Kajiya84">1984</a>）。该方程描述了光在参与介质中的散射。</p>
+<p>Cook 等人的工作与 Kajiya 的工作再一次带来了前所未有的图像，展示了基于物理的方法的价值。在随后的几年里，Arvo 与 Kirk（<a href="Further_Reading.html#cite:Arvo90pt">1990</a>）以及 Kirk 与 Arvo（<a href="Further_Reading.html#cite:Kirk91">1991</a>）的论文描述了将蒙特卡洛方法用于真实感图像合成的重要工作。Shirley 的博士论文（<a href="Further_Reading.html#cite:Shirley90phd">1990</a>）以及 Shirley 等人后续的工作（<a href="Further_Reading.html#cite:Shirley96">1996</a>）是对基于蒙特卡洛的方法的重要贡献。Hall 的著作 <em>Illumination and Color in Computer Generated Imagery</em>（<a href="Further_Reading.html#cite:Hall89">1989</a>）是最早以基于物理的框架来讲述渲染的著作之一，而 Andrew Glassner 的 <em>Principles of Digital Image Synthesis</em> 奠定了该领域的基础（<a href="Further_Reading.html#cite:Glassner:PODIS">1995</a>）。Ward 的 <em>Radiance</em> 渲染系统是早期开源的基于物理的渲染系统，侧重于照明设计（Ward&nbsp;<a href="Further_Reading.html#cite:Ward94">1994</a>），而 Slusallek 的 <em>Vision</em> 渲染器旨在弥合基于物理的方法与当时广泛使用但并非基于物理的 <em>RenderMan</em> 接口之间的差距（Slusallek&nbsp;<a href="Further_Reading.html#cite:SlusallekThesis">1996</a>）。</p>
+<p>继 Torrance 与 Cook 的工作之后，康奈尔大学计算机图形学项目（Program of Computer Graphics）的许多研究都探讨了基于物理的方法。Greenberg 等人（<a href="Further_Reading.html#cite:Greenberg:1997:AFF">1997</a>）总结了这项工作的动机，他们指出，要实现物理上准确的渲染，需要测量真实物体的材质属性，并深入理解人的视觉系统。</p>
+<p>基于物理的渲染向前迈出的关键一步是 Veach 的工作，其学位论文对此有详细描述（Veach&nbsp;<a href="Further_Reading.html#cite:VeachThesis">1997</a>）。Veach 推进了蒙特卡洛渲染的关键理论基础，同时还开发了多重重要性采样、双向路径追踪与 Metropolis 光传输等新算法，大大提升了其效率。以 Blinn 定律为指引，我们相信这些效率上的显著改进对于这类方法在实践中的采用至关重要。</p>
+<p>大约在同一时期，随着计算机变得更快、并行度更高，一些研究者开始探索实时光线追踪。Wald、Slusallek 与 Benthin 撰写了一篇很有影响力的论文，描述了一个经过高度优化、效率远胜于以往的光线追踪器（Wald et&nbsp;al.&nbsp;<a href="Further_Reading.html#cite:Wald01b">2001b</a>）。此后许多论文提出了越来越高效的光线追踪算法。尽管这些工作大多并非基于物理的，但其成果大幅改进了光线追踪的加速结构，并提高了其中几何运算的性能。由于基于物理的渲染通常会大量使用光线追踪，这项工作的作用因此与更快的计算机相同，使人们能够用基于物理的方法渲染更复杂的场景。</p>
+<p>以上是基于物理的渲染研究中的几个关键进展，相关工作远不止这些。本书后续各章的「延伸阅读」部分将详细讨论这些工作。</p>
 <p>
 
 </p>
@@ -176,31 +176,31 @@
 <a href="#Production"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="Production"></span><h3>1.6.2 Production</h3><p>
+<span id="Production"></span><h3>1.6.2 影视制作</h3><p>
 
 
 </p>
-<p>With more capable computers in the 1980s, computer graphics could start to be used for animation and film production. Early examples include Jim Blinn&rsquo;s rendering of the <em>Voyager&nbsp;2</em> flyby of Saturn in 1981 and visual effects in the movies <em>Star Trek II: The Wrath of Khan</em> (1982), <em>Tron</em> (1982), and <em>The Last Starfighter</em> (1984).</p>
-<p>In early production use of computer-generated imagery, rasterization-based rendering (notably, the Reyes algorithm (Cook et al.&nbsp;<a href="Further_Reading.html#cite:Cook87">1987</a>)) was the only viable option. One reason was that not enough computation was available for complex reflection models or for the global lighting effects that physically based ray tracing could provide. More significantly, rasterization had the important advantage that it did not require that the entire scene representation fit into main memory.</p>
-<p>When RAM was much less plentiful, almost any interesting scene was too large to fit into main memory. Rasterization-based algorithms made it possible to render scenes while having only a small subset of the full scene representation in memory at any time. Global lighting effects are difficult to achieve if the whole scene cannot fit into main memory; for many years, with limited computer systems, content creators effectively decided that geometric and texture complexity was more important to visual realism than lighting complexity (and in turn physical accuracy).</p>
-<p>Many practitioners at this time also believed that physically based approaches were undesirable for production: one of the great things about computer graphics is that one can cheat reality with impunity to achieve a desired artistic effect. For example, lighting designers on regular movies often struggle to place light sources so that they are not visible to the camera or spend considerable effort placing a light to illuminate an actor without shining too much light on the background. Computer graphics offers the opportunity to, for example, implement a light source model that shines twice as much light on a character as on a background object. For many years, this capability seemed much more useful than physical accuracy.</p>
-<p>Visual effects practitioners who had the specific need to match rendered imagery to filmed real-world environments pioneered capturing real-world lighting and shading effects and were early adopters of physically based approaches in the late 1990s and early 2000s. (See Snow (<a href="Further_Reading.html#cite:Snow2010">2010</a>) for a history of ILM&rsquo;s early work in this area, for example.)</p>
-<p>During this time, Blue Sky Studios adopted a physically based pipeline (Ohmer&nbsp;<a href="Further_Reading.html#cite:Ohmer1997">1997</a>). The photorealism of an advertisement they made for a Braun shaver in 1992 caught the attention of many, and their short film, <em>Bunny</em>, shown in 1998, was an early example of Monte Carlo global illumination used in production. Its visual look was substantially different from those of films and shorts rendered with Reyes and was widely noted. Subsequent feature films from Blue Sky also followed this approach. Unfortunately, Blue Sky never published significant technical details of their approach, limiting their wider influence.</p>
-<p>During the early 2000s, the <em>mental ray</em> ray-tracing system was used by a number of studios, mostly for visual effects. It was an efficient ray tracer with sophisticated global illumination algorithm implementations. The main focus of its developers was computer-aided design and product design applications, so it lacked features like the ability to handle extremely complex scenes and the enormous numbers of texture maps that film production demanded.</p>
-<p>After <em>Bunny</em>, another watershed moment came in 2001, when Marcos Fajardo came to the SIGGRAPH conference with an early version of his <em>Arnold</em> renderer. He showed images in the Monte Carlo image synthesis course that not only had complex geometry, textures, and global illumination but also were rendered in tens of minutes. While these scenes were not of the complexity of those used in film production at the time, his results showed many the creative opportunities from the combination of global illumination and complex scenes.</p>
-<p>Fajardo brought <em>Arnold</em> to Sony Pictures Imageworks, where work started to transform it to a production-capable physically based rendering system. Many issues had to be addressed, including efficient motion blur, programmable shading, support for massively complex scenes, and deferred loading of scene geometry and textures. <em>Arnold</em> was first used on the movie <em>Monster House</em> and is now available as a commercial product.</p>
-<p>In the early 2000s, Pixar&rsquo;s <em>RenderMan</em> renderer started to support hybrid rasterization and ray-tracing algorithms and included a number of innovative algorithms for computing global illumination solutions in complex scenes. <em>RenderMan</em> was recently rewritten to be a physically based ray tracer, following the general system architecture of <tt>pbrt</tt> (Christensen&nbsp;<a href="Further_Reading.html#cite:Christensen2015">2015</a>).</p>
-<p>One of the main reasons that physically based Monte Carlo approaches to rendering have been successful in production is that they end up improving the productivity of artists. These have been some of the important factors:</p>
+<p>20 世纪 80 年代，随着计算机性能增强，计算机图形学开始应用于动画和电影制作。早期实例包括 Jim Blinn 于 1981 年渲染的<em>旅行者&nbsp;2 号</em>飞掠土星场景，以及电影<em>《星际迷航 II：可汗之怒》</em>（1982）、<em>《电子世界争霸战》</em>（1982）和<em>《最后的星际战士》</em>（1984）中的视觉特效。</p>
+<p>在计算机生成图像早期的制作应用中，基于光栅化的渲染（尤其是 Reyes 算法（Cook et al.&nbsp;<a href="Further_Reading.html#cite:Cook87">1987</a>））是唯一可行的选择。原因之一是当时算力不足以支持复杂的反射模型，也不足以实现基于物理的光线追踪所能提供的全局光照效果。更重要的是，光栅化有一项重要优势：它不要求整个场景表示都能装入主存。</p>
+<p>在内存远不如今天充裕的年代，几乎任何有趣的场景都大到无法装入主存。基于光栅化的算法使人们能够渲染场景，同时只需让完整场景表示中的一小部分驻留内存。若整个场景无法装入主存，全局光照效果就很难实现。多年来，受限于计算机性能，内容创作者为了尽可能提高视觉真实感，往往优先增加几何和纹理的复杂度，把光照的复杂度及其物理准确性放在次要位置。</p>
+<p>当时许多从业者还认为，基于物理的方法不适合制作：计算机图形学的一大优势，就是可以毫无顾忌地偏离现实，以实现所需的艺术效果。例如，普通电影的灯光设计师常常费力布置光源，避免它们进入摄影机视野；或者花很多功夫让光照亮演员，同时避免过多照亮背景。计算机图形学则可以实现这样的光源模型：照射角色的光量是照射背景物体的两倍。多年来，这种能力似乎比物理准确性有用得多。</p>
+<p>视觉特效从业者有一项特殊需求：让渲染图像匹配实拍的真实环境。他们率先采集真实世界中的光照和着色效果，并在 20 世纪 90 年代末至 21 世纪初成为基于物理方法的早期采用者。（例如，Snow（<a href="Further_Reading.html#cite:Snow2010">2010</a>）回顾了 ILM 在这一领域的早期工作。）</p>
+<p>同一时期，Blue Sky Studios 采用了基于物理的制作流程（Ohmer&nbsp;<a href="Further_Reading.html#cite:Ohmer1997">1997</a>）。他们为 Braun 电动剃须刀制作的广告于 1992 年推出，其照片级真实感引起了许多人的关注。工作室于 1998 年放映的短片 <em>Bunny</em>，则是蒙特卡洛全局光照用于制作的早期实例。它的视觉效果与使用 Reyes 渲染的电影和短片大不相同，因此广受关注。Blue Sky 后来的故事片也沿用了这一方法。遗憾的是，Blue Sky 从未公开其方法的重要技术细节，因此影响力未能进一步扩大。</p>
+<p>21 世纪初，许多工作室主要在视觉特效制作中使用 <em>mental ray</em> 光线追踪系统。它是一款高效的光线追踪器，具备复杂的全局光照算法实现。其开发者主要关注计算机辅助设计和产品设计应用，因此它缺少电影制作所需的功能，例如处理极其复杂场景和海量纹理贴图的能力。</p>
+<p><em>Bunny</em> 之后，2001 年又迎来一个转折点：Marcos Fajardo 带着 <em>Arnold</em> 渲染器的早期版本参加 SIGGRAPH 会议。他在蒙特卡洛图像合成课程上展示的图像不仅具有复杂的几何、纹理和全局光照，而且渲染时间仅需几十分钟。虽然这些场景还没有当时电影制作场景那么复杂，但他的成果让许多人看到了全局光照与复杂场景相结合所带来的创作可能。</p>
+<p>Fajardo 将 <em>Arnold</em> 带到了 Sony Pictures Imageworks，团队开始将它改造成适用于制作的基于物理的渲染系统。许多问题都需要解决，包括高效的运动模糊、可编程着色、对极其复杂场景的支持，以及场景几何体和纹理的延迟加载。<em>Arnold</em> 首次用于电影<em>《怪兽屋》</em>，如今已作为商业产品推出。</p>
+<p>21 世纪初，Pixar 的 <em>RenderMan</em> 渲染器开始支持光栅化与光线追踪相结合的算法，并纳入了多种用于计算复杂场景全局光照解的创新算法。最近，<em>RenderMan</em> 被重写为基于物理的光线追踪器，采用了与 <tt>pbrt</tt> 大体相同的系统架构（Christensen&nbsp;<a href="Further_Reading.html#cite:Christensen2015">2015</a>）。</p>
+<p>基于物理的蒙特卡洛渲染方法能在制作中取得成功，主要原因之一是它们最终提高了艺术家的工作效率。以下因素尤为重要：</p>
 <ul>
-<li> The algorithms involved have essentially just a single quality knob: how many samples to take per pixel; this is extremely helpful for artists. Ray-tracing algorithms are also suited to both progressive refinement and quickly computing rough previews by taking just a few samples per pixel; rasterization-based renderers do not have equivalent capabilities.
+<li>这类算法基本上只需调节每像素的样本数来控制画质，方便艺术家使用。光线追踪也适合逐步细化图像，每像素只采几个样本就能迅速给出粗略预览。基于光栅化的渲染器缺乏这种能力。
 
-<li> Adopting physically based reflection models has made it easier to design surface materials. Earlier, when reflection models that did not necessarily conserve energy were used, an object might be placed in a single lighting environment while its surface reflection parameters were adjusted. The object might look great in that environment, but it would often appear completely wrong when moved to another lighting environment because surfaces were reflecting too little or too much energy: surface properties had been set to unreasonable values.
+<li>采用基于物理的反射模型让表面材质更容易设计。早先使用不一定满足能量守恒的反射模型时，人们可能会在单一光照环境中调整物体的表面反射参数。物体在该环境里或许看起来很好，换到另一种光照环境中却常常完全不对，因为表面反射的能量过多或过少：表面属性被设成了不合理的值。
 
-<li> The quality of shadows computed with ray tracing is much better than it is with rasterization. Eliminating the need to tweak shadow map resolutions, biases, and other parameters has eliminated an unpleasant task of lighting artists. Further, physically based methods bring with them bounce lighting and other soft-lighting effects from the method itself, rather than as an artistically tuned manual process. </ul><p>
+<li>光线追踪计算出的阴影质量远胜于光栅化。无需再调整阴影贴图分辨率、偏移量和其他参数，灯光艺术家也就免去了这项令人厌烦的工作。此外，基于物理的方法本身就会带来反弹光照等柔和光照效果，无需再通过手工调整来模拟。 </ul><p>
 
 
 </p>
-<p>As of this writing, physically based rendering is used widely for producing computer-generated imagery for movies; Figures&nbsp;<a href="#fig:gravity">1.21</a> and&nbsp;<a href="#fig:alita">1.22</a> show images from two recent movies that used physically based approaches.</p>
+<p>截至本书撰写时，基于物理的渲染已广泛用于电影的计算机生成图像制作。图&nbsp;<a href="#fig:gravity">1.21</a> 和图&nbsp;<a href="#fig:alita">1.22</a> 展示了两部近期电影中采用基于物理方法制作的图像。</p>
 <p></p>
 <span class="anchor" id="fig:gravity"></span><div class="card outerfigure"><div class="card-body figure"><p>
 
@@ -212,7 +212,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.21: <span class="legend"> <em>Gravity</em> (2013) featured spectacular computer-generated imagery of a realistic space environment with volumetric scattering and large numbers of anisotropic metal surfaces. The image was generated using <em>Arnold,</em> a physically based rendering system that accounts for global illumination. Image courtesy of Warner Bros. and Framestore.</span></figcaption><p>
+<figcaption class="caption">图 1.21：<span class="legend"> <em>《地心引力》</em>（2013）呈现了壮观的计算机生成图像，描绘了逼真的太空环境，其中有体积散射和大量各向异性金属表面。这张图像由 <em>Arnold</em> 生成，这套基于物理的渲染系统能够计算全局光照。图片由 Warner Bros. 和 Framestore 提供。</span></figcaption><p>
 
 
 </p>
@@ -231,7 +231,7 @@
 <p>
 
 </p>
-<figcaption class="caption">Figure 1.22: <span class="legend"> This image from <em>Alita: Battle Angel</em> (2019) was also rendered using a physically based rendering system. Image by Weta Digital, &copy; 2018 Twentieth Century Fox Film Corporation. All Rights Reserved.</span></figcaption><p>
+<figcaption class="caption">图 1.22：<span class="legend">这幅出自<em>《阿丽塔：战斗天使》</em>（2019）的图像同样使用基于物理的渲染系统生成。图片由 Weta Digital 提供，版权所有 &copy; 2018 Twentieth Century Fox Film Corporation。保留所有权利。</span></figcaption><p>
 
 
 </p>

@@ -2,11 +2,11 @@
 
 A translation is only accepted if it cannot damage the page:
 
-* the sequence of element names (open/close) must be unchanged, so tags stay
-  balanced and no element is invented or dropped;
-* the set of `{n}` placeholders must be unchanged, so no formula, footnote or
+* literal tags and their attributes must survive, with inline nesting and
+  block boundaries preserved;
+* the multiset of `{n}` placeholders must be unchanged, so no formula, footnote or
   code listing is lost or duplicated;
-* no `@@S@@` reference may be introduced that the page does not define;
+* all `@@S@@` references must be preserved and defined by the page;
 * the translation must not be empty.
 
 "Leftover English" is a warning, not an error: `<tt>` identifiers, personal
@@ -14,6 +14,7 @@ names, book titles and URLs are meant to stay English.  Callers decide how to
 surface warnings.
 """
 import re
+from collections import Counter
 
 from . import htmlscan as hs
 from . import marking
@@ -23,83 +24,39 @@ _ALLOWED_ENGLISH_HINT = re.compile(
     r"(<tt>.*?</tt>|<code.*?</code>|<a\b.*?</a>|https?://\S+)", re.S)
 
 
-def element_signature(html):
-    """Ordered list of element names, so structure changes are detectable."""
-    return [hs.tag_name(tag) for tag in
-            (m.group(0) for m in re.finditer(r"<[^>]*>", html))
-            if hs.tag_name(tag)]
-
-
-_TAG_OR_PLACEHOLDER = re.compile(r"</?[a-zA-Z][^>]*>|\{\d+\}")
+_VOID_ELEMENTS = frozenset(
+    "area base br col embed hr img input link meta param source track wbr".split()
+)
+_CODE = re.compile(r"<(tt|code)\b[^>]*>(.*?)</\1>", re.S)
 
 
 def _literal_tags(marked):
-    """The literal tags of a marked string, with placeholders kept symbolic."""
-    return _TAG_OR_PLACEHOLDER.findall(marked)
+    return [value for kind, value in hs.tokenize(marked) if kind == "tag"]
 
 
-def element_counts(marked):
-    """How many of each element a marked unit opens/closes.
+def _structure(tags):
+    """Compare inline nesting relative to the source's block boundaries.
 
-    A *multiset* rather than an ordered sequence: Chinese word order routinely
-    moves an inline element (a link, an emphasis) relative to the English, and
-    that is correct translation, not corruption.  What must not happen is an
-    element being dropped, invented or left unbalanced, which `counts` and
-    `unbalanced()` between them catch.
+    A unit may be only part of a list or table. Preserve its block-tag
+    sequence and compare inline nodes by their ancestor path, allowing
+    siblings to move with the Chinese word order.
     """
-    counts = {}
-    for tag in _literal_tags(marked):
-        name = hs.tag_name(tag)
-        if not name:
-            continue
-        counts[name] = counts.get(name, 0) + 1
-    return counts
-
-
-def unbalanced(marked):
-    """Elements whose open/close tags do not nest properly (empty if fine)."""
+    boundaries = []
+    inline = Counter()
     stack = []
-    for tag in _literal_tags(marked):
-        name = hs.tag_name(tag)
-        if not name or tag == "{":
+    for tag in tags:
+        if marking.BLOCK_OPEN.match(tag) or marking.BLOCK_CLOSE.match(tag):
+            boundaries.append(tag)
+            stack.clear()
             continue
+        name = hs.tag_name(tag)
+        inline[len(boundaries), tuple(stack), tag] += 1
         if hs.is_close(tag):
-            if not stack or stack[-1] != name:
-                return "unexpected </%s>" % name
-            stack.pop()
-        else:
-            stack.append(name)
-    if stack:
-        return "unclosed <%s>" % stack[-1]
-    return ""
-
-
-def describe_structure_diff(en, zh):
-    """Name the elements whose counts differ, for the translator to fix."""
-    a = element_counts(en)
-    b = element_counts(zh)
-    problems = []
-    for name in sorted(set(a) | set(b)):
-        if a.get(name, 0) != b.get(name, 0):
-            problems.append("%s (source %d, yours %d)"
-                            % (name, a.get(name, 0), b.get(name, 0)))
-    return "; ".join(problems)
-
-
-def placeholder_set(marked):
-    return set(marking.encode_placeholders(marked))
-
-
-def _placeholder_counts(marked):
-    """How often each placeholder appears (duplication is an error)."""
-    counts = {}
-    for index in marking.encode_placeholders(marked):
-        counts[index] = marked.count("{%d}" % index)
-    return counts
-
-
-def string_refs(marked):
-    return set(marking.STRING_PH.findall(marked))
+            if stack and name == hs.tag_name(stack[-1]):
+                stack.pop()
+        elif name and name not in _VOID_ELEMENTS and not tag.endswith("/>"):
+            stack.append(tag)
+    return boundaries, inline
 
 
 def validate(en, zh, tags, known_strings):
@@ -111,31 +68,44 @@ def validate(en, zh, tags, known_strings):
     errors = []
     warnings = []
 
-    if not zh or not zh.strip():
+    if not isinstance(zh, str):
+        return ["translation must be a string"], []
+    if not zh.strip():
         return ["empty translation"], []
+    if en.startswith('<li class="bibitem"'):
+        if zh.strip() == en:
+            return [], []
+        return ["bibliography entry must match the source"], []
 
-    if element_counts(en) != element_counts(zh):
-        errors.append("element count changed: " + describe_structure_diff(en, zh))
-    elif unbalanced(zh):
-        errors.append("tags not nested: " + unbalanced(zh))
+    en_tags = _literal_tags(en)
+    zh_tags = _literal_tags(zh)
+    en_counts = Counter(en_tags)
+    zh_counts = Counter(zh_tags)
+    if en_counts != zh_counts:
+        errors.append("element count or attributes changed: missing %r, extra %r"
+                      % (dict(en_counts - zh_counts), dict(zh_counts - en_counts)))
+    elif _structure(en_tags) != _structure(zh_tags):
+        errors.append("tag nesting or block order changed")
+    if Counter(_CODE.findall(en)) != Counter(_CODE.findall(zh)):
+        errors.append("inline code changed")
 
-    missing = placeholder_set(en) - placeholder_set(zh)
-    extra = placeholder_set(zh) - placeholder_set(en)
+    en_placeholders = Counter(marking.PH.findall(en))
+    zh_placeholders = Counter(marking.PH.findall(zh))
+    missing = en_placeholders.keys() - zh_placeholders.keys()
+    extra = zh_placeholders.keys() - en_placeholders.keys()
     if missing:
         errors.append("placeholders dropped: %s" % sorted(missing))
     if extra:
         errors.append("unknown placeholders: %s" % sorted(extra))
-    # The set check cannot see duplication, which would render the same
-    # formula twice: compare multiplicities as well.
-    en_counts = _placeholder_counts(en)
-    zh_counts = _placeholder_counts(zh)
-    duplicated = {k: v for k, v in zh_counts.items() if en_counts.get(k, 0) != v}
-    if duplicated and not (missing or extra):
-        errors.append("placeholder count changed: %s" % sorted(duplicated))
+    if not (missing or extra) and en_placeholders != zh_placeholders:
+        errors.append("placeholder count changed")
 
-    unknown = string_refs(zh) - set(known_strings)
+    refs = Counter(marking.STRING_PH.findall(zh))
+    unknown = refs.keys() - set(known_strings)
     if unknown:
         errors.append("unknown string refs: %s" % sorted(unknown))
+    elif refs != Counter(marking.STRING_PH.findall(en)):
+        errors.append("string refs changed")
 
     # Strip the places where English is intentional *before* dropping tags,
     # otherwise `<tt>Foo()</tt>` is already gone and reads as leftover prose.

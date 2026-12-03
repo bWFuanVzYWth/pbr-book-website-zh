@@ -1,6 +1,6 @@
-# 4ed-zh：第 2 章 Monte Carlo Integration 中文译本
+# 4ed-zh：前言至第 2 章中文译本
 
-`4ed-zh/` 是 [4ed/](../4ed/) 中**第 2 章「蒙特卡洛积分」**的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 章「引言」和第 2 章「蒙特卡洛积分」的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -8,7 +8,9 @@
 
 | 中文页 | 对应英文页 |
 | --- | --- |
-| [contents.html](contents.html) | 目录（仅第 2 章为中文） |
+| [contents.html](contents.html) | 目录 |
+| [Preface.html](Preface.html) | 前言 |
+| [Introduction.html](Introduction.html) | 第 1 章 引言 |
 | [Monte_Carlo_Integration.html](Monte_Carlo_Integration.html) | 第 2 章导言 |
 | [Monte_Carlo_Integration/Monte_Carlo_Basics.html](Monte_Carlo_Integration/Monte_Carlo_Basics.html) | 2.1 蒙特卡洛：基础 |
 | [Monte_Carlo_Integration/Improving_Efficiency.html](Monte_Carlo_Integration/Improving_Efficiency.html) | 2.2 提高效率 |
@@ -26,8 +28,7 @@ python -m http.server 8000
 ```
 
 然后打开 <http://localhost:8000/4ed-zh/contents.html>。
-页面用到的 CSS、图片、MathJax SVG 都为相对路径，`4ed-zh/` 自带所需资源，
-但字体、Bootstrap、jeri 等站点公共资源仍从站点根目录加载。
+中文页面沿用 `4ed/` 的插图，字体、Bootstrap、jeri 等公共资源从站点根目录加载。
 
 ## 翻译约定
 
@@ -48,15 +49,15 @@ python -m http.server 8000
 页面由脚本生成，请不要直接手改 `4ed-zh/*.html`（会被覆盖）。
 
 ```
-python zh_tools/build_all.py          # build → strings → render → site → post → typography → toc
-python zh_tools/verify_roundtrip.py   # 校验：用英文单元渲染必须与 4ed/ 原文逐字节一致
-python zh_tools/review.py             # 列出各页残留英文
-python zh_tools/linkcheck.py          # 检查本地链接（需先启动本地服务器）
+python zh_tools/run.py build        # 生成页面并校验英文原文的往返转换
+python zh_tools/run.py status       # 检查翻译进度
+python zh_tools/review.py           # 审校已保存的译文
+python zh_tools/linkcheck.py        # 离线检查本地链接与锚点
 ```
 
-工作流细节见 [zh_tools/TRANSLATE.md](zh_tools/TRANSLATE.md)；
-把翻译分给多人时用 `python zh_tools/chunks.py` 生成 `zh_tools/work/chunks/cNN.txt`，
-翻完放进 `cNN.zh.json`，再用 `python zh_tools/apply.py` 导入（含占位符/标签结构校验）。
+多人翻译时，用 `python zh_tools/run.py chunks` 生成分块。
+完成后用 `python zh_tools/run.py check <分块.zh.json>` 校验，再用 `apply` 导入。
+工作流与术语见 [工具链说明](../zh_tools/README.md)和[翻译规则](../zh_tools/TRANSLATE.md)。
 
 ## 许可
 

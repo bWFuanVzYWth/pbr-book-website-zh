@@ -1,53 +1,31 @@
-"""Review rendered pages: find leftover English outside <tt>/<code>.
-
-usage: python zh_tools/review.py [--all]
-"""
-import os
-import re
+"""Audit saved translation units and locate English left in the prose."""
+import argparse
 import sys
-import glob
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from zh_common import DST
-
-ALLOWED = set("""pbrt pdf cdf pmf mse bsdf mis ms brdf bssrdf bsdfs prng
-sampler sample samplers aliastable samplediscrete samplelinear
-nextfloatdown randomwalkintegrator sppmintegrator imgtool bvhlightsampler
-sample1d sample2d hammersley sobol halton""".split())
+from zhtrans import extract, io, layout, validate
 
 
-def text_of(html):
-    # drop scripts, styles, math, code listings and inline code
-    html = re.sub(r"(?s)<script.*?</script>", " ", html)
-    html = re.sub(r"(?s)<style.*?</style>", " ", html)
-    html = re.sub(r"(?s)<svg.*?</svg>", " ", html)
-    html = re.sub(r"(?s)<div class=\"fragmentcode\">.*?</div>", " ", html)
-    html = re.sub(r"(?s)<div class=\"fragmentname\">.*?</div>", " ", html)
-    html = re.sub(r"(?s)<tt>.*?</tt>", " ", html)
-    html = re.sub(r"(?s)<code.*?</code>", " ", html)
-    html = re.sub(r"(?s)<li class=\"bibitem\".*?</li>", " ", html)
-    return html
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pattern", nargs="?", help="substring of the page path")
+    parser.add_argument("--all", action="store_true", help="review every page")
+    args = parser.parse_args()
 
-
-def main(pattern):
-    files = sorted(glob.glob(os.path.join(DST, "**", "*.html"), recursive=True))
-    if pattern:
-        files = [f for f in files if pattern in f]
-    for f in files:
-        html = open(f, encoding="utf-8").read()
-        body = html.split("<body>", 1)[-1]
-        txt = text_of(body)
-        txt = re.sub(r"<[^>]*>", " ", txt)
-        txt = re.sub(r"&[a-zA-Z]+;|&#\d+;", " ", txt)
-        words = re.findall(r"[A-Za-z][A-Za-z'\-]{2,}", txt)
-        bad = [w for w in words if w.lower() not in ALLOWED]
-        print("==", os.path.relpath(f, DST), "english words:", len(bad))
-        seen = {}
-        for w in bad:
-            seen[w] = seen.get(w, 0) + 1
-        top = sorted(seen.items(), key=lambda kv: -kv[1])[:14]
-        print("   ", ", ".join("%s(%d)" % kv for kv in top))
+    errors = 0
+    for page in layout.PAGES:
+        if args.pattern and not args.all and args.pattern not in page:
+            continue
+        data = io.load_json(layout.unit_path(page))
+        units = {u["id"]: u for u in extract.iter_units(data) if u.get("zh")}
+        payload = {uid: unit["zh"] for uid, unit in units.items()}
+        _, problems = validate.validate_translation_table(payload, units, data["strings"])
+        print("==", page, "(%d translated units)" % len(units))
+        for uid, kind, detail in problems:
+            print("   %s %s: %s" % (kind, uid, detail))
+            errors += kind == "error"
+    print("errors:", errors)
+    return int(errors > 0)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    sys.exit(main())

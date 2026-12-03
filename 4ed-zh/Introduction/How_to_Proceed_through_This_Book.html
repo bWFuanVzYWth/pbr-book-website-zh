@@ -81,17 +81,17 @@
 <a href="#"><i class="fas fa-link "></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<h2>1.4 How to Proceed through This Book</h2><p>
+<h2>1.4 如何阅读本书</h2><p>
 
 
 </p>
-<p> We have written this book assuming it will be read in roughly front-to-back order. We have tried to minimize the number of forward references to ideas and interfaces that have not yet been introduced, but we do assume that the reader is acquainted with the previous content at any particular point in the text. Some sections go into depth about advanced topics that some readers may wish to skip over, particularly on first reading; each advanced section is identified by an asterisk in its title.</p>
-<p>Because of the modular nature of the system, the main requirements are that the reader be familiar with the low-level classes like <a href="/4ed/Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>, <a href="/4ed/Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a>, and <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>; the interfaces defined by the abstract base classes listed in Table&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a>; and the rendering loop that culminates in calls to integrators&rsquo; <a href="../Introduction/pbrt_System_Overview.html#RayIntegrator::Li"><tt>RayIntegrator::Li()</tt></a> methods. Given that knowledge, for example, the reader who does not care about precisely how a camera model based on a perspective projection matrix maps <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a>s to rays can skip over the implementation of that camera and can just remember that the <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GenerateRayDifferential"><tt>Camera::GenerateRayDifferential()</tt></a> method somehow turns a <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> into a <a href="/4ed/Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a>.</p>
-<p>The remainder of this book is divided into four main parts of a few chapters each. First, Chapters&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> through&nbsp;<a href="/4ed/Radiometry,_Spectra,_and_Color.html#chap:color-radiometry">4</a> introduce the foundations of the system. A brief introduction to the key ideas underlying Monte Carlo integration is provided in Chapter&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a>, and Chapter&nbsp;<a href="/4ed/Geometry_and_Transformations.html#chap:geometry">3</a> then describes widely used geometric classes like <a href="/4ed/Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>, <a href="/4ed/Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a>, and <a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a>. Chapter&nbsp;<a href="/4ed/Radiometry,_Spectra,_and_Color.html#chap:color-radiometry">4</a> introduces the physical units used to measure light and the <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> class that <tt>pbrt</tt> uses to represent spectral distributions. It also discusses color, the human perception of spectra, which affects how input is provided to the renderer and how it generates output.</p>
-<p>The second part of the book covers image formation and how the scene geometry is represented. Chapter&nbsp;<a href="/4ed/Cameras_and_Film.html#chap:camera">5</a> defines the <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> interface and a few different camera implementations before discussing the overall process of turning spectral radiance arriving at the film into images. Chapter&nbsp;<a href="/4ed/Shapes.html#chap:shapes">6</a> then introduces the <a href="/4ed/Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> interface and gives implementations of a number of shapes, including showing how to perform ray intersection tests with them. Chapter&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> describes the implementations of the acceleration structures that make ray tracing more efficient by skipping tests with primitives that a ray can be shown to definitely not intersect. Finally, Chapter&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>&rsquo;s topic is the <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> classes that place samples on the image plane and provide random samples for Monte Carlo integration.</p>
-<p>The third part of the book is about light and how it scatters from surfaces and participating media. Chapter&nbsp;<a href="/4ed/Reflection_Models.html#chap:reflection-models">9</a> includes a collection of classes that define a variety of types of reflection from surfaces. Materials, described in Chapter&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:materials">10</a>, use these reflection functions to implement a number of different surface types, such as plastic, glass, and metal. Spatial variation in material properties (color, roughness, etc.) is modeled by textures, which are also described in Chapter&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a>. Chapter&nbsp;<a href="/4ed/Volume_Scattering.html#chap:volume-scattering">11</a> introduces the abstractions that describe how light is scattered and absorbed in participating media, and Chapter&nbsp;<a href="/4ed/Light_Sources.html#chap:lights">12</a> then describes the interface for light sources and a variety of light source implementations.</p>
-<p>The last part brings all the ideas from the rest of the book together to implement a number of interesting light transport algorithms. The integrators in Chapters&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> and&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> represent a variety of different applications of Monte Carlo integration to compute more accurate approximations of the light transport equation than the <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. Chapter&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> then describes the implementation of a high-performance integrator that runs on the GPU, based on all the same classes that are used in the implementations of the CPU-based integrators.</p>
-<p>Chapter&nbsp;<a href="/4ed/Retrospective_and_the_Future.html#C:retro-future">16</a>, the last chapter of the book, provides a brief retrospective and discussion of system design decisions along with a number of suggestions for more far-reaching projects than those in the exercises. Appendices contain more Monte Carlo sampling algorithms, describe utility functions, and explain details of how the scene description is created as the input file is parsed.</p>
+<p> 本书大致按从头到尾的顺序编排。我们尽量少引用尚未介绍的概念和接口，并假定读者读到任一处时都已熟悉前面的内容。有些小节会深入探讨进阶主题，初读时可以跳过。这些小节的标题都带有星号。</p>
+<p>系统采用模块化设计，读者主要需要熟悉三方面的内容。首先是 <a href="/4ed/Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>、<a href="/4ed/Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a> 与 <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> 等底层类。其次是表&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a> 所列抽象基类定义的接口。最后是渲染循环，它最终会调用积分器的 <a href="../Introduction/pbrt_System_Overview.html#RayIntegrator::Li"><tt>RayIntegrator::Li()</tt></a> 方法。例如，掌握这些知识后，如果读者对基于透视投影矩阵的相机模型如何把 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> 映射为光线的具体过程不感兴趣，就可以跳过该相机的实现，只需记住 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera::GenerateRayDifferential"><tt>Camera::GenerateRayDifferential()</tt></a> 方法会以某种方式把 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> 变成 <a href="/4ed/Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a>。</p>
+<p>本书其余部分分成四个主要部分，每部分包含若干章。首先，第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章至第&nbsp;<a href="/4ed/Radiometry,_Spectra,_and_Color.html#chap:color-radiometry">4</a> 章介绍系统的基础。第&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> 章简要介绍了蒙特卡洛积分背后的关键思想，接着第&nbsp;<a href="/4ed/Geometry_and_Transformations.html#chap:geometry">3</a> 章描述了 <a href="/4ed/Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>、<a href="/4ed/Geometry_and_Transformations/Rays.html#Ray"><tt>Ray</tt></a> 与 <a href="/4ed/Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> 之类广泛使用的几何类。第&nbsp;<a href="/4ed/Radiometry,_Spectra,_and_Color.html#chap:color-radiometry">4</a> 章介绍了度量光所用的物理单位，以及 <tt>pbrt</tt> 用来表示光谱分布的 <a href="/4ed/Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a> 类。它还讨论了颜色，即人对光谱的感知，这既影响提供给渲染器的输入，也影响它生成的输出。</p>
+<p>本书第二部分讲述图像的形成以及场景几何如何表示。第&nbsp;<a href="/4ed/Cameras_and_Film.html#chap:camera">5</a> 章定义了 <a href="/4ed/Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> 接口并给出几种不同的相机实现，然后讨论把到达胶片的光谱辐射亮度转变成图像的整个过程。接着第&nbsp;<a href="/4ed/Shapes.html#chap:shapes">6</a> 章介绍 <a href="/4ed/Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> 接口并给出若干形状的实现，其中包括如何对它们进行光线求交测试。第&nbsp;<a href="/4ed/Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a> 章描述加速结构的实现，这些结构通过跳过那些可以证明光线绝不会与之相交的图元，使光线追踪更为高效。最后，第&nbsp;<a href="/4ed/Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a> 章的主题是 <a href="/4ed/Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> 类，它们在图像平面上放置样本，并为蒙特卡洛积分提供随机样本。</p>
+<p>本书第三部分讲述光，以及光如何在表面和参与介质中发生散射。第&nbsp;<a href="/4ed/Reflection_Models.html#chap:reflection-models">9</a> 章包含一组类，定义了表面反射的多种类型。第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章所述的材质利用这些反射函数来实现塑料、玻璃、金属等若干不同的表面类型。材质属性（颜色、粗糙度等）的空间变化由纹理建模，纹理同样在第&nbsp;<a href="/4ed/Textures_and_Materials.html#chap:texture">10</a> 章描述。第&nbsp;<a href="/4ed/Volume_Scattering.html#chap:volume-scattering">11</a> 章介绍了描述光在参与介质中如何散射和吸收的抽象接口，随后第&nbsp;<a href="/4ed/Light_Sources.html#chap:lights">12</a> 章描述了光源的接口以及各种光源实现。</p>
+<p>最后一部分把本书其余部分的全部思想汇集起来，实现若干有意思的光传输算法。第&nbsp;<a href="/4ed/Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> 章与第&nbsp;<a href="/4ed/Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> 章中的积分器展示了蒙特卡洛积分的多种不同应用，用以求出比 <a href="../Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> 更准确的光传输方程近似解。接着第&nbsp;<a href="/4ed/Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> 章描述了一个在 GPU 上运行的高性能积分器的实现，它所依据的类与基于 CPU 的积分器实现所用的类完全相同。</p>
+<p>本书最后一章，即第&nbsp;<a href="/4ed/Retrospective_and_the_Future.html#C:retro-future">16</a> 章，简要回顾了全书，讨论系统设计的种种决策，并给出一系列比习题更具拓展性的项目建议。附录中收录了更多蒙特卡洛采样算法、介绍了实用函数，并解释了输入文件被解析时场景描述如何创建的细节。</p>
 <p>
 
 </p>
@@ -108,15 +108,15 @@
 <a href="#TheExercises"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="TheExercises"></span><h3>1.4.1 The Exercises</h3><p>
+<span id="TheExercises"></span><h3>1.4.1 习题</h3><p>
 
 
 </p>
-<p> At the end of each chapter you will find exercises related to the material covered in that chapter. Each exercise is marked as one of three levels of difficulty:</p>
+<p> 每章末尾都有与该章所讲内容相关的习题。每道习题都标明了三个难度等级之一：</p>
 <ul class="list-unstyled">
- <li class="exercise"><span class="exerciseicon">&#9312;</span> &thinsp;&thinsp; An exercise that should take only an hour or two
- <li class="exercise"><span class="exerciseicon">&#9313;</span> &thinsp;&thinsp; A reading and/or implementation task that would be suitable for a course assignment and should take between 10 and 20 hours of work
- <li class="exercise"><span class="exerciseicon">&#9314;</span> &thinsp;&thinsp; A suggested final project for a course that will likely take 40 hours or more to complete </ul><p>
+ <li class="exercise"><span class="exerciseicon">&#9312;</span> &thinsp;&thinsp; 只需一两个小时即可完成的习题
+ <li class="exercise"><span class="exerciseicon">&#9313;</span> &thinsp;&thinsp; 适合作为课程作业的阅读和/或实现任务，大约需要 10 到 20 小时的工作量
+ <li class="exercise"><span class="exerciseicon">&#9314;</span> &thinsp;&thinsp; 建议作为课程期末项目的题目，完成它很可能需要 40 小时以上 </ul><p>
 
 
 
@@ -137,12 +137,12 @@
 <a href="#ViewingtheImages"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span id="ViewingtheImages"></span><h3>1.4.2 Viewing the Images</h3><p>
+<span id="ViewingtheImages"></span><h3>1.4.2 查看图像</h3><p>
 
 
 </p>
-<p>Figures throughout the book compare the results of rendering the same scene using different algorithms. As with previous editions of the book, we have done our best to ensure that these differences are evident on the printed page, though even high quality printing cannot match modern display technology, especially now with the widespread availability of high dynamic range displays.</p>
-<p>We have therefore made all of the rendered images that are used in figures available online. For example, the first image shown in this chapter as Figure&nbsp;<a href="../Introduction.html#fig:pbrt-kroken-view">1.1</a> is available at the URL <a href="http://pbr-book.org/4ed/fig/1.1">pbr-book.org/4ed/fig/1.1</a>. All of the others follow the same naming scheme.</p>
+<p>本书各处的插图对比了用不同算法渲染同一场景的结果。与本书前几版一样，我们尽力确保这些差异在印刷页面上清晰可辨，不过即便是高质量的印刷也无法与现代显示技术相比，尤其是在高动态范围显示器已广泛普及的今天。</p>
+<p>因此，我们把插图中用到的所有渲染图像都放到了网上。例如，本章中作为图&nbsp;<a href="../Introduction.html#fig:pbrt-kroken-view">1.1</a> 展示的第一幅图像，可以在网址 <a href="http://pbr-book.org/4ed/fig/1.1">pbr-book.org/4ed/fig/1.1</a> 处获取。其余图像都遵循同样的命名方式。</p>
 <p>
 
 </p>
@@ -162,13 +162,13 @@
 <a href="#TheOnlineEdition"><i class="fas fa-link h3h4marginlink"></i></a>
 </div>
 <div class="col-md-10 col-lg-8 pretext-layout-root">
-<span class="anchor" id="sec:online-edition"></span><span id="TheOnlineEdition"></span><h3>1.4.3 The Online Edition</h3><p>
+<span class="anchor" id="sec:online-edition"></span><span id="TheOnlineEdition"></span><h3>1.4.3 在线版</h3><p>
 
 
 
 </p>
-<p>Starting on November 1, 2023, the full contents of this book will be freely available online at <a href="http://pbr-book.org/4ed">pbr-book.org/4ed</a>. (The previous edition of the book is already available at that website.)</p>
-<p>The online edition includes additional content that could not be included in the printed book due to page constraints. All of that material is supplementary to the contents of this book. For example, it includes the implementation of an additional camera model, a kd-tree acceleration structure, and a full chapter on bidirectional light transport algorithms. (Almost all of the additional material appeared in the previous edition of the book.)</p>
+<p>自 2023 年 11 月 1 日起，本书的全部内容可在 <a href="http://pbr-book.org/4ed">pbr-book.org/4ed</a> 上免费阅读。（本书的上一版已经可以在该网站获取。）</p>
+<p>在线版包含一些因篇幅所限无法收入纸质书的内容。所有这些材料都是本书内容的补充。例如，它包括另一种相机模型的实现、一种 kd 树加速结构，以及关于双向光传输算法的完整一章。（这些额外材料几乎都曾出现在本书的上一版中。）</p>
 <p>
 
 </p>
