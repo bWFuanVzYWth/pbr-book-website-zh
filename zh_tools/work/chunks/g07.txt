@@ -1,0 +1,62 @@
+== Page: Geometry_and_Transformations/Normals.html
+== Chunk g07: 6 units, ~383 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[normals-u1] <h2>3.5 Normals</h2>
+
+[normals-u2] <p> A <em>surface normal</em> (or just <em>normal</em>) is a vector that is perpendicular to a surface at a particular position. It can be defined as the cross product of any two nonparallel vectors that are tangent to the surface at a point. Although normals are superficially similar to vectors, it is important to distinguish between the two of them: because normals are defined in terms of their relationship to a particular surface, they behave differently than vectors in some situations, particularly when applying transformations. (That difference is discussed in Section&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms">3.10</a>.) </p>
+
+[normals-u3] <p>The implementations of <a href="#Normal3"><tt>Normal3</tt></a>s and <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a>s are very similar. Like vectors, normals are represented by three components <tt>x</tt>,&nbsp;<tt>y</tt>, and&nbsp;<tt>z</tt>; they can be added and subtracted to compute new normals; and they can be scaled and normalized<span class="anchor" id="Normal3::Normalize"></span>. However, a normal cannot be added to a point, and one cannot take the cross product of two normals. Note that, in an unfortunate turn of terminology, normals are <em>not</em> necessarily normalized. </p>
+
+[normals-u4] <p>In addition to the usual constructors (not included here), <tt>Normal3</tt> allows conversion from <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> values given an explicit typecast, similarly to the other <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple2"><tt>Tuple2</tt></a>- and <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3"><tt>Tuple3</tt></a>-based classes. </p>
+
+[normals-u5] <p>The <a href="../Geometry_and_Transformations/Vectors.html#Dot"><tt>Dot()</tt></a> and <a href="../Geometry_and_Transformations/Vectors.html#AbsDot"><tt>AbsDot()</tt></a> functions are also overloaded to compute dot products between the various possible combinations of normals and vectors. This code will not be included in the text here. We also will not include implementations of all the various other <a href="#Normal3"><tt>Normal3</tt></a> methods here, since they are similar to those for vectors. </p>
+
+[normals-u6] <p>One new operation to implement comes from the fact that it is often necessary to flip a surface normal so it lies in the same hemisphere as a given vector&mdash;for example, the surface normal that lies in the same hemisphere as a ray leaving a surface is frequently needed. The <tt>FaceForward()</tt> utility function encapsulates this small computation. (<tt>pbrt</tt> also provides variants of this function for the other three combinations of <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a>s and <a href="#Normal3"><tt>Normal3</tt></a>s as parameters.) Be careful when using the other instances, though: when using the version that takes two <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a>s, for example, ensure that the first parameter is the one that should be returned (possibly flipped) and the second is the one to test against. Reversing the two parameters will give unexpected results. </p>

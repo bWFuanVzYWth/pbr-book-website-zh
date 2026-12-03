@@ -82,8 +82,47 @@ CHROME = {
     "(Previous: Further Reading)": "（上一页：延伸阅读）",
     "(Previous: Exercises)": "（上一页：习题）",
 
+    # chapter 3
+    "Geometry and Transformations": "3 几何与变换",
+    "Coordinate Systems": "坐标系",
+    "n-Tuple Base Classes": "n 元组基类",
+    "Vectors": "向量",
+    "Points": "点",
+    "Normals": "法线",
+    "Rays": "光线",
+    "Bounding Boxes": "包围盒",
+    "Spherical Geometry": "球面几何",
+    "Transformations": "变换",
+    "Applying Transformations": "应用变换",
+    "Interactions": "交互",
+    "Geometry and Transformations / Coordinate Systems": "几何与变换 / 坐标系",
+    "Geometry and Transformations / n-Tuple Base Classes": "几何与变换 / n 元组基类",
+    "Geometry and Transformations / Vectors": "几何与变换 / 向量",
+    "Geometry and Transformations / Points": "几何与变换 / 点",
+    "Geometry and Transformations / Normals": "几何与变换 / 法线",
+    "Geometry and Transformations / Rays": "几何与变换 / 光线",
+    "Geometry and Transformations / Bounding Boxes": "几何与变换 / 包围盒",
+    "Geometry and Transformations / Spherical Geometry": "几何与变换 / 球面几何",
+    "Geometry and Transformations / Transformations": "几何与变换 / 变换",
+    "Geometry and Transformations / Applying Transformations": "几何与变换 / 应用变换",
+    "Geometry and Transformations / Interactions": "几何与变换 / 交互",
+    "Geometry and Transformations / Further Reading": "几何与变换 / 延伸阅读",
+    "Geometry and Transformations / Exercises": "几何与变换 / 习题",
+    "(Previous: Geometry and Transformations)": "（上一页：几何与变换）",
+    "(Previous: Coordinate Systems)": "（上一页：坐标系）",
+    "(Previous: n-Tuple Base Classes)": "（上一页：n 元组基类）",
+    "(Previous: Vectors)": "（上一页：向量）",
+    "(Previous: Points)": "（上一页：点）",
+    "(Previous: Normals)": "（上一页：法线）",
+    "(Previous: Rays)": "（上一页：光线）",
+    "(Previous: Bounding Boxes)": "（上一页：包围盒）",
+    "(Previous: Spherical Geometry)": "（上一页：球面几何）",
+    "(Previous: Transformations)": "（上一页：变换）",
+    "(Previous: Applying Transformations)": "（上一页：应用变换）",
+    "(Previous: Interactions)": "（上一页：交互）",
+
     # links into chapters that are not translated yet
-    "Geometry and Transformations": "3 Geometry and Transformations（英文）",
+    "Radiometry, Spectra, and Color": "辐射度量学、光谱与颜色",
 
     # jeri figure captions
     "(a) Independent": "(a) 独立采样",
@@ -106,6 +145,12 @@ CHROME = {
 # the source (only the prose around it is translated): the tooltip is
 # rendered as HTML by Bootstrap.
 FOOTNOTES = {
+    "This form of\ninheritance is often referred to as the <em>curiously recurring template\n"
+    "pattern</em> (CRTP) in C++.":
+        "在 C++ 中，这种继承方式通常称为<em>奇异递归模板模式</em>（CRTP）。",
+    "A tighter bound is\npossible in this case, but it occurs very rarely and so we have not bothered with\n"
+    "handling it more effectively.":
+        "在这种情况下可以求出更紧的界，但这种情况很少出现，因此我们没有为它另设处理。",
     "For brevity, we will refer to Monte Carlo\n"
     "integration simply as &ldquo;Monte Carlo.&rdquo;":
         "为简洁起见，下文将蒙特卡洛积分简称为&ldquo;蒙特卡洛&rdquo;。",

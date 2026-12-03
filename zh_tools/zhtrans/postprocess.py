@@ -40,6 +40,10 @@ SOURCE_LINK_FIXES = {
         "Further_Reading.html#cite:DisneyMoana":
             "../Processing_the_Scene_Description/Further_Reading.html#cite:DisneyMoana",
     },
+    "Geometry_and_Transformations/Applying_Transformations.html": {
+        "../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations":
+            "../Geometry_and_Transformations/Spherical_Geometry.html#sec:equi-area-sphere",
+    },
 }
 
 

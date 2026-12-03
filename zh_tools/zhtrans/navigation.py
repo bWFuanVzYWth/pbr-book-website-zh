@@ -36,11 +36,24 @@ SECTION_TITLES = {
         "2.4 分布之间的变换",
     "Monte_Carlo_Integration/Further_Reading.html": "延伸阅读",
     "Monte_Carlo_Integration/Exercises.html": "习题",
+    "Geometry_and_Transformations.html": "3 几何与变换",
+    "Geometry_and_Transformations/Coordinate_Systems.html": "3.1 坐标系",
+    "Geometry_and_Transformations/n-Tuple_Base_Classes.html": "3.2 n 元组基类",
+    "Geometry_and_Transformations/Vectors.html": "3.3 向量",
+    "Geometry_and_Transformations/Points.html": "3.4 点",
+    "Geometry_and_Transformations/Normals.html": "3.5 法线",
+    "Geometry_and_Transformations/Rays.html": "3.6 光线",
+    "Geometry_and_Transformations/Bounding_Boxes.html": "3.7 包围盒",
+    "Geometry_and_Transformations/Spherical_Geometry.html": "3.8 球面几何",
+    "Geometry_and_Transformations/Transformations.html": "3.9 变换",
+    "Geometry_and_Transformations/Applying_Transformations.html": "3.10 应用变换",
+    "Geometry_and_Transformations/Interactions.html": "3.11 交互",
+    "Geometry_and_Transformations/Further_Reading.html": "延伸阅读",
+    "Geometry_and_Transformations/Exercises.html": "习题",
 }
 
 # Chapters that are not translated yet: title, link into the English site.
 UNTRANSLATED = [
-    ("/4ed/Geometry_and_Transformations.html", "3 Geometry and Transformations"),
     ("/4ed/Radiometry,_Spectra,_and_Color.html", "4 Radiometry, Spectra, and Color"),
     ("/4ed/Cameras_and_Film.html", "5 Cameras and Film"),
     ("/4ed/Shapes.html", "6 Shapes"),

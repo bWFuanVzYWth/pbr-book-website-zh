@@ -1,0 +1,218 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>法线</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Geometry_and_Transformations.html">3 几何与变换</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">法线</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Geometry_and_Transformations/Normals.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Geometry_and_Transformations/Points.html">（上一页：点）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<h2>3.5 法线</h2><p>
+
+
+</p>
+<p><em>表面法线</em>（简称<em>法线</em>）是在某一位置垂直于表面的向量。它可以定义为一点处任意两个不平行切向量的叉积。虽然法线表面上看起来与向量相似，但必须区分二者：法线是根据其与特定表面的关系定义的，因此在某些情形下，尤其是应用变换时，其行为与向量不同。（第&nbsp;<a href="../Geometry_and_Transformations/Applying_Transformations.html#sec:applying-transforms">3.10</a> 节将讨论这种差异。）</p>
+<p></p>
+<span class="anchor" id="fragment-Normal3Definition-0"></span><div class="fragmentname">&lt;&lt;Normal3 Definition&gt;&gt;=&nbsp;<a href="#fragment-Normal3Definition-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">template &lt;typename T&gt;
+class <span class="anchor" id="Normal3"></span>Normal3 : public <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3" class="code">Tuple3</a>&lt;Normal3, T&gt; {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Normal3PublicMethods-0">Normal3 Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-80" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-80"><i></i></a><div id="fragbit-80" class="collapse"><div class="fragmentcode">       using Tuple3&lt;Normal3, T&gt;::x;
+       using Tuple3&lt;Normal3, T&gt;::y;
+       using Tuple3&lt;Normal3, T&gt;::z;
+       using Tuple3&lt;Normal3, T&gt;::HasNaN;
+       using Tuple3&lt;Normal3, T&gt;::operator+;
+       using Tuple3&lt;Normal3, T&gt;::operator*;
+       using Tuple3&lt;Normal3, T&gt;::operator*=;
+       
+       Normal3() = default;
+       PBRT_CPU_GPU
+       Normal3(T x, T y, T z) : Tuple3&lt;pbrt::Normal3, T&gt;(x, y, z) {}
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU explicit Normal3&lt;T&gt;(Normal3&lt;U&gt; v)
+           : Tuple3&lt;pbrt::Normal3, T&gt;(T(v.x), T(v.y), T(v.z)) {}
+       template &lt;typename U&gt;
+       explicit Normal3&lt;T&gt;(Vector3&lt;U&gt; v)
+           : Tuple3&lt;pbrt::Normal3, T&gt;(T(v.x), T(v.y), T(v.z)) {}</div></div>
+};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p></p>
+<span class="anchor" id="fragment-Normal3Definition-1"></span><div class="fragmentname">&lt;&lt;Normal3 Definition&gt;&gt;+=&nbsp;<a href="#fragment-Normal3Definition-0"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">using <span class="anchor" id="Normal3f"></span>Normal3f = <a href="#Normal3" class="code">Normal3</a>&lt;Float&gt;;</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p><a href="#Normal3"><tt>Normal3</tt></a> 和 <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> 的实现非常相似。与向量一样，法线由三个分量 <tt>x</tt>、&nbsp;<tt>y</tt> 和&nbsp;<tt>z</tt> 表示；它们可以相加、相减以计算新法线，也可以缩放和归一化<span class="anchor" id="Normal3::Normalize"></span>。不过，法线不能与点相加，两个法线之间也不能取叉积。需要注意的是，术语容易造成误解：法线<em>并不</em>一定已经归一化。</p>
+<p>除了常规构造函数（此处未列出），<tt>Normal3</tt> 还允许通过显式类型转换，从 <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> 值转换而来，与其他基于 <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple2"><tt>Tuple2</tt></a> 和 <a href="../Geometry_and_Transformations/n-Tuple_Base_Classes.html#Tuple3"><tt>Tuple3</tt></a> 的类类似。</p>
+<p></p>
+<span class="anchor" id="fragment-Normal3PublicMethods-0"></span><div class="fragmentname">&lt;&lt;Normal3 Public Methods&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename U&gt;
+explicit Normal3&lt;T&gt;(Vector3&lt;U&gt; v)
+    : Tuple3&lt;pbrt::Normal3, T&gt;(T(v.x), T(v.y), T(v.z)) {}</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p><a href="../Geometry_and_Transformations/Vectors.html#Dot"><tt>Dot()</tt></a> 和 <a href="../Geometry_and_Transformations/Vectors.html#AbsDot"><tt>AbsDot()</tt></a> 函数也提供了重载，可计算法线与向量各种组合之间的点积。这里不列出这些代码。其他各种 <a href="#Normal3"><tt>Normal3</tt></a> 方法的实现也不一一列出，因为它们与向量对应的方法类似。</p>
+<p>这里需要实现的一种新操作源于一个常见需求：翻转表面法线，使其落在给定向量所在的同一半球内。例如，我们经常需要与离开表面的光线位于同一半球内的表面法线。<tt>FaceForward()</tt> 工具函数封装了这项简单计算。（<tt>pbrt</tt> 还提供了该函数的其他变体，分别接收 <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> 和 <a href="#Normal3"><tt>Normal3</tt></a> 参数的另外三种组合。）不过，使用其他版本时要小心：例如，使用接收两个 <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a> 的版本时，要确保第一个参数是应当返回（可能经过翻转）的那个，第二个参数则是用于判断的参考向量。颠倒两个参数会导致意料之外的结果。</p>
+<p></p>
+<span class="anchor" id="fragment-Normal3InlineFunctions-0"></span><div class="fragmentname">&lt;&lt;Normal3 Inline Functions&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;typename T&gt;
+Normal3&lt;T&gt; <span class="anchor" id="FaceForward"></span>FaceForward(Normal3&lt;T&gt; n, Vector3&lt;T&gt; v) {
+    return (<a href="../Geometry_and_Transformations/Vectors.html#Dot" class="code">Dot</a>(n, v) &lt; 0.f) ? -n : n;
+}</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Geometry_and_Transformations/Rays.html">几何与变换 / 光线</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

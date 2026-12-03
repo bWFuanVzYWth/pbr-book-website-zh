@@ -1,0 +1,182 @@
+== Page: Geometry_and_Transformations/Applying_Transformations.html
+== Chunk g16: 41 units, ~1362 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[applyxform-u1] <h2>3.10 Applying Transformations</h2>
+
+[applyxform-u2] <p> We can now define routines that perform the appropriate matrix multiplications to transform points and vectors. We will overload the function application operator to describe these transformations; this lets us write code like: </p>
+
+[applyxform-u3] <h3>3.10.1 Points</h3>
+
+[applyxform-u4] <p> The point transformation routine takes a point {0} and implicitly represents it as the homogeneous column vector {1} It then transforms the point by premultiplying this vector with the transformation matrix. Finally, it divides by {2} to convert back to a nonhomogeneous point representation. For efficiency, this method skips the division by the homogeneous weight, {3}, when {4}, which is common for most of the transformations that will be used in <tt>pbrt</tt>&mdash;only the projective transformations defined in Chapter&nbsp;<a href="../Cameras_and_Film.html#chap:camera">5</a> will require this division. </p>
+      {0}: math: ( x , y , z )
+      {1}: math: [ x y z Baseline 1 ] Superscript upper T Baseline .
+      {2}: math: w
+      {3}: math: w
+      {4}: math: w equals 1
+
+[applyxform-u5] <p>The <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> class also provides a corresponding <tt>ApplyInverse()</tt> method for each type it transforms. The one for <tt>Point3</tt> applies its inverse transformation to the given point. Calling this method is more succinct and generally more efficient than calling <a href="../Geometry_and_Transformations/Transformations.html#Transform::Inverse"><tt>Transform::Inverse()</tt></a> and then calling its <tt>operator()</tt>. </p>
+
+[applyxform-u6] <p>All subsequent types that can be transformed also have an <tt>ApplyInverse()</tt> method, though we will not include them in the book text. </p>
+
+[applyxform-u7] <h3>3.10.2 Vectors</h3>
+
+[applyxform-u8] <p> The transformations of vectors can be computed in a similar fashion. However, the multiplication of the matrix and the column vector is simplified since the implicit homogeneous {0} coordinate is zero. </p>
+      {0}: math: w
+
+[applyxform-u9] <h3>3.10.3 Normals</h3>
+
+[applyxform-u10] <figcaption class="caption">Figure 3.29: Transforming Surface Normals. <span class="legend"> (a)&nbsp;Original circle, with the normal at a point indicated by an arrow. (b)&nbsp;When scaling the circle to be half as tall in the&nbsp;{0} direction, simply treating the normal as a direction and scaling it in the same manner gives a normal that is no longer perpendicular to the surface. (c)&nbsp;A properly transformed normal.</span> </figcaption>
+      {0}: math: y
+
+[applyxform-u11] <p> Normals do not transform in the same way that vectors do, as shown in Figure&nbsp;<a href="#fig:normaltransform">3.29</a>. Although tangent vectors at a surface transform in the straightforward way, normals require special treatment. Because the normal vector {0} and any tangent vector {1} on the surface are orthogonal by construction, we know that </p>
+      {0}: math: bold n
+      {1}: math: bold t
+
+[applyxform-u12] <p>When we transform a point on the surface by some matrix {0}, the new tangent vector {1} at the transformed point is {2}. The transformed normal {3} should be equal to {4} for some 4{5}4 matrix {6}. To maintain the orthogonality requirement, we must have </p>
+      {0}: math: bold upper M
+      {1}: math: bold t prime
+      {2}: math: bold upper M bold t
+      {3}: math: bold n prime
+      {4}: math: bold upper S bold n
+      {5}: math: times
+      {6}: math: bold upper S
+
+[applyxform-u13] <p> This condition holds if {0}, the identity matrix. Therefore, {1}, and so {2} and we see that normals must be transformed by the inverse transpose of the transformation matrix. This detail is one of the reasons why <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a>s maintain their inverses. </p>
+      {0}: math: bold upper S Superscript upper T Baseline bold upper M equals bold upper I
+      {1}: math: bold upper S Superscript upper T Baseline equals bold upper M Superscript negative 1
+      {2}: math: bold upper S equals ( bold upper M Superscript negative 1 Baseline ) Superscript upper T B
+
+[applyxform-u14] <p>Note that this method does not explicitly compute the transpose of the inverse when transforming normals. It just indexes into the inverse matrix in a different order (compare to the code for transforming <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>s). </p>
+
+[applyxform-u15] <h3>3.10.4 Rays</h3>
+
+[applyxform-u16] <p> Transforming rays is conceptually straightforward: it is a matter of transforming the constituent origin and direction and copying the other data members. (<tt>pbrt</tt> also provides a similar method for transforming <a href="../Geometry_and_Transformations/Rays.html#RayDifferential"><tt>RayDifferential</tt></a>s.) </p>
+
+[applyxform-u17] <p>The approach used in <tt>pbrt</tt> to manage floating-point round-off error introduces some subtleties that require a small adjustment to the transformed ray origin. The &lt;&lt;<span class="fragmentname"><a href="../Shapes/Managing_Rounding_Error.html#fragment-OffsetrayorigintoedgeoferrorboundsandcomputemonotMax-0">Offset ray origin to edge of error bounds and compute <tt>tMax</tt></a></span>&gt;&gt; fragment handles these details; it is defined in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a>, where round-off error and <tt>pbrt</tt>&rsquo;s mechanisms for dealing with it are discussed. </p>
+
+[applyxform-u18] <h3>3.10.5 Bounding Boxes</h3>
+
+[applyxform-u19] <p> The easiest way to transform an axis-aligned bounding box is to transform all eight of its corner vertices and then compute a new bounding box that encompasses those points. The implementation of this approach is shown below; one of the exercises for this chapter is to implement a technique to do this computation more efficiently. </p>
+
+[applyxform-u20] <h3>3.10.6 Composition of Transformations</h3>
+
+[applyxform-u21] <p> Having defined how the matrices representing individual types of transformations are constructed, we can now consider an aggregate transformation resulting from a series of individual transformations. We will finally see the real value of representing transformations with matrices. </p>
+
+[applyxform-u22] <p>Consider a series of transformations {0}. We would like to compute a new transformation {1} such that applying {2} gives the same result as applying each of {3}, {4}, and {5} in reverse order; that is, {6}. Such a transformation {7} can be computed by multiplying the matrices of the transformations {8}, {9}, and {10} together. In <tt>pbrt</tt>, we can write: </p>
+      {0}: math: bold upper A bold upper B bold upper C
+      {1}: math: bold upper T
+      {2}: math: bold upper T
+      {3}: math: bold upper A
+      {4}: math: bold upper B
+      {5}: math: bold upper C
+      {6}: math: bold upper A ( bold upper B ( bold upper C ( p ) ) ) equals bold upper T ( p )
+      {7}: math: bold upper T
+      {8}: math: bold upper A
+      {9}: math: bold upper B
+      {10}: math: bold upper C
+
+[applyxform-u23] <p> Then we can apply <tt>T</tt> to <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>s <tt>p</tt> as usual, <tt>Point3f pp = T(p)</tt>, instead of applying each transformation in turn: <tt>Point3f pp = A(B(C(p)))</tt>. </p>
+
+[applyxform-u24] <p>We overload the C++ <tt>*</tt> operator in the <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> class to compute the new transformation that results from postmultiplying a transformation with another transformation <tt>t2</tt>. In matrix multiplication, the {0}th element of the resulting matrix is the inner product of the {1}th row of the first matrix with the {2}th column of the second. </p>
+      {0}: math: ( i , j )
+      {1}: math: i
+      {2}: math: j
+
+[applyxform-u25] <p>The inverse of the resulting transformation is equal to the product of <tt>t2.mInv * mInv</tt>. This is a result of the matrix identity </p>
+
+[applyxform-u26] <h3>3.10.7 Transformations and Coordinate System Handedness</h3>
+
+[applyxform-u27] <p> Certain types of transformations change a left-handed coordinate system into a right-handed one, or vice versa. Some routines will need to know if the handedness of the source coordinate system is different from that of the destination. In particular, routines that want to ensure that a surface normal always points &ldquo;outside&rdquo; of a surface might need to flip the normal&rsquo;s direction after transformation if the handedness changes. </p>
+
+[applyxform-u28] <p>Fortunately, it is easy to tell if handedness is changed by a transformation: it happens only when the determinant of the transformation&rsquo;s upper-left 3{0}3 submatrix is negative. </p>
+      {0}: math: times
+
+[applyxform-u29] <h3>3.10.8 Vector Frames</h3>
+
+[applyxform-u30] <p>It is sometimes useful to define a rotation that aligns three orthonormal vectors in a coordinate system with the {0}, {1}, and {2} axes. Applying such a transformation to direction vectors in that coordinate system can simplify subsequent computations. For example, in <tt>pbrt</tt>, BSDF evaluation is performed in a coordinate system where the surface normal is aligned with the {3} axis. Among other things, this makes it possible to efficiently evaluate trigonometric functions using functions like the <a href="../Geometry_and_Transformations/Spherical_Geometry.html#CosTheta"><tt>CosTheta()</tt></a> function that was introduced in Section&nbsp;<a href="../Geometry_and_Transformations/Spherical_Geometry.html#sec:spherical-parameterizations">3.8.3</a>. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: z
+
+[applyxform-u31] <p>The <tt>Frame</tt> class efficiently represents and performs such transformations, avoiding the full generality (and hence, complexity) of the <tt>Transform</tt> class. It only needs to store a {0} matrix, and storing the inverse is unnecessary since it is just the matrix&rsquo;s transpose, given orthonormal basis vectors. </p>
+      {0}: math: 3 times 3
+
+[applyxform-u32] <p>Given three orthonormal vectors {0}, {1}, and {2}, the matrix {3} that transforms vectors into their space is </p>
+      {0}: math: bold x
+      {1}: math: bold y
+      {2}: math: bold z
+      {3}: math: bold upper F
+
+[applyxform-u33] <p>The <tt>Frame</tt> stores this matrix using three <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>s. </p>
+
+[applyxform-u34] <p>The three basis vectors can be specified explicitly; in debug builds, <a href="../Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a>s in the constructor ensure that the provided vectors are orthonormal. </p>
+
+[applyxform-u35] <p><tt>Frame</tt> also provides convenience methods that construct a frame from just two of the basis vectors, using the cross product to compute the third. </p>
+
+[applyxform-u36] <p>Only the {0} axis vector can be provided as well, in which case the others are set arbitrarily. </p>
+      {0}: math: z
+
+[applyxform-u37] <p>A variety of other functions, not included here, allow specifying a frame using a normal vector and specifying it via just the {0} or {1} basis vector. </p>
+      {0}: math: x
+      {1}: math: y
+
+[applyxform-u38] <p>Transforming a vector into the frame&rsquo;s coordinate space is done using the {0} matrix. Because <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>s were used to store its rows, the matrix-vector product can be expressed as three dot products. </p>
+      {0}: math: bold upper F
+
+[applyxform-u39] <p>A <tt>ToLocal()</tt> method is also provided for normal vectors. In this case, we do not need to compute the inverse transpose of {0} for the transformation normals (recall the discussion of transforming normals in Section&nbsp;<a href="#sec:normal-transform">3.10.3</a>). Because {1} is an orthonormal matrix (its rows and columns are mutually orthogonal and unit length), its inverse is equal to its transpose, so it is its own inverse transpose already. </p>
+      {0}: math: bold upper F
+      {1}: math: bold upper F
+
+[applyxform-u40] <p>The method that transforms vectors out of the frame&rsquo;s local space transposes {0} to find its inverse before multiplying by the vector. In this case, the resulting computation can be expressed as the sum of three scaled versions of the matrix columns. As before, surface normals transform as regular vectors. (That method is not included here.) </p>
+      {0}: math: bold upper F
+
+[applyxform-u41] <p>For convenience, there is a <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a> constructor that takes a <tt>Frame</tt>. Its simple implementation is not included here. </p>

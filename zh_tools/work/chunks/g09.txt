@@ -1,0 +1,123 @@
+== Page: Geometry_and_Transformations/Bounding_Boxes.html
+== Chunk g09: 31 units, ~1494 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[bounds-u1] <h2>3.7 Bounding Boxes</h2>
+
+[bounds-u2] <p>Many parts of the system operate on axis-aligned regions of space. For example, multi-threading in <tt>pbrt</tt> is implemented by subdividing the image into 2D rectangular tiles that can be processed independently, and the bounding volume hierarchy in Section&nbsp;<a href="../Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies.html#sec:bvh">7.3</a> uses 3D boxes to bound geometric primitives in the scene. The <a href="#Bounds2"><tt>Bounds2</tt></a> and <a href="#Bounds3"><tt>Bounds3</tt></a> template classes are used to represent the extent of these sorts of regions. Both are parameterized by a type <tt>T</tt> that is used to represent the coordinates of their extents. As with the earlier vector math types, we will focus here on the 3D variant, <a href="#Bounds3"><tt>Bounds3</tt></a>, since <a href="#Bounds2"><tt>Bounds2</tt></a> is effectively a subset of it. </p>
+
+[bounds-u3] <p>We use the same shorthand as before to define names for commonly used bounding types. </p>
+
+[bounds-u4] <p>There are a few possible representations for these sorts of bounding boxes; <tt>pbrt</tt> uses <em>axis-aligned bounding boxes</em> (AABBs), where the box edges are mutually perpendicular and aligned with the coordinate system axes. Another possible choice is <em>oriented bounding boxes</em> (OBBs), where the box edges on different sides are still perpendicular to each other but not necessarily coordinate-system aligned. A 3D AABB can be described by one of its vertices and three lengths, each representing the distance spanned along the {0}, {1}, and {2} coordinate axes. Alternatively, two opposite vertices of the box can describe it. We chose the two-point representation for <tt>pbrt</tt>&rsquo;s <a href="#Bounds2"><tt>Bounds2</tt></a> and <a href="#Bounds3"><tt>Bounds3</tt></a> classes; they store the positions of the vertex with minimum coordinate values and of the one with maximum coordinate values. A&nbsp;2D illustration of a bounding box and its representation is shown in Figure&nbsp;<a href="#fig:bboxexample">3.9</a>.<span class="anchor" id="Bounds2::pMin"></span><span class="anchor" id="Bounds2::pMax"></span> </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[bounds-u5] <figcaption class="caption">Figure 3.9: An Axis-Aligned Bounding Box. <span class="legend"> The <a href="#Bounds2"><tt>Bounds2</tt></a> and <a href="#Bounds3"><tt>Bounds3</tt></a> classes store only the coordinates of the minimum and maximum points of the box; the other box corners are implicit in this representation.</span> </figcaption>
+
+[bounds-u6] <p>The default constructors create an empty box by setting the extent to an invalid configuration, which violates the invariant that <tt>pMin.x &lt;= pMax.x</tt> (and similarly for the other dimensions). By initializing two corner points with the largest and smallest representable number, any operations involving an empty box (e.g., <tt>Union()</tt>) will yield the correct result. </p>
+
+[bounds-u7] <p>It is also useful to be able to initialize bounds that enclose just a single point: </p>
+
+[bounds-u8] <p>If the caller passes two corner points (<tt>p1</tt> and <tt>p2</tt>) to define the box, the constructor needs to find their component-wise minimum and maximum values since it is not necessarily the case that <tt>p1.x &lt;= p2.x</tt>, and so on. </p>
+
+[bounds-u9] <p>It can be useful to use array indexing to select between the two points at the corners of the box. Assertions in the debug build, not shown here, check that the provided index is either&nbsp;0 or&nbsp;1. </p>
+
+[bounds-u10] <p>The <tt>Corner()</tt> method returns the coordinates of one of the eight corners of the bounding box. Its logic calls the <tt>operator[]</tt> method with a zero or one value for each dimension that is based on one of the low three bits of <tt>corner</tt> and then extracts the corresponding component. It is worthwhile to verify that this method returns the positions of all eight corners when passed values from&nbsp;0 to&nbsp;7 if that is not immediately evident. </p>
+
+[bounds-u11] <p>Given a bounding box and a point, the <tt>Union()</tt> function returns a new bounding box that encompasses that point as well as the original bounds.<span class="anchor" id="Bounds2::Union"></span> </p>
+
+[bounds-u12] <p>One subtlety that applies to this and some of the following functions is that it is important that the <tt>pMin</tt> and <tt>pMax</tt> members of <tt>ret</tt> be set directly here, rather than passing the values returned by <tt>Min()</tt> and <tt>Max()</tt> to the <tt>Bounds3</tt> constructor. The detail stems from the fact that if the provided bounds are both degenerate, the returned bounds should be degenerate as well. If a degenerate extent is passed to the constructor, then it will sort the coordinate values, which in turn leads to what is essentially an infinite bound. </p>
+
+[bounds-u13] <p>It is similarly possible to construct a new box that bounds the space encompassed by two other bounding boxes. The definition of this function is similar to the earlier <tt>Union()</tt> method that takes a <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a>; the difference is that the <tt>pMin</tt> and <tt>pMax</tt> of the second box are used for the <tt>Min()</tt> and <tt>Max()</tt> tests, respectively. </p>
+
+[bounds-u14] <p>The intersection of two bounding boxes can be found by computing the maximum of their two respective minimum coordinates and the minimum of their maximum coordinates. (See Figure&nbsp;<a href="#fig:bbox-intersection">3.10</a>.)<span class="anchor" id="Bounds2::Intersect"></span> </p>
+
+[bounds-u15] <figcaption class="caption">Figure 3.10: Intersection of Two Bounding Boxes. <span class="legend"> Given two bounding boxes with <tt>pMin</tt> and <tt>pMax</tt> points denoted by open circles, the bounding box of their area of intersection (shaded region) has a minimum point (lower left filled circle) with coordinates given by the maximum of the coordinates of the minimum points of the two boxes in each dimension. Similarly, its maximum point (upper right filled circle) is given by the minimums of the boxes&rsquo; maximum coordinates. </span> </figcaption>
+
+[bounds-u16] <p>We can also determine if two bounding boxes overlap by seeing if their extents overlap in all of {0}, {1}, and&nbsp;{2}: </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[bounds-u17] <p>Three 1D containment tests determine if a given point is inside a bounding box.<span class="anchor" id="Bounds2::Inside"></span> </p>
+
+[bounds-u18] <p>The <tt>InsideExclusive()</tt> variant of <tt>Inside()</tt> does not consider points on the upper boundary to be inside the bounds. It is mostly useful with integer-typed bounds.<span class="anchor" id="Bounds2::InsideExclusive"></span> </p>
+
+[bounds-u19] <p><tt>DistanceSquared()</tt> returns the squared distance from a point to a bounding box or zero if the point is inside it. The geometric setting of the computation is shown in Figure&nbsp;<a href="#fig:point-aabb-distance">3.11</a>. After the distance from the point to the box is computed in each dimension, the squared distance is found by summing the squares of each of the 1D distances. </p>
+
+[bounds-u20] <figcaption class="caption">Figure 3.11: Computing the Squared Distance from a Point to an Axis-Aligned Bounding Box. <span class="legend"> We first find the distance from the point to the box in each dimension. Here, the point represented by an empty circle on the upper left is above to the left of the box, so its {0} and {1} distances are respectively <tt>pMin.x - p.x</tt> and <tt>pMin.y - p.y</tt>. The other point represented by an empty circle is to the right of the box but overlaps its extent in the {2} dimension, giving it respective distances of <tt>p.x - pMax.x</tt> and zero. The logic in <a href="#Bounds3::DistanceSquared"><tt>Bounds3::DistanceSquared()</tt></a> computes these distances by finding the maximum of zero and the distances to the minimum and maximum points in each dimension.</span> </figcaption>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: y
+
+[bounds-u21] <p>It is easy to compute the distance from a point to a bounding box, though some indirection is needed to be able to determine the correct return type using <a href="../Geometry_and_Transformations/Vectors.html#TupleLength"><tt>TupleLength</tt></a>. </p>
+
+[bounds-u22] <p>The <tt>Expand()</tt> function pads the bounding box by a constant factor in all dimensions.<span class="anchor" id="Bounds2::Expand"></span> </p>
+
+[bounds-u23] <p><tt>Diagonal()</tt> returns the vector along the box diagonal from the minimum point to the maximum point.<span class="anchor" id="Bounds2::Diagonal"></span> </p>
+
+[bounds-u24] <p>Methods for computing the surface area of the six faces of the box and the volume inside of it are also useful. (This is a place where <tt>Bounds2</tt> and <tt>Bounds3</tt> diverge: these methods are not available in <tt>Bounds2</tt>, though it does have an <tt>Area()</tt><span class="anchor" id="Bounds2::Area"></span> method.) </p>
+
+[bounds-u25] <p>The <a href="#Bounds3::MaxDimension"><tt>Bounds3::MaxDimension()</tt></a> method returns the index of which of the three axes is longest. This is useful, for example, when deciding which axis to subdivide when building some of the ray-intersection acceleration structures. </p>
+
+[bounds-u26] <p><a href="../Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html#Lerp"><tt>Lerp()</tt></a> linearly interpolates between the corners of the box by the given amount in each dimension.<span class="anchor" id="Bounds2::Lerp"></span> </p>
+
+[bounds-u27] <p><tt>Offset()</tt> is effectively the inverse of <tt>Lerp()</tt>. It returns the continuous position of a point relative to the corners of the box, where a point at the minimum corner has offset {0}, a point at the maximum corner has offset {1}, and so forth.<span class="anchor" id="Bounds2::Offset"></span> </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: ( 1 , 1 , 1 )
+
+[bounds-u28] <p><a href="#Bounds3"><tt>Bounds3</tt></a> also provides a method that returns the center and radius of a sphere that bounds the bounding box. In general, this may give a far looser fit than a sphere that bounded the original contents of the <a href="#Bounds3"><tt>Bounds3</tt></a> directly, although for some geometric operations it is easier to work with a sphere than a box, in which case the worse fit may be an acceptable trade-off. </p>
+
+[bounds-u29] <p>Straightforward methods test for empty and degenerate bounding boxes. Note that &ldquo;empty&rdquo; means that a bounding box has zero volume but does not necessarily imply that it has zero surface area.<span class="anchor" id="Bounds2::IsEmpty"></span><span class="anchor" id="Bounds2::IsDegenerate"></span> </p>
+
+[bounds-u30] <p>Finally, for integer bounds, there is an iterator class that fulfills the requirements of a C++ forward iterator (i.e., it can only be advanced). The details are slightly tedious and not particularly interesting, so the code is not included in the book. Having this definition makes it possible to write code using range-based <tt>for</tt> loops to iterate over integer coordinates in a bounding box: </p>
+
+[bounds-u31] <p>As implemented, the iteration goes up to but does not visit points equal to the maximum extent in each dimension. </p>

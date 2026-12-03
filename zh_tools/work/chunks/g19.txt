@@ -1,0 +1,60 @@
+== Page: Geometry_and_Transformations/Exercises.html
+== Chunk g19: 5 units, ~254 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[geomex-u1] <h2>Exercises</h2>
+
+[geomex-u2] <li class="exercise"><span class="exerciseicon">&#9312;</span> Find a more efficient way to transform axis-aligned bounding boxes by taking advantage of the symmetries of the problem: because the eight corner points are linear combinations of three axis-aligned basis vectors and a single corner point, their transformed bounding box can be found more efficiently than by the method we have presented (<a href="Further_Reading.html#cite:Arvo90">Arvo 1990</a>).
+
+[geomex-u3] <li class="exercise"><span class="exerciseicon">&#9313;</span> Instead of boxes, tighter bounds around objects could be computed by using the intersections of many nonorthogonal slabs. Extend the bounding box representation in <tt>pbrt</tt> to allow the user to specify a bound comprised of arbitrary slabs.
+
+[geomex-u4] <li class="exercise"><span class="exerciseicon">&#9313;</span> The <a href="../Geometry_and_Transformations/Spherical_Geometry.html#DirectionCone::BoundSubtendedDirections"><tt>DirectionCone::BoundSubtendedDirections()</tt></a> method bounds the directions that a <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> subtends from a given reference point by first finding a sphere that bounds the <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds3f"><tt>Bounds3f</tt></a> and then bounding the directions it subtends. While this gives a valid bound, it is not necessarily the smallest one possible. Derive an improved algorithm that acts directly on the bounding box, update the implementation of <tt>BoundSubtendedDirections()</tt>, and render scenes where that method is used (e.g., those that use a <a href="../Light_Sources/Light_Sampling.html#BVHLightSampler"><tt>BVHLightSampler</tt></a> to sample light sources). How are running time and image quality affected? Can you find a scene where this change gives a significant benefit?
+
+[geomex-u5] <li class="exercise"><span class="exerciseicon">&#9312;</span> Change <tt>pbrt</tt> so that it transforms <a href="../Geometry_and_Transformations/Normals.html#Normal3f"><tt>Normal3f</tt></a>s just like <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>s, and create a scene that gives a clearly incorrect image due to this bug. (Do not forget to revert this change from your copy of the source code when you are done!) </ol>

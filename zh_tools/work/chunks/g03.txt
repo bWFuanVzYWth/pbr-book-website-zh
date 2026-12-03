@@ -1,0 +1,105 @@
+== Page: Geometry_and_Transformations/n-Tuple_Base_Classes.html
+== Chunk g03: 26 units, ~1287 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[tuples-u1] <h2>3.2 n-Tuple Base Classes</h2>
+
+[tuples-u2] <p><tt>pbrt</tt>&rsquo;s classes that represent two- and three-dimensional points, vectors, and surface normals are all based on general {0}-tuple classes, whose definitions we will start with. The definitions of these classes as well as the types that inherit from them are defined in the files <a href="https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.h"><tt>util/vecmath.h</tt></a> and <a href="https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.cpp"><tt>util/vecmath.cpp</tt></a> under the main <tt>pbrt</tt> source directory. </p>
+      {0}: math: n
+
+[tuples-u3] <p>Although this and the following few sections define classes that have simple logic in most of their method implementations, they make more use of advanced C++ programming techniques than we generally use in <tt>pbrt</tt>. Doing so reduces the amount of redundant code needed to implement the point, vector, and normal classes and makes them extensible in ways that will be useful later. If you are not a C++ expert, it is fine to gloss over these details and to focus on understanding the functionality that these classes provide. Alternatively, you could use this as an opportunity to learn more corners of the language. </p>
+
+[tuples-u4] <p>Both <tt>Tuple2</tt> and <a href="#Tuple3"><tt>Tuple3</tt></a> are template classes. They are templated not just on a type used for storing each coordinate&rsquo;s value but also on the type of the class that inherits from it to define a specific two- or three-dimensional type. If one has not seen it before, this is a strange construction: normally, inheritance is sufficient, and the base class has no need to know the type of the subclass.{0} In this case, having the base class know the child class&rsquo;s type makes it possible to write generic methods that operate on and return values of the child type, as we will see shortly. </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)
+
+[tuples-u5] <p>The two-dimensional tuple stores its values as <tt>x</tt> and <tt>y</tt> and makes them available as public member variables. The pair of curly braces after each one ensures that the member variables are <em>default initialized</em>; for numeric types, this initializes them to&nbsp;0. </p>
+
+[tuples-u6] <p>We will focus on the <tt>Tuple3</tt> implementation for the remainder of this section. <tt>Tuple2</tt> is almost entirely the same but with one fewer coordinate. </p>
+
+[tuples-u7] <p>By default, the {0} values are set to zero, although the user of the class can optionally supply values for each of the components. If the user does supply values, the constructor checks that none of them has the floating-point &ldquo;not a number&rdquo; (NaN) value using the <a href="../Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> macro. When compiled in optimized mode, this macro disappears from the compiled code, saving the expense of verifying this case. NaNs almost certainly indicate a bug in the system; if a NaN is generated by some computation, we would like to catch it as soon as possible in order to make isolating its source easier. (See Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> for more discussion of NaN values.) </p>
+      {0}: math: ( x , y , z )
+
+[tuples-u8] <p>Readers who have been exposed to object-oriented design may question our decision to make the tuple component values publicly accessible. Typically, member variables are only accessible inside their class, and external code that wishes to access or modify the contents of a class must do so through a well-defined API that may include selector and mutator functions. Although we are sympathetic to the principle of encapsulation, it is not appropriate here. The purpose of selector and mutator functions is to hide the class&rsquo;s internal implementation details. In the case of three-dimensional tuples, hiding this basic part of their design gains nothing and adds bulk to code that uses them. </p>
+
+[tuples-u9] <p>The <tt>HasNaN()</tt> test checks each component individually. </p>
+
+[tuples-u10] <p>An alternate implementation of these two tuple classes would be to have a single template class that is also parameterized with an integer number of dimensions and to represent the coordinates with an array of that many <tt>T</tt> values. While this approach would reduce the total amount of code by eliminating the need for separate two- and three-dimensional tuple types, individual components of the vector could not be accessed as <tt>v.x</tt> and so forth. We believe that, in this case, a bit more code in the vector implementations is worthwhile in return for more transparent access to components. However, some routines do find it useful to be able to easily loop over the components of vectors; the tuple classes also provide a C++ operator to index into the components so that, given an instance <tt>v</tt>, <tt>v[0] == v.x</tt> and so forth. </p>
+
+[tuples-u11] <p>If the tuple type is non-<tt>const</tt>, then indexing returns a reference, allowing components of the tuple to be set. </p>
+
+[tuples-u12] <p>We can now turn to the implementation of arithmetic operations that operate on the values stored in a tuple. Their code is fairly dense. For example, here is the method that adds together two three-tuples of some type (for example, <tt>Child</tt> might be <tt>Vector3</tt>, the forthcoming three-dimensional vector type). </p>
+
+[tuples-u13] <p>There are a few things to note in the implementation of <tt>operator+</tt>. By virtue of being a template method based on another type <tt>U</tt>, it supports adding two elements of the same <tt>Child</tt> template type, though they may use different types for storing their components (<tt>T</tt> and <tt>U</tt> in the code here). However, because the base type of the method&rsquo;s parameter is <tt>Child</tt>, it is only possible to add two values of the same child type using this method. If this method instead took a <tt>Tuple3</tt> for the parameter, then it would silently allow addition with any type that inherited from <tt>Tuple3</tt>, which might not be intended. </p>
+
+[tuples-u14] <p>There are two interesting things in the declaration of the return type, to the right of the <tt>-&gt;</tt> operator after the method&rsquo;s parameter list. First, the base return type is <tt>Child</tt>; thus, if one adds two <tt>Vector3</tt> values, the returned value will be of <tt>Vector3</tt> type. This, too, eliminates a class of potential errors: if a <tt>Tuple3</tt> was returned, then it would for example be possible to add two <tt>Vector3</tt>s and assign the result to a <tt>Point3</tt>, which is nonsensical. Finally, the component type of the returned type is determined based on the type of an expression adding values of types <tt>T</tt> and <tt>U</tt>. Thus, this method follows C++&rsquo;s standard type promotion rules: if a <tt>Vector3</tt> that stored integer values is added to one that stores <tt>Float</tt>s, the result is a <tt>Vector3</tt> storing <tt>Float</tt>s. </p>
+
+[tuples-u15] <p>In the interests of space, we will not include the other <tt>Tuple3</tt> arithmetic operators here, nor will we include the various other utility functions that perform component-wise operations on them. The full list of capabilities provided by <a href="#Tuple2"><tt>Tuple2</tt></a> and <a href="#Tuple3"><tt>Tuple3</tt></a> is: </p>
+
+[tuples-u16] <li> The basic arithmetic operators of per-component addition, subtraction, and negation, including the &ldquo;in place&rdquo; (e.g., <tt>operator+=</tt>) forms of them.
+
+[tuples-u17] <li> Component-wise multiplication and division by a scalar value, including &ldquo;in place&rdquo; variants.
+
+[tuples-u18] <li> <span class="anchor" id="Tuple3::Abs"></span><tt>Abs(a)</tt>, which returns a value where the absolute value of each component of the tuple type has been taken.
+
+[tuples-u19] <li> <span class="anchor" id="Tuple3::Ceil"></span><tt>Ceil(a)</tt> and <span class="anchor" id="Tuple3::Floor"></span><tt>Floor(a)</tt>, which return a value where the components have been rounded up or down to the nearest integer value, respectively.
+
+[tuples-u20] <li> <span class="anchor" id="Tuple3::Lerp"></span><tt>Lerp(t, a, b)</tt>, which returns the result of the linear interpolation <tt>(1-t)*a + t*b</tt>.
+
+[tuples-u21] <li> <span class="anchor" id="Tuple3::FMA"></span><tt>FMA(a, b, c)</tt>, which takes three tuples and returns the result of a component-wise fused multiply-add <tt>a*b + c</tt>.
+
+[tuples-u22] <li> <span class="anchor" id="Tuple3::Min"></span><tt>Min(a, b)</tt> and <span class="anchor" id="Tuple3::Max"></span><tt>Max(a, b)</tt>, which respectively return the component-wise minimum and maximum of the two given tuples.
+
+[tuples-u23] <li> <span class="anchor" id="Tuple3::MinComponentValue"></span><tt>MinComponentValue(a)</tt> and <span class="anchor" id="Tuple3::MaxComponentValue"></span><tt>MaxComponentValue(a)</tt>, which respectively return the minimum and maximum value of the tuple&rsquo;s components.
+
+[tuples-u24] <li> <span class="anchor" id="Tuple3::MinComponentIndex"></span><tt>MinComponentIndex(a)</tt> and <span class="anchor" id="Tuple3::MaxComponentIndex"></span><tt>MaxComponentIndex(a)</tt>, which respectively return the zero-based index of the tuple element with minimum or maximum value.
+
+[tuples-u25] <li> <span class="anchor" id="Tuple3::Permute"></span><tt>Permute(a, perm)</tt>, which returns the permutation of the tuple according to an array of indices.
+
+[tuples-u26] <li> <span class="anchor" id="Tuple3::HProd"></span><tt>HProd(a)</tt>, which returns the horizontal product&mdash;the component values multiplied together. </ul>

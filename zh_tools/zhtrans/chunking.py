@@ -51,6 +51,24 @@ SPLITS = {
     "Monte_Carlo_Integration/Transforming_between_Distributions.html": [("c07", None)],
     "Monte_Carlo_Integration/Further_Reading.html": [("c08", None)],
     "Monte_Carlo_Integration/Exercises.html": [("c09", None)],
+    "Geometry_and_Transformations.html": [("g01", None)],
+    "Geometry_and_Transformations/Coordinate_Systems.html": [("g02", None)],
+    "Geometry_and_Transformations/n-Tuple_Base_Classes.html": [("g03", None)],
+    "Geometry_and_Transformations/Vectors.html": [("g04", (0, 24)), ("g05", (24, None))],
+    "Geometry_and_Transformations/Points.html": [("g06", None)],
+    "Geometry_and_Transformations/Normals.html": [("g07", None)],
+    "Geometry_and_Transformations/Rays.html": [("g08", None)],
+    "Geometry_and_Transformations/Bounding_Boxes.html": [("g09", None)],
+    "Geometry_and_Transformations/Spherical_Geometry.html": [
+        ("g10", (0, 30)), ("g11", (30, 60)), ("g12", (60, None)),
+    ],
+    "Geometry_and_Transformations/Transformations.html": [
+        ("g13", (0, 32)), ("g14", (32, 61)), ("g15", (61, None)),
+    ],
+    "Geometry_and_Transformations/Applying_Transformations.html": [("g16", None)],
+    "Geometry_and_Transformations/Interactions.html": [("g17", None)],
+    "Geometry_and_Transformations/Further_Reading.html": [("g18", None)],
+    "Geometry_and_Transformations/Exercises.html": [("g19", None)],
 }
 
 GLOSSARY = """\
@@ -86,6 +104,22 @@ Terminology (use consistently):
   Figure 图   Equation 式   Section 节   Chapter 章   Table 表
 """
 
+GEOMETRY_GLOSSARY = """\
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+"""
+
 # Placeholder payload hints, so a translator knows what {0} stands for.
 _SVG_SUBSTITUTIONS = (
     ("left-parenthesis", "("), ("right-parenthesis", ")"),
@@ -108,7 +142,7 @@ def describe_tag(tag):
         title = re.sub(r"\s+", " ", m.group(1)).strip()
         for src, dst in _SVG_SUBSTITUTIONS:
             title = title.replace(src, dst)
-        return "math: " + re.sub(r"\s+", " ", title)[:90]
+        return "math: " + re.sub(r"\s+", " ", title)[:90].rstrip()
     if t.startswith("<button"):
         return "footnote button (kept as-is; its tooltip is a @@S__@@ string)"
     if t.startswith("<script"):
@@ -140,11 +174,14 @@ def chunk_units(page, span, data=None):
 def write_chunk(name, page, units):
     os.makedirs(layout.CHUNKS, exist_ok=True)
     words = sum(len(re.sub(r"\{\d+\}", " ", u["en"]).split()) for u in units)
+    glossary = GLOSSARY
+    if page.startswith("Geometry_and_Transformations"):
+        glossary += "\n" + GEOMETRY_GLOSSARY
     lines = [
         "== Page: %s" % page,
         "== Chunk %s: %d units, ~%d English words" % (name, len(units), words),
         "",
-        GLOSSARY,
+        glossary,
         "",
         "Output a JSON object mapping unit id -> Chinese "
         "(see zh_tools/TRANSLATE.md).",

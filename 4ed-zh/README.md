@@ -1,6 +1,6 @@
-# 4ed-zh：前言至第 2 章中文译本
+# 4ed-zh：前言至第 3 章中文译本
 
-`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 章「引言」和第 2 章「蒙特卡洛积分」的简体中文译本。
+`4ed-zh/` 收录 [4ed/](../4ed/) 前言、第 1 章「引言」、第 2 章「蒙特卡洛积分」和第 3 章「几何与变换」的简体中文译本。
 译文与英文原版**逐段对应**：公式、图、代码清单、锚点、交叉引用链接全部沿用原版，
 因此在中文页与英文页之间按 URL 对照即可（页面顶部有 `English` 链接）。
 
@@ -18,6 +18,7 @@
 | [Monte_Carlo_Integration/Transforming_between_Distributions.html](Monte_Carlo_Integration/Transforming_between_Distributions.html) | 2.4 分布之间的变换 |
 | [Monte_Carlo_Integration/Further_Reading.html](Monte_Carlo_Integration/Further_Reading.html) | 延伸阅读 |
 | [Monte_Carlo_Integration/Exercises.html](Monte_Carlo_Integration/Exercises.html) | 习题 |
+| [Geometry_and_Transformations.html](Geometry_and_Transformations.html) | 第 3 章 几何与变换 |
 
 ## 本地浏览
 

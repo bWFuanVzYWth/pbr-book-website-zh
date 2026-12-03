@@ -1,0 +1,678 @@
+{
+ "page": "Geometry_and_Transformations/n-Tuple_Base_Classes.html",
+ "parts": [
+  {
+   "t": "raw",
+   "h": "\n<!doctype html>\n<html lang=\"en\">\n<head>\n\n<!-- all praise to https://realfavicongenerator.net -->\n<link rel=\"icon\" href=\"/favicon.ico?v=2\" /> <!-- force refresh -->\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/favicon-32x32.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"/favicon-16x16.png\">\n<link rel=\"manifest\" href=\"/site.webmanifest\">\n<link rel=\"mask-icon\" href=\"/safari-pinned-tab.svg\" color=\"#5bbad5\">\n<meta name=\"msapplication-TileColor\" content=\"#da532c\">\n<meta name=\"theme-color\" content=\"#ffffff\">\n\n  <!-- Required meta tags -->\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n\n  <link rel=\"stylesheet\" href=\"/fonts.css\">\n  <link rel=\"stylesheet\" href=\"../pbrstyle.css\">\n  <link rel=\"stylesheet\" href=\"/fontawesome-free-5.15.3-web/css/all.css\">\n\n  <link rel=\"modulepreload\" href=\"/pretext/pretext-0.0.3.bundle.mjs\">\n  <link rel=\"modulepreload\" href=\"/pretext/pretext.bundle.mjs\">\n  <script>\n    document.documentElement.classList.add('pretext-layout-startup-pending');\n    window.addEventListener('error', function(event) {\n      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {\n        document.documentElement.classList.remove('pretext-layout-startup-pending');\n      }\n    }, { once: true });\n  </script>\n\n  <script src=\"/react.min.js\"></script>\n  <script src=\"/react-dom.min.js\"></script>\n  <script src=\"/jeri.min.js\"></script>\n  <link rel=\"preload\" href=\"/exr.worker.js\" as=\"script\" crossorigin=\"anonymous\">\n  <!-- Bootstrap CSS -->\n  <link rel=\"stylesheet\" href=\"/bootstrap.min.css\">\n\n  <title>@@S3@@</title>\n</head>\n        \n<body>\n\n<nav class=\"fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light\">\n  <ul class=\"nav navbar-nav\">\n    <a class=\"navbar-brand\" href=\"../contents.html\"><img src=\"../pbr.jpg\" width=25 height=25></a>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Geometry_and_Transformations.html\">@@S4@@</a></li>\n    <span class=\"navbar-text\">/</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"#\">@@S3@@</a></li>\n    <span class=\"navbar-text\">&nbsp;&nbsp;</span>\n    <li class=\"nav-item\"><a class=\"nav-link\" href=\"../Geometry_and_Transformations/Coordinate_Systems.html\">@@S5@@</a></li>\n  </ul>\n\n  <ul class=\"nav navbar-nav ml-auto d-none d-md-block\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n  <ul class=\"nav navbar-nav d-block d-md-none pbr-search-mobile\">\n        <li class=\"nav-item\"><form class=\"pbr-search-form\" action=\"/4ed/search.html\" method=\"get\" role=\"search\"><input class=\"pbr-search-input form-control form-control-sm\" type=\"search\" name=\"q\" placeholder=\"@@S0@@\" aria-label=\"@@S1@@\" autocomplete=\"off\" spellcheck=\"false\"></form></li>\n    </ul>\n</nav>\n\n<div class=\"maincontainer\">\n<div class=\"container-fluid\">\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": []
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n<div class=\"row\">\n<div class=\"col-md-1 col-lg-2 leftcolumn\">\n<a href=\"#\"><i class=\"fas fa-link \"></i></a>\n</div>\n<div class=\"col-md-10 col-lg-8 pretext-layout-root\">"
+  },
+  {
+   "t": "region",
+   "blocks": [
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"sec:ntuple\"></span>"
+    },
+    {
+     "t": "unit",
+     "h": "<h2>3.2 n-Tuple Base Classes</h2>",
+     "en": "<h2>3.2 n-Tuple Base Classes</h2>",
+     "zh": "<h2>3.2 n 元组基类</h2>",
+     "tags": [],
+     "id": "tuples-u1"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p><tt>pbrt</tt>&rsquo;s classes that represent two- and three-dimensional points, vectors, and surface normals are all based on general {0}-tuple classes, whose definitions we will start with. The definitions of these classes as well as the types that inherit from them are defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.h\"><tt>util/vecmath.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.cpp\"><tt>util/vecmath.cpp</tt></a> under the main <tt>pbrt</tt> source directory. </p>",
+     "en": "<p><tt>pbrt</tt>&rsquo;s classes that represent two- and three-dimensional points, vectors, and surface normals are all based on general {0}-tuple classes, whose definitions we will start with. The definitions of these classes as well as the types that inherit from them are defined in the files <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.h\"><tt>util/vecmath.h</tt></a> and <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.cpp\"><tt>util/vecmath.cpp</tt></a> under the main <tt>pbrt</tt> source directory. </p>",
+     "zh": "<p><tt>pbrt</tt> 中用于表示二维和三维点、向量及表面法线的类，都基于通用的 {0} 元组类；我们先从这些类的定义讲起。这些类及其派生类型定义在 <tt>pbrt</tt> 源代码主目录下的文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.h\"><tt>util/vecmath.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.cpp\"><tt>util/vecmath.cpp</tt></a> 中。 </p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1.395ex\" height=\"1.676ex\" style=\"vertical-align: -0.338ex;\" viewBox=\"0 -576.1 600.5 721.6\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">n</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D45B\" d=\"M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D45B\" x=\"0\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "tuples-u2"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Although this and the following few sections define classes that have simple logic in most of their method implementations, they make more use of advanced C++ programming techniques than we generally use in <tt>pbrt</tt>. Doing so reduces the amount of redundant code needed to implement the point, vector, and normal classes and makes them extensible in ways that will be useful later. If you are not a C++ expert, it is fine to gloss over these details and to focus on understanding the functionality that these classes provide. Alternatively, you could use this as an opportunity to learn more corners of the language. </p>",
+     "en": "<p>Although this and the following few sections define classes that have simple logic in most of their method implementations, they make more use of advanced C++ programming techniques than we generally use in <tt>pbrt</tt>. Doing so reduces the amount of redundant code needed to implement the point, vector, and normal classes and makes them extensible in ways that will be useful later. If you are not a C++ expert, it is fine to gloss over these details and to focus on understanding the functionality that these classes provide. Alternatively, you could use this as an opportunity to learn more corners of the language. </p>",
+     "zh": "<p>本节及接下来的几节所定义的类，其大多数方法实现的逻辑都很简单，但使用了比 <tt>pbrt</tt> 通常采用的更高级的 C++ 编程技术。这样做减少了实现点、向量和法线类所需的重复代码，也让这些类能够以之后有用的方式扩展。如果你不是 C++ 专家，略过这些细节、着重理解这些类提供的功能即可。也可以借此机会进一步了解这门语言的细节。 </p>",
+     "tags": [],
+     "id": "tuples-u3"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Both <tt>Tuple2</tt> and <a href=\"#Tuple3\"><tt>Tuple3</tt></a> are template classes. They are templated not just on a type used for storing each coordinate&rsquo;s value but also on the type of the class that inherits from it to define a specific two- or three-dimensional type. If one has not seen it before, this is a strange construction: normally, inheritance is sufficient, and the base class has no need to know the type of the subclass.{0} In this case, having the base class know the child class&rsquo;s type makes it possible to write generic methods that operate on and return values of the child type, as we will see shortly. </p>",
+     "en": "<p>Both <tt>Tuple2</tt> and <a href=\"#Tuple3\"><tt>Tuple3</tt></a> are template classes. They are templated not just on a type used for storing each coordinate&rsquo;s value but also on the type of the class that inherits from it to define a specific two- or three-dimensional type. If one has not seen it before, this is a strange construction: normally, inheritance is sufficient, and the base class has no need to know the type of the subclass.{0} In this case, having the base class know the child class&rsquo;s type makes it possible to write generic methods that operate on and return values of the child type, as we will see shortly. </p>",
+     "zh": "<p><tt>Tuple2</tt> 和 <a href=\"#Tuple3\"><tt>Tuple3</tt></a> 都是模板类。模板参数不仅包括用于存储每个坐标值的类型，还包括继承该类、用于定义特定二维或三维类型的类的类型。若以前没见过这种写法，它看起来会有些奇特：通常，继承本身就足够了，基类无需知道子类的类型。{0}在这里，让基类知道子类类型，便可以编写针对子类类型运算并返回该类型值的泛型方法，稍后就会看到。 </p>",
+     "tags": [
+      "<button style=\"button\" data-toggle=\"tooltip\" data-placement=\"right\" data-html=\"true\" class=\"btn footnote-button\" title=\"@@S2@@\">\n      <sup>&dagger;</sup>\n    </button>"
+     ],
+     "id": "tuples-u4"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple2Definition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple2 Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">template &lt;template &lt;typename&gt; class Child, typename T&gt;\nclass <span class=\"anchor\" id=\"Tuple2\"></span>Tuple2 {\n  public:\n    &lt;&lt;<span class=\"fragmentname\">Tuple2 Public Methods</span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-73\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-73\"><i></i></a><div id=\"fragbit-73\" class=\"collapse\"><div class=\"fragmentcode\">       static const int nDimensions = 2;\n       \n       Tuple2() = default;\n       PBRT_CPU_GPU\n       Tuple2(T x, T y) : x(x), y(y) { DCHECK(!HasNaN()); }\n       PBRT_CPU_GPU\n       bool HasNaN() const { return IsNaN(x) || IsNaN(y); }\n       #ifdef PBRT_DEBUG_BUILD\n       // The default versions of these are fine for release builds; for debug\n       // we define them so that we can add the Assert checks.\n       PBRT_CPU_GPU\n       Tuple2(Child&lt;T&gt; c) {\n           DCHECK(!c.HasNaN());\n           x = c.x;\n           y = c.y;\n       }\n       PBRT_CPU_GPU\n       Child&lt;T&gt; &amp;operator=(Child&lt;T&gt; c) {\n           DCHECK(!c.HasNaN());\n           x = c.x;\n           y = c.y;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       #endif\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {\n           DCHECK(!c.HasNaN());\n           return {x + c.x, y + c.y};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator+=(Child&lt;U&gt; c) {\n           DCHECK(!c.HasNaN());\n           x += c.x;\n           y += c.y;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator-(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} - U{})&gt; {\n           DCHECK(!c.HasNaN());\n           return {x - c.x, y - c.y};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator-=(Child&lt;U&gt; c) {\n           DCHECK(!c.HasNaN());\n           x -= c.x;\n           y -= c.y;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       PBRT_CPU_GPU\n       bool operator==(Child&lt;T&gt; c) const { return x == c.x &amp;&amp; y == c.y; }\n       PBRT_CPU_GPU\n       bool operator!=(Child&lt;T&gt; c) const { return x != c.x || y != c.y; }\n       \n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator*(U s) const -&gt; Child&lt;decltype(T{} * U{})&gt; {\n           return {s * x, s * y};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator*=(U s) {\n           DCHECK(!IsNaN(s));\n           x *= s;\n           y *= s;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator/(U d) const -&gt; Child&lt;decltype(T{} / U{})&gt; {\n           DCHECK(d != 0 &amp;&amp; !IsNaN(d));\n           return {x / d, y / d};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator/=(U d) {\n           DCHECK_NE(d, 0);\n           DCHECK(!IsNaN(d));\n           x /= d;\n           y /= d;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       PBRT_CPU_GPU\n       Child&lt;T&gt; operator-() const { return {-x, -y}; }\n       \n       PBRT_CPU_GPU\n       T operator[](int i) const {\n           DCHECK(i &gt;= 0 &amp;&amp; i &lt;= 1);\n           return (i == 0) ? x : y;\n       }\n       \n       PBRT_CPU_GPU\n       T &amp;operator[](int i) {\n           DCHECK(i &gt;= 0 &amp;&amp; i &lt;= 1);\n           return (i == 0) ? x : y;\n       }\n       \n       std::string ToString() const { return internal::ToString2(x, y); }</div></div>\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Tuple2PublicMembers-0\">Tuple2 Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-74\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-74\"><i></i></a><div id=\"fragbit-74\" class=\"collapse\"><div class=\"fragmentcode\">       T x{}, y{};</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The two-dimensional tuple stores its values as <tt>x</tt> and <tt>y</tt> and makes them available as public member variables. The pair of curly braces after each one ensures that the member variables are <em>default initialized</em>; for numeric types, this initializes them to&nbsp;0. </p>",
+     "en": "<p>The two-dimensional tuple stores its values as <tt>x</tt> and <tt>y</tt> and makes them available as public member variables. The pair of curly braces after each one ensures that the member variables are <em>default initialized</em>; for numeric types, this initializes them to&nbsp;0. </p>",
+     "zh": "<p>二维元组将值存储在 <tt>x</tt> 和 <tt>y</tt> 中，并将它们作为公有成员变量开放访问。每个变量后面的一对花括号确保成员变量会被<em>默认初始化</em>；对于数值类型，这会将其初始化为&nbsp;0。 </p>",
+     "tags": [],
+     "id": "tuples-u5"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple2PublicMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple2 Public Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">T <span class=\"anchor\" id=\"Tuple2::x\"></span>x{}, <span class=\"anchor\" id=\"Tuple2::y\"></span>y{};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We will focus on the <tt>Tuple3</tt> implementation for the remainder of this section. <tt>Tuple2</tt> is almost entirely the same but with one fewer coordinate. </p>",
+     "en": "<p>We will focus on the <tt>Tuple3</tt> implementation for the remainder of this section. <tt>Tuple2</tt> is almost entirely the same but with one fewer coordinate. </p>",
+     "zh": "<p>本节余下部分将重点介绍 <tt>Tuple3</tt> 的实现。<tt>Tuple2</tt> 几乎完全相同，只是少一个坐标。 </p>",
+     "tags": [],
+     "id": "tuples-u6"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3Definition-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Definition&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">template &lt;template &lt;typename&gt; class Child, typename T&gt;\nclass <span class=\"anchor\" id=\"Tuple3\"></span>Tuple3 {\n  public:\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Tuple3PublicMethods-0\">Tuple3 Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-75\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-75\"><i></i></a><div id=\"fragbit-75\" class=\"collapse\"><div class=\"fragmentcode\">       Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!HasNaN()); }\n       bool HasNaN() const { return <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(x) || <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(y) || <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(z); }\n       T operator[](int i) const {\n           if (i == 0) return x;\n           if (i == 1) return y;\n           return z;\n       }\n       T &amp;operator[](int i) {\n           if (i == 0) return x;\n           if (i == 1) return y;\n           return z;\n       }\n       template &lt;typename U&gt;\n       auto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {\n           return {x + c.x, y + c.y, z + c.z};\n       }\n       static const int nDimensions = 3;\n       \n       #ifdef PBRT_DEBUG_BUILD\n       // The default versions of these are fine for release builds; for debug\n       // we define them so that we can add the Assert checks.\n       PBRT_CPU_GPU\n       Tuple3(Child&lt;T&gt; c) {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!c.HasNaN());\n           x = c.x;\n           y = c.y;\n           z = c.z;\n       }\n       \n       PBRT_CPU_GPU\n       Child&lt;T&gt; &amp;operator=(Child&lt;T&gt; c) {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!c.HasNaN());\n           x = c.x;\n           y = c.y;\n           z = c.z;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       #endif\n       \n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator+=(Child&lt;U&gt; c) {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!c.HasNaN());\n           x += c.x;\n           y += c.y;\n           z += c.z;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator-(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} - U{})&gt; {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!c.HasNaN());\n           return {x - c.x, y - c.y, z - c.z};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator-=(Child&lt;U&gt; c) {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!c.HasNaN());\n           x -= c.x;\n           y -= c.y;\n           z -= c.z;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       PBRT_CPU_GPU\n       bool operator==(Child&lt;T&gt; c) const { return x == c.x &amp;&amp; y == c.y &amp;&amp; z == c.z; }\n       PBRT_CPU_GPU\n       bool operator!=(Child&lt;T&gt; c) const { return x != c.x || y != c.y || z != c.z; }\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator*(U s) const -&gt; Child&lt;decltype(T{} * U{})&gt; {\n           return {s * x, s * y, s * z};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator*=(U s) {\n           <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!<a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(s));\n           x *= s;\n           y *= s;\n           z *= s;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       \n       template &lt;typename U&gt;\n       PBRT_CPU_GPU auto operator/(U d) const -&gt; Child&lt;decltype(T{} / U{})&gt; {\n           DCHECK_NE(d, 0);\n           return {x / d, y / d, z / d};\n       }\n       template &lt;typename U&gt;\n       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator/=(U d) {\n           DCHECK_NE(d, 0);\n           x /= d;\n           y /= d;\n           z /= d;\n           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);\n       }\n       PBRT_CPU_GPU\n       Child&lt;T&gt; operator-() const { return {-x, -y, -z}; }\n       \n       std::string ToString() const { return internal::ToString3(x, y, z); }</div></div>\n    &lt;&lt;<span class=\"fragmentname\"><a href=\"#fragment-Tuple3PublicMembers-0\">Tuple3 Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle=\"collapse\" href=\"#fragbit-76\" role=\"button\" class=\"fa codecarat collapsed\" aria-expanded=\"false\" aria-controls=\"fragbit-76\"><i></i></a><div id=\"fragbit-76\" class=\"collapse\"><div class=\"fragmentcode\">       T x{}, y{}, z{};</div></div>\n};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>By default, the {0} values are set to zero, although the user of the class can optionally supply values for each of the components. If the user does supply values, the constructor checks that none of them has the floating-point &ldquo;not a number&rdquo; (NaN) value using the <a href=\"../Utilities/User_Interaction.html#DCHECK\"><tt>DCHECK()</tt></a> macro. When compiled in optimized mode, this macro disappears from the compiled code, saving the expense of verifying this case. NaNs almost certainly indicate a bug in the system; if a NaN is generated by some computation, we would like to catch it as soon as possible in order to make isolating its source easier. (See Section&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a> for more discussion of NaN values.) </p>",
+     "en": "<p>By default, the {0} values are set to zero, although the user of the class can optionally supply values for each of the components. If the user does supply values, the constructor checks that none of them has the floating-point &ldquo;not a number&rdquo; (NaN) value using the <a href=\"../Utilities/User_Interaction.html#DCHECK\"><tt>DCHECK()</tt></a> macro. When compiled in optimized mode, this macro disappears from the compiled code, saving the expense of verifying this case. NaNs almost certainly indicate a bug in the system; if a NaN is generated by some computation, we would like to catch it as soon as possible in order to make isolating its source easier. (See Section&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a> for more discussion of NaN values.) </p>",
+     "zh": "<p>默认情况下，{0} 的值都设为零，不过类的使用者也可以选择为各个分量提供值。如果提供了值，构造函数会使用 <a href=\"../Utilities/User_Interaction.html#DCHECK\"><tt>DCHECK()</tt></a> 宏检查它们是否包含浮点“非数”（NaN）值。在优化模式下编译时，这个宏会从编译后的代码中消失，从而省去这项检查的开销。NaN 几乎总是意味着系统中存在错误；如果某项计算产生了 NaN，我们希望尽早捕获，以便更容易定位其来源。（关于 NaN 值的更多讨论，见第&nbsp;<a href=\"../Shapes/Managing_Rounding_Error.html#sec:ieee-fp\">6.8.1</a> 节。） </p>",
+     "tags": [
+      "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"7.432ex\" height=\"2.843ex\" style=\"vertical-align: -0.838ex;\" viewBox=\"0 -863.1 3199.8 1223.9\" role=\"img\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" aria-labelledby=\"MathJax-SVG-1-Title\">\n<title id=\"MathJax-SVG-1-Title\">left-parenthesis x comma y comma z right-parenthesis</title>\n<defs aria-hidden=\"true\">\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-28\" d=\"M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D465\" d=\"M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-2C\" d=\"M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D466\" d=\"M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNNORMAL-1D467\" d=\"M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z\"></path>\n<path stroke-width=\"1\" id=\"E1-LATINMODERNMAIN-29\" d=\"M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z\"></path>\n</defs>\n<g stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" transform=\"matrix(1 0 0 -1 0 0)\" aria-hidden=\"true\">\n <use xlink:href=\"#E1-LATINMODERNMAIN-28\" x=\"0\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D465\" x=\"389\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"962\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D466\" x=\"1407\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-2C\" x=\"1897\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNNORMAL-1D467\" x=\"2342\" y=\"0\"></use>\n <use xlink:href=\"#E1-LATINMODERNMAIN-29\" x=\"2810\" y=\"0\"></use>\n</g>\n</svg>"
+     ],
+     "id": "tuples-u7"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMethods-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Methods&gt;&gt;=&nbsp;<a href=\"#fragment-Tuple3PublicMethods-1\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href=\"../Utilities/User_Interaction.html#DCHECK\" class=\"code\">DCHECK</a>(!HasNaN()); }</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>Readers who have been exposed to object-oriented design may question our decision to make the tuple component values publicly accessible. Typically, member variables are only accessible inside their class, and external code that wishes to access or modify the contents of a class must do so through a well-defined API that may include selector and mutator functions. Although we are sympathetic to the principle of encapsulation, it is not appropriate here. The purpose of selector and mutator functions is to hide the class&rsquo;s internal implementation details. In the case of three-dimensional tuples, hiding this basic part of their design gains nothing and adds bulk to code that uses them. </p>",
+     "en": "<p>Readers who have been exposed to object-oriented design may question our decision to make the tuple component values publicly accessible. Typically, member variables are only accessible inside their class, and external code that wishes to access or modify the contents of a class must do so through a well-defined API that may include selector and mutator functions. Although we are sympathetic to the principle of encapsulation, it is not appropriate here. The purpose of selector and mutator functions is to hide the class&rsquo;s internal implementation details. In the case of three-dimensional tuples, hiding this basic part of their design gains nothing and adds bulk to code that uses them. </p>",
+     "zh": "<p>熟悉面向对象设计的读者可能会质疑我们为何将元组分量设为公有。通常，成员变量只能在所属类的内部访问；外部代码若要访问或修改类的内容，必须通过定义明确的 API，例如访问器和修改器函数。我们认同封装原则，但这里并不适用。访问器和修改器的作用是隐藏类的内部实现细节。对于三维元组，隐藏这一基本设计没有任何收益，反而会让使用它们的代码更加冗长。 </p>",
+     "tags": [],
+     "id": "tuples-u8"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMembers-0\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Members&gt;&gt;=&nbsp;</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">T <span class=\"anchor\" id=\"Tuple3::x\"></span>x{}, <span class=\"anchor\" id=\"Tuple3::y\"></span>y{}, <span class=\"anchor\" id=\"Tuple3::z\"></span>z{};</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>The <tt>HasNaN()</tt> test checks each component individually. </p>",
+     "en": "<p>The <tt>HasNaN()</tt> test checks each component individually. </p>",
+     "zh": "<p><tt>HasNaN()</tt> 测试会逐一检查每个分量。 </p>",
+     "tags": [],
+     "id": "tuples-u9"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMethods-1\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-Tuple3PublicMethods-0\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-Tuple3PublicMethods-2\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">bool <span class=\"anchor\" id=\"Tuple3::HasNaN\"></span>HasNaN() const { return <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(x) || <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(y) || <a href=\"../Shapes/Managing_Rounding_Error.html#IsNaN\" class=\"code\">IsNaN</a>(z); }</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>An alternate implementation of these two tuple classes would be to have a single template class that is also parameterized with an integer number of dimensions and to represent the coordinates with an array of that many <tt>T</tt> values. While this approach would reduce the total amount of code by eliminating the need for separate two- and three-dimensional tuple types, individual components of the vector could not be accessed as <tt>v.x</tt> and so forth. We believe that, in this case, a bit more code in the vector implementations is worthwhile in return for more transparent access to components. However, some routines do find it useful to be able to easily loop over the components of vectors; the tuple classes also provide a C++ operator to index into the components so that, given an instance <tt>v</tt>, <tt>v[0] == v.x</tt> and so forth. </p>",
+     "en": "<p>An alternate implementation of these two tuple classes would be to have a single template class that is also parameterized with an integer number of dimensions and to represent the coordinates with an array of that many <tt>T</tt> values. While this approach would reduce the total amount of code by eliminating the need for separate two- and three-dimensional tuple types, individual components of the vector could not be accessed as <tt>v.x</tt> and so forth. We believe that, in this case, a bit more code in the vector implementations is worthwhile in return for more transparent access to components. However, some routines do find it useful to be able to easily loop over the components of vectors; the tuple classes also provide a C++ operator to index into the components so that, given an instance <tt>v</tt>, <tt>v[0] == v.x</tt> and so forth. </p>",
+     "zh": "<p>这两个元组类也可以用另一种方式实现：定义一个模板类，同时以整数维数作为参数，并用包含相应数量 <tt>T</tt> 值的数组表示坐标。这样可以省去单独定义二维和三维元组类型，从而减少代码总量；但向量的各个分量将无法通过 <tt>v.x</tt> 等方式访问。我们认为，在这种情况下，向量实现多写一些代码是值得的，因为这样访问分量更直观。不过，有些例程确实需要方便地遍历向量各分量；因此元组类还提供了 C++ 下标运算符。给定实例 <tt>v</tt>，可以用 <tt>v[0] == v.x</tt> 访问分量，其他分量也类似。 </p>",
+     "tags": [],
+     "id": "tuples-u10"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMethods-2\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-Tuple3PublicMethods-1\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-Tuple3PublicMethods-3\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">T operator[](int i) const {\n    if (i == 0) return x;\n    if (i == 1) return y;\n    return z;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>If the tuple type is non-<tt>const</tt>, then indexing returns a reference, allowing components of the tuple to be set. </p>",
+     "en": "<p>If the tuple type is non-<tt>const</tt>, then indexing returns a reference, allowing components of the tuple to be set. </p>",
+     "zh": "<p>如果元组类型不是 <tt>const</tt>，下标访问会返回引用，因此可以设置元组分量。 </p>",
+     "tags": [],
+     "id": "tuples-u11"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMethods-3\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-Tuple3PublicMethods-2\"><span class=\"fa fa-caret-up\"></span></a>&nbsp;<a href=\"#fragment-Tuple3PublicMethods-4\"><span class=\"fa fa-caret-down\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">T &amp;operator[](int i) {\n    if (i == 0) return x;\n    if (i == 1) return y;\n    return z;\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>We can now turn to the implementation of arithmetic operations that operate on the values stored in a tuple. Their code is fairly dense. For example, here is the method that adds together two three-tuples of some type (for example, <tt>Child</tt> might be <tt>Vector3</tt>, the forthcoming three-dimensional vector type). </p>",
+     "en": "<p>We can now turn to the implementation of arithmetic operations that operate on the values stored in a tuple. Their code is fairly dense. For example, here is the method that adds together two three-tuples of some type (for example, <tt>Child</tt> might be <tt>Vector3</tt>, the forthcoming three-dimensional vector type). </p>",
+     "zh": "<p>现在来看对元组中存储的值执行算术运算的实现。相关代码相当紧凑。例如，下面这个方法将两个某种类型的三元组相加（例如，即将介绍的三维向量类型 <tt>Vector3</tt> 可以作为 <tt>Child</tt>）。 </p>",
+     "tags": [],
+     "id": "tuples-u12"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<span class=\"anchor\" id=\"fragment-Tuple3PublicMethods-4\"></span>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentname\">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href=\"#fragment-Tuple3PublicMethods-3\"><span class=\"fa fa-caret-up\"></span></a></div>"
+    },
+    {
+     "t": "raw",
+     "h": "<div class=\"fragmentcode\">template &lt;typename U&gt;\nauto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {\n    return {x + c.x, y + c.y, z + c.z};\n}</div>"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>There are a few things to note in the implementation of <tt>operator+</tt>. By virtue of being a template method based on another type <tt>U</tt>, it supports adding two elements of the same <tt>Child</tt> template type, though they may use different types for storing their components (<tt>T</tt> and <tt>U</tt> in the code here). However, because the base type of the method&rsquo;s parameter is <tt>Child</tt>, it is only possible to add two values of the same child type using this method. If this method instead took a <tt>Tuple3</tt> for the parameter, then it would silently allow addition with any type that inherited from <tt>Tuple3</tt>, which might not be intended. </p>",
+     "en": "<p>There are a few things to note in the implementation of <tt>operator+</tt>. By virtue of being a template method based on another type <tt>U</tt>, it supports adding two elements of the same <tt>Child</tt> template type, though they may use different types for storing their components (<tt>T</tt> and <tt>U</tt> in the code here). However, because the base type of the method&rsquo;s parameter is <tt>Child</tt>, it is only possible to add two values of the same child type using this method. If this method instead took a <tt>Tuple3</tt> for the parameter, then it would silently allow addition with any type that inherited from <tt>Tuple3</tt>, which might not be intended. </p>",
+     "zh": "<p><tt>operator+</tt> 的实现有几点值得注意。它是基于另一类型 <tt>U</tt> 的模板方法，因此支持将两个相同 <tt>Child</tt> 模板类型的元素相加，尽管它们存储分量的类型可以不同（此处代码中的 <tt>T</tt> 和 <tt>U</tt>）。不过，由于方法参数的基类型是 <tt>Child</tt>，此方法只能将同一子类类型的两个值相加。如果参数改为 <tt>Tuple3</tt>，就会悄然允许与任何继承自 <tt>Tuple3</tt> 的类型相加，而这可能并非预期。 </p>",
+     "tags": [],
+     "id": "tuples-u13"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>There are two interesting things in the declaration of the return type, to the right of the <tt>-&gt;</tt> operator after the method&rsquo;s parameter list. First, the base return type is <tt>Child</tt>; thus, if one adds two <tt>Vector3</tt> values, the returned value will be of <tt>Vector3</tt> type. This, too, eliminates a class of potential errors: if a <tt>Tuple3</tt> was returned, then it would for example be possible to add two <tt>Vector3</tt>s and assign the result to a <tt>Point3</tt>, which is nonsensical. Finally, the component type of the returned type is determined based on the type of an expression adding values of types <tt>T</tt> and <tt>U</tt>. Thus, this method follows C++&rsquo;s standard type promotion rules: if a <tt>Vector3</tt> that stored integer values is added to one that stores <tt>Float</tt>s, the result is a <tt>Vector3</tt> storing <tt>Float</tt>s. </p>",
+     "en": "<p>There are two interesting things in the declaration of the return type, to the right of the <tt>-&gt;</tt> operator after the method&rsquo;s parameter list. First, the base return type is <tt>Child</tt>; thus, if one adds two <tt>Vector3</tt> values, the returned value will be of <tt>Vector3</tt> type. This, too, eliminates a class of potential errors: if a <tt>Tuple3</tt> was returned, then it would for example be possible to add two <tt>Vector3</tt>s and assign the result to a <tt>Point3</tt>, which is nonsensical. Finally, the component type of the returned type is determined based on the type of an expression adding values of types <tt>T</tt> and <tt>U</tt>. Thus, this method follows C++&rsquo;s standard type promotion rules: if a <tt>Vector3</tt> that stored integer values is added to one that stores <tt>Float</tt>s, the result is a <tt>Vector3</tt> storing <tt>Float</tt>s. </p>",
+     "zh": "<p>方法参数列表之后的 <tt>-&gt;</tt> 运算符右边是返回类型声明，其中有两点值得注意。第一，返回类型的主体是 <tt>Child</tt>。两个 <tt>Vector3</tt> 值相加，结果仍为 <tt>Vector3</tt> 类型。这也杜绝了一类潜在错误。如果返回的是 <tt>Tuple3</tt>，就可能把两个 <tt>Vector3</tt> 相加的结果赋给 <tt>Point3</tt>，这种赋值没有意义。第二，返回类型的分量类型由 <tt>T</tt> 和 <tt>U</tt> 类型的值相加所得表达式的类型决定。这遵循 C++ 的标准类型提升规则。用存储整数值的 <tt>Vector3</tt> 加上另一个存储 <tt>Float</tt> 值的向量，得到的是存储 <tt>Float</tt> 值的 <tt>Vector3</tt>。</p>",
+     "tags": [],
+     "id": "tuples-u14"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<p>In the interests of space, we will not include the other <tt>Tuple3</tt> arithmetic operators here, nor will we include the various other utility functions that perform component-wise operations on them. The full list of capabilities provided by <a href=\"#Tuple2\"><tt>Tuple2</tt></a> and <a href=\"#Tuple3\"><tt>Tuple3</tt></a> is: </p>",
+     "en": "<p>In the interests of space, we will not include the other <tt>Tuple3</tt> arithmetic operators here, nor will we include the various other utility functions that perform component-wise operations on them. The full list of capabilities provided by <a href=\"#Tuple2\"><tt>Tuple2</tt></a> and <a href=\"#Tuple3\"><tt>Tuple3</tt></a> is: </p>",
+     "zh": "<p>为节省篇幅，这里不列出其他 <tt>Tuple3</tt> 算术运算符，也不列出对元组分量逐项运算的各种工具函数。<a href=\"#Tuple2\"><tt>Tuple2</tt></a> 和 <a href=\"#Tuple3\"><tt>Tuple3</tt></a> 提供的功能包括： </p>",
+     "tags": [],
+     "id": "tuples-u15"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<ul>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> The basic arithmetic operators of per-component addition, subtraction, and negation, including the &ldquo;in place&rdquo; (e.g., <tt>operator+=</tt>) forms of them.",
+     "en": "<li> The basic arithmetic operators of per-component addition, subtraction, and negation, including the &ldquo;in place&rdquo; (e.g., <tt>operator+=</tt>) forms of them.",
+     "zh": "<li>逐分量加法、减法和取负等基本算术运算符，以及它们的“就地”形式（例如 <tt>operator+=</tt>）。",
+     "tags": [],
+     "id": "tuples-u16"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> Component-wise multiplication and division by a scalar value, including &ldquo;in place&rdquo; variants.",
+     "en": "<li> Component-wise multiplication and division by a scalar value, including &ldquo;in place&rdquo; variants.",
+     "zh": "<li>逐分量乘以或除以标量值的运算，以及相应的“就地”形式。",
+     "tags": [],
+     "id": "tuples-u17"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::Abs\"></span><tt>Abs(a)</tt>, which returns a value where the absolute value of each component of the tuple type has been taken.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::Abs\"></span><tt>Abs(a)</tt>, which returns a value where the absolute value of each component of the tuple type has been taken.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::Abs\"></span><tt>Abs(a)</tt>：返回一个元组，其每个分量都取了绝对值。",
+     "tags": [],
+     "id": "tuples-u18"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::Ceil\"></span><tt>Ceil(a)</tt> and <span class=\"anchor\" id=\"Tuple3::Floor\"></span><tt>Floor(a)</tt>, which return a value where the components have been rounded up or down to the nearest integer value, respectively.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::Ceil\"></span><tt>Ceil(a)</tt> and <span class=\"anchor\" id=\"Tuple3::Floor\"></span><tt>Floor(a)</tt>, which return a value where the components have been rounded up or down to the nearest integer value, respectively.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::Ceil\"></span><tt>Ceil(a)</tt> 和 <span class=\"anchor\" id=\"Tuple3::Floor\"></span><tt>Floor(a)</tt>：分别返回分量向上或向下取整到最近整数后的值。",
+     "tags": [],
+     "id": "tuples-u19"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::Lerp\"></span><tt>Lerp(t, a, b)</tt>, which returns the result of the linear interpolation <tt>(1-t)*a + t*b</tt>.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::Lerp\"></span><tt>Lerp(t, a, b)</tt>, which returns the result of the linear interpolation <tt>(1-t)*a + t*b</tt>.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::Lerp\"></span><tt>Lerp(t, a, b)</tt>：返回线性插值 <tt>(1-t)*a + t*b</tt> 的结果。",
+     "tags": [],
+     "id": "tuples-u20"
+    },
+    {
+     "t": "raw",
+     "h": " \n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::FMA\"></span><tt>FMA(a, b, c)</tt>, which takes three tuples and returns the result of a component-wise fused multiply-add <tt>a*b + c</tt>.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::FMA\"></span><tt>FMA(a, b, c)</tt>, which takes three tuples and returns the result of a component-wise fused multiply-add <tt>a*b + c</tt>.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::FMA\"></span><tt>FMA(a, b, c)</tt>：接收三个元组，返回逐分量融合乘加 <tt>a*b + c</tt> 的结果。",
+     "tags": [],
+     "id": "tuples-u21"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::Min\"></span><tt>Min(a, b)</tt> and <span class=\"anchor\" id=\"Tuple3::Max\"></span><tt>Max(a, b)</tt>, which respectively return the component-wise minimum and maximum of the two given tuples.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::Min\"></span><tt>Min(a, b)</tt> and <span class=\"anchor\" id=\"Tuple3::Max\"></span><tt>Max(a, b)</tt>, which respectively return the component-wise minimum and maximum of the two given tuples.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::Min\"></span><tt>Min(a, b)</tt> 和 <span class=\"anchor\" id=\"Tuple3::Max\"></span><tt>Max(a, b)</tt>：分别返回给定两个元组逐分量的最小值和最大值。",
+     "tags": [],
+     "id": "tuples-u22"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::MinComponentValue\"></span><tt>MinComponentValue(a)</tt> and <span class=\"anchor\" id=\"Tuple3::MaxComponentValue\"></span><tt>MaxComponentValue(a)</tt>, which respectively return the minimum and maximum value of the tuple&rsquo;s components.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::MinComponentValue\"></span><tt>MinComponentValue(a)</tt> and <span class=\"anchor\" id=\"Tuple3::MaxComponentValue\"></span><tt>MaxComponentValue(a)</tt>, which respectively return the minimum and maximum value of the tuple&rsquo;s components.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::MinComponentValue\"></span><tt>MinComponentValue(a)</tt> 和 <span class=\"anchor\" id=\"Tuple3::MaxComponentValue\"></span><tt>MaxComponentValue(a)</tt>：分别返回元组分量中的最小值和最大值。",
+     "tags": [],
+     "id": "tuples-u23"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::MinComponentIndex\"></span><tt>MinComponentIndex(a)</tt> and <span class=\"anchor\" id=\"Tuple3::MaxComponentIndex\"></span><tt>MaxComponentIndex(a)</tt>, which respectively return the zero-based index of the tuple element with minimum or maximum value.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::MinComponentIndex\"></span><tt>MinComponentIndex(a)</tt> and <span class=\"anchor\" id=\"Tuple3::MaxComponentIndex\"></span><tt>MaxComponentIndex(a)</tt>, which respectively return the zero-based index of the tuple element with minimum or maximum value.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::MinComponentIndex\"></span><tt>MinComponentIndex(a)</tt> 和 <span class=\"anchor\" id=\"Tuple3::MaxComponentIndex\"></span><tt>MaxComponentIndex(a)</tt>：分别返回分量值最小或最大的元组元素的从零开始的索引。",
+     "tags": [],
+     "id": "tuples-u24"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::Permute\"></span><tt>Permute(a, perm)</tt>, which returns the permutation of the tuple according to an array of indices.",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::Permute\"></span><tt>Permute(a, perm)</tt>, which returns the permutation of the tuple according to an array of indices.",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::Permute\"></span><tt>Permute(a, perm)</tt>：按照索引数组返回元组的排列结果。",
+     "tags": [],
+     "id": "tuples-u25"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "unit",
+     "h": "<li> <span class=\"anchor\" id=\"Tuple3::HProd\"></span><tt>HProd(a)</tt>, which returns the horizontal product&mdash;the component values multiplied together. </ul>",
+     "en": "<li> <span class=\"anchor\" id=\"Tuple3::HProd\"></span><tt>HProd(a)</tt>, which returns the horizontal product&mdash;the component values multiplied together. </ul>",
+     "zh": "<li><span class=\"anchor\" id=\"Tuple3::HProd\"></span><tt>HProd(a)</tt>：返回水平乘积，即将各分量值相乘。 </ul>",
+     "tags": [],
+     "id": "tuples-u26"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p>\n\n</p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n"
+    },
+    {
+     "t": "raw",
+     "h": "<p></p>"
+    },
+    {
+     "t": "raw",
+     "h": "\n\n"
+    }
+   ]
+  },
+  {
+   "t": "raw",
+   "h": "</div> <!-- col-md-10 col-lg-8 -->\n<div class=\"col-md-1 col-lg-2\">\n\n</div> <!-- col-md-1 col-lg-2 -->\n</div>  <!-- row -->\n\n</div>  <!-- container-fluid -->\n</div>  <!-- maincontainer -->\n\n<nav class=\"navbar navbar-expand-md bg-light navbar-light\">\n<div class=\"container-fluid\">\n  <span class=\"navbar-text\"><i>@@S6@@</i>,<br>\n<a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/\">&copy; 2004-2023</a> @@S7@@\n<a href=\"https://github.com/mmp/pbr-book-website/\"><span class=\"fab fa-github\"></span></a><br>\n@@S8@@ <a href=\"https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl\"><span class=\"fab fa-amazon\"></span></a>\n<a href=\"https://mitpress.mit.edu/9780262048026/physically-based-rendering/\"><img src=\"/mitpress.png\" width=10 height=16></a>\n</span>\n</div>\n  <div class=\"container\">\n    <ul class=\"nav navbar-nav ml-auto\">\n      <li class=\"nav-item\">@@S9@@ <a href=\"../Geometry_and_Transformations/Vectors.html\">@@S10@@</a></li>\n    </ul>\n  </div>\n\n</nav>\n\n<script src=\"https://code.jquery.com/jquery-3.3.1.slim.min.js\" integrity=\"sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo\" crossorigin=\"anonymous\"></script>\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js\" integrity=\"sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49\" crossorigin=\"anonymous\"></script>\n<script>\n  $(function () {\n    $('[data-toggle=\"popover\"]').popover()\n    $('[data-toggle=\"tooltip\"]').tooltip()\n   })\n</script>\n<script src=\"https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js\" integrity=\"sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy\" crossorigin=\"anonymous\"></script>\n\n<script src=\"/pretext-layout.js\" onerror=\"document.documentElement.classList.remove('pretext-layout-startup-pending')\"></script>\n<script src=\"/pretext-spacing-visualizer.js\"></script>\n<script src=\"/search.js\"></script>\n\n<script>\n// https://stackoverflow.com/a/17535094\n// The function actually applying the offset\nfunction offsetAnchor() {\n  if (location.hash.length !== 0) {\n    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);\n  }\n}\n\n// Captures click events of all <a> elements with href starting with #\n$(document).on('click', 'a[href^=\"#\"]', function(event) {\n  // Click events are captured before hashchanges. Timeout\n  // causes offsetAnchor to be called after the page jump.\n  window.setTimeout(function() {\n    offsetAnchor();\n  }, 500);\n});\n\n// Set the offset when entering page with hash present in the url\nwindow.setTimeout(offsetAnchor, 1500);\n</script>\n\n</body>\n</html>\n"
+  }
+ ],
+ "strings": {
+  "S0": "Search",
+  "S1": "Search the book",
+  "S2": "This form of\ninheritance is often referred to as the <em>curiously recurring template\npattern</em> (CRTP) in C++.",
+  "S3": "n-Tuple Base Classes",
+  "S4": "Geometry and Transformations",
+  "S5": "(Previous: Coordinate Systems)",
+  "S6": "Physically Based Rendering: From Theory To Implementation",
+  "S7": "Matt Pharr, Wenzel Jakob, and Greg Humphreys.",
+  "S8": "Purchase a printed copy:",
+  "S9": "Next:",
+  "S10": "Geometry and Transformations / Vectors"
+ },
+ "zh_strings": {
+  "S0": "搜索",
+  "S1": "搜索本书",
+  "S2": "在 C++ 中，这种继承方式通常称为<em>奇异递归模板模式</em>（CRTP）。",
+  "S3": "n 元组基类",
+  "S4": "3 几何与变换",
+  "S5": "（上一页：坐标系）",
+  "S6": "Physically Based Rendering: From Theory To Implementation",
+  "S7": "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+  "S8": "购买纸质版：",
+  "S9": "下一页：",
+  "S10": "几何与变换 / 向量"
+ }
+}

@@ -1,0 +1,155 @@
+== Page: Geometry_and_Transformations/Spherical_Geometry.html
+== Chunk g11: 30 units, ~1194 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spheregeom-u31] <p>The value of {0} can be efficiently computed using the trigonometric identity {1}, though we need to be careful to avoid returning a negative value in the rare case that <tt>1 - Cos2Theta(w)</tt> is less than zero due to floating-point round-off error. </p>
+      {0}: math: sine squared theta
+      {1}: math: sine squared theta plus cosine squared theta equals 1
+
+[spheregeom-u32] <p>The tangent of the angle {0} can be computed via the identity {1}. </p>
+      {0}: math: theta
+      {1}: math: tangent theta equals sine theta slash cosine theta
+
+[spheregeom-u33] <p>The sine and cosine of the {0} angle can also be easily found from {1} coordinates without using inverse trigonometric functions (Figure&nbsp;<a href="#fig:phi-angles">3.17</a>). In the {2} plane, the vector {3} has coordinates {4}, which are given by {5} and {6}, respectively. The radius&nbsp;{7} is {8},&nbsp;so </p>
+      {0}: math: phi
+      {1}: math: ( x , y , z )
+      {2}: math: z equals 0
+      {3}: math: omega Subscript
+      {4}: math: ( x , y )
+      {5}: math: r cosine phi
+      {6}: math: r sine phi
+      {7}: math: r
+      {8}: math: sine theta
+
+[spheregeom-u34] <figcaption class="caption">Figure 3.17: <span class="legend"> The values of {0} and {1} can be computed using the circular coordinate equations {2} and {3}, where {4}, the length of the dashed line, is equal to {5}.</span> </figcaption>
+      {0}: math: sine phi
+      {1}: math: cosine phi
+      {2}: math: x equals r cosine phi
+      {3}: math: y equals r sine phi
+      {4}: math: r
+      {5}: math: sine theta
+
+[spheregeom-u35] <p>Finally, the cosine of the angle {0} between two vectors&rsquo; {1} values can be found by zeroing their {2} coordinates to get 2D vectors in the {3} plane and then normalizing them. The dot product of these two vectors gives the cosine of the angle between them. The implementation below rearranges the terms a bit for efficiency so that only a single square root operation needs to be performed. </p>
+      {0}: math:  upper Delta phi
+      {1}: math: phi
+      {2}: math: z
+      {3}: math: z equals 0
+
+[spheregeom-u36] <p>Parameterizing the sphere with spherical coordinates corresponds to the <em>equirectangular</em> mapping of the sphere. It is not a particularly good parameterization for representing regularly sampled data on the sphere due to substantial distortion at the sphere&rsquo;s poles. </p>
+
+[spheregeom-u37] <h4>Octahedral Encoding</h4>
+
+[spheregeom-u38] <p>While <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a> is a convenient representation for computation using unit vectors, it does not use storage efficiently: not only does it use 12 bytes of memory (assuming 4-byte <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a>s), but it is capable of representing 3D direction vectors of arbitrary length. Normalized vectors are a small subset of all the possible <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>s, however, which means that the storage represented by those 12 bytes is not well allocated for them. When many normalized vectors need to be stored in memory, a more space-efficient representation can be worthwhile. </p>
+
+[spheregeom-u39] <p>Spherical coordinates could be used for this task. Doing so would reduce the storage required to two <tt>Float</tt>s, though with the disadvantage that relatively expensive trigonometric and inverse trigonometric functions would be required to convert to and from <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a>s. Further, spherical coordinates provide more precision near the poles and less near the equator; a more equal distribution of precision across all unit vectors is preferable. (Due to the way that floating-point numbers are represented, <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a> suffers from providing different precision in different parts of the unit sphere as well.) </p>
+
+[spheregeom-u40] <p><a href="#OctahedralVector"><tt>OctahedralVector</tt></a> provides a compact representation for unit vectors with an even distribution of precision and efficient encoding and decoding routines. Our implementation uses just 4 bytes of memory for each unit vector; all the possible values of those 4 bytes correspond to a valid unit vector. Its representation is not suitable for computation, but it is easy to convert between it and <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>, which makes it an appealing option for in-memory storage of normalized vectors. </p>
+
+[spheregeom-u41] <p>As indicated by its name, this unit vector is based on an octahedral mapping of the unit sphere that is illustrated in Figure&nbsp;<a href="#fig:octahedral-vec-parameterization">3.18</a>. </p>
+
+[spheregeom-u42] <figcaption class="caption">Figure 3.18: <span class="legend"> The <a href="#OctahedralVector"><tt>OctahedralVector</tt></a>&rsquo;s parameterization of the unit sphere can be understood by first considering (a)&nbsp;an octahedron inscribed in the sphere. Its 2D parameterization is then defined by (b)&nbsp;flattening the top pyramid into the {0} plane and (c)&nbsp;unwrapping the bottom half and projecting its triangles onto the same plane. (d)&nbsp;The result allows a simple {1} parameterization. (Figure after Figure&nbsp;2 in Meyer et al. (<a href="Further_Reading.html#cite:Meyer2010">2010</a>).)</span> </figcaption>
+      {0}: math: z equals 0
+      {1}: math: [ negative 1 , 1 ] squared
+
+[spheregeom-u43] <p>The algorithm to convert a unit vector to this representation is surprisingly simple. The first step is to project the vector onto the faces of the 3D octahedron; this can be done by dividing the vector components by the vector&rsquo;s L1 norm, {0}. For points in the upper hemisphere (i.e., with {1}), projection down to the {2} plane then just requires taking the {3} and {4} components directly. </p>
+      {0}: math: StartAbsoluteValue bold v Subscript x Baseline EndAbsoluteValue plus StartAbsoluteValue bo
+      {1}: math: bold v Subscript z Baseline >= 0
+      {2}: math: z equals 0
+      {3}: math: x
+      {4}: math: y
+
+[spheregeom-u44] <p>For directions in the lower hemisphere, the reprojection to the appropriate point in {0} is slightly more complex, though it can be expressed without any conditional control flow with a bit of care. (Here is another concise fragment of code that is worth understanding; consider in comparison code based on <tt>if</tt> statements that handled unwrapping the four triangles independently.) </p>
+      {0}: math: [ negative 1 , 1 ] squared
+
+[spheregeom-u45] <p>The helper function <a href="#OctahedralVector::Sign"><tt>OctahedralVector::Sign()</tt></a> uses the standard math library function <tt>std::copysign()</tt> to return {0} according to the sign of <tt>v</tt> (positive/negative zero are treated like ordinary numbers). </p>
+      {0}: math: plus-or-minus 1
+
+[spheregeom-u46] <p>The 2D parameterization in Figure&nbsp;<a href="#fig:octahedral-vec-parameterization">3.18</a>(d) is then represented using a 16-bit value for each coordinate that quantizes the range {0} with {1} steps. </p>
+      {0}: math: [ negative 1 , 1 ]
+      {1}: math: 2 Superscript 16
+
+[spheregeom-u47] <p><tt>Encode()</tt> performs the encoding from a value in {0} to the integer encoding. </p>
+      {0}: math: [ negative 1 , 1 ]
+
+[spheregeom-u48] <p>The mapping back to a <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a> follows the same steps in reverse. For directions in the upper hemisphere, the {0} value on the octahedron face is easily found. Normalizing that vector then gives the corresponding unit vector. </p>
+      {0}: math: z
+
+[spheregeom-u49] <p>For directions in the lower hemisphere, the inverse of the mapping implemented in the &lt;&lt;<span class="fragmentname"><a href="#fragment-Encodeoctahedralvectorwithz0-0">Encode octahedral vector with {0}</a></span>&gt;&gt; fragment must be performed before the direction is normalized. </p>
+      {0}: math: z less-than 0
+
+[spheregeom-u50] <h4>Equal-Area Mapping</h4>
+
+[spheregeom-u51] <p>The third spherical parameterization used in <tt>pbrt</tt> is carefully designed to preserve area: any area on the surface of the sphere maps to a proportional area in the parametric domain. This representation is a good choice for tabulating functions on the sphere, as it is continuous, has reasonably low distortion, and all values stored represent the same solid angle. It combines the octahedral mapping used in the <a href="#OctahedralVector"><tt>OctahedralVector</tt></a> class with a variant of the square-to-disk mapping from Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unit-disk-sample">A.5.1</a>, which maps the unit square to the hemisphere in a way that preserves area. The mapping splits the unit square into four sectors, each of which is mapped to a sector of the hemisphere (see Figure&nbsp;<a href="#fig:equi-area-mapping">3.19</a>). </p>
+
+[spheregeom-u52] <figcaption class="caption">Figure 3.19: <span class="legend"> The uniform hemispherical mapping (a)&nbsp;first transforms the unit square to the unit disk so that the four shaded sectors of the square are mapped to the corresponding shaded sectors of the disk. (b)&nbsp;Points on the disk are then mapped to the hemisphere in a manner that preserves relative area.</span> </figcaption>
+
+[spheregeom-u53] <p>Given {0}; then in the first sector where {1} and {2}, defining the polar coordinates of a point on the unit disk by </p>
+      {0}: math: ( u , v ) in [ negative 1 , 1 ] squared
+      {1}: math: u >= 0
+      {2}: math: u minus StartAbsoluteValue v EndAbsoluteValue >= 0
+
+[spheregeom-u54] <p> gives an area-preserving mapping with {0}. Similar mappings can be found for the other three sectors. </p>
+      {0}: math: phi in [ negative pi slash 4 , pi slash 4 ]
+
+[spheregeom-u55] <p>Given {0}), the corresponding point on the positive hemisphere is then given by </p>
+      {0}: math: ( r , phi
+
+[spheregeom-u56] <p> This mapping is also area-preserving. </p>
+
+[spheregeom-u57] <p>This mapping can be extended to the entire sphere using the same octahedral mapping that was used for the <a href="#OctahedralVector"><tt>OctahedralVector</tt></a>. There are then three steps: </p>
+
+[spheregeom-u58] <li> First, the octahedral mapping is applied to the direction, giving a point {0}.
+      {0}: math: ( u , v ) in [ negative 1 , 1 ] squared
+
+[spheregeom-u59] <li> For directions in the upper hemisphere, the concentric hemisphere mapping, Equation&nbsp;(<a href="#eq:concentric-hemi-mapping">3.9</a>), is applied to the inner square of the octahedral mapping. Doing so requires accounting for the fact that it is rotated by {0} from the square expected by the hemispherical mapping.
+      {0}: math: 45 Superscript ring
+
+[spheregeom-u60] <li> Directions in the lower hemisphere are mirrored over across their quadrant&rsquo;s diagonal before the hemispherical mapping is applied. The resulting direction vector&rsquo;s {0} component is then negated. </ol>
+      {0}: math: z

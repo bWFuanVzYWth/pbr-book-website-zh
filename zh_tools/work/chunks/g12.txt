@@ -1,0 +1,159 @@
+== Page: Geometry_and_Transformations/Spherical_Geometry.html
+== Chunk g12: 28 units, ~1277 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spheregeom-u61] <p>The following implementation of this approach goes through some care to be <em>branch free</em>: no matter what the input value, there is a single path of control flow through the function. When possible, this characteristic is often helpful for performance, especially on the GPU, though we note that this function usually represents a small fraction of <tt>pbrt</tt>&rsquo;s execution time, so this characteristic does not affect the system&rsquo;s overall performance. </p>
+
+[spheregeom-u62] <p>After transforming the original point <tt>p</tt> in {0} to {1}, the implementation also computes the absolute value of these coordinates {2} and {3}. Doing so remaps the three quadrants with one or two negative coordinate values to the positive quadrant, flipping each quadrant so that its upper hemisphere is mapped to {4}, which corresponds to the upper hemisphere in the original positive quadrant. (Each lower hemisphere is also mapped to the {5} region, corresponding to the original negative quadrant.) </p>
+      {0}: math: [ 0 , 1 ] squared
+      {1}: math: ( u , v ) in [ negative 1 , 1 ] squared
+      {2}: math: u prime equals StartAbsoluteValue u EndAbsoluteValue
+      {3}: math: v prime equals StartAbsoluteValue v EndAbsoluteValue
+      {4}: math: u prime plus v Superscript prime Baseline less-than 1
+      {5}: math: u prime plus v Superscript prime Baseline greater-than 1
+
+[spheregeom-u63] <p>Most of this function&rsquo;s implementation operates using {0} in the positive quadrant. Its next step is to compute the radius {1} for the mapping to the disk by computing the signed distance to the {2} diagonal that splits the upper and lower hemispheres where the lower hemisphere&rsquo;s signed distance is negative (Figure&nbsp;<a href="#fig:square-to-disk-r">3.20</a>). </p>
+      {0}: math: ( u prime , v prime )
+      {1}: math: r
+      {2}: math: u plus v equals 1
+
+[spheregeom-u64] <figcaption class="caption">Figure 3.20: Computation of the Radius {0} for the Square-to-Disk Mapping. <span class="legend"> The signed distance to the {1} line is computed. One minus its absolute value gives a radius between&nbsp;0 and&nbsp;1.</span> </figcaption>
+      {0}: math: r
+      {1}: math: u prime plus v Superscript prime Baseline equals 1
+
+[spheregeom-u65] <p>The {0} computation accounts for the {1} rotation with an added {2} term. </p>
+      {0}: math: phi
+      {1}: math: 45 Superscript ring
+      {2}: math: pi slash 4
+
+[spheregeom-u66] <p>The sign of the signed distance computed earlier indicates whether the {0} point is in the lower hemisphere; the returned {1} coordinate takes its sign. </p>
+      {0}: math: ( u prime , v prime )
+      {1}: math: z
+
+[spheregeom-u67] <p>After computing {0} and {1} in the positive quadrant, it is necessary to remap those values to the correct ones for the actual quadrant of the original point {2}. Associating the sign of {3} with the computed {4} value and the sign of {5} with {6} suffices to do so and this operation can be done with another use of <tt>copysign()</tt>. </p>
+      {0}: math: cosine phi
+      {1}: math: sine phi
+      {2}: math: ( u , v )
+      {3}: math: u
+      {4}: math: cosine phi
+      {5}: math: v
+      {6}: math: sine phi
+
+[spheregeom-u68] <p>The inverse mapping is performed by the <tt>EqualAreaSphereToSquare()</tt><span class="anchor" id="EqualAreaSphereToSquare"></span> function, which effectively performs the same operations in reverse and is therefore not included here. Also useful and also not included, <tt>WrapEqualAreaSquare()</tt><span class="anchor" id="WrapEqualAreaSquare"></span> handles the boundary cases of points <tt>p</tt> that are just outside of {0} (as may happen during bilinear interpolation with image texture lookups) and wraps them around to the appropriate valid coordinates that can be passed to <a href="#EqualAreaSquareToSphere"><tt>EqualAreaSquareToSphere()</tt></a>. </p>
+      {0}: math: [ 0 , 1 ] squared
+
+[spheregeom-u69] <h3>3.8.4 Bounding Directions</h3>
+
+[spheregeom-u70] <p>In addition to bounding regions of space, it is also sometimes useful to bound a set of directions. For example, if a light source emits illumination in some directions but not others, that information can be used to cull that light source from being included in lighting calculations for points it certainly does not illuminate. <tt>pbrt</tt> provides the <a href="#DirectionCone"><tt>DirectionCone</tt></a> class for such uses; it represents a cone that is parameterized by a central direction and an angular spread (see Figure&nbsp;<a href="#fig:cone-bound-directions">3.21</a>). </p>
+
+[spheregeom-u71] <figcaption class="caption">Figure 3.21: Bounding a Set of Directions with a Cone. <span class="legend"> A set of directions, shown here as a shaded region on the sphere, can be bounded using a cone described by a central direction vector {0} and a spread angle {1} set such that all the directions in the set are inside the cone.</span> </figcaption>
+      {0}: math: bold v
+      {1}: math: theta
+
+[spheregeom-u72] <p>The <a href="#DirectionCone"><tt>DirectionCone</tt></a> provides a variety of constructors, including one that takes the central axis of the cone and the cosine of its spread angle and one that bounds a single direction. For both the constructor parameters and the cone representation stored in the class, the cosine of the spread angle is used rather than the angle itself. Doing so makes it possible to perform some of the following operations with <a href="#DirectionCone"><tt>DirectionCone</tt></a>s using efficient dot products in place of more expensive trigonometric functions. </p>
+
+[spheregeom-u73] <p>The default <tt>DirectionCone</tt> is empty; an invalid value of infinity for <tt>cosTheta</tt> encodes that case. </p>
+
+[spheregeom-u74] <p>A convenience method reports whether the cone is empty. </p>
+
+[spheregeom-u75] <p>Another convenience method provides the bound for all directions. </p>
+
+[spheregeom-u76] <p>Given a <tt>DirectionCone</tt>, it is easy to check if a given direction vector is inside its bounds: the cosine of the angle between the direction and the cone&rsquo;s central direction must be greater than the cosine of the cone&rsquo;s spread angle. (Note that for the angle to be smaller, the cosine must be larger.) </p>
+
+[spheregeom-u77] <p><tt>BoundSubtendedDirections()</tt> returns a <tt>DirectionCone</tt> that bounds the directions subtended by a given bounding box with respect to a point <tt>p</tt>. </p>
+
+[spheregeom-u78] <p>First, a bounding sphere is found for the bounds <tt>b</tt>. If the given point <tt>p</tt> is inside the sphere, then a direction bound of all directions is returned. Note that the point <tt>p</tt> may be inside the sphere but outside <tt>b</tt>, in which case the returned bounds will be overly conservative. This issue is discussed further in an exercise at the end of the chapter. </p>
+
+[spheregeom-u79] <p>Otherwise the central axis of the bounds is given by the vector from <tt>p</tt> to the center of the sphere and the cosine of the spread angle is easily found using basic trigonometry (see Figure&nbsp;<a href="#fig:bounding-sphere-angle">3.22</a>). </p>
+
+[spheregeom-u80] <figcaption class="caption">Figure 3.22: Finding the Angle That a Bounding Sphere Subtends from a Point {0}. <span class="legend"> Given a bounding sphere and a reference point {1} outside of the sphere, the cosine of the angle {2} can be found by first computing {3} by dividing the sphere&rsquo;s radius {4} by the distance {5} between {6} and the sphere&rsquo;s center and then using the identity {7}.</span> </figcaption>
+      {0}: math:  p Subscript
+      {1}: math:  p Subscript
+      {2}: math: theta
+      {3}: math: sine theta
+      {4}: math: r
+      {5}: math: d
+      {6}: math:  p Subscript
+      {7}: math: sine squared theta plus cosine squared theta equals 1
+
+[spheregeom-u81] <p>Finally, we will find it useful to be able to take the union of two <a href="#DirectionCone"><tt>DirectionCone</tt></a>s, finding a <a href="#DirectionCone"><tt>DirectionCone</tt></a> that bounds both of them. </p>
+
+[spheregeom-u82] <p>If one of the cones is empty, we can immediately return the other one. </p>
+
+[spheregeom-u83] <p>Otherwise the implementation computes a few angles that will be helpful, including the actual spread angle of each cone as well as the angle between their two central direction vectors. These values give enough information to determine if one cone is entirely bounded by the other (see Figure&nbsp;<a href="#fig:cone-inside-another">3.23</a>). </p>
+
+[spheregeom-u84] <figcaption class="caption">Figure 3.23: Determining If One Cone of Directions Is Entirely inside Another. <span class="legend"> Given two direction cones {0} and {1}, their spread angles {2} and {3}, and the angle between their two central direction vectors {4}, we can determine if one cone is entirely inside the other. Here, {5}, and so {6} is inside {7}.</span> </figcaption>
+      {0}: math: a
+      {1}: math: b
+      {2}: math: theta Subscript a
+      {3}: math: theta Subscript b
+      {4}: math: theta Subscript d
+      {5}: math: theta Subscript a Baseline greater-than theta Subscript d Baseline plus theta Subscript b
+      {6}: math: b
+      {7}: math: a
+
+[spheregeom-u85] <p>Otherwise it is necessary to compute a new cone that bounds both of them. As illustrated in Figure&nbsp;<a href="#fig:cone-bound-two-angle">3.24</a>, the sum of {0}, {1}, and {2} gives the full angle that the new cone must cover; half of that is its spread angle. </p>
+      {0}: math: theta Subscript a
+      {1}: math: theta Subscript d
+      {2}: math: theta Subscript b
+
+[spheregeom-u86] <figcaption class="caption">Figure 3.24: Computing the Spread Angle of the Direction Cone That Bounds Two Others. <span class="legend"> If {0} is the angle between two cones&rsquo; central axes and the two cones have spread angles {1} and {2}, then the total angle that the cone bounds is {3} and so its spread angle is half of that.</span> </figcaption>
+      {0}: math: theta Subscript d
+      {1}: math: theta Subscript a
+      {2}: math: theta Subscript b
+      {3}: math: theta Subscript a Baseline plus theta Subscript d Baseline plus theta Subscript b
+
+[spheregeom-u87] <p>The direction vector for the new cone should <em>not</em> be set with the average of the two cones&rsquo; direction vectors; that vector and a spread angle of {0} does not necessarily bound the two given cones. Using that vector would require a spread angle of {1}, which is never less than {2}. (It is worthwhile to sketch out a few cases on paper to convince yourself of this.) </p>
+      {0}: math: theta Subscript o
+      {1}: math: theta Subscript d Baseline slash 2 plus max ( 2 theta Subscript a Baseline , 2 theta Subsc
+      {2}: math: theta Subscript o
+
+[spheregeom-u88] <p>Instead, we find the vector perpendicular to the cones&rsquo; direction vectors using the cross product and rotate <tt>a.w</tt> by the angle around that axis that causes it to bound both cones&rsquo; angles. (The <a href="../Geometry_and_Transformations/Transformations.html#Rotate"><tt>Rotate()</tt></a> function used for this will be introduced shortly, in Section&nbsp;<a href="../Geometry_and_Transformations/Transformations.html#sec:rotate-arbitrary-axis">3.9.7</a>.) In the case that <tt>LengthSquared(wr) == 0</tt>, the vectors face in opposite directions and a bound of the entire sphere is returned.{0} </p>
+      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string)

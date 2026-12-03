@@ -1,0 +1,135 @@
+== Page: Geometry_and_Transformations/Interactions.html
+== Chunk g17: 30 units, ~1608 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[interact-u1] <h2>3.11 Interactions</h2>
+
+[interact-u2] <p> The last abstractions in this chapter, <tt>SurfaceInteraction</tt> and <tt>MediumInteraction</tt>, respectively represent local information at points on surfaces and in participating media. For example, the ray&ndash;shape intersection routines in Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a> return information about the local differential geometry at intersection points in a <tt>SurfaceInteraction</tt>. Later, the texturing code in Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a> computes material properties using values from the <tt>SurfaceInteraction</tt>. The closely related <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> class is used to represent points where light interacts with participating media like smoke or clouds. The implementations of all of these classes are in the files <tt>interaction.h</tt><span class="anchor" id="interaction.h"></span> and <tt>interaction.cpp</tt><span class="anchor" id="interaction.cpp"></span>. </p>
+
+[interact-u3] <p>Both <tt>SurfaceInteraction</tt> and <a href="#MediumInteraction"><tt>MediumInteraction</tt></a> inherit from a generic <tt>Interaction</tt> class that provides common member variables and methods, which allows parts of the system for which the differences between surface and medium interactions do not matter to be implemented purely in terms of <tt>Interaction</tt>s. </p>
+
+[interact-u4] <p>A variety of <tt>Interaction</tt> constructors are available; depending on what sort of interaction is being constructed and what sort of information about it is relevant, corresponding sets of parameters are accepted. This one is the most general of them. </p>
+
+[interact-u5] <p>All interactions have a point {0} associated with them. This point is stored using the <a href="../Utilities/Mathematical_Infrastructure.html#Point3fi"><tt>Point3fi</tt></a> class, which uses an <a href="../Utilities/Mathematical_Infrastructure.html#Interval"><tt>Interval</tt></a> to represent each coordinate value. Storing a small interval of floating-point values rather than a single <a href="../Introduction/pbrt_System_Overview.html#Float"><tt>Float</tt></a> makes it possible to represent bounds on the numeric error in the intersection point, as occurs when the point {1} was computed by a ray intersection calculation. This information will be useful for avoiding incorrect self-intersections for rays leaving surfaces, as will be discussed in Section&nbsp;<a href="../Shapes/Managing_Rounding_Error.html#sec:generating-rays">6.8.6</a>. </p>
+      {0}: math:  p Subscript
+      {1}: math:  p Subscript
+
+[interact-u6] <p><tt>Interaction</tt> provides a convenience method that returns a regular <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> for the interaction point for the parts of the system that do not need to account for any error in it (e.g., the texture evaluation routines). </p>
+
+[interact-u7] <p>All interactions also have a time associated with them. Among other uses, this value is necessary for setting the time of a spawned ray leaving the interaction. </p>
+
+[interact-u8] <p>For interactions that lie along a ray (either from a ray&ndash;shape intersection or from a ray passing through participating media), the negative ray direction is stored in the <tt>wo</tt> member variable, which corresponds to {0}, the notation we use for the outgoing direction when computing lighting at points. For other types of interaction points where the notion of an outgoing direction does not apply (e.g., those found by randomly sampling points on the surface of shapes), <tt>wo</tt> has the value {1}. </p>
+      {0}: math: omega Subscript o
+      {1}: math: ( 0 , 0 , 0 )
+
+[interact-u9] <p>For interactions on surfaces, <tt>n</tt> stores the surface normal at the point and <tt>uv</tt> stores its {0} parametric coordinates. It is fair to ask, why are these values stored in the base <tt>Interaction</tt> class rather than in <tt>SurfaceInteraction</tt>? The reason is that there are some parts of the system that <em>mostly</em> do not care about the distinction between surface and medium interactions&mdash;for example, some of the routines that sample points on light sources given a point to be illuminated. Those make use of these values if they are available and ignore them if they are set to zero. By accepting the small dissonance of having them in the wrong place here, the implementations of those methods and the code that calls them is made that much simpler. </p>
+      {0}: math: ( u , v )
+
+[interact-u10] <p>It is possible to check if a pointer or reference to an <tt>Interaction</tt> is one of the two subclasses. A nonzero surface normal is used as a distinguisher for a surface. </p>
+
+[interact-u11] <p>Methods are provided to cast to the subclass types as well. This is a good place for a runtime check to ensure that the requested conversion is valid. The non-<tt>const</tt> variant of this method as well as corresponding <tt>AsMedium()</tt> methods<span class="anchor" id="Interaction::AsMedium"></span> follow similarly and are not included in the&nbsp;text. </p>
+
+[interact-u12] <p>Interactions can also represent either an interface between two types of participating media using an instance of the <a href="../Volume_Scattering/Media.html#MediumInterface"><tt>MediumInterface</tt></a> class, which is defined in Section&nbsp;<a href="../Volume_Scattering/Media.html#sec:media">11.4</a>, or the properties of the scattering medium at their point using a <a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a>. Here as well, the <tt>Interaction</tt> abstraction leaks: surfaces can represent interfaces between media, and at a point inside a medium, there is no interface but there is the current medium. Both of these values are stored in <tt>Interaction</tt> for the same reasons of expediency that <tt>n</tt> and <tt>uv</tt> were. </p>
+
+[interact-u13] <h3>3.11.1 Surface Interaction</h3>
+
+[interact-u14] <p>As described earlier, the geometry of a particular point on a surface (often a position found by intersecting a ray against the surface) is represented by a <tt>SurfaceInteraction</tt>. Having this abstraction lets most of the system work with points on surfaces without needing to consider the particular type of geometric shape the points lie on. </p>
+
+[interact-u15] <p> In addition to the point <tt>p</tt>, the surface normal <tt>n</tt>, and {0} coordinates from the parameterization of the surface from the <tt>Interaction</tt> base class, the <tt>SurfaceInteraction</tt> also stores the parametric partial derivatives of the point {1} and {2} and the partial derivatives of the surface normal {3} and {4}. See Figure&nbsp;<a href="#fig:differential-geometry">3.30</a> for a depiction of these values. </p>
+      {0}: math: ( u , v )
+      {1}: math: partial-differential p slash partial-differential u
+      {2}: math: partial-differential p slash partial-differential v
+      {3}: math: partial-differential bold n Subscript slash partial-differential u
+      {4}: math: partial-differential bold n Subscript slash partial-differential v
+
+[interact-u16] <figcaption class="caption">Figure 3.30: The Local Differential Geometry around a Point {0}. <span class="legend"> The parametric partial derivatives of the surface, {1} and {2}, lie in the tangent plane but are not necessarily orthogonal. The surface normal {3} is given by the cross product of {4} and {5}. The vectors {6} and {7} record the differential change in surface normal as we move {8} and {9} along the surface.</span> </figcaption>
+      {0}: math:  p Subscript
+      {1}: math: partial-differential p slash partial-differential u
+      {2}: math: partial-differential p slash partial-differential v
+      {3}: math: bold n Subscript
+      {4}: math: partial-differential p slash partial-differential u
+      {5}: math: partial-differential p slash partial-differential v
+      {6}: math: partial-differential bold n Subscript slash partial-differential u
+      {7}: math: partial-differential bold n Subscript slash partial-differential v
+      {8}: math: u
+      {9}: math: v
+
+[interact-u17] <p> This representation implicitly assumes that shapes have a parametric description&mdash;that for some range of {0} values, points on the surface are given by some function {1} such that {2}. Although this is not true for all shapes, all of the shapes that <tt>pbrt</tt> supports do have at least a local parametric description, so we will stick with the parametric representation since this assumption is helpful elsewhere (e.g., for antialiasing of textures in Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a>). </p>
+      {0}: math: ( u , v )
+      {1}: math: f
+      {2}: math: p equals f ( u , v )
+
+[interact-u18] <p>The <a href="#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> constructor takes parameters that set all of these values. It computes the normal as the cross product of the partial derivatives. </p>
+
+[interact-u19] <p><tt>SurfaceInteraction</tt> stores a second instance of a surface normal and the various partial derivatives to represent possibly perturbed values of these quantities&mdash;as can be generated by bump mapping or interpolated per-vertex normals with meshes. Some parts of the system use this shading geometry, while others need to work with the original quantities. </p>
+
+[interact-u20] <p>The shading geometry values are initialized in the constructor to match the original surface geometry. If shading geometry is present, it generally is not computed until some time after the <tt>SurfaceInteraction</tt> constructor runs. The <tt>SetShadingGeometry()</tt> method, to be defined shortly, updates the shading geometry. </p>
+
+[interact-u21] <p>The surface normal has special meaning to <tt>pbrt</tt>, which assumes that, for closed shapes, the normal is oriented such that it points to the outside of the shape. For geometry used as an area light source, light is by default emitted from only the side of the surface that the normal points toward; the other side is black. Because normals have this special meaning, <tt>pbrt</tt> provides a mechanism for the user to reverse the orientation of the normal, flipping it to point in the opposite direction. A <tt>ReverseOrientation</tt> directive in a <tt>pbrt</tt> input file flips the normal to point in the opposite, non-default direction. Therefore, it is necessary to check if the given <tt>Shape</tt> has the corresponding flag set and, if so, switch the normal&rsquo;s direction here. </p>
+
+[interact-u22] <p>However, one other factor plays into the orientation of the normal and must be accounted for here as well. If a shape&rsquo;s transformation matrix has switched the handedness of the object coordinate system from <tt>pbrt</tt>&rsquo;s default left-handed coordinate system to a right-handed one, we need to switch the orientation of the normal as well. To see why this is so, consider a scale matrix {0}. We would naturally expect this scale to switch the direction of the normal, although because we have computed the normal by {1}, </p>
+      {0}: math: bold upper S ( 1 , 1 , negative 1 )
+      {1}: math: bold n Subscript Baseline equals partial-differential p slash partial-differential u times
+
+[interact-u23] <p> Therefore, it is also necessary to flip the normal&rsquo;s direction if the transformation switches the handedness of the coordinate system, since the flip will not be accounted for by the computation of the normal&rsquo;s direction using the cross product. A flag passed by the caller indicates whether this flip is necessary. </p>
+
+[interact-u24] <p><tt>pbrt</tt> also provides the capability to associate an integer index with each face of a polygon mesh. This information is used for certain texture mapping operations. A separate <tt>SurfaceInteraction</tt> constructor allows its specification. </p>
+
+[interact-u25] <p>When a shading coordinate frame is computed, the <tt>SurfaceInteraction</tt> is updated via its <tt>SetShadingGeometry()</tt> method. </p>
+
+[interact-u26] <p>After performing the same cross product (and possibly flipping the orientation of the normal) as before to compute an initial shading normal, the implementation then flips either the shading normal or the true geometric normal if needed so that the two normals lie in the same hemisphere. Since the shading normal generally represents a relatively small perturbation of the geometric normal, the two of them should always be in the same hemisphere. Depending on the context, either the geometric normal or the shading normal may more authoritatively point toward the correct &ldquo;outside&rdquo; of the surface, so the caller passes a Boolean value that determines which should be flipped if needed. </p>
+
+[interact-u27] <p>With the normal set, the various partial derivatives can be copied. </p>
+
+[interact-u28] <h3>3.11.2 Medium Interaction</h3>
+
+[interact-u29] <p>As described earlier, the <tt>MediumInteraction</tt> class is used to represent an interaction at a point in a scattering medium like smoke or clouds. </p>
+
+[interact-u30] <p>In contrast to <tt>SurfaceInteraction</tt>, it adds little to the base <a href="#Interaction"><tt>Interaction</tt></a> class. The only addition is a <a href="../Volume_Scattering/Phase_Functions.html#PhaseFunction"><tt>PhaseFunction</tt></a>, which describes how the particles in the medium scatter light. Phase functions and the <a href="../Volume_Scattering/Phase_Functions.html#PhaseFunction"><tt>PhaseFunction</tt></a> class are introduced in Section&nbsp;<a href="../Volume_Scattering/Phase_Functions.html#sec:phase-functions">11.3</a>. </p>

@@ -33,6 +33,21 @@ PAGES = [
     "Monte_Carlo_Integration/Transforming_between_Distributions.html",
     "Monte_Carlo_Integration/Further_Reading.html",
     "Monte_Carlo_Integration/Exercises.html",
+    # chapter 3
+    "Geometry_and_Transformations.html",
+    "Geometry_and_Transformations/Coordinate_Systems.html",
+    "Geometry_and_Transformations/n-Tuple_Base_Classes.html",
+    "Geometry_and_Transformations/Vectors.html",
+    "Geometry_and_Transformations/Points.html",
+    "Geometry_and_Transformations/Normals.html",
+    "Geometry_and_Transformations/Rays.html",
+    "Geometry_and_Transformations/Bounding_Boxes.html",
+    "Geometry_and_Transformations/Spherical_Geometry.html",
+    "Geometry_and_Transformations/Transformations.html",
+    "Geometry_and_Transformations/Applying_Transformations.html",
+    "Geometry_and_Transformations/Interactions.html",
+    "Geometry_and_Transformations/Further_Reading.html",
+    "Geometry_and_Transformations/Exercises.html",
 ]
 
 # Short stable prefix for the unit ids of each page ("basics-u12").
@@ -55,6 +70,20 @@ PAGE_KEYS = {
     "Monte_Carlo_Integration/Transforming_between_Distributions.html": "trans",
     "Monte_Carlo_Integration/Further_Reading.html": "reading",
     "Monte_Carlo_Integration/Exercises.html": "exerc",
+    "Geometry_and_Transformations.html": "geom",
+    "Geometry_and_Transformations/Coordinate_Systems.html": "coords",
+    "Geometry_and_Transformations/n-Tuple_Base_Classes.html": "tuples",
+    "Geometry_and_Transformations/Vectors.html": "vec",
+    "Geometry_and_Transformations/Points.html": "points",
+    "Geometry_and_Transformations/Normals.html": "normals",
+    "Geometry_and_Transformations/Rays.html": "rays",
+    "Geometry_and_Transformations/Bounding_Boxes.html": "bounds",
+    "Geometry_and_Transformations/Spherical_Geometry.html": "spheregeom",
+    "Geometry_and_Transformations/Transformations.html": "xform",
+    "Geometry_and_Transformations/Applying_Transformations.html": "applyxform",
+    "Geometry_and_Transformations/Interactions.html": "interact",
+    "Geometry_and_Transformations/Further_Reading.html": "geomread",
+    "Geometry_and_Transformations/Exercises.html": "geomex",
 }
 
 

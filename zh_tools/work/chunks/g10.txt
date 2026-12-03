@@ -1,0 +1,159 @@
+== Page: Geometry_and_Transformations/Spherical_Geometry.html
+== Chunk g10: 30 units, ~1218 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[spheregeom-u1] <h2>3.8 Spherical Geometry</h2>
+
+[spheregeom-u2] <p>Geometry on the unit sphere is also frequently useful in rendering. 3D unit direction vectors can equivalently be represented as points on the unit sphere, and sets of directions can be represented as areas on the unit sphere. Useful operations such as bounding a set of directions can often be cleanly expressed as bounds on the unit sphere. We will therefore introduce some useful principles of spherical geometry and related classes and functions in this section. </p>
+
+[spheregeom-u3] <h3>3.8.1 Solid Angles</h3>
+
+[spheregeom-u4] <p>In 2D, the <em>planar angle</em> is the total angle subtended by some object with respect to some position (Figure&nbsp;<a href="#fig:plane-angle">3.12</a>). Consider the unit circle around the point {0}; if we project the shaded object onto that circle, some length of the circle {1} will be covered by its projection. The arc length of {2} (which is the same as the angle {3}) is the angle subtended by the object. Planar angles are measured in <em>radians</em> and the entire unit circle covers {4} radians. </p>
+      {0}: math:  p Subscript
+      {1}: math: s
+      {2}: math: s
+      {3}: math: theta
+      {4}: math: 2 pi
+
+[spheregeom-u5] <figcaption class="caption">Figure 3.12: Planar Angle. <span class="legend"> The planar angle of an object as seen from a point {0} is equal to the angle it subtends as seen from {1} or, equivalently, as the length of the arc {2} on the unit sphere.</span> </figcaption>
+      {0}: math:  p Subscript
+      {1}: math:  p Subscript
+      {2}: math: s
+
+[spheregeom-u6] <p>The solid angle extends the 2D unit circle to a 3D unit sphere (Figure&nbsp;<a href="#fig:solid-angle">3.13</a>). The total area {0} is the solid angle subtended by the object. Solid angles are measured in <em>steradians</em> (sr). The entire sphere subtends a solid angle of {1}, and a hemisphere subtends&nbsp;{2}. </p>
+      {0}: math: s
+      {1}: math: 4 pi s r
+      {2}: math: 2 pi s r
+
+[spheregeom-u7] <figcaption class="caption">Figure 3.13: Solid Angle. <span class="legend"> The solid angle {0} subtended by a 3D object is computed by projecting the object onto the unit sphere and measuring the area of its projection.</span> </figcaption>
+      {0}: math: s
+
+[spheregeom-u8] <p>By providing a way to measure area on the unit sphere (and thus over the unit directions), the solid angle also provides the foundation for a measure for integrating spherical functions; the <em>differential solid angle</em> {0} corresponds to the differential area measure on the unit sphere. </p>
+      {0}: math:  d omega Subscript
+
+[spheregeom-u9] <h3>3.8.2 Spherical Polygons</h3>
+
+[spheregeom-u10] <p>We will sometimes find it useful to consider the set of directions from a point to the surface of a polygon. (Doing so can be useful, for example, when computing the illumination arriving at a point from an emissive polygon.) If a regular planar polygon is projected onto the unit sphere, it forms a <em>spherical polygon</em>. </p>
+
+[spheregeom-u11] <figcaption class="caption">Figure 3.14: <span class="legend"> A spherical polygon corresponds to the projection of a polygon onto the unit sphere. Its vertices correspond to the unit vectors to the original polygon&rsquo;s vertices and its edges are defined by the intersection of the sphere and the planes that go through the sphere&rsquo;s center and two vertices of the polygon.</span> </figcaption>
+
+[spheregeom-u12] <p>A vertex of a spherical polygon can be found by normalizing the vector from the center of the sphere to the corresponding vertex of the original polygon. Each edge of a spherical polygon is given by the intersection of the unit sphere with the plane that goes through the sphere&rsquo;s center and the corresponding two vertices of the polygon. The result is a <em>great circle</em> on the sphere that is the shortest distance between the two vertices on the surface of the sphere (Figure&nbsp;<a href="#fig:spherical-polygon">3.14</a>). </p>
+
+[spheregeom-u13] <figcaption class="caption">Figure 3.15: A Spherical Triangle. <span class="legend"> Each vertex&rsquo;s angle is labeled with the Greek letter corresponding to the letter used for its vertex.</span> </figcaption>
+
+[spheregeom-u14] <p>The angle at each vertex is given by the angle between the planes corresponding to the two edges that meet at the vertex (Figure&nbsp;<a href="#fig:spherical-triangle">3.15</a>). (The angle between two planes is termed their <em>dihedral angle</em>.) We will label the angle at each vertex with the Greek letter that corresponds to its label ({0} for the vertex {1} and so forth). Unlike planar triangles, the three angles of a spherical triangle do not sum to {2} radians; rather, their sum is {3}, where {4} is the spherical triangle&rsquo;s area. Given the angles {5}, {6}, and {7}, it follows that the area of a spherical triangle can be computed using <em>Girard&rsquo;s theorem</em>, which says that a triangle&rsquo;s surface area {8} on the unit sphere is given by the &ldquo;excess angle&rdquo; </p>
+      {0}: math: alpha
+      {1}: math: bold a
+      {2}: math: pi
+      {3}: math: pi plus upper A
+      {4}: math: upper A
+      {5}: math: alpha
+      {6}: math: beta
+      {7}: math: gamma
+      {8}: math: upper A
+
+[spheregeom-u15] <p>Direct implementation of Equation&nbsp;(<a href="#eq:girards-theorem">3.5</a>) requires multiple calls to expensive inverse trigonometric functions, and its computation can be prone to error due to floating-point cancellation. A more efficient and accurate approach is to apply the relationship </p>
+
+[spheregeom-u16] <p> which can be derived from Equation&nbsp;(<a href="#eq:girards-theorem">3.5</a>) using spherical trigonometric identities. That approach is used in <tt>SphericalTriangleArea()</tt>, which takes three vectors on the unit sphere corresponding to the spherical triangle&rsquo;s vertices. </p>
+
+[spheregeom-u17] <p>The area of a quadrilateral projected onto the unit sphere is given by {0}, where {1}, {2}, {3}, and {4} are its interior angles. This value is computed by <tt>SphericalQuadArea()</tt>, which takes the vertex positions on the unit sphere. Its implementation is very similar to <a href="#SphericalTriangleArea"><tt>SphericalTriangleArea()</tt></a>, so it is not included here. </p>
+      {0}: math: alpha plus beta plus gamma plus delta minus 2 pi
+      {1}: math: alpha
+      {2}: math: beta
+      {3}: math: gamma
+      {4}: math: delta
+
+[spheregeom-u18] <h3>3.8.3 Spherical Parameterizations</h3>
+
+[spheregeom-u19] <p>The 3D Cartesian coordinates of a point on the unit sphere are not always the most convenient representation of a direction. For example, if we are tabulating a function over the unit sphere, a 2D parameterization that takes advantage of the fact that the sphere&rsquo;s surface is two-dimensional is preferable. </p>
+
+[spheregeom-u20] <p>There are a variety of mappings between 2D and the sphere. Developing such mappings that fulfill various goals has been an important part of map making since its beginnings. It can be shown that any mapping from the plane to the sphere introduces some form of distortion; the task then is to choose a mapping that best fulfills the requirements for a particular application. <tt>pbrt</tt> thus uses three different spherical parameterizations, each with different advantages and disadvantages. </p>
+
+[spheregeom-u21] <h4>Spherical Coordinates</h4>
+
+[spheregeom-u22] <p>Spherical coordinates {0} are a well-known parameterization of the sphere. For a general sphere of radius {1}, they are related to Cartesian coordinates by </p>
+      {0}: math: ( theta , phi )
+      {1}: math: r
+
+[spheregeom-u23] <p> (See Figure&nbsp;<a href="#fig:spherical-angles">3.16</a>.) </p>
+
+[spheregeom-u24] <figcaption class="caption">Figure 3.16: <span class="legend"> A direction vector can be written in terms of spherical coordinates {0} if the {1}, {2}, and {3} basis vectors are given as well. The spherical angle formulae make it easy to convert between the two representations.</span> </figcaption>
+      {0}: math: ( theta , phi )
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+
+[spheregeom-u25] <p>For convenience, we will define a <tt>SphericalDirection()</tt> function that converts a {0} and {1} pair into a unit {2} vector, applying these equations directly. Notice that the function is given the sine and cosine of {3}, rather than {4} itself. This is because the sine and cosine of {5} are often already available to the caller. This is not normally the case for {6}, however, so {7} is passed in&nbsp;as&nbsp;is. </p>
+      {0}: math: theta
+      {1}: math: phi
+      {2}: math: ( x , y , z )
+      {3}: math: theta
+      {4}: math: theta
+      {5}: math: theta
+      {6}: math: phi
+      {7}: math: phi
+
+[spheregeom-u26] <p>The conversion of a direction {0} to spherical coordinates can be found by </p>
+      {0}: math: ( x , y , z )
+
+[spheregeom-u27] <p> The corresponding functions follow. Note that <a href="#SphericalTheta"><tt>SphericalTheta()</tt></a> assumes that the vector <tt>v</tt> has been normalized before being passed in; using <a href="../Utilities/Mathematical_Infrastructure.html#SafeACos"><tt>SafeACos()</tt></a> in place of <tt>std::acos()</tt> avoids errors if {0} is slightly greater than 1 due to floating-point round-off error. </p>
+      {0}: math: StartAbsoluteValue monospace v monospace . monospace z EndAbsoluteValue
+
+[spheregeom-u28] <p><tt>SphericalPhi()</tt> returns an angle in {0}, which sometimes requires an adjustment to the value returned by <tt>std::atan2()</tt>. </p>
+      {0}: math: [ 0 , 2 pi ]
+
+[spheregeom-u29] <p>Given a direction vector {0}, it is easy to compute quantities like the cosine of the angle {1}: </p>
+      {0}: math: omega Subscript
+      {1}: math: theta
+
+[spheregeom-u30] <p> This is a much more efficient computation than it would have been to compute {0}&rsquo;s {1} value using first an expensive inverse trigonometric function to compute {2} and then another expensive function to compute its cosine. The following functions compute this cosine and a few useful variations. </p>
+      {0}: math: omega Subscript
+      {1}: math: theta
+      {2}: math: theta

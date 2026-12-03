@@ -1,0 +1,484 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+
+<!-- all praise to https://realfavicongenerator.net -->
+<link rel="icon" href="/favicon.ico?v=2" /> <!-- force refresh -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="../pbrstyle.css">
+  <link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+
+  <link rel="modulepreload" href="/pretext/pretext-0.0.3.bundle.mjs">
+  <link rel="modulepreload" href="/pretext/pretext.bundle.mjs">
+  <script>
+    document.documentElement.classList.add('pretext-layout-startup-pending');
+    window.addEventListener('error', function(event) {
+      if (typeof event.filename === 'string' && event.filename.indexOf('/pretext-layout.js') !== -1) {
+        document.documentElement.classList.remove('pretext-layout-startup-pending');
+      }
+    }, { once: true });
+  </script>
+
+  <script src="/react.min.js"></script>
+  <script src="/react-dom.min.js"></script>
+  <script src="/jeri.min.js"></script>
+  <link rel="preload" href="/exr.worker.js" as="script" crossorigin="anonymous">
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="/bootstrap.min.css">
+
+  <title>n 元组基类</title>
+</head>
+        
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="../contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="../Geometry_and_Transformations.html">3 几何与变换</a></li>
+    <span class="navbar-text">/</span>
+    <li class="nav-item"><a class="nav-link" href="#">n 元组基类</a></li>
+    <span class="navbar-text">&nbsp;&nbsp;</span>
+    <li class="nav-item"><a class="nav-link" href="/4ed/Geometry_and_Transformations/n-Tuple_Base_Classes.html" title="Read this page in English">English</a></li>
+    <li class="nav-item"><a class="nav-link" href="../Geometry_and_Transformations/Coordinate_Systems.html">（上一页：坐标系）</a></li>
+  </ul>
+
+  <ul class="nav navbar-nav ml-auto d-none d-md-block">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+  <ul class="nav navbar-nav d-block d-md-none pbr-search-mobile">
+        <li class="nav-item"><form class="pbr-search-form" action="/4ed/search.html" method="get" role="search"><input class="pbr-search-input form-control form-control-sm" type="search" name="q" placeholder="搜索" aria-label="搜索本书" autocomplete="off" spellcheck="false"></form></li>
+    </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root"></div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+<a href="#"><i class="fas fa-link "></i></a>
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<span class="anchor" id="sec:ntuple"></span><h2>3.2 n 元组基类</h2><p>
+
+
+
+</p>
+<p><tt>pbrt</tt> 中用于表示二维和三维点、向量及表面法线的类，都基于通用的 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1.395ex" height="1.676ex" style="vertical-align: -0.338ex;" viewBox="0 -576.1 600.5 721.6" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">n</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D45B" d="M571 143c0 -8 -37 -154 -131 -154c-47 0 -82 35 -82 82c0 11 1 23 10 46c16 43 65 171 65 233c0 33 -9 70 -54 70c-95 0 -148 -91 -163 -122l-13 -50c-5 -23 -11 -45 -17 -67l-22 -90c-6 -25 -18 -72 -19 -74c-7 -20 -25 -28 -37 -28c-15 0 -29 9 -29 27c0 5 6 28 9 43 l58 231c13 52 16 63 16 84c0 33 -11 46 -31 46c-36 0 -56 -48 -73 -119c-6 -22 -7 -23 -17 -23c0 0 -12 0 -12 10c0 4 14 63 30 97c10 18 29 57 75 57s87 -31 92 -87c17 23 66 87 156 87c72 0 115 -40 115 -107c0 -57 -42 -167 -61 -220c-9 -22 -18 -46 -18 -71 c0 -23 7 -33 24 -33c49 0 82 56 102 124c5 15 5 18 15 18c3 0 12 0 12 -10Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D45B" x="0" y="0"></use>
+</g>
+</svg> 元组类；我们先从这些类的定义讲起。这些类及其派生类型定义在 <tt>pbrt</tt> 源代码主目录下的文件 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.h"><tt>util/vecmath.h</tt></a> 和 <a href="https://github.com/mmp/pbrt-v4/tree/master/src/util/vecmath.cpp"><tt>util/vecmath.cpp</tt></a> 中。</p>
+<p>本节及接下来的几节所定义的类，其大多数方法实现的逻辑都很简单，但使用了比 <tt>pbrt</tt> 通常采用的更高级的 C++ 编程技术。这样做减少了实现点、向量和法线类所需的重复代码，也让这些类能够以之后有用的方式扩展。如果你不是 C++ 专家，略过这些细节、着重理解这些类提供的功能即可。也可以借此机会进一步了解这门语言的细节。</p>
+<p><tt>Tuple2</tt> 和 <a href="#Tuple3"><tt>Tuple3</tt></a> 都是模板类。模板参数不仅包括用于存储每个坐标值的类型，还包括继承该类、用于定义特定二维或三维类型的类的类型。若以前没见过这种写法，它看起来会有些奇特：通常，继承本身就足够了，基类无需知道子类的类型。<button style="button" data-toggle="tooltip" data-placement="right" data-html="true" class="btn footnote-button" title="在 C++ 中，这种继承方式通常称为<em>奇异递归模板模式</em>（CRTP）。">
+      <sup>&dagger;</sup>
+    </button>在这里，让基类知道子类类型，便可以编写针对子类类型运算并返回该类型值的泛型方法，稍后就会看到。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple2Definition-0"></span><div class="fragmentname">&lt;&lt;Tuple2 Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;template &lt;typename&gt; class Child, typename T&gt;
+class <span class="anchor" id="Tuple2"></span>Tuple2 {
+  public:
+    &lt;&lt;<span class="fragmentname">Tuple2 Public Methods</span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-73" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-73"><i></i></a><div id="fragbit-73" class="collapse"><div class="fragmentcode">       static const int nDimensions = 2;
+       
+       Tuple2() = default;
+       PBRT_CPU_GPU
+       Tuple2(T x, T y) : x(x), y(y) { DCHECK(!HasNaN()); }
+       PBRT_CPU_GPU
+       bool HasNaN() const { return IsNaN(x) || IsNaN(y); }
+       #ifdef PBRT_DEBUG_BUILD
+       // The default versions of these are fine for release builds; for debug
+       // we define them so that we can add the Assert checks.
+       PBRT_CPU_GPU
+       Tuple2(Child&lt;T&gt; c) {
+           DCHECK(!c.HasNaN());
+           x = c.x;
+           y = c.y;
+       }
+       PBRT_CPU_GPU
+       Child&lt;T&gt; &amp;operator=(Child&lt;T&gt; c) {
+           DCHECK(!c.HasNaN());
+           x = c.x;
+           y = c.y;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       #endif
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {
+           DCHECK(!c.HasNaN());
+           return {x + c.x, y + c.y};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator+=(Child&lt;U&gt; c) {
+           DCHECK(!c.HasNaN());
+           x += c.x;
+           y += c.y;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator-(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} - U{})&gt; {
+           DCHECK(!c.HasNaN());
+           return {x - c.x, y - c.y};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator-=(Child&lt;U&gt; c) {
+           DCHECK(!c.HasNaN());
+           x -= c.x;
+           y -= c.y;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       PBRT_CPU_GPU
+       bool operator==(Child&lt;T&gt; c) const { return x == c.x &amp;&amp; y == c.y; }
+       PBRT_CPU_GPU
+       bool operator!=(Child&lt;T&gt; c) const { return x != c.x || y != c.y; }
+       
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator*(U s) const -&gt; Child&lt;decltype(T{} * U{})&gt; {
+           return {s * x, s * y};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator*=(U s) {
+           DCHECK(!IsNaN(s));
+           x *= s;
+           y *= s;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator/(U d) const -&gt; Child&lt;decltype(T{} / U{})&gt; {
+           DCHECK(d != 0 &amp;&amp; !IsNaN(d));
+           return {x / d, y / d};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator/=(U d) {
+           DCHECK_NE(d, 0);
+           DCHECK(!IsNaN(d));
+           x /= d;
+           y /= d;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       PBRT_CPU_GPU
+       Child&lt;T&gt; operator-() const { return {-x, -y}; }
+       
+       PBRT_CPU_GPU
+       T operator[](int i) const {
+           DCHECK(i &gt;= 0 &amp;&amp; i &lt;= 1);
+           return (i == 0) ? x : y;
+       }
+       
+       PBRT_CPU_GPU
+       T &amp;operator[](int i) {
+           DCHECK(i &gt;= 0 &amp;&amp; i &lt;= 1);
+           return (i == 0) ? x : y;
+       }
+       
+       std::string ToString() const { return internal::ToString2(x, y); }</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Tuple2PublicMembers-0">Tuple2 Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-74" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-74"><i></i></a><div id="fragbit-74" class="collapse"><div class="fragmentcode">       T x{}, y{};</div></div>
+};</div><p>
+
+
+</p>
+<p>二维元组将值存储在 <tt>x</tt> 和 <tt>y</tt> 中，并将它们作为公有成员变量开放访问。每个变量后面的一对花括号确保成员变量会被<em>默认初始化</em>；对于数值类型，这会将其初始化为&nbsp;0。</p>
+<span class="anchor" id="fragment-Tuple2PublicMembers-0"></span><div class="fragmentname">&lt;&lt;Tuple2 Public Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">T <span class="anchor" id="Tuple2::x"></span>x{}, <span class="anchor" id="Tuple2::y"></span>y{};</div><p>
+
+
+</p>
+<p>
+
+</p>
+<p>本节余下部分将重点介绍 <tt>Tuple3</tt> 的实现。<tt>Tuple2</tt> 几乎完全相同，只是少一个坐标。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3Definition-0"></span><div class="fragmentname">&lt;&lt;Tuple3 Definition&gt;&gt;=&nbsp;</div><div class="fragmentcode">template &lt;template &lt;typename&gt; class Child, typename T&gt;
+class <span class="anchor" id="Tuple3"></span>Tuple3 {
+  public:
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Tuple3PublicMethods-0">Tuple3 Public Methods</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-75" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-75"><i></i></a><div id="fragbit-75" class="collapse"><div class="fragmentcode">       Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!HasNaN()); }
+       bool HasNaN() const { return <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }
+       T operator[](int i) const {
+           if (i == 0) return x;
+           if (i == 1) return y;
+           return z;
+       }
+       T &amp;operator[](int i) {
+           if (i == 0) return x;
+           if (i == 1) return y;
+           return z;
+       }
+       template &lt;typename U&gt;
+       auto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {
+           return {x + c.x, y + c.y, z + c.z};
+       }
+       static const int nDimensions = 3;
+       
+       #ifdef PBRT_DEBUG_BUILD
+       // The default versions of these are fine for release builds; for debug
+       // we define them so that we can add the Assert checks.
+       PBRT_CPU_GPU
+       Tuple3(Child&lt;T&gt; c) {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!c.HasNaN());
+           x = c.x;
+           y = c.y;
+           z = c.z;
+       }
+       
+       PBRT_CPU_GPU
+       Child&lt;T&gt; &amp;operator=(Child&lt;T&gt; c) {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!c.HasNaN());
+           x = c.x;
+           y = c.y;
+           z = c.z;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       #endif
+       
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator+=(Child&lt;U&gt; c) {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!c.HasNaN());
+           x += c.x;
+           y += c.y;
+           z += c.z;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator-(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} - U{})&gt; {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!c.HasNaN());
+           return {x - c.x, y - c.y, z - c.z};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator-=(Child&lt;U&gt; c) {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!c.HasNaN());
+           x -= c.x;
+           y -= c.y;
+           z -= c.z;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       PBRT_CPU_GPU
+       bool operator==(Child&lt;T&gt; c) const { return x == c.x &amp;&amp; y == c.y &amp;&amp; z == c.z; }
+       PBRT_CPU_GPU
+       bool operator!=(Child&lt;T&gt; c) const { return x != c.x || y != c.y || z != c.z; }
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator*(U s) const -&gt; Child&lt;decltype(T{} * U{})&gt; {
+           return {s * x, s * y, s * z};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator*=(U s) {
+           <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!<a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(s));
+           x *= s;
+           y *= s;
+           z *= s;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU auto operator/(U d) const -&gt; Child&lt;decltype(T{} / U{})&gt; {
+           DCHECK_NE(d, 0);
+           return {x / d, y / d, z / d};
+       }
+       template &lt;typename U&gt;
+       PBRT_CPU_GPU Child&lt;T&gt; &amp;operator/=(U d) {
+           DCHECK_NE(d, 0);
+           x /= d;
+           y /= d;
+           z /= d;
+           return static_cast&lt;Child&lt;T&gt; &amp;&gt;(*this);
+       }
+       PBRT_CPU_GPU
+       Child&lt;T&gt; operator-() const { return {-x, -y, -z}; }
+       
+       std::string ToString() const { return internal::ToString3(x, y, z); }</div></div>
+    &lt;&lt;<span class="fragmentname"><a href="#fragment-Tuple3PublicMembers-0">Tuple3 Public Members</a></span>&gt;&gt;&nbsp;<a data-toggle="collapse" href="#fragbit-76" role="button" class="fa codecarat collapsed" aria-expanded="false" aria-controls="fragbit-76"><i></i></a><div id="fragbit-76" class="collapse"><div class="fragmentcode">       T x{}, y{}, z{};</div></div>
+};</div><p>
+
+
+</p>
+<p>默认情况下，<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="7.432ex" height="2.843ex" style="vertical-align: -0.838ex;" viewBox="0 -863.1 3199.8 1223.9" role="img" focusable="false" xmlns="http://www.w3.org/2000/svg" aria-labelledby="MathJax-SVG-1-Title">
+<title id="MathJax-SVG-1-Title">left-parenthesis x comma y comma z right-parenthesis</title>
+<defs aria-hidden="true">
+<path stroke-width="1" id="E1-LATINMODERNMAIN-28" d="M332 -238c0 -5 -5 -10 -10 -10c-2 0 -4 1 -6 2c-110 83 -215 283 -215 454v84c0 171 105 371 215 454c2 1 4 2 6 2c5 0 10 -5 10 -10c0 -3 -2 -6 -4 -8c-104 -78 -173 -278 -173 -438v-84c0 -160 69 -360 173 -438c2 -2 4 -5 4 -8Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D465" d="M527 376c0 -40 -32 -58 -54 -58c-27 0 -38 19 -38 35c0 24 20 49 48 54c-21 13 -45 13 -50 13c-70 0 -93 -92 -99 -118l-34 -137c-11 -44 -17 -66 -17 -88c0 -34 16 -66 55 -66c32 0 100 24 133 131c2 7 4 11 13 11c3 0 12 0 12 -10c0 -25 -57 -154 -160 -154 c-60 0 -96 39 -108 76c-3 -6 -39 -76 -105 -76c-44 0 -94 20 -94 66c0 32 25 58 55 58c15 0 37 -8 37 -35c0 -28 -22 -49 -47 -54c21 -13 44 -13 50 -13c44 0 79 42 95 104c37 140 54 207 54 238c0 58 -35 67 -54 67c-34 0 -100 -25 -134 -131c-2 -9 -5 -11 -13 -11 c0 0 -12 0 -12 10c0 25 57 154 161 154c29 0 83 -10 108 -76c12 23 47 76 105 76c34 0 93 -14 93 -66Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-2C" d="M203 1c0 -117 -80 -194 -91 -194c-5 0 -10 4 -10 11c0 3 0 5 11 16c33 33 68 93 68 167c0 14 -2 15 -2 15s-2 -1 -5 -3c-10 -9 -23 -13 -35 -13c-33 0 -53 26 -53 53c0 28 20 53 53 53c39 0 64 -39 64 -105Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D466" d="M490 404c0 -7 0 -9 -4 -23l-96 -382c-28 -113 -131 -204 -234 -204c-62 0 -106 37 -106 87c0 49 33 65 56 65c10 0 37 -4 37 -35c0 -19 -10 -32 -20 -41c-14 -12 -27 -12 -43 -12c17 -39 62 -42 76 -42c46 0 84 29 110 63c40 53 52 102 65 154c-28 -28 -62 -45 -101 -45 c-59 0 -122 30 -122 119c0 47 18 104 58 210c7 19 17 45 17 70c0 32 -17 32 -25 32c-34 0 -74 -30 -101 -124c-5 -16 -6 -18 -16 -18c0 0 -12 0 -12 10c0 9 37 154 132 154c50 0 82 -37 82 -82c0 -20 -4 -31 -20 -72c-34 -88 -51 -150 -51 -196c0 -37 11 -81 62 -81 c66 0 109 70 113 85l45 180l20 80c4 18 12 49 14 54c9 15 25 21 35 21c15 0 29 -9 29 -27Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNNORMAL-1D467" d="M467 432c0 -4 -22 -52 -117 -145c-36 -36 -98 -90 -98 -90c-36 -31 -65 -56 -119 -114c9 3 27 3 27 3c21 0 36 -4 70 -17c21 -7 39 -13 59 -13c33 0 97 19 120 84c3 7 5 13 14 13c8 0 12 -5 12 -10c0 -27 -58 -154 -157 -154c-29 0 -47 16 -64 37c-25 29 -35 38 -58 38 c-32 0 -62 -27 -85 -62c-6 -11 -8 -13 -16 -13c0 0 -12 0 -12 10c0 7 35 64 103 131l90 84c19 16 103 88 139 131c-26 0 -37 0 -77 15c-23 8 -42 15 -63 15c-8 0 -66 -1 -85 -47c-2 -6 -4 -11 -13 -11s-12 6 -12 11c0 21 46 114 121 114c33 0 50 -20 69 -43 c15 -17 27 -32 51 -32s45 16 75 64c5 9 8 11 15 11c0 0 11 0 11 -10Z"></path>
+<path stroke-width="1" id="E1-LATINMODERNMAIN-29" d="M288 208c0 -171 -105 -371 -215 -454c-2 -1 -4 -2 -6 -2c-5 0 -10 5 -10 10c0 3 2 6 4 8c104 78 173 278 173 438v84c0 160 -69 360 -173 438c-2 2 -4 5 -4 8c0 5 5 10 10 10c2 0 4 -1 6 -2c110 -83 215 -283 215 -454v-84Z"></path>
+</defs>
+<g stroke="currentColor" fill="currentColor" stroke-width="0" transform="matrix(1 0 0 -1 0 0)" aria-hidden="true">
+ <use xlink:href="#E1-LATINMODERNMAIN-28" x="0" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D465" x="389" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="962" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D466" x="1407" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-2C" x="1897" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNNORMAL-1D467" x="2342" y="0"></use>
+ <use xlink:href="#E1-LATINMODERNMAIN-29" x="2810" y="0"></use>
+</g>
+</svg> 的值都设为零，不过类的使用者也可以选择为各个分量提供值。如果提供了值，构造函数会使用 <a href="/4ed/Utilities/User_Interaction.html#DCHECK"><tt>DCHECK()</tt></a> 宏检查它们是否包含浮点“非数”（NaN）值。在优化模式下编译时，这个宏会从编译后的代码中消失，从而省去这项检查的开销。NaN 几乎总是意味着系统中存在错误；如果某项计算产生了 NaN，我们希望尽早捕获，以便更容易定位其来源。（关于 NaN 值的更多讨论，见第&nbsp;<a href="/4ed/Shapes/Managing_Rounding_Error.html#sec:ieee-fp">6.8.1</a> 节。）</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-0"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;=&nbsp;<a href="#fragment-Tuple3PublicMethods-1"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">Tuple3(T x, T y, T z) : x(x), y(y), z(z) { <a href="/4ed/Utilities/User_Interaction.html#DCHECK" class="code">DCHECK</a>(!HasNaN()); }</div><p>
+
+
+</p>
+<p>熟悉面向对象设计的读者可能会质疑我们为何将元组分量设为公有。通常，成员变量只能在所属类的内部访问；外部代码若要访问或修改类的内容，必须通过定义明确的 API，例如访问器和修改器函数。我们认同封装原则，但这里并不适用。访问器和修改器的作用是隐藏类的内部实现细节。对于三维元组，隐藏这一基本设计没有任何收益，反而会让使用它们的代码更加冗长。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMembers-0"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Members&gt;&gt;=&nbsp;</div><div class="fragmentcode">T <span class="anchor" id="Tuple3::x"></span>x{}, <span class="anchor" id="Tuple3::y"></span>y{}, <span class="anchor" id="Tuple3::z"></span>z{};</div><p>
+
+
+</p>
+<p><tt>HasNaN()</tt> 测试会逐一检查每个分量。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-1"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-0"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Tuple3PublicMethods-2"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">bool <span class="anchor" id="Tuple3::HasNaN"></span>HasNaN() const { return <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(x) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(y) || <a href="/4ed/Shapes/Managing_Rounding_Error.html#IsNaN" class="code">IsNaN</a>(z); }</div><p>
+
+
+</p>
+<p>这两个元组类也可以用另一种方式实现：定义一个模板类，同时以整数维数作为参数，并用包含相应数量 <tt>T</tt> 值的数组表示坐标。这样可以省去单独定义二维和三维元组类型，从而减少代码总量；但向量的各个分量将无法通过 <tt>v.x</tt> 等方式访问。我们认为，在这种情况下，向量实现多写一些代码是值得的，因为这样访问分量更直观。不过，有些例程确实需要方便地遍历向量各分量；因此元组类还提供了 C++ 下标运算符。给定实例 <tt>v</tt>，可以用 <tt>v[0] == v.x</tt> 访问分量，其他分量也类似。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-2"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-1"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Tuple3PublicMethods-3"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">T operator[](int i) const {
+    if (i == 0) return x;
+    if (i == 1) return y;
+    return z;
+}</div><p>
+
+
+</p>
+<p>如果元组类型不是 <tt>const</tt>，下标访问会返回引用，因此可以设置元组分量。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-3"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-2"><span class="fa fa-caret-up"></span></a>&nbsp;<a href="#fragment-Tuple3PublicMethods-4"><span class="fa fa-caret-down"></span></a></div><div class="fragmentcode">T &amp;operator[](int i) {
+    if (i == 0) return x;
+    if (i == 1) return y;
+    return z;
+}</div><p>
+
+
+</p>
+<p>现在来看对元组中存储的值执行算术运算的实现。相关代码相当紧凑。例如，下面这个方法将两个某种类型的三元组相加（例如，即将介绍的三维向量类型 <tt>Vector3</tt> 可以作为 <tt>Child</tt>）。</p>
+<p></p>
+<span class="anchor" id="fragment-Tuple3PublicMethods-4"></span><div class="fragmentname">&lt;&lt;Tuple3 Public Methods&gt;&gt;+=&nbsp;<a href="#fragment-Tuple3PublicMethods-3"><span class="fa fa-caret-up"></span></a></div><div class="fragmentcode">template &lt;typename U&gt;
+auto operator+(Child&lt;U&gt; c) const -&gt; Child&lt;decltype(T{} + U{})&gt; {
+    return {x + c.x, y + c.y, z + c.z};
+}</div><p>
+
+
+</p>
+<p><tt>operator+</tt> 的实现有几点值得注意。它是基于另一类型 <tt>U</tt> 的模板方法，因此支持将两个相同 <tt>Child</tt> 模板类型的元素相加，尽管它们存储分量的类型可以不同（此处代码中的 <tt>T</tt> 和 <tt>U</tt>）。不过，由于方法参数的基类型是 <tt>Child</tt>，此方法只能将同一子类类型的两个值相加。如果参数改为 <tt>Tuple3</tt>，就会悄然允许与任何继承自 <tt>Tuple3</tt> 的类型相加，而这可能并非预期。</p>
+<p>方法参数列表之后的 <tt>-&gt;</tt> 运算符右边是返回类型声明，其中有两点值得注意。第一，返回类型的主体是 <tt>Child</tt>。两个 <tt>Vector3</tt> 值相加，结果仍为 <tt>Vector3</tt> 类型。这也杜绝了一类潜在错误。如果返回的是 <tt>Tuple3</tt>，就可能把两个 <tt>Vector3</tt> 相加的结果赋给 <tt>Point3</tt>，这种赋值没有意义。第二，返回类型的分量类型由 <tt>T</tt> 和 <tt>U</tt> 类型的值相加所得表达式的类型决定。这遵循 C++ 的标准类型提升规则。用存储整数值的 <tt>Vector3</tt> 加上另一个存储 <tt>Float</tt> 值的向量，得到的是存储 <tt>Float</tt> 值的 <tt>Vector3</tt>。</p>
+<p>为节省篇幅，这里不列出其他 <tt>Tuple3</tt> 算术运算符，也不列出对元组分量逐项运算的各种工具函数。<a href="#Tuple2"><tt>Tuple2</tt></a> 和 <a href="#Tuple3"><tt>Tuple3</tt></a> 提供的功能包括：</p>
+<ul>
+<li>逐分量加法、减法和取负等基本算术运算符，以及它们的“就地”形式（例如 <tt>operator+=</tt>）。
+<li>逐分量乘以或除以标量值的运算，以及相应的“就地”形式。
+<li><span class="anchor" id="Tuple3::Abs"></span><tt>Abs(a)</tt>：返回一个元组，其每个分量都取了绝对值。
+<li><span class="anchor" id="Tuple3::Ceil"></span><tt>Ceil(a)</tt> 和 <span class="anchor" id="Tuple3::Floor"></span><tt>Floor(a)</tt>：分别返回分量向上或向下取整到最近整数后的值。
+<li><span class="anchor" id="Tuple3::Lerp"></span><tt>Lerp(t, a, b)</tt>：返回线性插值 <tt>(1-t)*a + t*b</tt> 的结果。 
+<li><span class="anchor" id="Tuple3::FMA"></span><tt>FMA(a, b, c)</tt>：接收三个元组，返回逐分量融合乘加 <tt>a*b + c</tt> 的结果。
+<li><span class="anchor" id="Tuple3::Min"></span><tt>Min(a, b)</tt> 和 <span class="anchor" id="Tuple3::Max"></span><tt>Max(a, b)</tt>：分别返回给定两个元组逐分量的最小值和最大值。
+<li><span class="anchor" id="Tuple3::MinComponentValue"></span><tt>MinComponentValue(a)</tt> 和 <span class="anchor" id="Tuple3::MaxComponentValue"></span><tt>MaxComponentValue(a)</tt>：分别返回元组分量中的最小值和最大值。
+<li><span class="anchor" id="Tuple3::MinComponentIndex"></span><tt>MinComponentIndex(a)</tt> 和 <span class="anchor" id="Tuple3::MaxComponentIndex"></span><tt>MaxComponentIndex(a)</tt>：分别返回分量值最小或最大的元组元素的从零开始的索引。
+<li><span class="anchor" id="Tuple3::Permute"></span><tt>Permute(a, perm)</tt>：按照索引数组返回元组的排列结果。
+<li><span class="anchor" id="Tuple3::HProd"></span><tt>HProd(a)</tt>：返回水平乘积，即将各分量值相乘。 </ul><p>
+
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p>
+
+</p>
+<p></p>
+
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。
+<a href="https://github.com/mmp/pbr-book-website/"><span class="fab fa-github"></span></a><br>
+购买纸质版： <a href="https://www.amazon.com/Physically-Based-Rendering-fourth-Implementation/dp/0262048027?keywords=physically+based+rendering+4th+edition&qid=1671730412&sprefix=physically+based%2Caps%2C145&sr=8-1&linkCode=ll1&tag=pharr-20&linkId=81a816d90f0c7e872617f1f930a51fd6&language=en_US&ref_=as_li_ss_tl"><span class="fab fa-amazon"></span></a>
+<a href="https://mitpress.mit.edu/9780262048026/physically-based-rendering/"><img src="/mitpress.png" width=10 height=16></a>
+</span>
+</div>
+  <div class="container">
+    <ul class="nav navbar-nav ml-auto">
+      <li class="nav-item">下一页： <a href="../Geometry_and_Transformations/Vectors.html">几何与变换 / 向量</a></li>
+    </ul>
+</div>
+
+</nav>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+<script>
+  $(function () {
+    $('[data-toggle="popover"]').popover()
+    $('[data-toggle="tooltip"]').tooltip()
+   })
+</script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+
+<script src="/pretext-layout.js" onerror="document.documentElement.classList.remove('pretext-layout-startup-pending')"></script>
+<script src="/pretext-spacing-visualizer.js"></script>
+<script src="/search.js"></script>
+
+<script>
+// https://stackoverflow.com/a/17535094
+// The function actually applying the offset
+function offsetAnchor() {
+  if (location.hash.length !== 0) {
+    window.scrollTo(window.scrollX, window.scrollY - window.innerHeight / 8);
+  }
+}
+
+// Captures click events of all <a> elements with href starting with #
+$(document).on('click', 'a[href^="#"]', function(event) {
+  // Click events are captured before hashchanges. Timeout
+  // causes offsetAnchor to be called after the page jump.
+  window.setTimeout(function() {
+    offsetAnchor();
+  }, 500);
+});
+
+// Set the offset when entering page with hash present in the url
+window.setTimeout(offsetAnchor, 1500);
+</script>
+
+</body>
+</html>

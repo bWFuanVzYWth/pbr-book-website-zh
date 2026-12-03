@@ -1,0 +1,112 @@
+== Page: Geometry_and_Transformations/Coordinate_Systems.html
+== Chunk g02: 10 units, ~510 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[coords-u1] <h2>3.1 Coordinate Systems</h2>
+
+[coords-u2] <p> As is typical in computer graphics, <tt>pbrt</tt> represents three-dimensional points, vectors, and normal vectors with three coordinate values: {0}, {1}, and {2}. These values are meaningless without a <em>coordinate system</em> that defines the origin of the space and gives three linearly independent vectors that define the {3},&nbsp;{4}, and&nbsp;{5} axes of the space. Together, the origin and three vectors are called the <em>frame</em> that defines the coordinate system. Given an arbitrary point or direction in 3D, its {6} coordinate values depend on its relationship to the frame. Figure&nbsp;<a href="#fig:point-wrt-coordsys">3.1</a> shows an example that illustrates this idea in&nbsp;2D. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math: x
+      {4}: math: y
+      {5}: math: z
+      {6}: math: ( x , y , z )
+
+[coords-u3] <figcaption class="caption">Figure 3.1: <span class="legend"> In 2D, the {0} coordinates of a point {1} are defined by the relationship of the point to a particular 2D coordinate system. Here, two coordinate systems are shown; the point might have coordinates {2} with respect to the coordinate system with its coordinate axes drawn in solid lines but have coordinates {3} with respect to the coordinate system with dashed axes. In either case, the 2D point {4} is at the same absolute position in space.</span> </figcaption>
+      {0}: math: ( x , y )
+      {1}: math:  p Subscript
+      {2}: math: ( 3 , 3 )
+      {3}: math: ( 2 , negative 4 )
+      {4}: math:  p Subscript
+
+[coords-u4] <p>In the general {0}-dimensional case, a frame&rsquo;s origin {1} and its {2} linearly independent basis vectors define an {3}-dimensional <em>affine space</em>. All vectors {4} in the space can be expressed as a linear combination of the basis vectors. Given a vector {5} and the basis vectors {6}, there is a unique set of scalar values {7} such that </p>
+      {0}: math: n
+      {1}: math:  p Subscript o
+      {2}: math: n
+      {3}: math: n
+      {4}: math: bold v
+      {5}: math: bold v
+      {6}: math: bold v Subscript i
+      {7}: math: s Subscript i
+
+[coords-u5] <p> The scalars {0} are the <em>representation</em> of {1} with respect to the basis {2} and are the coordinate values that we store with the vector. Similarly, for all points {3}, there are unique scalars {4} such that the point can be expressed in terms of the origin {5} and the basis vectors </p>
+      {0}: math: s Subscript i
+      {1}: math: bold v
+      {2}: math: StartSet bold v 1 , bold v 2 , ellipsis , bold v Subscript n Baseline EndSet
+      {3}: math:  p Subscript
+      {4}: math: s Subscript i
+      {5}: math:  p Subscript o
+
+[coords-u6] <p> Thus, although points and vectors are both represented by {0}, {1}, and {2} coordinates in 3D, they are distinct mathematical entities and are not freely interchangeable. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[coords-u7] <p>This definition of points and vectors in terms of coordinate systems reveals a paradox: to define a frame we need a point and a set of vectors, but we can only meaningfully talk about points and vectors with respect to a particular frame. Therefore, in three dimensions we need a <em>standard frame</em> with origin {0} and basis vectors {1}, {2}, and {3}. All other frames will be defined with respect to this canonical coordinate system, which we call <em>world space</em>. </p>
+      {0}: math: ( 0 , 0 , 0 )
+      {1}: math: ( 1 , 0 , 0 )
+      {2}: math: ( 0 , 1 , 0 )
+      {3}: math: ( 0 , 0 , 1 )
+
+[coords-u8] <h3>3.1.1 Coordinate System Handedness</h3>
+
+[coords-u9] <p> There are two different ways that the three coordinate axes can be arranged, as shown in Figure&nbsp;<a href="#fig:handedness">3.2</a>. Given perpendicular {0} and {1} coordinate axes, the {2} axis can point in one of two directions. These two choices are called <em>left-handed</em> and <em>right-handed</em>. The choice between the two is arbitrary but has a number of implications for how some of the geometric operations throughout the system are implemented. <tt>pbrt</tt> uses a left-handed coordinate system. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[coords-u10] <figcaption class="caption">Figure 3.2: <span class="legend"> (a) In a left-handed coordinate system, the {0} axis points into the page when the {1} and {2} axes are oriented with {3} pointing to the right and {4} pointing up. (b) In a right-handed system, the&nbsp;{5} axis points out of the page.</span> </figcaption>
+      {0}: math: z
+      {1}: math: x
+      {2}: math: y
+      {3}: math: x
+      {4}: math: y
+      {5}: math: z

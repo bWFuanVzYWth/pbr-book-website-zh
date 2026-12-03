@@ -1,0 +1,77 @@
+== Page: Geometry_and_Transformations/Points.html
+== Chunk g06: 10 units, ~373 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[points-u1] <h2>3.4 Points</h2>
+
+[points-u2] <p> A point is a zero-dimensional location in 2D or 3D space. The <span class="anchor" id="Point2"></span><tt>Point2</tt> and <a href="#Point3"><tt>Point3</tt></a> classes in <tt>pbrt</tt> represent points in the obvious way: using {0}, {1}, {2} (in 3D) coordinates with respect to a coordinate system. Although the same representation is used for vectors, the fact that a point represents a position whereas a vector represents a direction leads to a number of important differences in how they are treated. Points are denoted in text by {3}. </p>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+      {3}: math:  p Subscript
+
+[points-u3] <p>In this section, we will continue the approach of only including implementations of the 3D point methods for the <tt>Point3</tt> class here. </p>
+
+[points-u4] <p>As with vectors, it is helpful to have shorter type names for commonly used point types.<span class="anchor" id="Point2f"></span><span class="anchor" id="Point2i"></span> </p>
+
+[points-u5] <p>It is also useful to be able to convert a point with one element type (e.g., a <tt>Point3f</tt>) to a point of another one (e.g., <tt>Point3i</tt>) as well as to be able to convert a point to a vector with a different underlying element type. The following constructor and conversion operator provide these conversions. Both also require an explicit cast, to make it clear in source code when they are being used. </p>
+
+[points-u6] <p>There are certain <a href="#Point3"><tt>Point3</tt></a> methods that either return or take a <a href="../Geometry_and_Transformations/Vectors.html#Vector3"><tt>Vector3</tt></a>. For instance, one can add a vector to a point, offsetting it in the given direction to obtain a new point. Analogous methods, not included in the text, also allow subtracting a vector from a point. </p>
+
+[points-u7] <p>Alternately, one can subtract one point from another, obtaining the vector between them, as shown in Figure&nbsp;<a href="#fig:pointsub">3.7</a>. </p>
+
+[points-u8] <figcaption class="caption">Figure 3.7: Obtaining the Vector between Two Points. <span class="legend"> The vector {0} is given by the component-wise subtraction of the points {1} and {2}.</span> </figcaption>
+      {0}: math: bold v equals p prime minus p Subscript
+      {1}: math:  p prime
+      {2}: math:  p Subscript
+
+[points-u9] <p>The distance between two points can be computed by subtracting them to compute the vector between them and then finding the length of that vector. Note that we can just use <tt>auto</tt> for the return type and let it be set according to the return type of <tt>Length()</tt>; there is no need to use the <a href="../Geometry_and_Transformations/Vectors.html#TupleLength"><tt>TupleLength</tt></a> type trait to find that type. </p>
+
+[points-u10] <p>The squared distance between two points can be similarly computed using <tt>LengthSquared()</tt>. </p>

@@ -1,0 +1,19 @@
+{
+  "rays-u1": "<h2>3.6 光线</h2>",
+  "rays-u2": "<p><em>光线</em> {0} 是一条由原点 {1} 和方向 {2} 指定的半无限直线，见图&nbsp;<a href=\"#fig:rayexample\">3.8</a>。<tt>pbrt</tt> 使用 <a href=\"../Geometry_and_Transformations/Points.html#Point3f\"><tt>Point3f</tt></a> 表示光线 <a href=\"#Ray\"><tt>Ray</tt></a> 的原点，并使用 <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\"><tt>Vector3f</tt></a> 表示方向；在 <tt>pbrt</tt> 中无需支持基于非 <tt>Float</tt> 类型的光线。<tt>Ray</tt> 类的实现见 <tt>pbrt</tt> 源码发行版中的文件 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/ray.h\"><tt>ray.h</tt></a> 和 <a href=\"https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/ray.cpp\"><tt>ray.cpp</tt></a>。 </p>",
+  "rays-u3": "<figcaption class=\"caption\">图 3.8：<span class=\"legend\">光线是一条由原点 {0} 和方向向量 {1} 定义的半无限直线。</span> </figcaption>",
+  "rays-u4": "<p>由于代码中会频繁引用这两个变量，<a href=\"#Ray\"><tt>Ray</tt></a> 的原点和方向成员简洁地命名为&nbsp;<tt>o</tt> 和&nbsp;<tt>d</tt>。注意，为了使用方便，我们再次将数据设为公有。 </p>",
+  "rays-u5": "<p>光线的<em>参数形式</em>将其表示为标量值 {0} 的函数，该函数给出光线经过的点集： </p>",
+  "rays-u6": "<p><tt>Ray</tt> 类为光线重载了函数调用运算符，以对应式&nbsp;(<a href=\"#eq:ray\">3.4</a>) 中的记号 {0}。 </p>",
+  "rays-u7": "<p>有了这个方法，需要求光线上某个位置的点时，可以写出如下代码： </p>",
+  "rays-u8": "<p>每条光线还关联一个时间值。对于包含动画物体的场景，渲染系统会针对每条光线，在相应时刻构造场景表示。 </p>",
+  "rays-u9": "<p>每条光线还记录其原点处的介质。<a href=\"../Volume_Scattering/Media.html#Medium\"><tt>Medium</tt></a> 类将在第&nbsp;<a href=\"../Volume_Scattering/Media.html#sec:media\">11.4</a> 节介绍；它封装了参与介质的属性，这些属性可能随空间位置变化，例如雾状大气、烟雾或牛奶等散射液体。将这些信息与光线关联起来，系统的其他部分便能正确处理光线从一种介质进入另一种介质时产生的影响。 </p>",
+  "rays-u10": "<p>构造 <a href=\"#Ray\"><tt>Ray</tt></a> 很简单。默认构造函数依靠 <a href=\"../Geometry_and_Transformations/Points.html#Point3f\"><tt>Point3f</tt></a> 和 <a href=\"../Geometry_and_Transformations/Vectors.html#Vector3f\"><tt>Vector3f</tt></a> 的构造函数，将原点和方向设为 {0}。也可以提供特定的点和方向。若提供了原点和方向，构造函数还允许指定光线的时间和介质。 </p>",
+  "rays-u11": "<h3>3.6.1 光线微分</h3>",
+  "rays-u12": "<p>为了利用第&nbsp;<a href=\"../Textures_and_Materials.html#chap:texture\">10</a> 章定义的纹理函数更好地执行抗锯齿，<tt>pbrt</tt> 使用 <a href=\"#RayDifferential\"><tt>RayDifferential</tt></a> 类。它是 <a href=\"#Ray\"><tt>Ray</tt></a> 的子类，包含两条辅助光线的额外信息。这两条光线表示胶片平面上相对于主光线沿 {0} 和 {1} 方向偏移一个样本的相机光线。通过确定这三条光线投影到着色物体上的区域，<a href=\"../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#Texture\"><tt>Texture</tt></a> 可以估算合适的平均区域，以正确进行抗锯齿（第&nbsp;<a href=\"../Textures_and_Materials/Texture_Sampling_and_Antialiasing.html#sec:texture-anti-aliasing\">10.1</a> 节）。 </p>",
+  "rays-u13": "<p>由于 <a href=\"#RayDifferential\"><tt>RayDifferential</tt></a> 继承自 <a href=\"#Ray\"><tt>Ray</tt></a>，系统中的几何接口可以将参数声明为 <tt>const Ray &amp;</tt>，因此既能传入 <tt>Ray</tt>，也能传入 <tt>RayDifferential</tt>。只有需要处理抗锯齿和纹理的例程才需要接收 <tt>RayDifferential</tt> 参数。 </p>",
+  "rays-u14": "<p><tt>RayDifferential</tt> 的构造函数与 <tt>Ray</tt> 的构造函数类似。 </p>",
+  "rays-u15": "<p>有时可能无法获得微分光线。接收 <a href=\"#RayDifferential\"><tt>RayDifferential</tt></a> 参数的例程，在访问微分光线的原点或方向之前，应检查成员变量 <tt>hasDifferentials</tt>。 </p>",
+  "rays-u16": "<p>此外，还可以通过一个构造函数从 <a href=\"#Ray\"><tt>Ray</tt></a> 创建 <a href=\"#RayDifferential\"><tt>RayDifferential</tt></a>。与前一个构造函数一样，成员变量 <tt>hasDifferentials</tt> 默认的 <tt>false</tt> 值保持不变。 </p>",
+  "rays-u17": "<p><tt>pbrt</tt> 中的 <a href=\"../Cameras_and_Film/Camera_Interface.html#Camera\"><tt>Camera</tt></a> 实现计算相机射出光线的微分时，假设相邻相机光线间隔一个像素。积分器通常会为每个像素生成多条相机光线，此时样本之间的实际间距更小，因此应相应更新微分；若未考虑这一因素，图像中的纹理通常会显得过于模糊。下面的 <tt>ScaleDifferentials()</tt> 方法根据估计的样本间距 <tt>s</tt> 完成此项调整。例如，第&nbsp;<a href=\"../Introduction.html#chap:overview\">1</a> 章代码片段 &lt;&lt;<span class=\"fragmentname\"><a href=\"../Introduction/pbrt_System_Overview.html#fragment-Generatecamerarayforcurrentsample-0\">为当前样本生成相机光线</a></span>&gt;&gt; 就会调用它。 </p>"
+}

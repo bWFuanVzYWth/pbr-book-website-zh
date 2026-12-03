@@ -1,0 +1,169 @@
+== Page: Geometry_and_Transformations/Transformations.html
+== Chunk g14: 29 units, ~747 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[xform-u33] <p>The <tt>Transform</tt> class also provides equality and inequality testing methods as well as an <tt>IsIdentity()</tt> method that checks to see if the transformation is the identity. </p>
+
+[xform-u34] <h3>3.9.4 Translations</h3>
+
+[xform-u35] <p> One of the simplest transformations is the <em>translation transformation</em>, {0}. When applied to a point {1}, it translates {2}&rsquo;s coordinates by {3}, {4}, and {5}, as shown in Figure&nbsp;<a href="#fig:translateexample">3.25</a>. As an example, {6}. </p>
+      {0}: math: bold upper T ( upper Delta x , upper Delta y , upper Delta z )
+      {1}: math:  p
+      {2}: math:  p
+      {3}: math:  upper Delta x
+      {4}: math:  upper Delta y
+      {5}: math:  upper Delta z
+      {6}: math: bold upper T ( 2 , 2 , 1 ) ( x , y , z ) equals ( x plus 2 , y plus 2 , z plus 1 )
+
+[xform-u36] <figcaption class="caption">Figure 3.25: Translation in 2D. <span class="legend"> Adding offsets {0} and {1} to a point&rsquo;s coordinates correspondingly changes its position in space.</span> </figcaption>
+      {0}: math:  upper Delta x
+      {1}: math:  upper Delta y
+
+[xform-u37] <p>Translation has some basic properties: </p>
+
+[xform-u38] <p>Translation only affects points, leaving vectors unchanged. In matrix form, the translation transformation is </p>
+
+[xform-u39] <p>When we consider the operation of a translation matrix on a point, we see the value of homogeneous coordinates. Consider the product of the matrix for {0} with a point {1} in homogeneous coordinates {2}: </p>
+      {0}: math: bold upper T ( upper Delta x , upper Delta y , upper Delta z )
+      {1}: math:  p
+      {2}: math: [ x y z Baseline 1 ] Superscript upper T
+
+[xform-u40] <p> As expected, we have computed a new point with its coordinates offset by {0}. However, if we apply {1} to a vector {2}, we have </p>
+      {0}: math: ( upper Delta x , upper Delta y , upper Delta z )
+      {1}: math: bold upper T
+      {2}: math: bold v
+
+[xform-u41] <p> The result is the same vector {0}. This makes sense because vectors represent directions, so translation leaves them unchanged. </p>
+      {0}: math: bold v
+
+[xform-u42] <p>The <tt>Translate()</tt> function returns a <a href="#Transform"><tt>Transform</tt></a> that represents a given translation&mdash;it is a straightforward application of the translation matrix equation. The inverse of the translation is easily computed, so it is provided to the <tt>Transform</tt> constructor as well. </p>
+
+[xform-u43] <h3>3.9.5 Scaling</h3>
+
+[xform-u44] <p> Another basic transformation is the <em>scale transformation</em>, {0}. It has the effect of taking a point or vector and multiplying its components by scale factors in {1},&nbsp;{2}, and&nbsp;{3}: {4}. It has the following basic properties: </p>
+      {0}: math: bold upper S ( s Subscript x Baseline , s Subscript y Baseline , s Subscript z Baseline )
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+      {4}: math: bold upper S ( 2 , 2 , 1 ) ( x , y , z ) equals ( 2 x , 2 y , z )
+
+[xform-u45] <p>We can differentiate between <em>uniform scaling</em>, where all three scale factors have the same value, and <em>nonuniform scaling</em>, where they may have different values. The general scale matrix&nbsp;is </p>
+
+[xform-u46] <p>It is useful to be able to test if a transformation has a scaling term in it; an easy way to do this is to transform the three coordinate axes and see if any of their lengths are appreciably different from one. </p>
+
+[xform-u47] <h3>3.9.6 {0}, {1}, and {2} Axis Rotations</h3>
+      {0}: math: x
+      {1}: math: y
+      {2}: math: z
+
+[xform-u48] <p> Another useful type of transformation is the <em>rotation transformation</em>, {0}. In general, we can define an arbitrary axis from the origin in any direction and then rotate around that axis by a given angle. The most common rotations of this type are around the {1}, {2}, and {3} coordinate axes. We will write these rotations as {4}, {5}, and so on. The rotation around an arbitrary axis {6} is denoted by {7}. </p>
+      {0}: math: bold upper R
+      {1}: math: x
+      {2}: math: y
+      {3}: math: z
+      {4}: math: bold upper R Subscript x Baseline ( theta )
+      {5}: math: bold upper R Subscript y Baseline ( theta )
+      {6}: math: ( x , y , z )
+      {7}: math: bold upper R Subscript ( x , y , z ) Baseline ( theta )
+
+[xform-u49] <p>Rotations also have some basic properties: </p>
+
+[xform-u50] <p> where {0} is the matrix transpose of {1}. This last property, that the inverse of {2} is equal to its transpose, stems from the fact that {3} is an <em>orthogonal matrix</em>; its first three columns (or rows) are all normalized and orthogonal to each other. Fortunately, the transpose is much easier to compute than a full matrix inverse. </p>
+      {0}: math: bold upper R Superscript upper T
+      {1}: math: bold upper R
+      {2}: math: bold upper R
+      {3}: math: bold upper R
+
+[xform-u51] <p>For a left-handed coordinate system, the matrix for clockwise rotation around the {0} axis&nbsp;is </p>
+      {0}: math: x
+
+[xform-u52] <p> Figure&nbsp;<a href="#fig:rotate-x">3.26</a> gives an intuition for how this matrix works. </p>
+
+[xform-u53] <figcaption class="caption">Figure 3.26: <span class="legend"> Clockwise rotation by an angle {0} about the&nbsp;{1} axis leaves the&nbsp;{2} coordinate unchanged. The&nbsp;{3} and&nbsp;{4} axes are mapped to the vectors given by the dashed lines; {5} and {6} coordinates move accordingly.</span> </figcaption>
+      {0}: math: theta
+      {1}: math: x
+      {2}: math: x
+      {3}: math: y
+      {4}: math: z
+      {5}: math: y
+      {6}: math: z
+
+[xform-u54] <p>It is easy to see that the matrix leaves the {0} axis unchanged: </p>
+      {0}: math: x
+
+[xform-u55] <p> It maps the {0} axis {1} to {2} and the {3} axis to {4}. The {5} and {6} axes remain in the same plane, perpendicular to the {7} axis, but are rotated by the given angle. An arbitrary point in space is similarly rotated about the {8} axis by this transformation while staying in the same {9} plane as it was originally. </p>
+      {0}: math: y
+      {1}: math: ( 0 , 1 , 0 )
+      {2}: math: ( 0 , cosine theta , sine theta )
+      {3}: math: z
+      {4}: math: ( 0 , minus sine theta , cosine theta )
+      {5}: math: y
+      {6}: math: z
+      {7}: math: x
+      {8}: math: x
+      {9}: math: y z
+
+[xform-u56] <p>The implementation of the <a href="#RotateX"><tt>RotateX()</tt></a> function is straightforward. </p>
+
+[xform-u57] <p>Similarly, for clockwise rotation around {0} and {1}, we have </p>
+      {0}: math: y
+      {1}: math: z
+
+[xform-u58] <p> The implementations of <tt>RotateY()</tt><span class="anchor" id="RotateY"></span> and <tt>RotateZ()</tt><span class="anchor" id="RotateZ"></span> follow directly and are not included here. </p>
+
+[xform-u59] <h3>3.9.7 Rotation around an Arbitrary Axis</h3>
+
+[xform-u60] <p> We also provide a routine to compute the transformation that represents rotation around an arbitrary axis. A common derivation of this matrix is based on computing rotations that map the given axis to a fixed axis (e.g., {0}), performing the rotation there, and then rotating the fixed axis back to the original axis. A more elegant derivation can be constructed with vector algebra. </p>
+      {0}: math: z
+
+[xform-u61] <p>Consider a normalized direction vector {0} that gives the axis to rotate around by angle {1}, and a vector {2} to be rotated (Figure&nbsp;<a href="#fig:rot-arb-axis">3.27</a>). </p>
+      {0}: math: bold a
+      {1}: math: theta
+      {2}: math: bold v

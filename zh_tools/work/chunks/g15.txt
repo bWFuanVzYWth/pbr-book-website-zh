@@ -1,0 +1,165 @@
+== Page: Geometry_and_Transformations/Transformations.html
+== Chunk g15: 25 units, ~970 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[xform-u62] <figcaption class="caption">Figure 3.27: <span class="legend"> A vector {0} can be rotated around an arbitrary axis {1} by constructing a coordinate system {2} in the plane perpendicular to the axis that passes through {3}&rsquo;s end point and rotating the vectors {4} and {5} about {6}. Applying this rotation to the axes of the coordinate system {7}, {8}, and {9} gives the general rotation matrix for this rotation.</span> </figcaption>
+      {0}: math: bold v
+      {1}: math: bold a
+      {2}: math: ( p Subscript Baseline , bold v bold 1 , bold v bold 2 )
+      {3}: math: bold v
+      {4}: math: bold v bold 1
+      {5}: math: bold v bold 2
+      {6}: math:  p Subscript
+      {7}: math: ( 1 , 0 , 0 )
+      {8}: math: ( 0 , 1 , 0 )
+      {9}: math: ( 0 , 0 , 1 )
+
+[xform-u63] <p>First, we can compute the vector {0} along the axis {1} that is in the plane through the end point of {2} and is parallel to {3}. Assuming {4} and {5} form an angle {6}, we have </p>
+      {0}: math: bold v Subscript bold c
+      {1}: math: bold a
+      {2}: math: bold v
+      {3}: math: bold a
+      {4}: math: bold v
+      {5}: math: bold a
+      {6}: math: alpha
+
+[xform-u64] <p> We now compute a pair of basis vectors {0} and {1} in this plane. Trivially, one of them is </p>
+      {0}: math: bold v bold 1
+      {1}: math: bold v bold 2
+
+[xform-u65] <p> and the other can be computed with a cross product </p>
+
+[xform-u66] <p> Because {0} is normalized, {1} and {2} have the same length, equal to the length of the vector between {3} and {4}. To now compute the rotation by an angle {5} about {6} in the plane of rotation, the rotation formulae earlier give us </p>
+      {0}: math: bold a
+      {1}: math: bold v bold 1
+      {2}: math: bold v bold 2
+      {3}: math: bold v
+      {4}: math: bold v Subscript bold c
+      {5}: math: theta
+      {6}: math: bold v Subscript bold c
+
+[xform-u67] <p>To convert this to a rotation matrix, we apply this formula to the basis vectors {0}, {1}, and {2} to get the values of the rows of the matrix. The result of all this is encapsulated in the following function. As with the other rotation matrices, the inverse is equal to the transpose. </p>
+      {0}: math: ( 1 , 0 , 0 )
+      {1}: math: ( 0 , 1 , 0 )
+      {2}: math: ( 0 , 0 , 1 )
+
+[xform-u68] <p>Because some callers of the <tt>Rotate()</tt> function already have {0} and {1} at hand, <tt>pbrt</tt> provides a variant of the function that takes those values directly. </p>
+      {0}: math: sine theta
+      {1}: math: cosine theta
+
+[xform-u69] <p>The code for the other two basis vectors follows similarly and is not included here. </p>
+
+[xform-u70] <p>A second variant of <tt>Rotate()</tt> takes the angle {0} in degrees, computes its sine and cosine, and calls the first. </p>
+      {0}: math: theta
+
+[xform-u71] <h3>3.9.8 Rotating One Vector to Another</h3>
+
+[xform-u72] <p>It is sometimes useful to find the transformation that performs a rotation that aligns one unit vector {0} with another {1} (where {2} denotes &ldquo;from&rdquo; and {3} denotes &ldquo;to&rdquo;). One way to do so is to define a rotation axis by the cross product of the two vectors, compute the rotation angle as the arccosine of their dot product, and then use the <a href="#Rotate"><tt>Rotate()</tt></a> function. However, this approach not only becomes unstable when the two vectors are nearly parallel but also requires a number of expensive trigonometric function calls. </p>
+      {0}: math: bold f
+      {1}: math: bold t
+      {2}: math: bold f
+      {3}: math: bold t
+
+[xform-u73] <p>A different approach to deriving this rotation matrix is based on finding a pair of reflection transformations that reflect {0} to an intermediate vector {1} and then reflect {2} to {3}. The product of such a pair of reflections gives the desired rotation. The <em>Householder matrix</em> {4} provides a way to find these reflections: it reflects the given vector {5} to its negation {6} while leaving all vectors orthogonal to {7} unchanged and is defined as </p>
+      {0}: math: bold f
+      {1}: math: bold r
+      {2}: math: bold r
+      {3}: math: bold t
+      {4}: math: bold upper H ( bold v )
+      {5}: math: bold v
+      {6}: math: negative bold v
+      {7}: math: bold v
+
+[xform-u74] <p> where {0} is the identity matrix. </p>
+      {0}: math: bold upper I
+
+[xform-u75] <p>With the product of the two reflections </p>
+
+[xform-u76] <p> the second matrix reflects {0} to {1} and the first then reflects {2} to {3}, which together give the desired rotation. </p>
+      {0}: math: bold f
+      {1}: math: bold r
+      {2}: math: bold r
+      {3}: math: bold t
+
+[xform-u77] <p>The intermediate reflection direction <tt>refl</tt> is determined by choosing a basis vector that is not too closely aligned to either of the <tt>from</tt> and <tt>to</tt> vectors. In the computation here, because {0} is just slightly greater than {1}, the absolute value of at least one pair of matching coordinates must then both be less than {2}, assuming the vectors are normalized. In this way, a loss of accuracy is avoided when the reflection direction is nearly parallel to either <tt>from</tt> or <tt>to</tt>. </p>
+      {0}: math: 0.72
+      {1}: math: StartRoot 2 EndRoot slash 2
+      {2}: math: 0.72
+
+[xform-u78] <p>Given the reflection axis, the matrix elements can be initialized directly. </p>
+
+[xform-u79] <p>Expanding the product of the Householder matrices in Equation&nbsp;(<a href="#eq:householder-rot-from-to">3.10</a>), we can find that the matrix element {0} is given by </p>
+      {0}: math: r Subscript i , j
+
+[xform-u80] <p> where {0} is the Kronecker delta function that is&nbsp;1 if {1} and {2} are equal and&nbsp;0 otherwise. The implementation follows directly. </p>
+      {0}: math: delta Subscript i , j
+      {1}: math: i
+      {2}: math: j
+
+[xform-u81] <h3>3.9.9 The Look-at Transformation</h3>
+
+[xform-u82] <p> The <em>look-at transformation</em> is particularly useful for placing a camera in the scene. The caller specifies the desired position of the camera, a point the camera is looking at, and an &ldquo;up&rdquo; vector that orients the camera along the viewing direction implied by the first two parameters. All of these values are typically given in world-space coordinates; this gives a transformation from world space to camera space (Figure&nbsp;<a href="#fig:lookat">3.28</a>). We will assume that use in the discussion below, though note that this way of specifying transformations can also be useful for placing light sources in the scene. </p>
+
+[xform-u83] <figcaption class="caption">Figure 3.28: <span class="legend"> Given a camera position, the position being looked at from the camera, and an &ldquo;up&rdquo; direction, the look-at transformation describes a transformation from a left-handed viewing coordinate system where the camera is at the origin looking down the {0} axis, and the {1} axis is along the up direction.</span> </figcaption>
+      {0}: math: plus z
+      {1}: math: plus y
+
+[xform-u84] <p>In order to find the entries of the look-at transformation matrix, we use principles described earlier in this section: the columns of a transformation matrix give the effect of the transformation on the basis of a coordinate system. </p>
+
+[xform-u85] <p>The easiest column is the fourth one, which gives the point that the camera-space origin, {0} maps to in world space. This is clearly just the camera position, supplied by the&nbsp;user. </p>
+      {0}: math: [ 0 0 0 1 ] Superscript upper T Baseline ,
+
+[xform-u86] <p>The other three columns are not much more difficult. First, <a href="#LookAt"><tt>LookAt()</tt></a> computes the normalized direction vector from the camera location to the look-at point; this gives the vector coordinates that the {0} axis should map to and, thus, the third column of the matrix. (In a left-handed coordinate system, camera space is defined with the viewing direction down the {1} axis.) The first column, giving the world-space direction that the {2} axis in camera space maps to, is found by taking the cross product of the user-supplied &ldquo;up&rdquo; vector with the recently computed viewing direction vector. Finally, the &ldquo;up&rdquo; vector is recomputed by taking the cross product of the viewing direction vector with the transformed&nbsp;{3} axis vector, thus ensuring that the&nbsp;{4} and&nbsp;{5} axes are perpendicular and we have an orthonormal viewing coordinate system. </p>
+      {0}: math: z
+      {1}: math: plus z
+      {2}: math: plus x
+      {3}: math: x
+      {4}: math: y
+      {5}: math: z

@@ -1,0 +1,158 @@
+== Page: Geometry_and_Transformations/Vectors.html
+== Chunk g05: 23 units, ~887 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  distribution 分布                          light transport 光传输
+  rendering 渲染                             ray tracing 光线追踪
+  participating media 参与介质               pseudo-random number generator (PRNG) 伪随机数生成器
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   noise 噪声                    antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   thread 线程             unit test 单元测试
+  literate programming 文学式编程            code listing 代码清单
+  Figure 图   Equation 式   Section 节   Chapter 章   Table 表
+
+Geometry terminology:
+  coordinate system 坐标系    reference frame 参考系    basis 基
+  right-handed 右手    left-handed 左手    orthonormal 标准正交
+  n-tuple n 元组    vector 向量    point 点    normal 法线
+  dot product 点积    cross product 叉积    norm 范数    normalize 归一化
+  ray 光线    ray differential 光线微分    intersection 交点；相交；求交
+  bounds 范围；边界    bounding box 包围盒    axis-aligned 轴对齐
+  solid angle 立体角    unit sphere 单位球面    direction cone 方向锥
+  spherical coordinates 球坐标    spherical triangle 球面三角形
+  transform / transformation 变换    translation 平移    rotation 旋转
+  scale 缩放    homogeneous coordinates 齐次坐标    quaternion 四元数
+  surface interaction 表面交互    medium interaction 介质交互
+  shading normal 着色法线    geometric normal 几何法线
+
+
+Output a JSON object mapping unit id -> Chinese (see zh_tools/TRANSLATE.md).
+
+[vec-u25] <p>A few basic properties directly follow from the definition of the dot product. For example, if {0}, {1}, and {2} are vectors and {3} is a scalar value, then: </p>
+      {0}: math: bold u
+      {1}: math: bold v
+      {2}: math: bold w
+      {3}: math: s
+
+[vec-u26] <p>The dot product has a simple relationship to the angle between the two vectors: </p>
+
+[vec-u27] <p> where {0} is the angle between {1} and {2}, and {3} denotes the length of the vector {4}. It follows from this that {5} is zero if and only if {6} and {7} are perpendicular, provided that neither {8} nor {9} is <em>degenerate</em>&mdash;equal to {10}. A&nbsp;set of two or more mutually perpendicular vectors is said to be <em>orthogonal</em>. An orthogonal set of unit vectors is called <em>orthonormal</em>. </p>
+      {0}: math: theta
+      {1}: math: bold v
+      {2}: math: bold w
+      {3}: math: double-vertical-bar bold v double-vertical-bar
+      {4}: math: bold v
+      {5}: math: ( bold v dot bold w )
+      {6}: math: bold v
+      {7}: math: bold w
+      {8}: math: bold v
+      {9}: math: bold w
+      {10}: math: ( 0 , 0 , 0 )
+
+[vec-u28] <p>It follows from Equation&nbsp;(<a href="#eq:dot-cos">3.1</a>) that if {0} and {1} are unit vectors, their dot product is the cosine of the angle between them. As the cosine of the angle between two vectors often needs to be computed for rendering, we will frequently make use of this property. </p>
+      {0}: math: bold v
+      {1}: math: bold w
+
+[vec-u29] <p>If we would like to find the angle between two normalized vectors, we could use the standard library&rsquo;s inverse cosine function, passing it the value of the dot product between the two vectors. However, that approach can suffer from a loss of accuracy when the two vectors are nearly parallel or facing in nearly opposite directions. The following reformulation does more of its computation with values close to the origin where there is more floating-point precision, giving a more accurate result. </p>
+
+[vec-u30] <p>We will frequently need to compute the absolute value of the dot product as well. The <a href="#AbsDot"><tt>AbsDot()</tt></a> function does this for us so that a separate call to <tt>std::abs()</tt> is not necessary in that case. </p>
+
+[vec-u31] <figcaption class="caption">Figure 3.5: <span class="legend"> The orthogonal projection of a vector {0} onto a normalized vector {1} gives a vector {2} that is parallel to {3}. The difference vector, {4}, shown here as a dashed line, is perpendicular to {5}.</span> </figcaption>
+      {0}: math: bold v
+      {1}: math: ModifyingAbove bold w With bold caret
+      {2}: math: bold v Subscript o
+      {3}: math: ModifyingAbove bold w With bold caret
+      {4}: math: bold v minus bold v Subscript o
+      {5}: math: ModifyingAbove bold w With bold caret
+
+[vec-u32] <p>A useful operation on vectors that is based on the dot product is the <em>Gram&ndash;Schmidt</em> process, which transforms a set of non-orthogonal vectors that form a basis into orthogonal vectors that span the same basis. It is based on successive application of the <em>orthogonal projection</em> of a vector {0} onto a normalized vector {1}, which is given by {2} (see Figure&nbsp;<a href="#fig:gs-orthogonal-projection">3.5</a>). The orthogonal projection can be used to compute a new vector </p>
+      {0}: math: bold v
+      {1}: math: ModifyingAbove bold w With bold caret
+      {2}: math: ( bold v dot ModifyingAbove bold w With bold caret ) ModifyingAbove bold w With bold caret
+
+[vec-u33] <p> that is orthogonal to {0}. An advantage of computing {1} in this way is that {2} and {3} span the same subspace as {4} and {5} did. </p>
+      {0}: math: bold w
+      {1}: math: bold v Subscript up-tack
+      {2}: math: bold v Subscript up-tack
+      {3}: math: bold w
+      {4}: math: bold v
+      {5}: math: bold w
+
+[vec-u34] <p>The <tt>GramSchmidt()</tt> function implements Equation&nbsp;(<a href="#eq:gs-orthogonal-projection">3.2</a>); it expects the vector <tt>w</tt> to already be normalized. </p>
+
+[vec-u35] <p>The <em>cross product</em> is another useful operation for 3D vectors. Given two vectors in 3D, the cross product {0} is a vector that is perpendicular to both of them. Given orthogonal vectors {1} and {2}, then {3} is defined to be a vector such that {4} form an orthogonal coordinate system. </p>
+      {0}: math: bold v times bold w
+      {1}: math: bold v
+      {2}: math: bold w
+      {3}: math: bold v times bold w
+      {4}: math: ( bold v , bold w , bold v times bold w )
+
+[vec-u36] <p>The cross product is defined as: </p>
+
+[vec-u37] <p> A way to remember this is to compute the determinant of the matrix: </p>
+
+[vec-u38] <p> where {0}, {1}, and {2} represent the axes {3}, {4}, and {5}, respectively. Note that this equation is merely a memory aid and not a rigorous mathematical construction, since the matrix entries are a mix of scalars and vectors. </p>
+      {0}: math: i
+      {1}: math: j
+      {2}: math: k
+      {3}: math: ( 1 , 0 , 0 )
+      {4}: math: ( 0 , 1 , 0 )
+      {5}: math: ( 0 , 0 , 1 )
+
+[vec-u39] <p>The cross product implementation here uses the <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> function that is introduced in Section&nbsp;<a href="../Utilities/Mathematical_Infrastructure.html#sec:fp-error-free-xforms">B.2.9</a>. Given values <tt>a</tt>, <tt>b</tt>, <tt>c</tt>, and <tt>d</tt>, it computes <tt>a*b-c*d</tt> in a way that maintains more floating-point accuracy than a direct implementation of that expression would. This concern is not a theoretical one: previous versions of <tt>pbrt</tt> have resorted to using double precision for the implementation of <tt>Cross()</tt> so that numerical error would not lead to artifacts in rendered images. Using <a href="../Utilities/Mathematical_Infrastructure.html#DifferenceOfProducts"><tt>DifferenceOfProducts()</tt></a> is a better solution since it can operate entirely in single precision while still computing a result with low error. </p>
+
+[vec-u40] <p>From the definition of the cross product, we can derive </p>
+
+[vec-u41] <p> where {0} is the angle between {1} and {2}. An important implication of this is that the cross product of two perpendicular unit vectors is itself a unit vector. Note also that the result of the cross product is a degenerate vector if {3} and {4} are parallel. </p>
+      {0}: math: theta
+      {1}: math: bold v
+      {2}: math: bold w
+      {3}: math: bold v
+      {4}: math: bold w
+
+[vec-u42] <p>This definition also shows a convenient way to compute the area of a parallelogram (Figure&nbsp;<a href="#fig:parallelogram-area">3.6</a>). If the two edges of the parallelogram are given by vectors {0} and {1}, and it has height {2}, the area is given by {3}. Since {4}, we can use Equation&nbsp;(<a href="#eq:cross-sin-theta">3.3</a>) to see that the area is {5}. </p>
+      {0}: math: bold v bold 1
+      {1}: math: bold v bold 2
+      {2}: math: h
+      {3}: math: double-vertical-bar bold v bold 1 double-vertical-bar h
+      {4}: math: h equals sine theta double-vertical-bar bold v bold 2 double-vertical-bar
+      {5}: math: double-vertical-bar bold v bold 1 times bold v bold 2 double-vertical-bar
+
+[vec-u43] <figcaption class="caption">Figure 3.6: <span class="legend"> The area of a parallelogram with edges given by vectors {0} and {1} is equal to {2}. From Equation&nbsp;(<a href="#eq:cross-sin-theta">3.3</a>), the length of the cross product of {3} and {4} is equal to the product of the two vector lengths times the sine of the angle between them&mdash;the parallelogram area.</span> </figcaption>
+      {0}: math: bold v bold 1
+      {1}: math: bold v bold 2
+      {2}: math: double-vertical-bar bold v bold 1 double-vertical-bar h
+      {3}: math: bold v bold 1
+      {4}: math: bold v bold 2
+
+[vec-u44] <h3>3.3.3 Coordinate System from a Vector</h3>
+
+[vec-u45] <p>We will sometimes find it useful to construct a local coordinate system given only a single normalized 3D vector. To do so, we must find two additional normalized vectors such that all three vectors are mutually perpendicular. </p>
+
+[vec-u46] <p>Given a vector {0}, it can be shown that the two vectors </p>
+      {0}: math: bold v
+
+[vec-u47] <p> fulfill these conditions. However, computing those properties directly has high error when {0} due to a loss of accuracy when {1} is calculated. A reformulation of that computation, used in the following implementation, addresses that issue. </p>
+      {0}: math: bold v Subscript z Baseline ~= negative 1
+      {1}: math: 1 slash ( 1 plus bold v Subscript z Baseline )
