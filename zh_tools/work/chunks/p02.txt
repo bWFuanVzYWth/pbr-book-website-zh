@@ -1,0 +1,105 @@
+== Page: Preface.html
+== Chunk p02: 32 units, ~2441 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[pref-u29] <h3>Changes Between The Second and Third Editions</h3>
+
+[pref-u30] <p>With the passage of another six years, it was time to update and extend the book and the <tt>pbrt</tt> system. We continued to learn from readers&rsquo; and users&rsquo; experiences to better understand which topics were most useful to cover. Further, rendering research continued apace; many parts of the book were due for an update to reflect current best practices. We made significant improvements on a number of fronts: </p>
+
+[pref-u31] <li> <em>Bidirectional light transport:</em> The third version of <tt>pbrt</tt> added a bidirectional path tracer, including full support for volumetric light transport and multiple importance sampling to weight paths. An all-new Metropolis light transport integrator used components of the bidirectional path tracer, allowing for a particularly succinct implementation of that algorithm.
+
+[pref-u32] <li> <em>Subsurface scattering:</em> The appearance of many objects&mdash;notably, skin and translucent objects&mdash;is a result of subsurface light transport. Our implementation of subsurface scattering in the second edition reflected the state of the art in the early 2000s; we thoroughly updated both BSSRDF models and our subsurface light transport algorithms to reflect the progress made in ten subsequent years of research.
+
+[pref-u33] <li> <em>Numerically robust intersections:</em> The effects of floating-point round-off error in geometric ray intersection calculations have been a long-standing challenge in ray tracing: they can cause small errors to be present throughout the image. We focused on this issue and derived conservative (but tight) bounds of this error, which made our implementation more robust to this issue than previous rendering systems.
+
+[pref-u34] <li> <em>Participating media representation:</em> We significantly improved the way that scattering media are described and represented in the system; this allows for more accurate results with nested scattering media. A new sampling technique enabled unbiased rendering of heterogeneous media in a way that cleanly integrated with all of the other parts of the system.
+
+[pref-u35] <li> <em>Measured materials:</em> This edition added a new technique to represent and evaluate measured materials using a sparse frequency-space basis. This approach is convenient because it allows for exact importance sampling, which was not possible with the representation used in the previous edition.
+
+[pref-u36] <li> <em>Photon mapping:</em> A significant step forward for photon mapping algorithms has been the development of variants that do not require storing all of the photons in memory. We replaced <tt>pbrt</tt>&rsquo;s photon mapping algorithm with an implementation based on stochastic progressive photon mapping, which efficiently renders many difficult light transport effects.
+
+[pref-u37] <li> <em>Sample generation algorithms:</em> The distribution of sample values used for numerical integration in rendering algorithms can have a surprisingly large effect on the quality of the final results. We thoroughly updated our treatment of this topic, covering new approaches and efficient implementation techniques in more depth than before. </ul>
+
+[pref-u38] <p>Many other parts of the system were improved and updated to reflect progress in the field: microfacet reflection models were treated in more depth, with much better sampling techniques; a new &ldquo;curve&rdquo; shape was added for modeling hair and other fine geometry; and a new camera model that simulates realistic lens systems was made available. Throughout the book, we made numerous smaller changes to more clearly explain and illustrate the key concepts in physically based rendering systems like <tt>pbrt</tt>. </p>
+
+[pref-u39] <h3>Changes Between The Third and Fourth Editions</h3>
+
+[pref-u40] <p>Innovation in rendering algorithms has shown no sign of slowing down, and so in 2019 we began focused work on a fourth edition of the text. Not only does almost every chapter include substantial additions, but we have updated the order of chapters and ideas introduced, bringing Monte Carlo integration and the basic ideas of path tracing to the fore rather than saving them for the end. </p>
+
+[pref-u41] <p>Capabilities of the system that have seen especially significant improvements include: </p>
+
+[pref-u42] <li> <em>Volumetric scattering:</em> We have updated the algorithms that model scattering from participating media to the state of the art, adding support for emissive volumes, efficient sampling of volumes with varying densities, and robust support for chromatic media, where the scattering properties vary by wavelength.
+
+[pref-u43] <li> <em>Spectral rendering:</em> We have excised all use of RGB color for lighting calculations; <tt>pbrt</tt> now performs lighting calculations exclusively in terms of samples of wavelength-dependent spectral distributions. Not only is this approach more physically accurate than using RGB, but it also allows <tt>pbrt</tt> to accurately model effects like dispersion.
+
+[pref-u44] <li> <em>Reflection models:</em> Our coverage of the foundations of BSDFs and reflection models has been extensively revised, and we have expanded the range of BSDFs covered to include one that accurately models reflection from hair and another that models scattering from layered materials. The measured BRDF follows a new approach that can represent a wide set of materials&rsquo; reflection spectra.
+
+[pref-u45] <li> <em>Light sampling:</em> Not only have we improved the algorithms for sampling points on individual light sources to better reflect the state of the art, but this edition also includes support for <em>many-light sampling</em>, which makes it possible to efficiently render scenes with thousands or millions of light sources by carefully sampling just a few of them.
+
+[pref-u46] <li> <em>GPU rendering:</em> This version of <tt>pbrt</tt> adds support for rendering on GPUs, which can provide 10&ndash;100 times higher ray tracing performance than CPUs. We have implemented this capability in a way so that almost all of the code presented in the book runs on both CPUs and GPUs, which has made it possible to localize discussion of GPU-related issues to Chapter&nbsp;<a href="Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a>. </ul>
+
+[pref-u47] <p>The system has seen numerous other improvements and additions, including a new bilinear patch shape, many updates to the sample-generation algorithms that are at the heart of Monte Carlo integration, support for outputting auxiliary information at each pixel about the visible surface geometry and reflection properties, and many more small improvements to the system. </p>
+
+[pref-u48] <h3>Acknowledgments</h3>
+
+[pref-u49] <p> Pat Hanrahan has contributed to this book in more ways than we could hope to acknowledge; we owe a profound debt to him. He tirelessly argued for clean interfaces and finding the right abstractions to use throughout the system, and his understanding of and approach to rendering deeply influenced its design. His willingness to use <tt>pbrt</tt> and this manuscript in his rendering course at Stanford was enormously helpful, particularly in the early years of its life when it was still in very rough form; his feedback throughout this process has been crucial for bringing the text to its current state. Finally, the group of people that Pat helped assemble at the Stanford Graphics Lab, and the open environment that he fostered, made for an exciting, stimulating, and fertile environment. Matt and Greg both feel extremely privileged to have been there. </p>
+
+[pref-u50] <p>We owe a debt of gratitude to the many students who used early drafts of this book in courses at Stanford and the University of Virginia between 1999 and 2004. These students provided an enormous amount of feedback about the book and <tt>pbrt</tt>. The teaching assistants for these courses deserve special mention: Tim Purcell, Mike Cammarano, Ian Buck, and Ren Ng at Stanford, and Nolan Goodnight at Virginia. A number of students in those classes gave particularly valuable feedback and sent bug reports and bug fixes; we would especially like to thank Evan Parker and Phil Beatty. A draft of the manuscript of this book was used in classes taught by Bill Mark and Don Fussell at the University of Texas, Austin, and Raghu Machiraju at Ohio State University; their feedback was invaluable, and we are grateful for their adventurousness in incorporating this system into their courses, even while it was still being edited and revised. </p>
+
+[pref-u51] <p>Matt Pharr would like to acknowledge colleagues and co-workers in rendering-related endeavors who have been a great source of education and who have substantially influenced his approach to writing renderers and his understanding of the field. Particular thanks go to Craig Kolb, who provided a cornerstone of Matt&rsquo;s early computer graphics education through the freely available source code to the <tt>rayshade</tt> ray-tracing system, and Eric Veach, who has also been generous with his time and expertise. Thanks also to Doug Shult and Stan Eisenstat for formative lessons in mathematics and computer science during high school and college, respectively, and most important to Matt&rsquo;s parents, for the education they have provided and continued encouragement along the way. Finally, thanks to NVIDIA for supporting the preparation of both the first and this latest edition of the book; at NVIDIA, thanks to Nick Triantos and Jayant Kolhe for their support through the final stages of the preparation of the first edition and thanks to Aaron Lefohn, David Luebke, and Bill Dally for their support of work on the fourth edition. </p>
+
+[pref-u52] <p>Greg Humphreys is very grateful to all the professors and TAs who tolerated him when he was an undergraduate at Princeton. Many people encouraged his interest in graphics, specifically Michael Cohen, David Dobkin, Adam Finkelstein, Michael Cox, Gordon Stoll, Patrick Min, and Dan Wallach. Doug Clark, Steve Lyon, and Andy Wolfe also supervised various independent research boondoggles without even laughing once. Once, in a group meeting about a year-long robotics project, Steve Lyon became exasperated and yelled, &ldquo;Stop telling me why it can&rsquo;t be done, and figure out how to do it!&rdquo;&mdash;an impromptu lesson that will never be forgotten. Eric Ristad fired Greg as a summer research assistant after his freshman year (before the summer even began), pawning him off on an unsuspecting Pat Hanrahan and beginning an advising relationship that would span 10 years and both coasts. Finally, Dave Hanson taught Greg that literate programming was a great way to work and that computer programming can be a beautiful and subtle art form. </p>
+
+[pref-u53] <p>Wenzel Jakob was excited when the first edition of <tt>pbrt</tt> arrived in his mail during his undergraduate studies in 2004. Needless to say, this had a lasting effect on his career&mdash;thus Wenzel would like to begin by thanking his co-authors for inviting him to become a part of the third and fourth editions of this book. Wenzel is extremely indebted to Steve Marschner, who was his Ph.D. advisor during a fulfilling five years at Cornell University. Steve brought him into the world of research and remains a continuous source of inspiration. Wenzel is also thankful for the guidance and stimulating research environment created by the other members of the graphics group, including Kavita Bala, Doug James, and Bruce Walter. Wenzel spent a wonderful postdoc with Olga Sorkine Hornung, who introduced him to geometry processing. Olga&rsquo;s support for Wenzel&rsquo;s involvement in the third edition of this book is deeply appreciated. </p>
+
+[pref-u54] <p>We would especially like to thank the reviewers who read drafts in their entirety; all had insightful and constructive feedback about the manuscript at various stages of its progress. For providing feedback on both the first and second editions of the book, thanks to Ian Ashdown, Per Christensen, Doug Epps, Dan Goldman, Eric Haines, Erik Reinhard, Pete Shirley, Peter-Pike Sloan, Greg Ward, and a host of anonymous reviewers. For the second edition, thanks to Janne Kontkanen, Bill Mark, Nelson Max, and Eric Tabellion. For the fourth edition, we are grateful to Thomas M&uuml;ller and Per Christensen, who both offered extensive feedback that has measurably improved the final version. </p>
+
+[pref-u55] <p>Many experts have kindly explained subtleties in their work to us and guided us to best practices. For the first and second editions, we are also grateful to Don Mitchell, for his help with understanding some of the details of sampling and reconstruction; Thomas Kollig and Alexander Keller, for explaining the finer points of low-discrepancy sampling; Christer Ericson, who had a number of suggestions for improving our kd-tree implementation; and Christophe Hery and Eugene d&rsquo;Eon for helping us with the nuances of subsurface scattering. </p>
+
+[pref-u56] <p>For the third edition, we would especially like to thank Leo Gr&uuml;nschlo&szlig; for reviewing our sampling chapter; Alexander Keller for suggestions about topics for that chapter; Eric Heitz for extensive help with details of microfacets and reviewing our text on that topic; Thiago Ize for thoroughly reviewing the text on floating-point error; Tom van Bussel for reporting a number of errors in our BSSRDF code; Ralf Habel for reviewing our BSSRDF text; and Toshiya Hachisuka and Anton Kaplanyan for extensive review and comments about our light transport chapters. </p>
+
+[pref-u57] <p>For the fourth edition, thanks to Alejandro Conty Estevez for reviewing our treatment of many-light sampling; Eugene d&rsquo;Eon, Bailey Miller, and Jan Nov&aacute;k for comments on the volumetric scattering chapters; Eric Haines, Simon Kallweit, Martin Stich, and Carsten W&auml;chter for reviewing the chapter on GPU rendering; Karl Li for feedback on a number of chapters; Tzu-Mao Li for his review of our discussion of inverse and differentiable rendering; Fabrice Rousselle for feedback on machine learning and rendering; and Gurprit Singh for comments on our discussion of Fourier analysis of Monte Carlo integration. We also appreciate extensive comments and suggestions from Jeppe Revall Frisvad on <tt>pbrt</tt>&rsquo;s treatment of reflection models in previous editions. </p>
+
+[pref-u58] <p>For improvements to <tt>pbrt</tt>&rsquo;s implementation in this edition, thanks to Pierre Moreau for his efforts in debugging <tt>pbrt</tt>&rsquo;s GPU support on Windows and to Jim Price, who not only found and fixed numerous bugs in the early release of <tt>pbrt</tt>&rsquo;s source code, but who also contributed a better representation of chromatic volumetric media than our original implementation. We are also very appreciative of Anders Langlands and Luca Fascione of Weta Digital for providing an implementation of their <em>PhysLight</em> system, which has been incorporated into <tt>pbrt</tt>&rsquo;s <tt>PixelSensor</tt> class and light source implementations. </p>
+
+[pref-u59] <p>Many people have reported errors in the text of previous editions or bugs in <tt>pbrt</tt>. We&rsquo;d especially like to thank Solomon Boulos, Stephen Chenney, Per Christensen, John Danks, Mike Day, Kevin Egan, Volodymyr Kachurovskyi, Kostya Smolenskiy, Ke Xu, and Arek Zimny, who have been especially prolific. </p>
+
+[pref-u60] <p>For their suggestions and bug reports, we would also like to thank Rachit Agrawal, Frederick Akalin, Thomas de Bodt, Mark Bolstad, Brian Budge, Jonathon Cai, Bryan Catanzaro, Tzu-Chieh Chang, Mark Colbert, Yunjian Ding, Tao Du, Marcos Fajardo, Shaohua Fan, Luca Fascione, Etienne Ferrier, Nigel Fisher, Jeppe Revall Frisvad, Robert G. Graf, Asbj&oslash;rn Heid, Steve Hill, Wei-Feng Huang, John &ldquo;Spike&rdquo; Hughes, Keith Jeffery, Greg Johnson, Aaron Karp, Andrew Kensler, Alan King, Donald Knuth, Martin Kraus, Chris Kulla, Murat Kurt, Larry Lai, Morgan McGuire, Craig McNaughton, Don Mitchell, Swaminathan Narayanan, Anders Nilsson, Jens Olsson, Vincent Pegoraro, Srinath Ravichandiran, Andy Selle, S&eacute;bastien Speierer, Nils Thuerey, Eric Veach, Ingo Wald, Zejian Wang, Xiong Wei, Wei-Wei Xu, Tizian Zeltner, and Matthias Zwicker. Finally, we would like to thank the <em>LuxRender</em> developers and the <em>LuxRender</em> community, particularly Terrence Vergauwen, Jean-Philippe Grimaldi, and Asbj&oslash;rn Heid; it has been a delight to see the rendering system they have built from <tt>pbrt</tt>&rsquo;s foundation, and we have learned from reading their source code and implementations of new rendering algorithms. </p>

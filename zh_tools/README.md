@@ -1,85 +1,102 @@
-# zh_tools — 第 2 章中译的生成管线
+# zh_tools — 中译工具链（zhtrans）
 
-`4ed-zh/*.html` 全部由脚本从 `zh_tools/work/*.json` 生成。
-**不要直接编辑 `4ed-zh/*.html`**，重新生成会覆盖。
-
-## 数据流
+`4ed-zh/` 里的页面**全部由脚本生成**，不要手改 HTML（会被覆盖）。
+译文存放在 `zh_tools/work/*.json` 的 `zh` / `zh_strings` 字段里，那才是唯一的手写内容。
 
 ```
-4ed/Monte_Carlo_Integration*         英文原文
-        │ build.py
-        ▼
-zh_tools/work/<slug>.json            每个可译单元 {id, en, zh}
-        │ strings_zh.py              页面框架 + 脚注 tooltip 的中文
-        │ render.py
-        ▼
-4ed-zh/*.html ── site.py ── postprocess.py ── typography.py ── toc.py
+4ed/                 英文原版（只读）
+    │  zhtrans extract
+    ▼
+zh_tools/work/*.json 每页的翻译单元 {id, en, zh, tags} + 框架字符串
+    │  译者产出 work/chunks/cNN.zh.json，zhtrans apply 校验后并入
+    │  zhtrans render
+    ▼
+4ed-zh/*.html  ── postprocess ── typography ── navigation
 ```
 
-一条命令跑完：
+## 命令
+
+在仓库根目录运行（`run.py` 负责把 `zh_tools/` 放进 `sys.path`）：
 
 ```
-python zh_tools/build_all.py
+python zh_tools/run.py status          # 翻译进度（哪些页还没译完）
+python zh_tools/run.py build           # extract → strings → render → assets
+                                       # → postprocess → typography → navigation
+                                       # 最后自动做往返校验
+python zh_tools/run.py verify          # 只做往返校验
+python zh_tools/run.py chunks          # 生成 work/chunks/cNN.txt 给译者
+python zh_tools/run.py check  <file>   # 校验译文，不写入
+python zh_tools/run.py apply  <file>   # 校验并导入
+python zh_tools/run.py strings-todo    # 列出还没译的框架字符串
 ```
 
-最后一步会执行 `verify_roundtrip.py`：把每个单元的中文回置为英文后重新渲染，
-必须与 `4ed/` 原文**逐字节一致**（已归一化空白），以此证明拆分/拼装没有损坏任何标记。
+测试：`cd zh_tools && python -m unittest discover -s tests -t .`
 
-## 单元格式
+## 设计要点
 
-`work/<slug>.json`：
+**唯一的不变量**：用英文单元重新拼装，必须与 `4ed/` 中的页面逐字节一致
+（仅归一化空白）。`verify.py` 检查这一条，`build` 每次都跑。拆分、翻译、拼装、
+链接改写全都建立在它之上，所以标记层面的回归不会静默通过。
 
-```json
-{"page": "...", "parts": [
-   {"t": "raw", "h": "<原样 HTML>"},
-   {"t": "region", "blocks": [
-      {"t": "raw",  "h": "<原样 HTML>"},
-      {"t": "unit", "id": "basics-u12", "en": "<带标记英文>", "zh": "<带标记中文>",
-       "tags": ["<svg …>…</svg>", "<button …>…</button>"]}
-   ]}
- ],
- "strings":    {"S3": "Monte Carlo: Basics"},
- "zh_strings": {"S3": "蒙特卡洛：基础"}}
-```
+**为什么自己写 HTML 扫描**：本书有两处会让朴素正则失效——
 
-- 单元文本里保留普通 HTML 标签（`<p>`、`<em>`、`<a href>`…），
-  但体积大的对象被替换为占位符：`{n}` → `tags[n]`（MathJax SVG、脚注按钮、脚本、注释），
-  `@@S<k>@@` → `strings["S<k>"]`（属性文本与页面框架文字）。
-- 代码清单（`div.fragmentcode`）、片段名（`div.fragmentname`）、行间公式
-  （`div.displaymath`）整体作为 `raw` 块原样保留，不参与翻译。
+1. 脚注正文整个塞在 `title="…"` 属性里，而其中又含有 `<tt>`、`<a href="…">`，
+   `<[^>]*>` 会在属性中间截断标签；
+2. 属性里的内层标签会重新开启/闭合引号，`"([^"]*)"` 会在第一个内层引号处停住。
 
-**关键点**：扫描 HTML 必须使用 `zh_common.scan_tags()` 这种**引号感知**的扫描器。
-本书脚注把 HTML 塞进了 `title="…"`（例如 `title="…<tt>pbrt</tt>…"`），
-用 `<[^>]*>` 这类朴素正则会在属性中间截断标签，把英文原文漏到页面上。
+两种情况都会把英文原文漏到中文页面上（开发过程中真实发生过）。
+`htmlscan.scan_tags()` 与 `attr_spans()` 是**唯一**允许用来遍历标记的入口。
 
-## 分工翻译
+**单元与占位符**：翻译单元保留普通文档标签（`<p>`、`<em>`、`<a href>`），
+把体积大或不可译的对象换成占位符：
 
-```
-python zh_tools/chunks.py                       # 生成 work/chunks/cNN.txt + cNN.ids.json
-#   cNN.txt 里每个单元形如 [basics-u12] <p>…</p>，下面列出各占位符的含义
-#   翻译者按 zh_tools/TRANSLATE.md 的规则产出 cNN.zh.json
-python zh_tools/check.py work/chunks/cNN.zh.json   # 只校验，不写入
-python zh_tools/apply.py work/chunks/cNN.zh.json   # 校验通过后写入 work/*.json
-```
+| 占位符 | 含义 | 存放位置 |
+| --- | --- | --- |
+| `{n}` | MathJax 公式、脚注按钮、`<script>`、注释 | `unit["tags"][n]` |
+| `@@S<k>@@` | 属性文本（脚注 tooltip 等）、页面框架文字 | `page["strings"][k]` |
 
-`apply.py` / `check.py` 会拒绝：标签结构改变、占位符集合改变、未知的 `@@S@@` 引用、空译文。
-"leftover English" 只作为警告（`<tt>` 里的标识符、人名、书名属正常保留）。
+代码清单（`div.fragmentcode`）、片段名、行间公式（`div.displaymath`）
+整块作为 `raw` 原样保留，不进入翻译。
 
-## 脚本
+**校验规则**（`validate.py`）：
+- 元素**计数**必须与原文一致（顺序可以变——中文语序会移动行内元素，
+  这是正当翻译而不是损坏），且标签必须正确嵌套；
+- `{n}` 集合与重数一致，不得丢失或重复；
+- 不得引入未定义的 `@@S@@`；
+- 译文非空。
+`<tt>` 里的标识符、人名、书名、URL 保留英文属正常，只报警告不报错。
 
-| 脚本 | 作用 |
+## 模块职责
+
+| 模块 | 职责 |
 | --- | --- |
-| `zh_common.py` | 路径常量、引号感知的标签扫描、JSON 读写 |
-| `build.py` | 把英文页拆成 raw / unit；按 id 保留既有译文 |
-| `strings_zh.py` | 页面框架与脚注 tooltip 的中英对照表 |
-| `chunks.py` | 生成给译者看的 chunk 文件 |
-| `check.py` | 校验单个 `cNN.zh.json` |
-| `apply.py` | 校验并导入译文 |
-| `render.py` | 拼装 `4ed-zh/*.html` |
-| `site.py` | 复制页面引用的图与 CSS（中文字体栈） |
-| `postprocess.py` | `lang="zh-CN"`、`English` 回链、断链回落到 `/4ed/` |
+| `layout.py` | 路径常量、已译页面清单 `PAGES`、页面 → 单元 id 前缀 |
+| `htmlscan.py` | 引号感知的标签扫描、属性解析、元素配对 |
+| `marking.py` | 占位符编码/解码 |
+| `extract.py` | 英文页 → 翻译单元；重建时按 id 保留既有译文 |
+| `validate.py` | 译文校验（结构、占位符、残留英文） |
+| `chunking.py` | 按 ~1000–1500 词切块，生成译者文件 |
+| `importer.py` | 校验并合并译者产物；导出缺失字符串 |
+| `render.py` | 单元 → HTML 页面 |
+| `strings.py` | 导航/脚注等框架文字的中英对照表 |
+| `assets.py` | 中文字体栈样式表；不复制与原文相同的插图 |
+| `postprocess.py` | `lang=zh-CN`、英文回链、断链回落到 `/4ed/` |
 | `typography.py` | 中文标点与中西文间距清理 |
-| `toc.py` | 生成 `4ed-zh/contents.html` 与 `index.html` |
-| `verify_roundtrip.py` | 往返一致性校验 |
-| `review.py` | 列出各页残留英文 |
-| `linkcheck.py` | 本地链接检查（需本地服务器） |
+| `navigation.py` | 生成 `contents.html` 与 `index.html` |
+| `verify.py` | 往返校验、进度统计 |
+| `build.py` | 把上述步骤组合成可调用函数与完整构建 |
+| `__main__.py` | 命令行入口 |
+
+## 新增一页
+
+1. 往 `layout.PAGES` 加页面路径，往 `layout.PAGE_KEYS` 加短前缀；
+2. （可选）在 `chunking.SPLITS` 里定义切块范围，不定义则整页一块；
+3. 需要的框架文字加进 `strings.py`；
+4. `python zh_tools/run.py extract`，然后翻译、`apply`、`build`。
+
+## 约定
+
+- 译文风格与术语见 [TRANSLATE.md](TRANSLATE.md)。
+- 插图与英文原版逐字节相同，因此**不复制**进 `4ed-zh/`，
+  由 `postprocess.py` 把引用改写到 `/4ed/…`（仓库因此只有 1.6 MB 而不是 8.8 MB）。
+- 尚未翻译的章节，链接自动回落到英文原版。

@@ -1,0 +1,105 @@
+== Page: Introduction/pbrt_System_Overview.html
+== Chunk p09: 32 units, ~290 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[sysov-u1] <h2>1.3 pbrt: System Overview</h2>
+
+[sysov-u2] <p> <tt>pbrt</tt> is structured using standard object-oriented techniques: for each of a number of fundamental types, the system specifies an interface that implementations of that type must fulfill. For example, <tt>pbrt</tt> requires the implementation of a particular shape that represents geometry in a scene to provide a set of methods including one that returns the shape&rsquo;s bounding box, and another that tests for intersection with a given ray. In turn, the majority of the system can be implemented purely in terms of those interfaces; for example, the code that checks for occluding objects between a light source and a point being shaded calls the shape intersection methods without needing to consider which particular types of shapes are present in the scene. </p>
+
+[sysov-u3] <figcaption class="caption">Table 1.1: Main Interface Types. <span class="legend"> Most of <tt>pbrt</tt> is implemented in terms of 14 key base types, listed here. Implementations of each of these can easily be added to the system to extend its functionality. </span> </figcaption>
+
+[sysov-u4] <th>Base type</th>
+
+[sysov-u5] <th> Source Files</th>
+
+[sysov-u6] <th> Section</th>
+
+[sysov-u7] <td><a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a></td>
+
+[sysov-u8] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/spectrum.h"><tt>base/spectrum.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/spectrum.h"><tt>util/spectrum.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/util/spectrum.cpp"><tt>util/spectrum.cpp</tt></a></td>
+
+[sysov-u9] <td><a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a></td>
+
+[sysov-u10] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/camera.h"><tt>base/camera.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.h"><tt>cameras.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cameras.cpp"><tt>cameras.cpp</tt></a></td>
+
+[sysov-u11] <td><a href="../Shapes/Basic_Shape_Interface.html#Shape"><tt>Shape</tt></a> </td>
+
+[sysov-u12] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/shape.h"><tt>base/shape.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.h"><tt>shapes.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/shapes.cpp"><tt>shapes.cpp</tt></a> </td>
+
+[sysov-u13] <td><a href="../Primitives_and_Intersection_Acceleration/Primitive_Interface_and_Geometric_Primitives.html#Primitive"><tt>Primitive</tt></a></td>
+
+[sysov-u14] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.h"><tt>cpu/primitive.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/primitive.cpp"><tt>cpu/primitive.cpp</tt></a>,<a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/accelerators.h"><tt>cpu/accelerators.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/accelerators.cpp"><tt>cpu/accelerators.cpp</tt></a>, </td>
+
+[sysov-u15] <td><a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a></td>
+
+[sysov-u16] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/sampler.h"><tt>base/sampler.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/samplers.h"><tt>samplers.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/samplers.cpp"><tt>samplers.cpp</tt></a></td>
+
+[sysov-u17] <td><a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#Filter"><tt>Filter</tt></a></td>
+
+[sysov-u18] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/filter.h"><tt>base/filter.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/filters.h"><tt>filters.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/filters.cpp"><tt>filters.cpp</tt></a></td>
+
+[sysov-u19] <td><a href="../Reflection_Models/BSDF_Representation.html#BxDF"><tt>BxDF</tt></a></td>
+
+[sysov-u20] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/bxdf.h"><tt>base/bxdf.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/bxdfs.h"><tt>bxdfs.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/bxdfs.cpp"><tt>bxdfs.cpp</tt></a></td>
+
+[sysov-u21] <td><a href="../Textures_and_Materials/Material_Interface_and_Implementations.html#Material"><tt>Material</tt></a></td>
+
+[sysov-u22] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/material.h"><tt>base/material.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/materials.h"><tt>materials.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/materials.cpp"><tt>materials.cpp</tt></a></td>
+
+[sysov-u23] <td><a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#FloatTexture"><tt>FloatTexture</tt></a></td>
+
+[sysov-u24] <td><a href="../Textures_and_Materials/Texture_Interface_and_Basic_Textures.html#SpectrumTexture"><tt>SpectrumTexture</tt></a></td>
+
+[sysov-u25] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/texture.h"><tt>base/texture.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.h"><tt>textures.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/textures.cpp"><tt>textures.cpp</tt></a></td>
+
+[sysov-u26] <td><a href="../Volume_Scattering/Media.html#Medium"><tt>Medium</tt></a></td>
+
+[sysov-u27] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/medium.h"><tt>base/medium.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/media.h"><tt>media.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/media.cpp"><tt>media.cpp</tt></a></td>
+
+[sysov-u28] <td><a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a></td>
+
+[sysov-u29] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/light.h"><tt>base/light.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.h"><tt>lights.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lights.cpp"><tt>lights.cpp</tt></a></td>
+
+[sysov-u30] <td><a href="../Light_Sources/Light_Sampling.html#LightSampler"><tt>LightSampler</tt></a></td>
+
+[sysov-u31] <td> <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/base/lightsampler.h"><tt>base/lightsampler.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.h"><tt>lightsamplers.h</tt></a>, <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/lightsamplers.cpp"><tt>lightsamplers.cpp</tt></a></td>
+
+[sysov-u32] <td><a href="#Integrator"><tt>Integrator</tt></a> </td>

@@ -1,0 +1,74 @@
+== Page: Introduction/Literate_Programming.html
+== Chunk p06: 16 units, ~850 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[lit-u1] <h2>1.1 Literate Programming</h2>
+
+[lit-u2] <p> While creating the T<sub>E</sub>X typesetting system, Donald Knuth developed a new programming methodology based on a simple but revolutionary idea. To quote Knuth, &ldquo;let us change our traditional attitude to the construction of programs: Instead of imagining that our main task is to instruct a computer what to do, let us concentrate rather on explaining to human beings what we want a computer to do.&rdquo; He named this methodology <em>literate programming</em>. This book (including the chapter you are reading now) is a long literate program. This means that in the course of reading this book, you will read the full implementation of the <tt>pbrt</tt> rendering system, not just a high-level description of it. </p>
+
+[lit-u3] <p>Literate programs are written in a metalanguage that mixes a document formatting language (e.g., T<sub>E</sub>X or HTML) and a programming language (e.g., C++). Two separate systems process the program: a &ldquo;weaver&rdquo; that transforms the literate program into a document suitable for typesetting and a &ldquo;tangler&rdquo; that produces source code suitable for compilation. Our literate programming system is homegrown, but it was heavily influenced by Norman Ramsey&rsquo;s <tt>noweb</tt> system. </p>
+
+[lit-u4] <p>The literate programming metalanguage provides two important features. The first is the ability to mix prose with source code. This feature puts the description of the program on equal footing with its actual source code, encouraging careful design and documentation. Second, the language provides mechanisms for presenting the program code to the reader in an order that is entirely different from the compiler input. Thus, the program can be described in a logical manner. Each named block of code is called a <em>fragment</em>, and each fragment can refer to other fragments by name. </p>
+
+[lit-u5] <p>As a simple example, consider a function <tt>InitGlobals()</tt> that is responsible for initializing all of a program&rsquo;s global variables:{0} </p>
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
+
+[lit-u6] <p>Despite its brevity, this function is hard to understand without any context. Why, for example, can the variable <tt>nMarbles</tt> take on floating-point values? Just looking at the code, one would need to search through the entire program to see where each variable is declared and how it is used in order to understand its purpose and the meanings of its legal values. Although this structuring of the system is fine for a compiler, a human reader would much rather see the initialization code for each variable presented separately, near the code that declares and uses the variable. </p>
+
+[lit-u7] <p>In a literate program, one can instead write <tt>InitGlobals()</tt> like this: </p>
+
+[lit-u8] <p> This defines a fragment, called &lt;&lt;<span class="fragmentname"><a href="#fragment-FunctionDefinitions-0">Function Definitions</a></span>&gt;&gt;, that contains the definition of the <tt>InitGlobals()</tt> function. The <tt>InitGlobals()</tt> function itself refers to another fragment, &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializeGlobalVariables-0">Initialize Global Variables</a></span>&gt;&gt;. Because the initialization fragment has not yet been defined, we do not know anything about this function except that it will presumably contain assignments to global variables. (However, we can peek ahead by clicking on the plus sign on the right side of it; doing so expands out all the fragment&rsquo;s final code.) </p>
+
+[lit-u9] <p>Just having the fragment name is just the right level of abstraction for now, since no variables have been declared yet. When we introduce the global variable <tt>shoeSize</tt> somewhere later in the program, we can then write </p>
+
+[lit-u10] <p>Here we have started to define the contents of &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializeGlobalVariables-0">Initialize Global Variables</a></span>&gt;&gt;. When the literate program is tangled into source code for compilation, the literate programming system will substitute the code <tt>shoeSize = 13;</tt> inside the definition of the <tt>InitGlobals()</tt> function. The <span class="fa fa-caret-down"></span> symbol after the equals sign indicates that more code will later be added to this fragment. Clicking on it brings you to where that happens. </p>
+
+[lit-u11] <p>Later in the text, we may define another global variable, <tt>dielectric</tt>, and we can append its initialization to the fragment: </p>
+
+[lit-u12] <p> The <span class="fragmentname">+=</span> symbol after the fragment name shows that we have added to a previously defined fragment. Further, the <span class="fa fa-caret-up"></span> symbol links back to the previous place where &lt;&lt;<span class="fragmentname"><a href="#fragment-InitializeGlobalVariables-0">Initialize Global Variables</a></span>&gt;&gt; had code added to it. </p>
+
+[lit-u13] <p>When tangled, these three fragments turn into the code </p>
+
+[lit-u14] <p>In this way, we can decompose complex functions into logically distinct parts, making them much easier to understand. For example, we can write a complicated function as a series of fragments: </p>
+
+[lit-u15] <p>Again, the contents of each fragment are expanded inline in <tt>complexFunc()</tt> for compilation. In the document, we can introduce each fragment and its implementation in turn. This decomposition lets us present code a few lines at a time, making it easier to understand. Another advantage of this style of programming is that by separating the function into logical fragments, each with a single and well-delineated purpose, each one can then be written, verified, or read independently. In general, we will try to make each fragment less than 10 lines long. </p>
+
+[lit-u16] <p>In some sense, the literate programming system is just an enhanced macro substitution package tuned to the task of rearranging program source code. This may seem like a trivial change, but in fact literate programming is quite different from other ways of structuring software systems. </p>

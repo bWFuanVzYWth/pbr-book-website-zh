@@ -1,0 +1,138 @@
+== Page: Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html
+== Chunk p08: 32 units, ~1987 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[ray-u34] <p><tt>pbrt</tt>&rsquo;s geometric interface and implementations of it for a variety of shapes are described in Chapter&nbsp;<a href="../Shapes.html#chap:shapes">6</a>, and the acceleration interface and implementations are shown in Chapter&nbsp;<a href="../Primitives_and_Intersection_Acceleration.html#chap:acceleration">7</a>. </p>
+
+[ray-u35] <h3>1.2.3 Light Distribution</h3>
+
+[ray-u36] <p> The ray&ndash;object intersection stage gives us a point to be shaded and some information about the local geometry at that point. Recall that our eventual goal is to find the amount of light leaving this point in the direction of the camera. To do this, we need to know how much light is <em>arriving</em> at this point. This involves both the <em>geometric</em> and <em>radiometric</em> distribution of light in the scene. For very simple light sources (e.g., point lights), the geometric distribution of lighting is a simple matter of knowing the position of the lights. However, point lights do not exist in the real world, and so physically based lighting is often based on <em>area</em> light sources. This means that the light source is associated with a geometric object that emits illumination from its surface. However, we will use point lights in this section to illustrate the components of light distribution; a more rigorous discussion of light measurement and distribution is the topic of Chapters&nbsp;<a href="../Radiometry,_Spectra,_and_Color.html#chap:color-radiometry">4</a> and&nbsp;<a href="../Light_Sources.html#chap:lights">12</a>. </p>
+
+[ray-u37] <p>We frequently would like to know the amount of light power being deposited on the differential area surrounding the intersection point {0} (Figure&nbsp;<a href="#fig:point-light-irradiance">1.5</a>). We will assume that the point light source has some power {1} associated with it and that it radiates light equally in all directions. This means that the power per area on a unit sphere surrounding the light is {2}. (These measurements will be explained and formalized in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry">4.1</a>.) </p>
+      {0}: math:  p Subscript
+      {1}: math:  upper Phi
+      {2}: math:  upper Phi slash ( 4 pi )
+
+[ray-u38] <figcaption class="caption">Figure 1.5: <span class="legend"> Geometric construction for determining the power per area arriving at a point {0} due to a point light source. The distance from the point to the light source is denoted by {1}.</span> </figcaption>
+      {0}: math:  p
+      {1}: math: r
+
+[ray-u39] <p>If we consider two such spheres (Figure&nbsp;<a href="#fig:point-light-two-spheres">1.6</a>), it is clear that the power per area at a point on the larger sphere must be less than the power at a point on the smaller sphere because the same total power is distributed over a larger area. Specifically, the power per area arriving at a point on a sphere of radius {0} is proportional to {1}. </p>
+      {0}: math: r
+      {1}: math: 1 slash r squared
+
+[ray-u40] <figcaption class="caption">Figure 1.6: <span class="legend"> Since the point light radiates light equally in all directions, the same total power is deposited on all spheres centered at the light.</span> </figcaption>
+
+[ray-u41] <p>Furthermore, it can be shown that if the tiny surface patch d{0} is tilted by an angle {1} away from the vector from the surface point to the light, the amount of power deposited on d{2} is proportional to {3}. Putting this all together, the differential power per area d{4} (the <em>differential irradiance</em>) is </p>
+      {0}: math: upper A
+      {1}: math: theta
+      {2}: math: upper A
+      {3}: math: cosine theta
+      {4}: math: upper E
+
+[ray-u42] <p> Readers already familiar with basic lighting in computer graphics will notice two familiar laws encoded in this equation: the cosine falloff of light for tilted surfaces mentioned above, and the one-over-{0}-squared falloff of light with distance. </p>
+      {0}: math: r
+
+[ray-u43] <figcaption class="caption">Figure 1.7: Scene with Thousands of Light Sources. <span class="legend"> This scene has far too many lights to consider all of them at each point where the reflected light is computed. Nevertheless, it can be rendered efficiently using stochastic sampling of light sources. <em>(Scene courtesy of Beeple.)</em> </span> </figcaption>
+
+[ray-u44] <p>Scenes with multiple lights are easily handled because illumination is <em>linear:</em> the contribution of each light can be computed separately and summed to obtain the overall contribution. An implication of the linearity of light is that sophisticated algorithms can be applied to randomly sample lighting from only some of the light sources at each shaded point in the scene; this is the topic of Section&nbsp;<a href="../Light_Sources/Light_Sampling.html#sec:light-sampling">12.6</a>. Figure&nbsp;<a href="#fig:intro-manylights">1.7</a> shows a scene with thousands of light sources rendered in this way. </p>
+
+[ray-u45] <h3>1.2.4 Visibility</h3>
+
+[ray-u46] <p> The lighting distribution described in the previous section ignores one very important component: <em>shadows</em>. Each light contributes illumination to the point being shaded only if the path from the point to the light&rsquo;s position is unobstructed (Figure&nbsp;<a href="#fig:point-light-shadows">1.8</a>). </p>
+
+[ray-u47] <figcaption class="caption">Figure 1.8: <span class="legend"> A light source only deposits energy on a surface if the source is not obscured as seen from the receiving point. The light source on the left illuminates the point {0}, but the light source on the right does&nbsp;not.</span> </figcaption>
+      {0}: math:  p Subscript
+
+[ray-u48] <p>Fortunately, in a ray tracer it is easy to determine if the light is visible from the point being shaded. We simply construct a new ray whose origin is at the surface point and whose direction points toward the light. These special rays are called <em>shadow rays</em>. If we trace this ray through the environment, we can check to see whether any intersections are found between the ray&rsquo;s origin and the light source by comparing the parametric {0} value of any intersections found to the parametric {1} value along the ray of the light source position. If there is no blocking object between the light and the surface, the light&rsquo;s contribution is included. </p>
+      {0}: math: t
+      {1}: math: t
+
+[ray-u49] <h3>1.2.5 Light Scattering at Surfaces</h3>
+
+[ray-u50] <p> We are now able to compute two pieces of information that are vital for proper shading of a point: its location and the incident lighting. Now we need to determine how the incident lighting is <em>scattered</em> at the surface. Specifically, we are interested in the amount of light energy scattered back along the ray that we originally traced to find the intersection point, since that ray leads to the camera (Figure&nbsp;<a href="#fig:intro-surface-scattering">1.9</a>). </p>
+
+[ray-u51] <figcaption class="caption">Figure 1.9: The Geometry of Surface Scattering. <span class="legend"> Incident light arriving along direction {0} interacts with the surface at point {1} and is scattered back toward the camera along direction {2}. The amount of light scattered toward the camera is given by the product of the incident light energy and the BRDF.</span> </figcaption>
+      {0}: math: omega Subscript i
+      {1}: math:  p Subscript
+      {2}: math: omega Subscript o
+
+[ray-u52] <p>Each object in the scene provides a <em>material</em>, which is a description of its appearance properties at each point on the surface. This description is given by the <em>bidirectional reflectance distribution function</em> (BRDF). This function tells us how much energy is reflected from an incoming direction {0} to an outgoing direction {1}. We will write the BRDF at {2} as {3}. (By convention, directions {4} are unit vectors.) </p>
+      {0}: math: omega Subscript i
+      {1}: math: omega Subscript o
+      {2}: math:  p Subscript
+      {3}: math: f Subscript r Baseline ( p Subscript Baseline , omega Subscript o Baseline , omega Subscri
+      {4}: math: omega Subscript
+
+[ray-u53] <figcaption class="caption">Figure 1.10: Head with Scattering Modeled Using a BSSRDF. <span class="legend"> Accurately modeling subsurface light transport rather than assuming that light exits the surface at the same point it entered greatly improves the realism of the rendered image. <em>(Model courtesy of Infinite Realities, Inc.)</em> </span> </figcaption>
+
+[ray-u54] <p>It is easy to generalize the notion of a BRDF to transmitted light (obtaining a BTDF) or to general scattering of light arriving from either side of the surface. A function that describes general scattering is called a <em>bidirectional scattering distribution function</em> (BSDF). <tt>pbrt</tt> supports a variety of BSDF models; they are described in Chapter&nbsp;<a href="../Reflection_Models.html#chap:reflection-models">9</a>. More complex yet is the <em>bidirectional scattering surface reflectance distribution function</em> (BSSRDF), which models light that exits a surface at a different point than it enters. This is necessary to reproduce translucent materials such as milk, marble, or skin. The BSSRDF is described in Figure&nbsp;<a href="#fig:head-bssrdf-example">1.10</a> shows an image rendered by <tt>pbrt</tt> based on a model of a human head where scattering from the skin is modeled using a BSSRDF. </p>
+
+[ray-u55] <h3>1.2.6 Indirect Light Transport</h3>
+
+[ray-u56] <p> Turner Whitted&rsquo;s original paper on ray tracing (<a href="Further_Reading.html#cite:Whitted80">1980</a>) emphasized its <em>recursive</em> nature, which was the key that made it possible to include indirect specular reflection and transmission in rendered images. For example, if a ray from the camera hits a shiny object like a mirror, we can reflect the ray about the surface normal at the intersection point and recursively invoke the ray-tracing routine to find the light arriving at the point on the mirror, adding its contribution to the original camera ray. This same technique can be used to trace transmitted rays that intersect transparent objects. Many early ray-tracing examples showcased mirrors and glass balls (Figure&nbsp;<a href="#fig:intro-raytracing-example">1.11</a>) because these types of effects were difficult to capture with other rendering techniques. </p>
+
+[ray-u57] <figcaption class="caption">Figure 1.11: A Prototypical Early Ray Tracing Scene. <span class="legend"> Note the use of mirrored and glass objects, which emphasizes the algorithm&rsquo;s ability to handle these kinds of surfaces. (a)&nbsp;Rendered using Whitted&rsquo;s original ray-tracing algorithm from 1980, and (b)&nbsp;rendered using <em>stochastic progressive photon mapping</em> (SPPM), a modern advanced light transport algorithm. algorithm that will be introduced in Section&nbsp;sec:photon-mapping. SPPM is able to accurately simulate the focusing of light that passes through the spheres. </span> </figcaption>
+
+[ray-u58] <p>In general, the amount of light that reaches the camera from a point on an object is given by the sum of light emitted by the object (if it is itself a light source) and the amount of reflected light. This idea is formalized by the <em>light transport equation</em> (also often known as the <em>rendering equation</em>), which measures light with respect to <em>radiance</em>, a radiometric unit that will be defined in Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Radiometry.html#sec:radiometry">4.1</a>. It says that the outgoing radiance {0} from a point {1} in direction {2} is the emitted radiance at that point in that direction, {3}, plus the incident radiance from all directions on the sphere {4} around {5} scaled by the BSDF {6} and a cosine term: </p>
+      {0}: math: upper L Subscript o Superscript Baseline ( p Subscript Baseline , omega Subscript o Baseli
+      {1}: math:  p Subscript
+      {2}: math: omega Subscript o
+      {3}: math: upper L Subscript e Superscript Baseline ( p Subscript Baseline , omega Subscript o Baseli
+      {4}: math: script upper S squared
+      {5}: math:  p Subscript
+      {6}: math: f Subscript Baseline ( p Subscript Baseline , omega Subscript o Baseline , omega Subscript
+
+[ray-u59] <p> We will show a more complete derivation of this equation in Sections&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Surface_Reflection.html#sec:brdf">4.3.1</a> and&nbsp;<a href="../Light_Transport_I_Surface_Reflection/The_Light_Transport_Equation.html#sec:lte-basic">13.1.1</a>. Solving this integral analytically is not possible except for the simplest of scenes, so we must either make simplifying assumptions or use numerical integration techniques. </p>
+
+[ray-u60] <p>Whitted&rsquo;s ray-tracing algorithm simplifies this integral by ignoring incoming light from most directions and only evaluating {0} for directions to light sources and for the directions of perfect reflection and refraction. In other words, it turns the integral into a sum over a small number of directions. In Section&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:random-walk-integrator">1.3.6</a>, we will see that simple random sampling of Equation (<a href="#eq:rendering-equation">1.1</a>) can create realistic images that include both complex lighting and complex surface scattering effects. Throughout the remainder of the book, we will show how using more sophisticated random sampling algorithms greatly improves the efficiency of this general approach. </p>
+      {0}: math: upper L Subscript i Baseline ( p Subscript Baseline , omega Subscript i Baseline )
+
+[ray-u61] <h3>1.2.7 Ray Propagation</h3>
+
+[ray-u62] <figcaption class="caption">Figure 1.12: Explosion Modeled Using Participating Media. <span class="legend"> Because <tt>pbrt</tt> is capable of simulating light emission, scattering, and absorption in detailed models of participating media, it is capable of rendering images like this one. <em>(Scene courtesy of Jim Price.)</em> </span> </figcaption>
+
+[ray-u63] <p>The discussion so far has assumed that rays are traveling through a vacuum. For example, when describing the distribution of light from a point source, we assumed that the light&rsquo;s power was distributed equally on the surface of a sphere centered at the light without decreasing along the way. The presence of <em>participating media</em> such as smoke, fog, or dust can invalidate this assumption. These effects are important to simulate: a wide class of interesting phenomena can be described using participating media. Figure&nbsp;<a href="#fig:intro-volumetric">1.12</a> shows an explosion rendered by <tt>pbrt</tt>. Less dramatically, almost all outdoor scenes are affected substantially by participating media. For example, Earth&rsquo;s atmosphere causes objects that are farther away to appear less saturated. </p>
+
+[ray-u64] <p>There are two ways in which a participating medium can affect the light propagating along a ray. First, the medium can <em>extinguish</em> (or <em>attenuate</em>) light, either by absorbing it or by scattering it in a different direction. We can capture this effect by computing the <em>transmittance</em>&nbsp;{0} between the ray origin and the intersection point. The transmittance tells us how much of the light scattered at the intersection point makes it back to the ray&nbsp;origin. </p>
+      {0}: math: upper T Subscript r
+
+[ray-u65] <p>A participating medium can also add to the light along a ray. This can happen either if the medium emits light (as with a flame) or if the medium scatters light from other directions back along the ray. We can find this quantity by numerically evaluating the <em>volume light transport equation</em>, in the same way we evaluated the light transport equation to find the amount of light reflected from a surface. We will leave the description of participating media and volume rendering until Chapters&nbsp;<a href="../Volume_Scattering.html#chap:volume-scattering">11</a> and&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a>. </p>

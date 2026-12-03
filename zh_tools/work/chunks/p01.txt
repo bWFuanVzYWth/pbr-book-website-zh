@@ -1,0 +1,98 @@
+== Page: Preface.html
+== Chunk p01: 28 units, ~2477 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[pref-u1] <h1> Preface</h1>
+
+[pref-u2] <p> <em>[Just as] other information should be available to those who want to learn and understand, program source code is the only means for programmers to learn the art from their predecessors. It would be unthinkable for playwrights not to allow other playwrights to read their plays [or to allow them] at theater performances where they would be barred even from taking notes. Likewise, any good author is well read, as every child who learns to write will read hundreds of times more than it writes. Programmers, however, are expected to invent the alphabet and learn to write long novels all on their own. Programming cannot grow and learn unless the next generation of programmers has access to the knowledge and information gathered by other programmers before them.</em>&nbsp; &mdash;Erik Naggum </p>
+
+[pref-u3] <p> Rendering is a fundamental component of computer graphics. At the highest level of abstraction, rendering is the process of converting a description of a three-dimensional scene into an image. Algorithms for animation, geometric modeling, texturing, and other areas of computer graphics all must pass their results through some sort of rendering process so that they can be made visible in an image. Rendering has become ubiquitous; from movies to games and beyond, it has opened new frontiers for creative expression, entertainment, and visualization. </p>
+
+[pref-u4] <p>In the early years of the field, research in rendering focused on solving fundamental problems such as determining which objects are visible from a given viewpoint. As effective solutions to these problems have been found and as richer and more realistic scene descriptions have become available thanks to continued progress in other areas of graphics, modern rendering has grown to include ideas from a broad range of disciplines, including physics and astrophysics, astronomy, biology, psychology and the study of perception, and pure and applied mathematics. The interdisciplinary nature of rendering is one of the reasons that it is such a fascinating area of study. </p>
+
+[pref-u5] <p>This book presents a selection of modern rendering algorithms through the documented source code for a complete rendering system. Nearly all of the images in this book, including the one on the front cover, were rendered by this software. All of the algorithms that came together to generate these images are described in these pages. The system, <tt>pbrt</tt>, is written using a programming methodology called <em>literate programming</em> that mixes prose describing the system with the source code that implements it. We believe that the literate programming approach is a valuable way to introduce ideas in computer graphics and computer science in general. Often, some of the subtleties of an algorithm can be unclear or hidden until it is implemented, so seeing an actual implementation is a good way to acquire a solid understanding of that algorithm&rsquo;s details. Indeed, we believe that deep understanding of a number of carefully selected algorithms in this manner provides a better foundation for further study of computer graphics than does superficial understanding of many. </p>
+
+[pref-u6] <p>In addition to clarifying how an algorithm is implemented in practice, presenting these algorithms in the context of a complete and nontrivial software system also allows us to address issues in the design and implementation of medium-sized rendering systems. The design of a rendering system&rsquo;s basic abstractions and interfaces has substantial implications for both the elegance of the implementation and the ability to extend it later, yet the trade-offs in this design space are rarely discussed. </p>
+
+[pref-u7] <p><tt>pbrt</tt> and the contents of this book focus exclusively on <em>photorealistic rendering</em>, which can be defined variously as the task of generating images that are indistinguishable from those that a camera would capture in a photograph or as the task of generating images that evoke the same response from a human observer as looking at the actual scene. There are many reasons to focus on photorealism. Photorealistic images are crucial for special effects in movies because computer-generated imagery must often be mixed seamlessly with footage of the real world. In applications like computer games where all of the imagery is synthetic, photorealism is an effective tool for making the observer forget that he or she is looking at an environment that does not actually exist. Finally, photorealism gives a reasonably well-defined metric for evaluating the quality of the rendering system&rsquo;s output. </p>
+
+[pref-u8] <h3>Audience</h3>
+
+[pref-u9] <p> There are three main audiences that this book is intended for. The first is students in graduate or upper-level undergraduate computer graphics classes. This book assumes existing knowledge of computer graphics at the level of an introductory college-level course, although certain key concepts such as basic vector geometry and transformations will be reviewed here. For students who do not have experience with programs that have tens of thousands of lines of source code, the literate programming style gives a gentle introduction to this complexity. We pay special attention to explaining the reasoning behind some of the key interfaces and abstractions in the system in order to give these readers a sense of why the system is structured in the way that it&nbsp;is. </p>
+
+[pref-u10] <p>The second audience is advanced graduate students and researchers in computer graphics. For those doing research in rendering, the book provides a broad introduction to the area, and the <tt>pbrt</tt> source code provides a foundation that can be useful to build upon (or at least to use bits of source code from). For those working in other areas of computer graphics, we believe that having a thorough understanding of rendering can be helpful context to carry along. </p>
+
+[pref-u11] <p>Our final audience is software developers in industry. Although many of the basic ideas in this book will be familiar to this audience, seeing explanations of the algorithms presented in the literate style may lead to new perspectives. <tt>pbrt</tt> also includes carefully crafted and debugged implementations of many algorithms that can be challenging to implement correctly; these should be of particular interest to experienced practitioners in rendering. We hope that delving into one particular organization of a complete and nontrivial rendering system will also be thought provoking to this audience. </p>
+
+[pref-u12] <h3>Overview and Goals</h3>
+
+[pref-u13] <p><tt>pbrt</tt> is based on the <em>ray-tracing</em> algorithm. Ray tracing is an elegant technique that has its origins in lens making; Carl Friedrich Gau&szlig; traced rays through lenses by hand in the 19th century. Ray-tracing algorithms on computers follow the path of infinitesimal rays of light through the scene until they intersect a surface. This approach gives a simple method for finding the first visible object as seen from any particular position and direction and is the basis for many rendering algorithms. </p>
+
+[pref-u14] <p><tt>pbrt</tt> was designed and implemented with three main goals in mind: it should be <em>complete</em>, it should be <em>illustrative</em>, and it should be <em>physically based</em>. </p>
+
+[pref-u15] <p>Completeness implies that the system should not lack key features found in high-quality commercial rendering systems. In particular, it means that important practical issues, such as antialiasing, robustness, numerical precision, and the ability to efficiently render complex scenes should all be addressed thoroughly. It is important to consider these issues from the start of the system&rsquo;s design, since these features can have subtle implications for all components of the system and can be quite difficult to retrofit into the system at a later stage of implementation. </p>
+
+[pref-u16] <p>Our second goal means that we tried to choose algorithms, data structures, and rendering techniques with care and with an eye toward readability and clarity. Since their implementations will be examined by more readers than is the case for other rendering systems, we tried to select the most elegant algorithms that we were aware of and implement them as well as possible. This goal also required that the system be small enough for a single person to understand completely. We have implemented <tt>pbrt</tt> using an extensible architecture, with the core of the system implemented in terms of a set of carefully designed interface classes, and as much of the specific functionality as possible in implementations of these interfaces. The result is that one does not need to understand all of the specific implementations in order to understand the basic structure of the system. This makes it easier to delve deeply into parts of interest and skip others, without losing sight of how the overall system fits together. </p>
+
+[pref-u17] <p>There is a tension between the two goals of being complete and being illustrative. Implementing and describing every possible useful technique would not only make this book unacceptably long, but would also make the system prohibitively complex for most readers. In cases where <tt>pbrt</tt> lacks a particularly useful feature, we have attempted to design the architecture so that the feature could be added without altering the overall system design. </p>
+
+[pref-u18] <p>The basic foundations for physically based rendering are the laws of physics and their mathematical expression. <tt>pbrt</tt> was designed to use the correct physical units and concepts for the quantities it computes and the algorithms it implements. <tt>pbrt</tt> strives to compute images that are <em>physically correct</em>; they accurately reflect the lighting as it would be in a real-world version of the scene.{0} One advantage of the decision to use a physical basis is that it gives a concrete standard of program correctness: for simple scenes, where the expected result can be computed in closed form, if <tt>pbrt</tt> does not compute the same result, we know there must be a bug in the implementation. Similarly, if different physically based lighting algorithms in <tt>pbrt</tt> give different results for the same scene, or if <tt>pbrt</tt> does not give the same results as another physically based renderer, there is certainly an error in one of them. Finally, we believe that this physically based approach to rendering is valuable because it is rigorous. When it is not clear how a particular computation should be performed, physics gives an answer that guarantees a consistent result. </p>
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
+
+[pref-u19] <p>Efficiency was given lower priority than these three goals. Since rendering systems often run for many minutes or hours in the course of generating an image, efficiency is clearly important. However, we have mostly confined ourselves to <em>algorithmic</em> efficiency rather than low-level code optimization. In some cases, obvious micro-optimizations take a backseat to clear, well-organized code, although we did make some effort to optimize the parts of the system where most of the computation occurs. </p>
+
+[pref-u20] <p>In the course of presenting <tt>pbrt</tt> and discussing its implementation, we hope to convey some hard-learned lessons from years of rendering research and development. There is more to writing a good renderer than stringing together a set of fast algorithms; making the system both flexible and robust is a difficult task. The system&rsquo;s performance must degrade gracefully as more geometry or light sources are added to it or as any other axis of complexity is stressed. </p>
+
+[pref-u21] <p>The rewards for developing a system that addresses all these issues are enormous&mdash;it is a great pleasure to write a new renderer or add a new feature to an existing renderer and use it to create an image that could not be generated before. Our most fundamental goal in writing this book was to bring this opportunity to a wider audience. Readers are encouraged to use the system to render the example scenes in the <tt>pbrt</tt> software distribution as they progress through the book. Exercises at the end of each chapter suggest modifications to the system that will help clarify its inner workings and more complex projects to extend the system by adding new features. </p>
+
+[pref-u22] <p>The website for this book is located at <a href="http://pbrt.org">pbrt.org</a>. This site includes links to the <tt>pbrt</tt> source code, scenes that can be downloaded to render with <tt>pbrt</tt>, and a bug tracker, as well as errata. Any errors in this text that are not listed in the errata can be reported to the email address <em>authors@pbrt.org</em>. We greatly value your feedback! </p>
+
+[pref-u23] <h3>Changes Between The First and Second Editions</h3>
+
+[pref-u24] <p>Six years passed between the publication of the first edition of this book in 2004 and the second edition in 2010. In that time, thousands of copies of the book were sold, and the <tt>pbrt</tt> software was downloaded thousands of times from the book&rsquo;s website. The <tt>pbrt</tt> user base gave us a significant amount of feedback and encouragement, and our experience with the system guided many of the decisions we made in making changes between the version of <tt>pbrt</tt> presented in the first edition and the version in the second edition. In addition to a number of bug fixes, we also made several significant design changes and enhancements: </p>
+
+[pref-u25] <li> <em>Removal of the plugin architecture:</em> The first version of <tt>pbrt</tt> used a runtime plugin architecture to dynamically load code for implementations of objects like shapes, lights, integrators, cameras, and other objects that were used in the scene currently being rendered. This approach allowed users to extend <tt>pbrt</tt> with new object types (e.g., new shape primitives) without recompiling the entire rendering system. This approach initially seemed elegant, but it complicated the task of supporting <tt>pbrt</tt> on multiple platforms and it made debugging more difficult. The only new usage scenario that it truly enabled (binary-only distributions of <tt>pbrt</tt> or binary plugins) was actually contrary to our pedagogical and open-source goals. Therefore, the plugin architecture was dropped in this edition.
+
+[pref-u26] <li> <em>Removal of the image-processing pipeline:</em> The first version of <tt>pbrt</tt> provided a tone-mapping interface that converted high-dynamic-range (HDR) floating-point output images directly into low-dynamic-range TIFFs for display. This functionality made sense in 2004, as support for HDR images was still sparse. In 2010, however, advances in digital photography had made HDR images commonplace. Although the theory and practice of tone mapping are elegant and worth learning, we decided to focus the new book exclusively on the process of image formation and skip the topic of image display. Interested readers should consult the book written by Reinhard et al. (<a href="Preface/Further_Reading.html#cite:Reinhard10">2010</a>) for a thorough and modern treatment of the HDR image display process.
+
+[pref-u27] <li> <em>Task parallelism:</em> Multicore architectures became ubiquitous, and we felt that <tt>pbrt</tt> would not remain relevant without the ability to scale to the number of locally available cores. We also hoped that the parallel programming implementation details documented in this book would help graphics programmers understand some of the subtleties and complexities in writing scalable parallel code.
+
+[pref-u28] <li> <em>Appropriateness for &ldquo;production&rdquo; rendering:</em> The first version of <tt>pbrt</tt> was intended exclusively as a pedagogical tool and a stepping-stone for rendering research. Indeed, we made a number of decisions in preparing the first edition that were contrary to use in a production environment, such as limited support for image-based lighting, no support for motion blur, and a photon mapping implementation that was not robust in the presence of complex lighting. With much improved support for these features as well as support for subsurface scattering and Metropolis light transport, we feel that with the second edition, <tt>pbrt</tt> became much more suitable for rendering very high-quality images of complex environments. </ul>

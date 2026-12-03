@@ -23,6 +23,19 @@ Terminology (use consistently):
   participating media 参与介质               ray tracing 光线追踪
   pseudo-random number generator (PRNG) 伪随机数生成器
   Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
 
 
 Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
@@ -32,7 +45,7 @@ Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
 [ch2-u2] <p>Rendering is full of integration problems. In addition to the light transport equation (<a href="Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>), in the following chapters we will see that integral equations also describe a variety of additional quantities related to light, including the sensor response in a camera, the attenuation and scattering of light in participating media, and scattering from materials like skin. These integral equations generally do not have analytic solutions, so we must turn to numerical methods. Although standard numerical integration techniques like trapezoidal integration or Gaussian quadrature are effective at solving low-dimensional smooth integrals, their rate of convergence is poor for the higher dimensional and discontinuous integrals that are common in rendering. Monte Carlo integration techniques provide one solution to this problem. They use random sampling to evaluate integrals with a convergence rate that is independent of the dimensionality of the integrand. </p>
 
 [ch2-u3] <p>Monte Carlo integration{0} has the useful property that it only requires the ability to evaluate an integrand {1} at arbitrary points in the domain in order to estimate the value of its integral {2}. This property not only makes Monte Carlo easy to implement but also makes the technique applicable to a broad variety of integrands. It has a natural extension to multidimensional functions; in Chapter&nbsp;<a href="Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a>, we will see that the light transport algorithm implemented in the <a href="Introduction/pbrt_System_Overview.html#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> can be shown to be estimating the value of an infinite-dimensional integral. </p>
-      {0}: footnote button (kept as-is; its tooltip is a @@S__@@ string): @@S2@@
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
       {1}: math: f ( x )
       {2}: math: integral f ( x ) d x
 

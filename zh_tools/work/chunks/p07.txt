@@ -1,0 +1,128 @@
+== Page: Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html
+== Chunk p07: 33 units, ~2522 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[ray-u1] <h2>1.2 Photorealistic Rendering and the Ray-Tracing Algorithm</h2>
+
+[ray-u2] <p>The goal of photorealistic rendering is to create an image of a 3D scene that is indistinguishable from a photograph of the same scene. Before we describe the rendering process, it is important to understand that in this context the word <em>indistinguishable</em> is imprecise because it involves a human observer, and different observers may perceive the same image differently. Although we will cover a few perceptual issues in this book, accounting for the precise characteristics of a given observer is a difficult and not fully solved problem. For the most part, we will be satisfied with an accurate simulation of the physics of light and its interaction with matter, relying on our understanding of display technology to present the best possible image to the viewer. </p>
+
+[ray-u3] <p>Given this single-minded focus on realistic simulation of light, it seems prudent to ask: <em>what is light</em>? Perception through light is central to our very existence, and this simple question has thus occupied the minds of famous philosophers and physicists since the beginning of recorded time. The ancient Indian philosophical school of Vaisheshika (5th&ndash;6th century BC) viewed light as a collection of small particles traveling along rays at high velocity. In the fifth century BC, the Greek philosopher Empedocles postulated that a divine fire emerged from human eyes and combined with light rays from the sun to produce vision. Between the 18th and 19th century, polymaths such as Isaac Newton, Thomas Young, and Augustin-Jean Fresnel endorsed conflicting theories modeling light as the consequence of either wave or particle propagation. During the same time period, Andr&eacute;-Marie Amp&egrave;re, Joseph-Louis Lagrange, Carl Friedrich Gau&szlig;, and Michael Faraday investigated the relations between electricity and magnetism that culminated in a sudden and dramatic unification by James Clerk Maxwell into a combined theory that is now known as <em>electromagnetism</em>. </p>
+
+[ray-u4] <p>Light is a wave-like manifestation in this framework: the motion of electrically charged particles such as electrons in a light bulb&rsquo;s filament produces a disturbance of a surrounding <em>electric field</em> that propagates away from the source. The electric oscillation also causes a secondary oscillation of the <em>magnetic field</em>, which in turn reinforces an oscillation of the electric field, and so on. The interplay of these two fields leads to a self-propagating wave that can travel extremely large distances: millions of light years, in the case of distant stars visible in a clear night sky. In the early 20th century, work by Max Planck, Max Born, Erwin Schr&ouml;dinger, and Werner Heisenberg led to another substantial shift of our understanding: at a microscopic level, elementary properties like energy and momentum are quantized, which means that they can only exist as an integer multiple of a base amount that is known as a <em>quantum</em>. In the case of electromagnetic oscillations, this quantum is referred to as a <em>photon</em>. In this sense, our physical understanding has come full circle: once we turn to very small scales, light again betrays a particle-like behavior that coexists with its overall wave-like nature. </p>
+
+[ray-u5] <p>How does our goal of simulating light to produce realistic images fit into all of this? Faced with this tower of increasingly advanced explanations, a fundamental question arises: how far must we climb this tower to attain photorealism? To our great fortune, the answer turns out to be &ldquo;not far at all.&rdquo; Waves comprising visible light are extremely small, measuring only a few hundred nanometers from crest to trough. The complex wave-like behavior of light appears at these small scales, but it is of little consequence when simulating objects at the scale of, say, centimeters or meters. This is excellent news, because detailed wave-level simulations of anything larger than a few micrometers are impractical: computer graphics would not exist in its current form if this level of detail was necessary to render images. Instead, we will mostly work with equations developed between the 16th and early 19th century that model light as particles that travel along rays. This leads to a more efficient computational approach based on a key operation known as <em>ray tracing</em>. </p>
+
+[ray-u6] <p>Ray tracing is conceptually a simple algorithm; it is based on following the path of a ray of light through a scene as it interacts with and bounces off objects in an environment. Although there are many ways to write a ray tracer, all such systems simulate at least the following objects and phenomena: </p>
+
+[ray-u7] <li> <em>Cameras:</em> A camera model determines how and from where the scene is being viewed, including how an image of the scene is recorded on a sensor. Many rendering systems generate viewing rays starting at the camera that are then traced into the scene to determine which objects are visible at each pixel.
+
+[ray-u8] <li> <em>Ray&ndash;object intersections:</em> We must be able to tell precisely where a given ray intersects a given geometric object. In addition, we need to determine certain properties of the object at the intersection point, such as a surface normal or its material. Most ray tracers also have some facility for testing the intersection of a ray with multiple objects, typically returning the closest intersection along the ray.
+
+[ray-u9] <li> <em>Light sources:</em> Without lighting, there would be little point in rendering a scene. A ray tracer must model the distribution of light throughout the scene, including not only the locations of the lights themselves but also the way in which they distribute their energy throughout space.
+
+[ray-u10] <li> <em>Visibility:</em> In order to know whether a given light deposits energy at a point on a surface, we must know whether there is an uninterrupted path from the point to the light source. Fortunately, this question is easy to answer in a ray tracer, since we can just construct the ray from the surface to the light, find the closest ray&ndash;object intersection, and compare the intersection distance to the light distance.
+
+[ray-u11] <li> <em>Light scattering at surfaces:</em> Each object must provide a description of its appearance, including information about how light interacts with the object&rsquo;s surface, as well as the nature of the reradiated (or <em>scattered</em>) light. Models for surface scattering are typically parameterized so that they can simulate a variety of appearances.
+
+[ray-u12] <li> <em>Indirect light transport:</em> Because light can arrive at a surface after bouncing off or passing through other surfaces, it is usually necessary to trace additional rays to capture this effect.
+
+[ray-u13] <li> <em>Ray propagation:</em> We need to know what happens to the light traveling along a ray as it passes through space. If we are rendering a scene in a vacuum, light energy remains constant along a ray. Although true vacuums are unusual on Earth, they are a reasonable approximation for many environments. More sophisticated models are available for tracing rays through fog, smoke, the Earth&rsquo;s atmosphere, and so on. </ul>
+
+[ray-u14] <p>We will briefly discuss each of these simulation tasks in this section. In the next section, we will show <tt>pbrt</tt>&rsquo;s high-level interface to the underlying simulation components and will present a simple rendering algorithm that randomly samples light paths through a scene in order to generate images. </p>
+
+[ray-u15] <h3>1.2.1 Cameras and Film</h3>
+
+[ray-u16] <p> Nearly everyone has used a camera and is familiar with its basic functionality: you indicate your desire to record an image of the world (usually by pressing a button or tapping a screen), and the image is recorded onto a piece of film or by an electronic sensor.{0} One of the simplest devices for taking photographs is called the <em>pinhole camera</em>. Pinhole cameras consist of a light-tight box with a tiny hole at one end (Figure&nbsp;<a href="#fig:pinhole-camera">1.2</a>). When the hole is uncovered, light enters and falls on a piece of photographic paper that is affixed to the other end of the box. Despite its simplicity, this kind of camera is still used today, mostly for artistic purposes. Long exposure times are necessary to get enough light on the film to form an image. </p>
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
+
+[ray-u17] <figcaption class="caption">Figure 1.2: A Pinhole Camera. <span class="legend"> The viewing volume is determined by the projection of the film through the pinhole.</span> </figcaption>
+
+[ray-u18] <p>Although most cameras are substantially more complex than the pinhole camera, it is a convenient starting point for simulation. The most important function of the camera is to define the portion of the scene that will be recorded onto the film. In Figure&nbsp;<a href="#fig:pinhole-camera">1.2</a>, we can see how connecting the pinhole to the edges of the film creates a double pyramid that extends into the scene. Objects that are not inside this pyramid cannot be imaged onto the film. Because actual cameras image a more complex shape than a pyramid, we will refer to the region of space that can potentially be imaged onto the film as the <em>viewing volume</em>. </p>
+
+[ray-u19] <p>Another way to think about the pinhole camera is to place the film plane in front of the pinhole but at the same distance (Figure&nbsp;<a href="#fig:pinhole-camera-simulation">1.3</a>). Note that connecting the hole to the film defines exactly the same viewing volume as before. Of course, this is not a practical way to build a real camera, but for simulation purposes it is a convenient abstraction. When the film (or image) plane is in front of the pinhole, the pinhole is frequently referred to as the <em>eye</em>. </p>
+
+[ray-u20] <figcaption class="caption">Figure 1.3: <span class="legend"> When we simulate a pinhole camera, we place the film in front of the hole at the imaging plane, and the hole is renamed the <em>eye</em>.</span> </figcaption>
+
+[ray-u21] <p>Now we come to the crucial issue in rendering: at each point in the image, what color does the camera record? The answer to this question is partially determined by what part of the scene is visible at that point. If we recall the original pinhole camera, it is clear that only light rays that travel along the vector between the pinhole and a point on the film can contribute to that film location. In our simulated camera with the film plane in front of the eye, we are interested in the amount of light traveling from the image point to the&nbsp;eye. </p>
+
+[ray-u22] <p>Therefore, an important task of the camera simulator is to take a point on the image and generate <em>rays</em> along which incident light will contribute to that image location. Because a ray consists of an origin point and a direction vector, this task is particularly simple for the pinhole camera model of Figure&nbsp;<a href="#fig:pinhole-camera-simulation">1.3</a>: it uses the pinhole for the origin and the vector from the pinhole to the imaging plane as the ray&rsquo;s direction. For more complex camera models involving multiple lenses, the calculation of the ray that corresponds to a given point on the image may be more involved. </p>
+
+[ray-u23] <p>Light arriving at the camera along a ray will generally carry different amounts of energy at different wavelengths. The human visual system interprets this wavelength variation as color. Most camera sensors record separate measurements for three wavelength distributions that correspond to red, green, and blue colors, which is sufficient to reconstruct a scene&rsquo;s visual appearance to a human observer. (Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Color.html#sec:color">4.6</a> discusses color in more detail.) Therefore, cameras in <tt>pbrt</tt> also include a film abstraction that both stores the image and models the film sensor&rsquo;s response to incident light. </p>
+
+[ray-u24] <p><tt>pbrt</tt>&rsquo;s camera and film abstraction is described in detail in Chapter&nbsp;<a href="../Cameras_and_Film.html#chap:camera">5</a>. With the process of converting image locations to rays encapsulated in the camera module and with the film abstraction responsible for determining the sensor&rsquo;s response to light, the rest of the rendering system can focus on evaluating the lighting along those rays. </p>
+
+[ray-u25] <h3>1.2.2 Ray&ndash;Object Intersections</h3>
+
+[ray-u26] <p> Each time the camera generates a ray, the first task of the renderer is to determine which object, if any, that ray intersects first and where the intersection occurs. This intersection point is the visible point along the ray, and we will want to simulate the interaction of light with the object at this point. To find the intersection, we must test the ray for intersection against all objects in the scene and select the one that the ray intersects first. Given a ray {0}, we first start by writing it in <em>parametric form</em>: </p>
+      {0}: math:  r
+
+[ray-u27] <p> where {0} is the ray&rsquo;s origin, {1} is its direction vector, and {2} is a parameter whose legal range is {3}. We can obtain a point along the ray by specifying its parametric {4} value and evaluating the above equation. </p>
+      {0}: math:  o
+      {1}: math: bold d
+      {2}: math: t
+      {3}: math: [ 0 , infinity )
+      {4}: math: t
+
+[ray-u28] <p>It is often easy to find the intersection between the ray {0} and a surface defined by an implicit function {1}. We first substitute the ray equation into the implicit equation, producing a new function whose only parameter is {2}. We then solve this function for {3} and substitute the smallest positive root into the ray equation to find the desired point. For example, the implicit equation of a sphere centered at the origin with radius&nbsp;{4}&nbsp;is </p>
+      {0}: math:  r
+      {1}: math: upper F ( x , y , z ) equals 0
+      {2}: math: t
+      {3}: math: t
+      {4}: math: r
+
+[ray-u29] <p> Substituting the ray equation, we have </p>
+
+[ray-u30] <p> where subscripts denote the corresponding component of a point or vector. For a given ray and a given sphere, all the values besides {0} are known, giving us an easily solved quadratic equation in {1}. If there are no real roots, the ray misses the sphere; if there are roots, the smallest positive one gives the intersection point. </p>
+      {0}: math: t
+      {1}: math: t
+
+[ray-u31] <p>The intersection point alone is not enough information for the rest of the ray tracer; it needs to know certain properties of the surface at the point. First, a representation of the material at the point must be determined and passed along to later stages of the ray-tracing algorithm. Second, additional geometric information about the intersection point will also be required in order to shade the point. For example, the surface normal {0} is always required. Although many ray tracers operate with only {1}, more sophisticated rendering systems like <tt>pbrt</tt> require even more information, such as various partial derivatives of position and surface normal with respect to the local parameterization of the surface. </p>
+      {0}: math: bold n Subscript
+      {1}: math: bold n Subscript
+
+[ray-u32] <figcaption class="caption">Figure 1.4: <em>Moana Island</em> Scene, Rendered by <tt>pbrt</tt>. <span class="legend"> This model from a feature film exhibits the extreme complexity of scenes rendered for movies (<a href="Further_Reading.html#cite:DisneyMoana">Walt Disney Animation Studios 2018</a>). It features over 146 million unique triangles, though the true geometric complexity of the scene is well into the tens of billions of triangles due to extensive use of object instancing. <em>(Scene courtesy of Walt Disney Animation Studios.)</em> </span> </figcaption>
+
+[ray-u33] <p>Of course, most scenes are made up of multiple objects. The brute-force approach would be to test the ray against each object in turn, choosing the minimum positive {0} value of all intersections to find the closest intersection. This approach, while correct, is very slow, even for scenes of modest complexity. A better approach is to incorporate an <em>acceleration structure</em> that quickly rejects whole groups of objects during the ray intersection process. This ability to quickly cull irrelevant geometry means that ray tracing frequently runs in {1} time, where {2} is the number of pixels in the image and {3} is the number of objects in the scene.{4} (Building the acceleration structure itself is necessarily at least O(n) time, however.) Thanks to the effectiveness of acceleration structures, it is possible to render highly complex scenes like the one shown in Figure&nbsp;<a href="#fig:moana-island-view">1.4</a> in reasonable amounts of time. </p>
+      {0}: math: t
+      {1}: math: upper O ( m log n )
+      {2}: math: m
+      {3}: math: n
+      {4}: footnote button (kept as-is; tooltip is a @@S__@@ string)

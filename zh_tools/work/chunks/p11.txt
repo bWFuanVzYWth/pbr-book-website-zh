@@ -1,0 +1,111 @@
+== Page: Introduction/pbrt_System_Overview.html
+== Chunk p11: 32 units, ~2220 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[sysov-u65] <p> <a href="#Integrator::IntersectP"><tt>Integrator::IntersectP()</tt></a> is closely related to the <tt>Intersect()</tt> method. It checks for the existence of intersections along the ray but only returns a Boolean indicating whether an intersection was found. (The &ldquo;P&rdquo; in its name indicates that it is a function that evaluates a predicate, using a common naming convention from the Lisp programming language.) Because it does not need to search for the closest intersection or return additional geometric information about intersections, <tt>IntersectP()</tt> is generally more efficient than <a href="#Integrator::Intersect"><tt>Integrator::Intersect()</tt></a>. This routine is used for shadow rays. </p>
+
+[sysov-u66] <h3>1.3.4 ImageTileIntegrator and the Main Rendering Loop</h3>
+
+[sysov-u67] <p>Before implementing a basic integrator that simulates light transport to render an image, we will define two <a href="#Integrator"><tt>Integrator</tt></a> subclasses that provide additional common functionality used by that integrator as well as many of the integrator implementations to come. We start with <tt>ImageTileIntegrator</tt>, which inherits from <a href="#Integrator"><tt>Integrator</tt></a>. The next section defines <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>, which inherits from <tt>ImageTileIntegrator</tt>. </p>
+
+[sysov-u68] <p>All of <tt>pbrt</tt>&rsquo;s CPU-based integrators render images using a camera model to define the viewing parameters, and all parallelize rendering by splitting the image into tiles and having different processors work on different tiles. Therefore, <tt>pbrt</tt> includes an <tt>ImageTileIntegrator</tt> that provides common functionality for those tasks. </p>
+
+[sysov-u69] <p>In addition to the aggregate and the lights, the <tt>ImageTileIntegrator</tt> constructor takes a <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> that specifies the viewing and lens parameters such as position, orientation, focus, and field of view. <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> stored by the camera handles image storage. The <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> classes are the subject of most of Chapter&nbsp;<a href="../Cameras_and_Film.html#chap:camera">5</a>, and <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> is described in Section&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a>. The <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a> is responsible for writing the final image to a file. </p>
+
+[sysov-u70] <p>The constructor also takes a <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>; its role is more subtle, but its implementation can substantially affect the quality of the images that the system generates. First, the sampler is responsible for choosing the points on the image plane that determine which rays are initially traced into the scene. Second, it is responsible for supplying random sample values that are used by integrators for estimating the value of the light transport integral, Equation&nbsp;(<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>). For example, some integrators need to choose random points on light sources to compute illumination from area lights. Generating a good distribution of these samples is an important part of the rendering process that can substantially affect overall efficiency; this topic is the main focus of Chapter&nbsp;<a href="../Sampling_and_Reconstruction.html#chap:sampling-reconstruction">8</a>. </p>
+
+[sysov-u71] <p>For all of <tt>pbrt</tt>&rsquo;s integrators, the final color computed at each pixel is based on random sampling algorithms. If each pixel&rsquo;s final value is computed as the average of multiple samples, then the quality of the image improves. At low numbers of samples, sampling error manifests itself as grainy high-frequency noise in images, though error goes down at a predictable rate as the number of samples increases. (This topic is discussed in more depth in Section&nbsp;<a href="../Monte_Carlo_Integration/Monte_Carlo_Basics.html#sec:mc-error">2.1.4</a>.) <tt>ImageTileIntegrator::Render()</tt> therefore renders the image in <em>waves</em> of a few samples per pixel. For the first two waves, only a single sample is taken in each pixel. In the next wave, two samples are taken, with the number of samples doubling after each wave up to a limit. While it makes no difference to the final image if the image was rendered in waves or with all the samples being taken in a pixel before moving on to the next one, this organization of the computation means that it is possible to see previews of the final image during rendering where all pixels have some samples, rather than a few pixels having many samples and the rest having none. </p>
+
+[sysov-u72] <p>Because <tt>pbrt</tt> is parallelized to run using multiple threads, there is a balance to be struck with this approach. There is a cost for threads to acquire work for a new image tile, and some threads end up idle at the end of each wave once there is no more work for them to do but other threads are still working on the tiles they have been assigned. These considerations motivated the capped doubling approach. </p>
+
+[sysov-u73] <p>Before rendering begins, a few additional variables are required. First, the integrator implementations will need to allocate small amounts of temporary memory to store surface scattering properties in the course of computing each ray&rsquo;s contribution. The large number of resulting allocations could easily overwhelm the system&rsquo;s regular memory allocation routines (e.g., <tt>new</tt>), which must coordinate multi-threaded maintenance of elaborate data structures to track free memory. A naive implementation could potentially spend a fairly large fraction of its computation time in the memory allocator. </p>
+
+[sysov-u74] <p>To address this issue, <tt>pbrt</tt> provides a <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> class that manages a small preallocated buffer of memory. <tt>ScratchBuffer</tt> allocations are very efficient, just requiring the increment of an offset. The <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> does not allow independently freeing allocations; instead, all must be freed at once, but doing so only requires resetting that offset. </p>
+
+[sysov-u75] <p>Because <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a>s are not safe for use by multiple threads at the same time, an individual one is created for each thread using the <a href="../Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> template class. Its constructor takes a lambda function that returns a fresh instance of the object of the type it manages; here, calling the default <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> constructor is sufficient. <a href="../Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> then handles the details of maintaining distinct copies of the object for each thread, allocating them on demand. </p>
+
+[sysov-u76] <p>Most <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> implementations find it useful to maintain some state, such as the coordinates of the current pixel. This means that multiple threads cannot use a single <tt>Sampler</tt> concurrently and <a href="../Utilities/Parallelism.html#ThreadLocal"><tt>ThreadLocal</tt></a> is also used for <tt>Sampler</tt> management. <tt>Sampler</tt>s provide a <tt>Clone()</tt> method that creates a new instance of their sampler type. The <tt>Sampler</tt> first provided to the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> constructor, <tt>samplerPrototype</tt>, provides those copies here. </p>
+
+[sysov-u77] <p>It is helpful to provide the user with an indication of how much of the rendering work is done and an estimate of how much longer it will take. This task is handled by the <a href="../Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> class, which takes as its first parameter the total number of items of work. Here, the total amount of work is the number of samples taken in each pixel times the total number of pixels. It is important to use 64-bit precision to compute this value, since a 32-bit <tt>int</tt> may be insufficient for high-resolution images with many samples per pixel. </p>
+
+[sysov-u78] <p>In the following, the range of samples to be taken in the current wave is given by <tt>waveStart</tt> and <tt>waveEnd</tt>; <tt>nextWaveSize</tt> gives the number of samples to be taken in the next wave. </p>
+
+[sysov-u79] <p>With these variables in hand, rendering proceeds until the required number of samples have been taken in all pixels. </p>
+
+[sysov-u80] <p>The <tt>ParallelFor2D()</tt> function loops over image tiles, running multiple loop iterations concurrently; it is part of the parallelism-related utility functions that are introduced in Section B.6. A C++ lambda expression provides the loop body. <a href="../Utilities/Parallelism.html#ParallelFor2D"><tt>ParallelFor2D()</tt></a> automatically chooses a tile size to balance two concerns: on one hand, we would like to have significantly more tiles than there are processors in the system. It is likely that some of the tiles will take less processing time than others, so if there was for example a 1:1 mapping between processors and tiles, then some processors will be idle after finishing their work while others continue to work on their region of the image. (Figure&nbsp;<a href="#fig:task-time-distribution">1.17</a> graphs the distribution of time taken to render tiles of an example image, illustrating this concern.) On the other hand, having too many tiles also hurts efficiency. There is a small fixed overhead for a thread to acquire more work in the parallel <tt>for</tt> loop and the more tiles there are, the more times this overhead must be paid. <tt>ParallelFor2D()</tt> therefore chooses a tile size that accounts for both the extent of the region to be processed and the number of processors in the system. </p>
+
+[sysov-u81] <figcaption class="caption">Figure 1.17: Histogram of Time Spent Rendering Each Tile for the Scene in Figure&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#fig:intro-raytracing-example">1.11</a>. <span class="legend"> The horizontal axis measures time in seconds. Note the wide variation in execution time, illustrating that different parts of the image required substantially different amounts of computation. </span> </figcaption>
+
+[sysov-u82] <p>Given a tile to render, the implementation starts by acquiring the <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> and <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> for the currently executing thread. As described earlier, the <a href="../Utilities/Parallelism.html#ThreadLocal::Get"><tt>ThreadLocal::Get()</tt></a> method takes care of the details of allocating and returning individual ones of them for each thread. </p>
+
+[sysov-u83] <p>With those in hand, the implementation loops over all the pixels in the tile using a range-based <tt>for</tt> loop that uses iterators provided by the <a href="../Geometry_and_Transformations/Bounding_Boxes.html#Bounds2"><tt>Bounds2</tt></a> class before informing the <a href="../Utilities/User_Interaction.html#ProgressReporter"><tt>ProgressReporter</tt></a> about how much work has been completed. </p>
+
+[sysov-u84] <p>Given a pixel to take one or more samples in, the thread&rsquo;s <tt>Sampler</tt> is notified that it should start generating samples for the current pixel via <tt>StartPixelSample()</tt>, which allows it to set up any internal state that depends on which pixel is currently being processed. The integrator&rsquo;s <tt>EvaluatePixelSample()</tt> method is then responsible for determining the specified sample&rsquo;s value, after which any temporary memory it may have allocated in the <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> is freed with a call to <tt>ScratchBuffer::Reset()</tt>. </p>
+
+[sysov-u85] <p>Having provided an implementation of the pure virtual <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> method, <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> now imposes the requirement on its subclasses that they implement the following <tt>EvaluatePixelSample()</tt> method. </p>
+
+[sysov-u86] <p>After the parallel <tt>for</tt> loop for the current wave completes, the range of sample indices to be processed in the next wave is computed. </p>
+
+[sysov-u87] <p>If the user has provided the <tt>&ndash;write-partial-images</tt> command-line option, the in-progress image is written to disk before the next wave of samples is processed. We will not include here the fragment that takes care of this, &lt;&lt;<span class="fragmentname">Optionally write current image to disk</span>&gt;&gt;. </p>
+
+[sysov-u88] <h3>1.3.5 RayIntegrator Implementation</h3>
+
+[sysov-u89] <p>Just as the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> centralizes functionality related to integrators that decompose the image into tiles, <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> provides commonly used functionality to integrators that trace ray paths starting from the camera. All of the integrators implemented in Chapters&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> and&nbsp;<a href="../Light_Transport_II_Volume_Rendering.html#chap:volume-integration">14</a> inherit from <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>. </p>
+
+[sysov-u90] <p>Its constructor does nothing more than pass along the provided objects to the <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a> constructor. </p>
+
+[sysov-u91] <p><tt>RayIntegrator</tt> implements the pure virtual <tt>EvaluatePixelSample()</tt> method from <a href="#ImageTileIntegrator"><tt>ImageTileIntegrator</tt></a>. At the given pixel, it uses its <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> and <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> to generate a ray into the scene and then calls the <tt>Li()</tt> method, which is provided by the subclass, to determine the amount of light arriving at the image plane along that ray. As we will see in following chapters, the units of the value returned by this method are related to the incident spectral radiance at the ray origin, which is generally denoted by the symbol {0} in equations&mdash;thus, the method name. This value is passed to the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>, which records the ray&rsquo;s contribution to the image. </p>
+      {0}: math: upper L Subscript i
+
+[sysov-u92] <p>Figure&nbsp;<a href="#fig:main-render-loop-classes">1.18</a> summarizes the main classes used in this method and the flow of data among them. </p>
+
+[sysov-u93] <figcaption class="caption">Figure 1.18: Class Relationships for <tt>RayIntegrator::EvaluatePixelSample()</tt>&rsquo;s computation. <span class="legend"> The <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> provides sample values for each image sample to be taken. The <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> turns a sample into a corresponding ray from the film plane, and the <tt>Li()</tt> method computes the radiance along that ray arriving at the film. The sample and its radiance are passed to the <a href="../Cameras_and_Film/Film_and_Imaging.html#Film"><tt>Film</tt></a>, which stores their contribution in an image.</span> </figcaption>
+
+[sysov-u94] <p>Each ray carries radiance at a number of discrete wavelengths {0} (four, by default). When computing the color at each pixel, <tt>pbrt</tt> chooses different wavelengths at different pixel samples so that the final result better reflects the correct result over all wavelengths. To choose these wavelengths, a sample value <tt>lu</tt> is first provided by the <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a>. This value will be uniformly distributed and in the range {1}. The <a href="../Cameras_and_Film/Film_and_Imaging.html#Film::SampleWavelengths"><tt>Film::SampleWavelengths()</tt></a> method then maps this sample to a set of specific wavelengths, taking into account its model of film sensor response as a function of wavelength. Most <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> implementations ensure that if multiple samples are taken in a pixel, those samples are in the aggregate well distributed over {2}. In turn, they ensure that the sampled wavelengths are also well distributed across the range of valid wavelengths, improving image quality. </p>
+      {0}: math: lamda
+      {1}: math: [ 0 , 1 )
+      {2}: math: [ 0 , 1 )
+
+[sysov-u95] <p>The <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> structure records the position on the film for which the camera should generate a ray. This position is affected by both a sample position provided by the sampler and the reconstruction filter that is used to filter multiple sample values into a single value for the pixel. <a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#GetCameraSample"><tt>GetCameraSample()</tt></a> handles those calculations. <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> also stores a time that is associated with the ray as well as a lens position sample, which are used when rendering scenes with moving objects and for camera models that simulate non-pinhole apertures, respectively. </p>
+
+[sysov-u96] <p>The <a href="../Cameras_and_Film/Camera_Interface.html#Camera"><tt>Camera</tt></a> interface provides two methods to generate rays: <tt>GenerateRay()</tt>, which returns the ray for a given image sample position, and <tt>GenerateRayDifferential()</tt>, which returns a <em>ray differential</em>, which incorporates information about the rays that the camera would generate for samples that are one pixel away on the image plane in both the {0} and {1} directions. Ray differentials are used to get better results from some of the texture functions defined in Chapter&nbsp;<a href="../Textures_and_Materials.html#chap:texture">10</a>, by making it possible to compute how quickly a texture varies with respect to the pixel spacing, which is a key component of texture antialiasing. </p>
+      {0}: math: x
+      {1}: math: y

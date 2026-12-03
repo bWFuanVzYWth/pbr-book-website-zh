@@ -1,0 +1,106 @@
+== Page: Introduction/Using_and_Understanding_the_Code.html
+== Chunk p15: 32 units, ~1864 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[use-u34] <p>As mentioned in Section&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:pbrt-system-overview">1.3</a>, virtual functions are generally not used for dynamic dispatch with polymorphic types in <tt>pbrt</tt> (the main exception being the <tt>Integrator</tt>s). Instead, the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> class is used to represent a pointer to one of a specified set of types; it includes machinery for runtime type identification and thence dynamic dispatch. (Its implementation can be found in Appendix&nbsp;<a href="../Utilities/Containers_and_Memory_Management.html#sec:tagged-pointer">B.4.4</a>.) Two considerations motivate its use. </p>
+
+[use-u35] <p>First, in C++, an instance of an object that inherits from an abstract base class includes a hidden virtual function table pointer that is used to resolve virtual function calls. On most modern systems, this pointer uses eight bytes of memory. While eight bytes may not seem like much, we have found that when rendering complex scenes with previous versions of <tt>pbrt</tt>, a substantial amount of memory would be used just for virtual function pointers for shapes and primitives. With the <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> class, there is no incremental storage cost for type information. </p>
+
+[use-u36] <p>The other problem with virtual function tables is that they store function pointers that point to executable code. Of course, that&rsquo;s what they are supposed to do, but this characteristic means that a virtual function table can be valid for method calls from either the CPU or from the GPU, but not from both simultaneously, since the executable code for the different processors is stored at different memory locations. When using the GPU for rendering, it is useful to be able to call methods from both processors, however. </p>
+
+[use-u37] <p>For all the code that just calls methods of polymorphic objects, the use of <tt>pbrt</tt>&rsquo;s <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> in place of virtual functions makes no difference other than the fact that method calls are made using the <tt>.</tt> operator, just as would be used for a C++ reference. Section&nbsp;<a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#sec:spectrum-handle">4.5.1</a>, which introduces <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#Spectrum"><tt>Spectrum</tt></a>, the first class based on <a href="../Utilities/Containers_and_Memory_Management.html#TaggedPointer"><tt>TaggedPointer</tt></a> that occurs in the book, has more details about how <tt>pbrt</tt>&rsquo;s dynamic dispatch scheme is implemented. </p>
+
+[use-u38] <h3>1.5.8 Code Optimization</h3>
+
+[use-u39] <p> We have tried to make <tt>pbrt</tt> efficient through the use of well-chosen algorithms rather than through local micro-optimizations, so that the system can be more easily understood. However, efficiency is an integral part of rendering, and so we discuss performance issues throughout the book. </p>
+
+[use-u40] <p>For both CPUs and GPUs, processing performance continues to grow more quickly than the speed at which data can be loaded from main memory into the processor. This means that waiting for values to be fetched from memory can be a major performance limitation. The most important optimizations that we discuss relate to minimizing unnecessary memory access and organizing algorithms and data structures in ways that lead to coherent access patterns; paying attention to these issues can speed up program execution much more than reducing the total number of instructions executed. </p>
+
+[use-u41] <h3>1.5.9 Debugging and Logging</h3>
+
+[use-u42] <p>Debugging a renderer can be challenging, especially in cases where the result is correct most of the time but not always. <tt>pbrt</tt> includes a number of facilities to ease debugging. </p>
+
+[use-u43] <p>One of the most important is a suite of unit tests. We have found unit testing to be invaluable in the development of <tt>pbrt</tt> for the reassurance it gives that the tested functionality is very likely to be correct. Having this assurance relieves the concern behind questions during debugging such as &ldquo;am I sure that the hash table that is being used here is not itself the source of my bug?&rdquo; Alternatively, a failing unit test is almost always easier to debug than an incorrect image generated by the renderer; many of the tests have been added along the way as we have debugged <tt>pbrt</tt>. Unit tests for a file <tt>code.cpp</tt> are found in <tt>code_tests.cpp</tt>. All the unit tests are executed by an invocation of the <tt>pbrt_test</tt> executable and specific ones can be selected via command-line options. </p>
+
+[use-u44] <p>There are many assertions throughout the <tt>pbrt</tt> codebase, most of them not included in the book text. These check conditions that should never be true and issue an error and exit immediately if they are found to be true at runtime. (See Section&nbsp;<a href="../Utilities/User_Interaction.html#sec:assertions">B.3.6</a> for the definitions of the assertion macros used in <tt>pbrt</tt>.) A failed assertion gives a first hint about the source of an error; like a unit test, an assertion helps focus debugging, at least with a starting point. Some of the more computationally expensive assertions in <tt>pbrt</tt> are only enabled for debug builds; if the renderer is crashing or otherwise producing incorrect output, it is worthwhile to try running a debug build to see if one of those additional assertions fails and yields a clue. </p>
+
+[use-u45] <p>We have also endeavored to make the execution of <tt>pbrt</tt> at a given pixel sample deterministic. One challenge with debugging a renderer is a crash that only happens after minutes or hours of rendering computation. With deterministic execution, rendering can be restarted at a single pixel sample in order to more quickly return to the point of a crash. Furthermore, upon a crash <tt>pbrt</tt> will print a message such as &ldquo;Rendering failed at pixel (16, 27) sample 821. Debug with --debugstart 16,27,821&rdquo;. The values printed after &ldquo;debugstart&rdquo; depend on the integrator being used, but are sufficient to restart its computation close to the point of a crash. </p>
+
+[use-u46] <p>Finally, it is often useful to print out the values stored in a data structure during the course of debugging. We have implemented <tt>ToString()</tt> methods for nearly all of <tt>pbrt</tt>&rsquo;s classes. They return a <tt>std::string</tt> representation of them so that it is easy to print their full object state during program execution. Furthermore, <tt>pbrt</tt>&rsquo;s custom <a href="../Utilities/User_Interaction.html#Printf"><tt>Printf()</tt></a> and <a href="../Utilities/User_Interaction.html#StringPrintf"><tt>StringPrintf()</tt></a> functions (Section&nbsp;<a href="../Utilities/User_Interaction.html#sec:pbrt-printf">B.3.3</a>) automatically use the string returned by <tt>ToString()</tt> for an object when a <tt>%s</tt> specifier is found in the formatting string. </p>
+
+[use-u47] <h3>1.5.10 Parallelism and Thread Safety</h3>
+
+[use-u48] <p>In <tt>pbrt</tt> (as is the case for most ray tracers), the vast majority of data at rendering time is read only (e.g., the scene description and texture images). Much of the parsing of the scene file and creation of the scene representation in memory is done with a single thread of execution, so there are few synchronization issues during that phase of execution.{0} During rendering, concurrent read access to all the read-only data by multiple threads works with no problems on both the CPU and the GPU; we only need to be concerned with situations where data in memory is being modified. </p>
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
+
+[use-u49] <p>As a general rule, the low-level classes and structures in the system are not thread-safe. For example, the <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> class, which stores three <tt>float</tt> values to represent a point in 3D space, is not safe for multiple threads to call methods that modify it at the same time. (Multiple threads can use <tt>Point3f</tt>s as read-only data simultaneously, of course.) The runtime overhead to make <a href="../Geometry_and_Transformations/Points.html#Point3f"><tt>Point3f</tt></a> thread-safe would have a substantial effect on performance with little benefit in return. </p>
+
+[use-u50] <p>The same is true for classes like <a href="../Geometry_and_Transformations/Vectors.html#Vector3f"><tt>Vector3f</tt></a>, <a href="../Geometry_and_Transformations/Normals.html#Normal3f"><tt>Normal3f</tt></a>, <a href="../Radiometry,_Spectra,_and_Color/Representing_Spectral_Distributions.html#SampledSpectrum"><tt>SampledSpectrum</tt></a>, <a href="../Geometry_and_Transformations/Transformations.html#Transform"><tt>Transform</tt></a>, <tt>Quaternion</tt>, and <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a>. These classes are usually either created at scene construction time and then used as read-only data or allocated on the stack during rendering and used only by a single thread. </p>
+
+[use-u51] <p>The utility classes <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> (used for high-performance temporary memory allocation) and <a href="../Utilities/Mathematical_Infrastructure.html#RNG"><tt>RNG</tt></a> (pseudo-random number generation) are also not safe for use by multiple threads; these classes store state that is modified when their methods are called, and the overhead from protecting modification to their state with mutual exclusion would be excessive relative to the amount of computation they perform. Consequently, in code like the <a href="../Introduction/pbrt_System_Overview.html#ImageTileIntegrator::Render"><tt>ImageTileIntegrator::Render()</tt></a> method earlier, <tt>pbrt</tt> allocates per-thread instances of these classes on the stack. </p>
+
+[use-u52] <p>With two exceptions, implementations of the base types listed in Table&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a> are safe for multiple threads to use simultaneously. With a little care, it is usually straightforward to implement new instances of these base classes so they do not modify any shared state in their methods. </p>
+
+[use-u53] <p>The first exceptions are the <a href="../Light_Sources/Light_Interface.html#Light"><tt>Light</tt></a> <tt>Preprocess()</tt> method implementations. These are called by the system during scene construction, and implementations of them generally modify shared state in their objects. Therefore, it is helpful to allow the implementer to assume that only a single thread will call into these methods. (This is a separate issue from the consideration that implementations of these methods that are computationally intensive may use <a href="../Utilities/Parallelism.html#ParallelFor"><tt>ParallelFor()</tt></a> to parallelize their computation.) </p>
+
+[use-u54] <p>The second exception is <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> class implementations; their methods are also not expected to be thread-safe. This is another instance where this requirement would impose an excessive performance and scalability impact; many threads simultaneously trying to get samples from a single <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> would limit the system&rsquo;s overall performance. Therefore, as described in Section&nbsp;<a href="../Introduction/pbrt_System_Overview.html#sec:image-tile-integrator">1.3.4</a>, a unique <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler"><tt>Sampler</tt></a> is created for each rendering thread using <a href="../Sampling_and_Reconstruction/Sampling_Interface.html#Sampler::Clone"><tt>Sampler::Clone()</tt></a>. </p>
+
+[use-u55] <p>All stand-alone functions in <tt>pbrt</tt> are thread-safe (as long as multiple threads do not pass pointers to the same data to them). </p>
+
+[use-u56] <h3>1.5.11 Extending the System</h3>
+
+[use-u57] <p>One of our goals in writing this book and building the <tt>pbrt</tt> system was to make it easier for developers and researchers to experiment with new (or old!) ideas in rendering. One of the great joys in computer graphics is writing new software that makes a new image; even small changes to the system can be fun to experiment with. The exercises throughout the book suggest many changes to make to the system, ranging from small tweaks to major open-ended research projects. Section&nbsp;<a href="../Processing_the_Scene_Description/Adding_New_Object_Implementations.html#sec:adding-plugins">C.4</a> in Appendix&nbsp;<a href="../Processing_the_Scene_Description.html#chap:API">C</a> has more information about the mechanics of adding new implementations of the interfaces listed in Table&nbsp;<a href="../Introduction/pbrt_System_Overview.html#fig:plug-in-types">1.1</a>. </p>
+
+[use-u58] <h3>1.5.12 Bugs</h3>
+
+[use-u59] <p> Although we made every effort to make <tt>pbrt</tt> as correct as possible through extensive testing, it is inevitable that some bugs are still present. </p>
+
+[use-u60] <p>If you believe you have found a bug in the system, please do the following: </p>
+
+[use-u61] <li> Reproduce the bug with an unmodified copy of the latest version of <tt>pbrt</tt>.
+
+[use-u62] <li> Check the online discussion forum and the bug-tracking system at <a href="https://pbrt.org">pbrt.org</a>. Your issue may be a known bug, or it may be a commonly misunderstood feature.
+
+[use-u63] <li> Try to find the simplest possible test case that demonstrates the bug. Many bugs can be demonstrated by scene description files that are just a few lines long, and debugging is much easier with a simple scene than a complex one.
+
+[use-u64] <li> Submit a detailed bug report using our online bug-tracking system. Make sure that you include the scene file that demonstrates the bug and a detailed description of why you think <tt>pbrt</tt> is not behaving correctly with the scene. If you can provide a patch that fixes the bug, all the better! </ol>
+
+[use-u65] <p>We will periodically update the <tt>pbrt</tt> source code repository with bug fixes and minor enhancements. (Be aware that we often let bug reports accumulate for a few months before going through them; do not take this as an indication that we do not value them!) However, we will not make major changes to the <tt>pbrt</tt> source code so that it does not diverge from the system described here in the book. </p>

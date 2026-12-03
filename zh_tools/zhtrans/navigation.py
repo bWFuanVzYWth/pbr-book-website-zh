@@ -1,0 +1,167 @@
+"""The contents page and index redirect for the Chinese edition.
+
+The Chinese edition covers part of the book, so the contents page lists the
+translated chapters in Chinese and everything else in English, pointing at
+the original site.  The chapter list is derived from layout.PAGES so it stays
+in step with what is actually translated.
+"""
+import os
+import posixpath
+import re
+
+from . import io
+from . import layout
+
+# Chinese titles for the translated sections, keyed by page.
+SECTION_TITLES = {
+    "Preface.html": "前言",
+    "Preface/Further_Reading.html": "延伸阅读",
+    "Introduction.html": "1 引言",
+    "Introduction/Literate_Programming.html": "1.1 文学式编程",
+    "Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html":
+        "1.2 照片级真实感渲染与光线追踪算法",
+    "Introduction/pbrt_System_Overview.html": "1.3 pbrt：系统概述",
+    "Introduction/How_to_Proceed_through_This_Book.html": "1.4 如何阅读本书",
+    "Introduction/Using_and_Understanding_the_Code.html": "1.5 使用与理解代码",
+    "Introduction/A_Brief_History_of_Physically_Based_Rendering.html":
+        "1.6 基于物理的渲染简史",
+    "Introduction/Further_Reading.html": "延伸阅读",
+    "Introduction/Exercises.html": "习题",
+    "Monte_Carlo_Integration.html": "2 蒙特卡洛积分",
+    "Monte_Carlo_Integration/Monte_Carlo_Basics.html": "2.1 蒙特卡洛：基础",
+    "Monte_Carlo_Integration/Improving_Efficiency.html": "2.2 提高效率",
+    "Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html":
+        "2.3 使用逆变换法采样",
+    "Monte_Carlo_Integration/Transforming_between_Distributions.html":
+        "2.4 分布之间的变换",
+    "Monte_Carlo_Integration/Further_Reading.html": "延伸阅读",
+    "Monte_Carlo_Integration/Exercises.html": "习题",
+}
+
+# Chapters that are not translated yet: title, link into the English site.
+UNTRANSLATED = [
+    ("/4ed/Geometry_and_Transformations.html", "3 Geometry and Transformations"),
+    ("/4ed/Radiometry,_Spectra,_and_Color.html", "4 Radiometry, Spectra, and Color"),
+    ("/4ed/Cameras_and_Film.html", "5 Cameras and Film"),
+    ("/4ed/Shapes.html", "6 Shapes"),
+    ("/4ed/Primitives_and_Intersection_Acceleration.html",
+     "7 Primitives and Intersection Acceleration"),
+    ("/4ed/Sampling_and_Reconstruction.html", "8 Sampling and Reconstruction"),
+    ("/4ed/Reflection_Models.html", "9 Reflection Models"),
+    ("/4ed/Textures_and_Materials.html", "10 Textures and Materials"),
+    ("/4ed/Volume_Scattering.html", "11 Volume Scattering"),
+    ("/4ed/Light_Sources.html", "12 Light Sources"),
+    ("/4ed/Light_Transport_I_Surface_Reflection.html",
+     "13 Light Transport I: Surface Reflection"),
+    ("/4ed/Light_Transport_II_Volume_Rendering.html",
+     "14 Light Transport II: Volume Rendering"),
+    ("/4ed/Wavefront_Rendering_on_GPUs.html", "15 Wavefront Rendering on GPUs"),
+    ("/4ed/Retrospective_and_the_Future.html", "16 Retrospective and the Future"),
+    ("/4ed/Sampling_Algorithms.html", "A Sampling Algorithms"),
+    ("/4ed/Utilities.html", "B Utilities"),
+    ("/4ed/Processing_the_Scene_Description.html", "C Processing the Scene Description"),
+    ("/4ed/References.html", "References"),
+]
+
+HEAD = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/4ed-zh/pbrstyle.css">
+<link rel="stylesheet" href="/fontawesome-free-5.15.3-web/css/all.css">
+<link rel="stylesheet" href="/bootstrap.min.css">
+<title>Physically Based Rendering 中文版</title>
+</head>
+<body>
+
+<nav class="fixed-top-lg-navbar navbar navbar-expand bg-light navbar-light">
+  <ul class="nav navbar-nav">
+    <a class="navbar-brand" href="/4ed-zh/contents.html"><img src="/4ed/pbr.jpg" width=25 height=25></a>
+    <li class="nav-item"><a class="nav-link" href="/4ed-zh/contents.html">Physically Based Rendering（中文）</a></li>
+  </ul>
+</nav>
+
+<div class="maincontainer">
+<div class="container-fluid">
+
+<div class="jumbotron jumbotron-fluid bg-cover-100 opener-image" style="background-image: url('/4ed/openers/watercolor-camera-10-crop.jpg'); background-position: center;">
+</div>
+
+<div class="row">
+<div class="col-md-1 col-lg-2 leftcolumn">
+
+</div>
+<div class="col-md-10 col-lg-8 pretext-layout-root">
+<h1>目录</h1>
+<p>本目录列出已译出的章节；其余各章标题保留英文，链接指向英文原版页面。</p>
+<ul style="list-style:none;">
+"""
+
+FOOT = """</ul>
+</div> <!-- col-md-10 col-lg-8 -->
+<div class="col-md-1 col-lg-2">
+
+</div> <!-- col-md-1 col-lg-2 -->
+</div>  <!-- row -->
+
+</div>  <!-- container-fluid -->
+</div>  <!-- maincontainer -->
+
+<nav class="navbar navbar-expand-md bg-light navbar-light">
+<div class="container-fluid">
+  <span class="navbar-text"><i>Physically Based Rendering: From Theory To Implementation</i>,<br>
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">&copy; 2004-2023</a> Matt Pharr、Wenzel Jakob、Greg Humphreys 著。<br>
+译文基于 <a href="https://pbr-book.org">pbr-book.org</a> 第 4 版在线版（CC BY-NC-ND 4.0）。</span>
+</div>
+</nav>
+
+</body>
+</html>
+"""
+
+INDEX = ('<html><head><meta charset="utf-8">'
+         '<meta http-equiv="refresh" content="0; URL=\'contents.html\'">'
+         "<title>Physically Based Rendering（中文）</title></head></html>")
+
+TOP_LEVEL_RE = re.compile(r"^[^/]+\.html$")
+
+
+def translated_tree():
+    """Group translated pages by their chapter, preserving book order."""
+    chapters = []
+    for page in layout.PAGES:
+        if TOP_LEVEL_RE.match(page):
+            chapters.append((page, []))
+        elif chapters:
+            chapters[-1][1].append(page)
+    return chapters
+
+
+def render_contents():
+    lines = [HEAD]
+    for chapter, sections in translated_tree():
+        lines.append('<li><a href="%s">%s</a></li>\n'
+                     % (chapter, SECTION_TITLES.get(chapter, chapter)))
+        lines.append('<ul style="list-style:none;">\n')
+        for section in sections:
+            lines.append('<li><a href="%s">%s</a></li>\n'
+                         % (section, SECTION_TITLES.get(section, section)))
+        lines.append("</ul>\n")
+    lines.append("</ul>\n")
+
+    lines.append('<h2>其他章节（英文原版）</h2>\n<ul style="list-style:none;">\n')
+    for href, title in UNTRANSLATED:
+        lines.append('<li><a href="%s">%s</a></li>\n' % (href, title))
+    lines.append("</ul>\n\n")
+    lines.append(FOOT)
+    return "".join(lines)
+
+
+def write_all():
+    os.makedirs(layout.DST, exist_ok=True)
+    contents = io.write_text(os.path.join(layout.DST, "contents.html"),
+                             render_contents())
+    index = io.write_text(os.path.join(layout.DST, "index.html"), INDEX)
+    return [contents, index]

@@ -1,0 +1,115 @@
+== Page: Introduction/pbrt_System_Overview.html
+== Chunk p12: 30 units, ~2169 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[sysov-u97] <p>Some <a href="../Cameras_and_Film/Camera_Interface.html#CameraSample"><tt>CameraSample</tt></a> values may not correspond to valid rays for a given camera. Therefore, <tt>pstd::optional</tt> is used for the <a href="../Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> returned by the camera. </p>
+
+[sysov-u98] <p>If the camera ray is valid, it is passed along to the <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> subclass&rsquo;s <tt>Li()</tt> method implementation after some additional preparation. In addition to returning the radiance along the ray <tt>L</tt>, the subclass is also responsible for initializing an instance of the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> class, which records geometric information about the surface the ray intersects (if any) at each pixel for the use of <tt>Film</tt> implementations like the <a href="../Cameras_and_Film/Film_and_Imaging.html#GBufferFilm"><tt>GBufferFilm</tt></a> that store more information than just color at each pixel. </p>
+
+[sysov-u99] <p>Before the ray is passed to the <tt>Li()</tt> method, the <tt>ScaleDifferentials()</tt> method scales the differential rays to account for the actual spacing between samples on the film plane when multiple samples are taken per pixel. </p>
+
+[sysov-u100] <p>For <tt>Film</tt> implementations that do not store geometric information at each pixel, it is worth saving the work of populating the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> class. Therefore, a pointer to this class is only passed in the call to the <tt>Li()</tt> method if it is necessary, and a null pointer is passed otherwise. Integrator implementations then should only initialize the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> if it is non-null. </p>
+
+[sysov-u101] <p><a href="../Cameras_and_Film/Camera_Interface.html#CameraRayDifferential"><tt>CameraRayDifferential</tt></a> also carries a weight associated with the ray that is used to scale the returned radiance value. For simple camera models, each ray is weighted equally, but camera models that more accurately simulate the process of image formation by lens systems may generate some rays that contribute more than others. Such a camera model might simulate the effect of less light arriving at the edges of the film plane than at the center, an effect called <em>vignetting</em>. </p>
+
+[sysov-u102] <p><tt>Li()</tt> is a pure virtual method that <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> subclasses must implement. It returns the incident radiance at the origin of a given ray, sampled at the specified wavelengths. </p>
+
+[sysov-u103] <p>A common side effect of bugs in the rendering process is that impossible radiance values are computed. For example, division by zero results in radiance values equal to either the IEEE floating-point infinity or a &ldquo;not a number&rdquo; value. The renderer looks for these possibilities and prints an error message when it encounters them. Here we will not include the fragment that does this, &lt;&lt;<span class="fragmentname">Issue warning if unexpected radiance value is returned</span>&gt;&gt;. See the implementation in <a href="https://github.com/mmp/pbrt-v4/tree/master/src/pbrt/cpu/integrator.cpp"><tt>cpu/integrator.cpp</tt></a> if you are interested in its details. </p>
+
+[sysov-u104] <p>After the radiance arriving at the ray&rsquo;s origin is known, a call to <a href="../Cameras_and_Film/Film_and_Imaging.html#Film::AddSample"><tt>Film::AddSample()</tt></a> updates the corresponding pixel in the image, given the weighted radiance for the sample. The details of how sample values are recorded in the film are explained in Sections&nbsp;<a href="../Cameras_and_Film/Film_and_Imaging.html#sec:image-pipeline">5.4</a> and&nbsp;<a href="../Sampling_and_Reconstruction/Image_Reconstruction.html#sec:image-reconstruction">8.8</a>. </p>
+
+[sysov-u105] <h3>1.3.6 Random Walk Integrator</h3>
+
+[sysov-u106] <p>Although it has taken a few pages to go through the implementation of the integrator infrastructure that culminated in <a href="#RayIntegrator"><tt>RayIntegrator</tt></a>, we can now turn to implementing light transport integration algorithms in a simpler context than having to start implementing a complete <a href="#Integrator::Render"><tt>Integrator::Render()</tt></a> method. The <tt>RandomWalkIntegrator</tt> that we will describe in this section inherits from <a href="#RayIntegrator"><tt>RayIntegrator</tt></a> and thus all the details of multi-threading, generating the initial ray from the camera and then adding the radiance along that ray to the image, are all taken care of. The integrator operates in a simpler context: a ray has been provided and its task is to compute the radiance arriving at its origin. </p>
+
+[sysov-u107] <p>Recall that in Section&nbsp;<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#sec:intro-ray-propagation">1.2.7</a> we mentioned that in the absence of participating media, the light carried by a ray is unchanged as it passes through free space. We will ignore the possibility of participating media in the implementation of this integrator, which allows us to take a first step: given the first intersection of a ray with the geometry in the scene, the radiance arriving at the ray&rsquo;s origin is equal to the radiance leaving the intersection point toward the ray&rsquo;s origin. That outgoing radiance is given by the light transport equation (<a href="../Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#eq:rendering-equation">1.1</a>), though it is hopeless to evaluate it in closed form. Numerical approaches are required, and the ones used in <tt>pbrt</tt> are based on Monte Carlo integration, which makes it possible to estimate the values of integrals based on pointwise evaluation of their integrands. Chapter&nbsp;<a href="../Monte_Carlo_Integration.html#chap:mc">2</a> provides an introduction to Monte Carlo integration, and additional Monte Carlo techniques will be introduced as they are used throughout the book. </p>
+
+[sysov-u108] <p>In order to compute the outgoing radiance, the <tt>RandomWalkIntegrator</tt> implements a simple Monte Carlo approach that is based on incrementally constructing a <em>random walk</em>, where a series of points on scene surfaces are randomly chosen in succession to construct light-carrying paths starting from the camera. This approach effectively models image formation in the real world in reverse, starting from the camera rather than from the light sources. Going backward in this respect is still physically valid because the physical models of light that <tt>pbrt</tt> is based on are time-reversible. </p>
+
+[sysov-u109] <figcaption class="caption">Figure 1.19: A View of the <em>Watercolor</em> Scene, Rendered with the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. <span class="legend"> Because the <tt>RandomWalkIntegrator</tt> does not handle perfectly specular surfaces, the two glasses on the table are black. Furthermore, even with the 8,192 samples per pixel used to render this image, the result is still peppered with high-frequency noise. (Note, for example, the far wall and the base of the chair.) <em>(Scene courtesy of Angelo Ferretti.)</em> </span> </figcaption>
+
+[sysov-u110] <p>Although the implementation of the random walk sampling algorithm is in total just over twenty lines of code, it is capable of simulating complex lighting and shading effects; Figure&nbsp;<a href="#fig:random-walk-integrator-image">1.19</a> shows an image rendered using it. (That image required many hours of computation to achieve that level of quality, however.) For the remainder of this section, we will gloss over a few of the mathematical details of the integrator&rsquo;s implementation and focus on an intuitive understanding of the approach, though subsequent chapters will fill in the gaps and explain this and more sophisticated techniques more rigorously. </p>
+
+[sysov-u111] <p>This integrator recursively evaluates the random walk. Therefore, its <tt>Li()</tt> method implementation does little more than start the recursion, via a call to the <tt>LiRandomWalk()</tt> method. Most of the parameters to <tt>Li()</tt> are just passed along, though the <a href="../Cameras_and_Film/Film_and_Imaging.html#VisibleSurface"><tt>VisibleSurface</tt></a> is ignored for this simple integrator and an additional parameter is added to track the depth of recursion. </p>
+
+[sysov-u112] <p>The first step is to find the closest intersection of the ray with the shapes in the scene. If no intersection is found, the ray has left the scene. Otherwise, a <a href="../Geometry_and_Transformations/Interactions.html#SurfaceInteraction"><tt>SurfaceInteraction</tt></a> that is returned as part of the <a href="../Shapes/Basic_Shape_Interface.html#ShapeIntersection"><tt>ShapeIntersection</tt></a> structure provides information about the local geometric properties of the intersection point. </p>
+
+[sysov-u113] <p>If no intersection was found, radiance still may be carried along the ray due to light sources such as the <a href="../Light_Sources/Infinite_Area_Lights.html#ImageInfiniteLight"><tt>ImageInfiniteLight</tt></a> that do not have geometry associated with them. The <a href="../Light_Sources/Light_Interface.html#Light::Le"><tt>Light::Le()</tt></a> method allows such lights to return their radiance for a given ray. </p>
+
+[sysov-u114] <p>If a valid intersection has been found, we must evaluate the light transport equation at the intersection point. The first term, {0}, which is the emitted radiance, is easy: emission is part of the scene specification and the emitted radiance is available by calling the <a href="../Light_Sources/Area_Lights.html#SurfaceInteraction::Le"><tt>SurfaceInteraction::Le()</tt></a> method, which takes the outgoing direction of interest. Here, we are interested in radiance emitted back along the ray&rsquo;s direction. If the object is not emissive, that method returns a zero-valued spectral distribution. </p>
+      {0}: math: upper L Subscript e Superscript Baseline ( p Subscript Baseline , omega Subscript o Baseli
+
+[sysov-u115] <p>Evaluating the second term of the light transport equation requires computing an integral over the sphere of directions around the intersection point {0}. Application of the principles of Monte Carlo integration can be used to show that if directions {1} are chosen with equal probability over all possible directions, then an estimate of the integral can be computed as a weighted product of the BSDF {2}, which describes the light scattering properties of the material at {3}, the incident lighting, {4}, and a cosine factor: </p>
+      {0}: math:  p Subscript
+      {1}: math: omega prime Subscript
+      {2}: math: f
+      {3}: math:  p Subscript
+      {4}: math: upper L Subscript i
+
+[sysov-u116] <p>In other words, given a random direction {0}, estimating the value of the integral requires evaluating the terms in the integrand for that direction and then scaling by a factor of {1}. (This factor, which is derived in Section&nbsp;<a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#sec:unisample-hemi">A.5.2</a>, relates to the surface area of a unit sphere.) Since only a single direction is considered, there is almost always error in the Monte Carlo estimate compared to the true value of the integral. However, it can be shown that estimates like this one are correct <em>in expectation</em>: informally, that they give the correct result on average. Averaging multiple independent estimates generally reduces this error&mdash;hence, the practice of taking multiple samples per pixel. </p>
+      {0}: math: omega prime Subscript
+      {1}: math: 4 pi
+
+[sysov-u117] <p>The BSDF and the cosine factor of the estimate are easily evaluated, leaving us with {0}, the incident radiance, unknown. However, note that we have found ourselves right back where we started with the initial call to <tt>LiRandomWalk()</tt>: we have a ray for which we would like to find the incident radiance at the origin&mdash;that, a recursive call to <tt>LiRandomWalk()</tt> will provide. </p>
+      {0}: math: upper L Subscript i
+
+[sysov-u118] <p>Before computing the estimate of the integral, we must consider terminating the recursion. The <tt>RandomWalkIntegrator</tt> stops at a predetermined maximum depth, <tt>maxDepth</tt>. Without this termination criterion, the algorithm might never terminate (imagine, e.g., a hall-of-mirrors scene). This member variable is initialized in the constructor based on a parameter that can be set in the scene description file. </p>
+
+[sysov-u119] <p>If the random walk is not terminated, the <tt>SurfaceInteraction::GetBSDF()</tt> method is called to find the BSDF at the intersection point. It evaluates texture functions to determine surface properties and then initializes a representation of the BSDF. It generally needs to allocate memory for the objects that constitute the BSDF&rsquo;s representation; because this memory only needs to be active when processing the current ray, the <a href="../Utilities/Containers_and_Memory_Management.html#ScratchBuffer"><tt>ScratchBuffer</tt></a> is provided to it to use for its allocations. </p>
+
+[sysov-u120] <p>Next, we need to sample a random direction {0} to compute the estimate in Equation&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>). The <a href="../Sampling_Algorithms/Sampling_Multidimensional_Functions.html#SampleUniformSphere"><tt>SampleUniformSphere()</tt></a> function returns a uniformly distributed direction on the unit sphere, given two uniform values in {1} that are provided here by the sampler. </p>
+      {0}: math: omega prime Subscript
+      {1}: math: [ 0 , 1 )
+
+[sysov-u121] <p>All the factors of the Monte Carlo estimate other than the incident radiance can now be readily evaluated. The <a href="../Reflection_Models/BSDF_Representation.html#BSDF"><tt>BSDF</tt></a> class provides an <tt>f()</tt> method that evaluates the BSDF for a pair of specified directions, and the cosine of the angle with the surface normal can be computed using the <a href="../Geometry_and_Transformations/Vectors.html#AbsDot"><tt>AbsDot()</tt></a> function, which returns the absolute value of the dot product between two vectors. If the vectors are normalized, as both are here, this value is equal to the absolute value of the cosine of the angle between them (Section&nbsp;<a href="../Geometry_and_Transformations/Vectors.html#sec:dot-cross-product">3.3.2</a>). </p>
+
+[sysov-u122] <p>It is possible that the BSDF will be zero-valued for the provided directions and thus that <tt>fcos</tt> will be as well&mdash;for example, the BSDF is zero if the surface is not transmissive but the two directions are on opposite sides of it.{0} In that case, there is no reason to continue the random walk, since subsequent points will make no contribution to the result. </p>
+      {0}: footnote button (kept as-is; tooltip is a @@S__@@ string)
+
+[sysov-u123] <p>The remaining task is to compute the new ray leaving the surface in the sampled direction {0}. This task is handled by the <tt>SpawnRay()</tt> method, which returns a ray leaving an intersection in the provided direction, ensuring that the ray is sufficiently offset from the surface that it does not incorrectly reintersect it due to round-off error. Given the ray, the recursive call to <tt>LiRandomWalk()</tt> can be made to estimate the incident radiance, which completes the estimate of Equation&nbsp;(<a href="#eq:simple-mc-estimator-random-walk">1.2</a>). </p>
+      {0}: math: omega prime Subscript
+
+[sysov-u124] <p>This simple approach has many shortcomings. For example, if the emissive surfaces are small, most ray paths will not find any light and many rays will need to be traced to form an accurate image. In the limit case of a point light source, the image will be black, since there is zero probability of intersecting such a light source. Similar issues apply with BSDF models that scatter light in a concentrated set of directions. In the limiting case of a perfect mirror that scatters incident light along a single direction, the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> will never be able to randomly sample that direction. </p>
+
+[sysov-u125] <p>Those issues and more can be addressed through more sophisticated application of Monte Carlo integration techniques. In subsequent chapters, we will introduce a succession of improvements that lead to much more accurate results. The integrators that are defined in Chapters&nbsp;<a href="../Light_Transport_I_Surface_Reflection.html#chap:light-transport">13</a> through&nbsp;<a href="../Wavefront_Rendering_on_GPUs.html#chap:gpu">15</a> are the culmination of those developments. All still build on the same basic ideas used in the <tt>RandomWalkIntegrator</tt>, but are much more efficient and robust than it is. Figure&nbsp;<a href="#fig:randomwalk-vs-path-integrator">1.20</a> compares the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a> to one of the improved integrators and gives a sense of how much improvement is possible. </p>
+
+[sysov-u126] <figcaption class="caption">Figure 1.20: <em>Watercolor</em> Scene Rendered Using 32 Samples per Pixel. <span class="legend"> (a)&nbsp;Rendered using the <a href="#RandomWalkIntegrator"><tt>RandomWalkIntegrator</tt></a>. (b)&nbsp;Rendered using the <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a>, which follows the same general approach but uses more sophisticated Monte Carlo techniques. The <a href="../Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer.html#PathIntegrator"><tt>PathIntegrator</tt></a> gives a substantially better image for roughly the same amount of work, with {0} reduction in mean squared error.</span> </figcaption>
+      {0}: math: 54.5 times

@@ -1,0 +1,75 @@
+"""Project layout: where the source book lives, where the translation goes."""
+import os
+
+PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
+TOOLS_DIR = os.path.dirname(PACKAGE_DIR)
+REPO_ROOT = os.path.dirname(TOOLS_DIR)
+
+SRC = os.path.join(REPO_ROOT, "4ed")          # English original
+DST = os.path.join(REPO_ROOT, "4ed-zh")       # Chinese edition
+WORK = os.path.join(TOOLS_DIR, "work")        # per-page translation units
+CHUNKS = os.path.join(WORK, "chunks")         # translator-facing slices
+
+# Every page that has been translated, in book order.  Adding a page here is
+# the single act that brings it into the pipeline (build, render, verify).
+PAGES = [
+    # front matter and chapter 1
+    "Preface.html",
+    "Preface/Further_Reading.html",
+    "Introduction.html",
+    "Introduction/Literate_Programming.html",
+    "Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html",
+    "Introduction/pbrt_System_Overview.html",
+    "Introduction/How_to_Proceed_through_This_Book.html",
+    "Introduction/Using_and_Understanding_the_Code.html",
+    "Introduction/A_Brief_History_of_Physically_Based_Rendering.html",
+    "Introduction/Further_Reading.html",
+    "Introduction/Exercises.html",
+    # chapter 2
+    "Monte_Carlo_Integration.html",
+    "Monte_Carlo_Integration/Monte_Carlo_Basics.html",
+    "Monte_Carlo_Integration/Improving_Efficiency.html",
+    "Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html",
+    "Monte_Carlo_Integration/Transforming_between_Distributions.html",
+    "Monte_Carlo_Integration/Further_Reading.html",
+    "Monte_Carlo_Integration/Exercises.html",
+]
+
+# Short stable prefix for the unit ids of each page ("basics-u12").
+PAGE_KEYS = {
+    "Preface.html": "pref",
+    "Preface/Further_Reading.html": "prefread",
+    "Introduction.html": "intro",
+    "Introduction/Literate_Programming.html": "lit",
+    "Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html": "ray",
+    "Introduction/pbrt_System_Overview.html": "sysov",
+    "Introduction/How_to_Proceed_through_This_Book.html": "proceed",
+    "Introduction/Using_and_Understanding_the_Code.html": "use",
+    "Introduction/A_Brief_History_of_Physically_Based_Rendering.html": "history",
+    "Introduction/Further_Reading.html": "introread",
+    "Introduction/Exercises.html": "introex",
+    "Monte_Carlo_Integration.html": "ch2",
+    "Monte_Carlo_Integration/Monte_Carlo_Basics.html": "basics",
+    "Monte_Carlo_Integration/Improving_Efficiency.html": "eff",
+    "Monte_Carlo_Integration/Sampling_Using_the_Inversion_Method.html": "invert",
+    "Monte_Carlo_Integration/Transforming_between_Distributions.html": "trans",
+    "Monte_Carlo_Integration/Further_Reading.html": "reading",
+    "Monte_Carlo_Integration/Exercises.html": "exerc",
+}
+
+
+def slug(page):
+    """Filesystem-safe name for a page ("Introduction/Foo.html" -> "Introduction__Foo")."""
+    return page.replace("/", "__").replace(".html", "")
+
+
+def unit_path(page):
+    return os.path.join(WORK, slug(page) + ".json")
+
+
+def dst_path(page):
+    return os.path.join(DST, page.replace("/", os.sep))
+
+
+def src_path(page):
+    return os.path.join(SRC, page.replace("/", os.sep))

@@ -1,0 +1,113 @@
+"""Post-processing of rendered pages: URLs and language metadata.
+
+Four rewrites, all idempotent:
+
+1. stylesheet -> /4ed-zh/pbrstyle.css (the Chinese edition adds a CJK stack)
+2. <html lang> -> zh-CN
+3. an "English" navbar link back to the original page
+4. every reference 4ed-zh does not contain -> /4ed/...
+
+(4) is what lets the Chinese edition ship without duplicating the book's
+figures: they are byte-identical to 4ed/, so they are simply resolved there.
+It also covers references to chapters that are not translated yet.
+"""
+import os
+import posixpath
+import re
+
+from . import layout
+
+LINK_RE = re.compile(r'(href|src)="([^"]+)"')
+STYLE_URL_RE = re.compile(r"url\((\"|')([^)\"']+)\1\)")
+JERI_IMAGE_RE = re.compile(r"image:\s*'([^']+)'")
+CSS_URL_RE = re.compile(r"url\((\"|')([^)\"']+)\1\)")
+SWITCHER = ('<li class="nav-item"><a class="nav-link" href="/4ed/%s" '
+            'title="Read this page in English">English</a></li>\n')
+
+CSS_HREF_FROM = 'href="/4ed/pbrstyle.css"'
+CSS_HREF_TO = 'href="/4ed-zh/pbrstyle.css"'
+LANG_FROM = '<html lang="en">'
+LANG_TO = '<html lang="zh-CN">'
+SWITCHER_ANCHOR = '    <span class="navbar-text">&nbsp;&nbsp;</span>\n'
+
+
+def exists_in_dst(rel_path):
+    return os.path.exists(os.path.join(layout.DST, rel_path.replace("/", os.sep)))
+
+
+def _fallback(url, base):
+    """Return the /4ed/… form of `url`, or None if 4ed-zh already has it."""
+    target, _, frag = url.partition("#")
+    if not target:
+        return None
+    resolved = posixpath.normpath(posixpath.join(base, target)) if base else target
+    if exists_in_dst(resolved):
+        return None
+    return "/4ed/%s%s" % (resolved, ("#" + frag) if frag else "")
+
+
+def rewrite_references(html, page):
+    """Point every reference 4ed-zh lacks at the English original."""
+    base = posixpath.dirname(page)
+
+    def link_repl(m):
+        attr, url = m.group(1), m.group(2)
+        if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
+            return m.group(0)
+        if url.startswith("/"):
+            if url.startswith("/4ed/"):
+                tail = url[len("/4ed/"):]
+                if exists_in_dst(tail.split("#")[0].split("?")[0]):
+                    return '%s="/4ed-zh/%s"' % (attr, tail)
+            return m.group(0)
+        fallback = _fallback(url, base)
+        return m.group(0) if fallback is None else '%s="%s"' % (attr, fallback)
+
+    def style_repl(m):
+        fallback = _fallback(m.group(2), base)
+        if fallback is None:
+            return m.group(0)
+        return "url(%s%s%s)" % (m.group(1), fallback, m.group(1))
+
+    def jeri_repl(m):
+        fallback = _fallback(m.group(1), base)
+        if fallback is None:
+            return m.group(0)
+        return "image: '%s'" % fallback
+
+    html = LINK_RE.sub(link_repl, html)
+    html = STYLE_URL_RE.sub(style_repl, html)
+    return JERI_IMAGE_RE.sub(jeri_repl, html)
+
+
+def rewrite_css_references(css):
+    """The stylesheet lives at the site root, so its url()s resolve there."""
+    def repl(m):
+        url = m.group(2)
+        if url.startswith(("http://", "https://", "data:", "/", "#")):
+            return m.group(0)
+        rel = posixpath.normpath(url)
+        if exists_in_dst(rel):
+            return m.group(0)
+        return "url(%s/4ed/%s%s)" % (m.group(1), rel, m.group(1))
+    return CSS_URL_RE.sub(repl, css)
+
+
+def add_language_link(html, page):
+    if 'title="Read this page in English"' in html:
+        return html
+    if SWITCHER_ANCHOR in html:
+        return html.replace(SWITCHER_ANCHOR,
+                            SWITCHER_ANCHOR + "    " + SWITCHER % page, 1)
+    return html
+
+
+def postprocess_page(html, page):
+    html = html.replace(CSS_HREF_FROM, CSS_HREF_TO)
+    html = html.replace(LANG_FROM, LANG_TO, 1)
+    html = add_language_link(html, page)
+    html = rewrite_references(html, page)
+    # the language link always points at the English original, never at a
+    # same-page reference the rewrite above might have redirected
+    return re.sub(r'href="/4ed-zh/([^"]+)" title="Read this page in English"',
+                  r'href="/4ed/\1" title="Read this page in English"', html)

@@ -1,0 +1,245 @@
+"""Chrome strings: navbar labels, page titles, footnote tooltips.
+
+Prose units cover the body text.  Everything else that is visible English
+lives here:
+
+* page chrome (nav bar, footer, "next"/"previous" labels, jeri captions)
+* footnote tooltips, which are HTML attributes rather than text nodes
+
+Both are extracted by `extract` as `@@S<k>@@` placeholders whose payload is
+the English string; this module supplies the Chinese for each key.  Entries
+are keyed by the *exact* English text, including its markup and newlines, so
+a changed source string fails loudly (as "untranslated") instead of silently
+reusing a stale translation.
+"""
+
+CHROME = {
+    # site chrome
+    "Search": "搜索",
+    "Search the book": "搜索本书",
+    "Physically Based Rendering:": "Physically Based Rendering：",
+    "Physically Based Rendering: From Theory To Implementation":
+        "Physically Based Rendering: From Theory To Implementation",
+    "Matt Pharr, Wenzel Jakob, and Greg Humphreys.":
+        "Matt Pharr、Wenzel Jakob、Greg Humphreys 著。",
+    "Purchase a printed copy:": "购买纸质版：",
+    "Next:": "下一页：",
+
+    # chapter and section titles, as they appear in nav links
+    "Preface": "前言",
+    "Introduction": "1 引言",
+    "Monte Carlo Integration": "蒙特卡洛积分",
+    "Monte Carlo: Basics": "蒙特卡洛：基础",
+    "Improving Efficiency": "提高效率",
+    "Sampling Using the Inversion Method": "使用逆变换法采样",
+    "Transforming between Distributions": "分布之间的变换",
+    "Further Reading": "延伸阅读",
+    "Exercises": "习题",
+    "Literate Programming": "文学式编程",
+    "Photorealistic Rendering and the Ray-Tracing Algorithm":
+        "照片级真实感渲染与光线追踪算法",
+    "pbrt: System Overview": "pbrt：系统概述",
+    "How to Proceed through This Book": "如何阅读本书",
+    "Using and Understanding the Code": "使用与理解代码",
+    "A Brief History of Physically Based Rendering": "基于物理的渲染简史",
+
+    # breadcrumbs ("Monte Carlo Integration / Exercises") and prev/next labels
+    "Preface / Further Reading": "前言 / 延伸阅读",
+    "Introduction / Literate Programming": "引言 / 文学式编程",
+    "Introduction / Photorealistic Rendering and the Ray-Tracing Algorithm":
+        "引言 / 照片级真实感渲染与光线追踪算法",
+    "Introduction / pbrt: System Overview": "引言 / pbrt：系统概述",
+    "Introduction / How to Proceed through This Book": "引言 / 如何阅读本书",
+    "Introduction / Using and Understanding the Code": "引言 / 使用与理解代码",
+    "Introduction / A Brief History of Physically Based Rendering":
+        "引言 / 基于物理的渲染简史",
+    "Introduction / Further Reading": "引言 / 延伸阅读",
+    "Introduction / Exercises": "引言 / 习题",
+    "Monte Carlo Integration / Monte Carlo: Basics": "蒙特卡洛积分 / 蒙特卡洛：基础",
+    "Monte Carlo Integration / Improving Efficiency": "蒙特卡洛积分 / 提高效率",
+    "Monte Carlo Integration / Sampling Using the Inversion Method":
+        "蒙特卡洛积分 / 使用逆变换法采样",
+    "Monte Carlo Integration / Transforming between Distributions":
+        "蒙特卡洛积分 / 分布之间的变换",
+    "Monte Carlo Integration / Further Reading": "蒙特卡洛积分 / 延伸阅读",
+    "Monte Carlo Integration / Exercises": "蒙特卡洛积分 / 习题",
+
+    "(Previous: Preface)": "（上一页：前言）",
+    "(Previous: Introduction)": "（上一页：引言）",
+    "(Previous: Literate Programming)": "（上一页：文学式编程）",
+    "(Previous: Photorealistic Rendering and the Ray-Tracing Algorithm)":
+        "（上一页：照片级真实感渲染与光线追踪算法）",
+    "(Previous: pbrt: System Overview)": "（上一页：pbrt：系统概述）",
+    "(Previous: How to Proceed through This Book)": "（上一页：如何阅读本书）",
+    "(Previous: Using and Understanding the Code)": "（上一页：使用与理解代码）",
+    "(Previous: A Brief History of Physically Based Rendering)":
+        "（上一页：基于物理的渲染简史）",
+    "(Previous: Monte Carlo Integration)": "（上一页：蒙特卡洛积分）",
+    "(Previous: Monte Carlo: Basics)": "（上一页：蒙特卡洛：基础）",
+    "(Previous: Improving Efficiency)": "（上一页：提高效率）",
+    "(Previous: Sampling Using the Inversion Method)": "（上一页：使用逆变换法采样）",
+    "(Previous: Transforming between Distributions)": "（上一页：分布之间的变换）",
+    "(Previous: Further Reading)": "（上一页：延伸阅读）",
+    "(Previous: Exercises)": "（上一页：习题）",
+
+    # links into chapters that are not translated yet
+    "Geometry and Transformations": "3 Geometry and Transformations（英文）",
+
+    # jeri figure captions
+    "(a) Independent": "(a) 独立采样",
+    "(b) Stratified": "(b) 分层采样",
+    "(a)_Independent3": "(a)_独立采样3",
+    "(a) Whitted ray tracing": "(a) Whitted 光线追踪",
+    "(b) Stochastic progressive photon mapping": "(b) 随机渐进式光子映射",
+    "(a)_Whitted_ray_tracing0": "(a)_Whitted_光线追踪0",
+    "(a) RandomWalkIntegrator": "(a) RandomWalkIntegrator",
+    "(b) PathIntegrator": "(b) PathIntegrator",
+    "(a)_RandomWalkIntegrator2": "(a)_RandomWalkIntegrator2",
+    "This image is interactive. Click and drag to pan and use the "
+    "mouse-wheel to zoom. After clicking on the image to select it, type '?' "
+    "to see a summary of keyboard controls.":
+        "此图像可交互。按住鼠标拖动可平移，滚动滚轮可缩放。单击图像将其选中后，"
+        "按 '?' 键可查看键盘操作说明。",
+}
+
+# Footnote tooltips.  Keep the markup inside these strings byte-identical to
+# the source (only the prose around it is translated): the tooltip is
+# rendered as HTML by Bootstrap.
+FOOTNOTES = {
+    "For brevity, we will refer to Monte Carlo\n"
+    "integration simply as &ldquo;Monte Carlo.&rdquo;":
+        "为简洁起见，下文将蒙特卡洛积分简称为&ldquo;蒙特卡洛&rdquo;。",
+
+    "Of\ncourse, any computer simulation of physics requires carefully choosing\n"
+    "approximations that trade off requirements for fidelity with computational\n"
+    "efficiency.  See Section&nbsp;<a href=\"Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#sec:photorealistic-rendering-context\">1.2</a> for\n"
+    "further discussion of the choices made in <tt>pbrt</tt>.":
+        "当然，任何物理的计算机模拟都需要仔细选择近似方式，以便在保真度要求与计算效率"
+        "之间取得平衡。关于 <tt>pbrt</tt> 所作取舍的进一步讨论，参见第&nbsp;"
+        "<a href=\"Introduction/Photorealistic_Rendering_and_the_Ray-Tracing_Algorithm.html#sec:photorealistic-rendering-context\">1.2</a> 节。",
+
+    "The\nexample code in this section is merely illustrative and is not part of "
+    "<tt>pbrt</tt> itself.":
+        "本节的示例代码仅用于说明，并不属于 <tt>pbrt</tt> 本身。",
+
+    "Although\ndigital sensors are now more common than physical film, we will use\n"
+    "&ldquo;film&rdquo; to encompass both in cases where either could be used.":
+        "尽管如今数字传感器比传统的胶片更为常见，但在两者皆可的场合，"
+        "我们用&ldquo;胶片&rdquo;来统指二者。",
+
+    "Although ray tracing&rsquo;s logarithmic\n"
+    "complexity is often heralded as one of its key strengths, this complexity\n"
+    "is typically only true on average.  A number of ray-tracing algorithms that\n"
+    "have guaranteed logarithmic running time have been published in the\n"
+    "computational geometry literature, but these algorithms only work for\n"
+    "certain types of scenes and have very expensive preprocessing and storage\n"
+    "requirements.  Szirmay-Kalos and M&aacute;rton provide pointers to the relevant\n"
+    "literature (Kelemen and Szirmay-Kalos 2001).  In practice, the ray intersection algorithms\n"
+    "presented in this book are sublinear, but without expensive preprocessing\n"
+    "and huge memory usage it is always possible to construct worst-case scenes\n"
+    "where ray tracing runs in O(mn) time.  One consolation is that\n"
+    "scenes representing realistic environments generally do not exhibit this\n"
+    "worst-case behavior.":
+        "尽管光线追踪的对数复杂度常被称道为其主要优势之一，但这种复杂度通常只在"
+        "平均意义上成立。计算几何文献中已发表了一些具有保证对数运行时间的光线追踪"
+        "算法，但它们只适用于特定类型的场景，且预处理与存储需求极为昂贵。"
+        "Szirmay-Kalos 与 M&aacute;rton 给出了相关文献的指引（Kelemen and Szirmay-Kalos 2001）。"
+        "在实践中，本书介绍的光线求交算法是次线性的，但若不借助昂贵的预处理和巨大的"
+        "内存开销，总能构造出使光线追踪以 O(mn) 时间运行的最坏情形场景。聊可自慰的是，"
+        "表现真实环境的场景一般不会呈现这种最坏情形行为。",
+
+    "At the time of writing, these\n"
+    "capabilities are only available on NVIDIA hardware, but it would not be too\n"
+    "difficult to port <tt>pbrt</tt> to other architectures that provide them in the future.":
+        "在撰写本书时，这些能力仅在 NVIDIA 硬件上可用，但日后把 <tt>pbrt</tt> "
+        "移植到提供这些能力的其他体系结构上并不困难。",
+
+    "It would be easy enough to check if the\n"
+    "BSDF was only reflective and to only sample directions on the same side of\n"
+    "the surface as the ray, but for this simple integrator we will not bother.":
+        "要检查 BSDF 是否只具有反射性、并只在光线所在的表面一侧采样方向，"
+        "本来是很容易做到的，但对于这个简单的积分器我们就不费这个事了。",
+
+    "Because <tt>pmr::polymorphic_allocator</tt> is a recent\n"
+    "addition to C++ that is not yet widely used, yet is widely used in <tt>pbrt</tt>,\n"
+    "we break our regular habit of not documenting standard library\n"
+    "functionality in the text here.":
+        "由于 <tt>pmr::polymorphic_allocator</tt> 是 C++ 中较新的补充、尚未被广泛使用，"
+        "却在 <tt>pbrt</tt> 中被大量使用，我们在此打破不在正文中记录标准库功能的"
+        "一贯做法。",
+
+    "Exceptions\n"
+    "include the fact that we try to load image maps and binary geometry files\n"
+    "in parallel, some image resampling performed on texture images, and\n"
+    "construction of one variant of the <tt>BVHAggregate</tt>, though all of these are\n"
+    "highly localized.":
+        "例外之处包括：我们并行加载图像贴图与二进制几何文件，对纹理图像做一些图像"
+        "重采样，以及构造 <tt>BVHAggregate</tt> 的一种变体——不过这些都是高度局部化的。",
+
+    "Although the\n"
+    "theory of Monte Carlo is based on using truly random numbers, in practice a\n"
+    "well-written pseudo-random number generator (PRNG) is sufficient.  "
+    "<tt>pbrt</tt> uses a particularly high-quality PRNG that returns a sequence of\n"
+    "pseudo-random values that is effectively as &ldquo;random&rdquo; as true random\n"
+    "numbers.  True random numbers, found by measuring random phenomena like\n"
+    "atomic decay or atmospheric noise, are available from sources like\n"
+    "<em>www.random.org</em> for those for whom PRNGs are not acceptable.":
+        "尽管理论上蒙特卡洛方法以使用真正的随机数为前提，但在实践中，一个编写良好的"
+        "伪随机数生成器（PRNG）就已足够。<tt>pbrt</tt> 使用的是一个质量特别高的 PRNG，"
+        "它返回的伪随机值序列在效果上与真正的随机数一样&ldquo;随机&rdquo;。真正的随机数"
+        "可以通过测量原子衰变、大气噪声之类的随机现象获得，对于无法接受 PRNG 的人，"
+        "可以从 <em>www.random.org</em> 等来源获取。",
+
+    "When computing expected values with a\n"
+    "uniform distribution, we will drop the subscript <i>p</i> from E<sub><i>p</i></sub>.":
+        "在用均匀分布计算期望值时，我们将省略 E<sub><i>p</i></sub> 中的下标 <i>p</i>。",
+
+    "As a technical note, it is possible for an\n"
+    "estimator with infinite variance to be unbiased but not consistent.  Such\n"
+    "estimators do not generally come up in rendering, however.":
+        "从技术上说，方差无穷的估计量可以是无偏的，但却不是一致的。"
+        "不过，这类估计量在渲染中通常不会出现。",
+
+    "See Veach (1997) for a derivation of this result.":
+        "该结果的推导见 Veach (1997)。",
+
+    "We will generally assume that <i>f(x) &ge; 0</i>; if it is\n"
+    "negative, we might set <i>p(x)</i> &prop; |<i>f(x)</i>|. See the &ldquo;Further Reading&rdquo;\n"
+    "section for more discussion of this topic.":
+        "我们通常假定 <i>f(x) &ge; 0</i>；若它为负值，可以令 <i>p(x)</i> &prop; "
+        "|<i>f(x)</i>|。关于这一话题的更多讨论，参见&ldquo;延伸阅读&rdquo;一节。",
+
+    "Note that the definition of variance in\n"
+    "Equation&nbsp;(2.8) does not preclude computing the\n"
+    "variance of a function itself.":
+        "注意，式&nbsp;(2.8) 中方差的定义并不排斥计算函数本身方差的做法。",
+
+    "In general, the lower limit of integration\n"
+    "should be -&infin;, although if <i>p(x)</i> = 0 for <i>x</i> &lt; 0, this equation\n"
+    "is equivalent.":
+        "一般而言，积分下限应取 -&infin;；不过若当 <i>x</i> &lt; 0 时 <i>p(x)</i> = 0，"
+        "则本式与之等价。",
+}
+
+
+def lookup(text):
+    """Chinese for an extracted string, or None if unknown."""
+    if text in CHROME:
+        return CHROME[text]
+    if text in FOOTNOTES:
+        return FOOTNOTES[text]
+    return None
+
+
+def translate_page_strings(data):
+    """Fill data["zh_strings"] from the tables; return the untranslated keys."""
+    zh = {}
+    missing = {}
+    for key, value in data["strings"].items():
+        translated = lookup(value)
+        if translated is not None:
+            zh[key] = translated
+        else:
+            missing[key] = value
+    data["zh_strings"] = zh
+    return missing

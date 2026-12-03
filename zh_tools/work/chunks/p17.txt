@@ -1,0 +1,121 @@
+== Page: Introduction/Further_Reading.html
+== Chunk p17: 40 units, ~1650 English words
+
+Terminology (use consistently):
+  Monte Carlo integration 蒙特卡洛积分        estimator 估计量
+  random variable 随机变量                   sample 样本；sampling 采样
+  probability mass function (PMF) 概率质量函数
+  probability density function (PDF) 概率密度函数
+  cumulative distribution function (CDF) 累积分布函数
+  expected value 期望值                      variance 方差
+  mean squared error (MSE) 均方误差           standard deviation 标准差
+  unbiased 无偏的                            consistent 一致的
+  integrand 被积函数                         integral 积分
+  stratified sampling 分层采样               stratum / strata 层
+  importance sampling 重要性采样             multiple importance sampling (MIS) 多重重要性采样
+  balance heuristic 平衡启发式               power heuristic 幂启发式
+  canonical uniform random variable 规范均匀随机变量
+  inversion method 逆变换法                  alias method 别名法
+  Jacobian 雅可比式                          marginal density function 边缘密度函数
+  conditional probability 条件概率           joint probability 联合概率
+  independence / independent 独立性/独立的   distribution 分布
+  light transport 光传输                     rendering 渲染
+  participating media 参与介质               ray tracing 光线追踪
+  pseudo-random number generator (PRNG) 伪随机数生成器
+  Figure 图   Equation 式   Section 节   Chapter 章
+  For the Introduction chapters also:
+  ray tracing 光线追踪                       path tracing 路径追踪
+  rasterization 光栅化                       shading 着色
+  BSDF 双向散射分布函数                      BRDF 双向反射分布函数
+  radiance 辐射亮度                          irradiance 辐照度
+  scene description 场景描述                 camera 相机   film 胶片
+  pixel 像素   sample 样本   noise 噪声     antialiasing 抗锯齿
+  bounding volume hierarchy (BVH) 包围体层次结构
+  allocator 分配器   parallel 并行           thread 线程
+  compilation 编译   unit test 单元测试      debugger 调试器
+  code listing 代码清单   literate programming 文学式编程
+  ray-tracing algorithm 光线追踪算法         Whitted ray tracing Whitted 光线追踪
+  stochastic progressive photon mapping 随机渐进式光子映射
+
+
+Output a JSON object mapping unit id -> 中文 (see zh_tools/TRANSLATE.md).
+
+[introread-u1] <h2>Further Reading</h2>
+
+[introread-u2] <p> In a seminal early paper, Arthur Appel (<a href="#cite:Appel68">1968</a>) first described the basic idea of ray tracing to solve the hidden surface problem and to compute shadows in polygonal scenes. Goldstein and Nagel (<a href="#cite:Goldstein71">1971</a>) later showed how ray tracing could be used to render scenes with quadric surfaces. Kay and Greenberg (<a href="#cite:Kay79">1979</a>) described a ray-tracing approach to rendering transparency, and Whitted&rsquo;s seminal <em>CACM</em> article described a general recursive ray-tracing algorithm that accurately simulates reflection and refraction from specular surfaces and shadows from point light sources (<a href="#cite:Whitted80">Whitted 1980</a>). Whitted has recently written an article describing developments over the early years of ray tracing (<a href="#cite:Whitted2020">Whitted 2020</a>). </p>
+
+[introread-u3] <p>In addition to the ones discussed in Section&nbsp;<a href="../Introduction/A_Brief_History_of_Physically_Based_Rendering.html#sec:pbr-history">1.6</a>, notable early books on physically based rendering and image synthesis include Cohen and Wallace&rsquo;s <em>Radiosity and Realistic Image Synthesis</em> (<a href="#cite:Cohen93">1993</a>), Sillion and Puech&rsquo;s <em>Radiosity and Global Illumination</em> (<a href="#cite:Sillion94">1994</a>), and Ashdown&rsquo;s <em>Radiosity: A Programmer&rsquo;s Perspective</em> (<a href="#cite:Ashdown94-RPP">1994</a>), all of which primarily describe the finite-element radiosity method. The course notes from the Monte Carlo ray-tracing course at SIGGRAPH have a wealth of practical information (Jensen et al.&nbsp;<a href="#cite:Jensen01course">2001a</a>, <a href="#cite:Jensen03course">2003</a>), much of it still relevant, now nearly twenty years later. </p>
+
+[introread-u4] <p>In a paper on ray-tracing system design, Kirk and Arvo (<a href="#cite:Kirk88">1988</a>) suggested many principles that have now become classic in renderer design. Their renderer was implemented as a core kernel that encapsulated the basic rendering algorithms and interacted with primitives and shading routines via a carefully constructed object-oriented interface. This approach made it easy to extend the system with new primitives and acceleration methods. <tt>pbrt</tt>&rsquo;s design is based on these ideas. </p>
+
+[introread-u5] <p>To this day, a good reference on basic ray-tracer design is <em>Introduction to Ray Tracing</em> (<a href="#cite:Glassner:IntroRayTracing">Glassner 1989a</a>), which describes the state of the art in ray tracing at that time and has a chapter by Heckbert that sketches the design of a basic ray tracer. More recently, Shirley and Morley&rsquo;s <em>Realistic Ray Tracing</em> (<a href="#cite:Shirley03">2003</a>) offers an easy-to-understand introduction to ray tracing and includes the complete source code to a basic ray tracer. Suffern&rsquo;s book (<a href="#cite:Suffern2007">2007</a>) also provides a gentle introduction to ray tracing. Shirley&rsquo;s <em>Ray Tracing in One Weekend</em> series (<a href="#cite:Shirley2020">2020</a>) is an accessible introduction to the joy of writing a ray tracer. </p>
+
+[introread-u6] <p>Researchers at Cornell University have developed a rendering testbed over many years; its design and overall structure were described by Trumbore, Lytle, and Greenberg (<a href="#cite:Trumbore93">1993</a>). Its predecessor was described by Hall and Greenberg (<a href="#cite:Hall83">1983</a>). This system is a loosely coupled set of modules and libraries, each designed to handle a single task (ray&ndash;object intersection acceleration, image storage, etc.) and written in a way that makes it easy to combine appropriate modules to investigate and develop new rendering algorithms. This testbed has been quite successful, serving as the foundation for much of the rendering research done at Cornell through the 1990s. </p>
+
+[introread-u7] <p><em>Radiance</em> was the first widely available open source renderer based fundamentally on physical quantities. It was designed to perform accurate lighting simulation for architectural design. Ward described its design and history in a paper and a book (<a href="#cite:Ward94">Ward 1994</a>; <a href="#cite:Ward98">Larson and Shakespeare 1998</a>). <em>Radiance</em> is designed in the UNIX style, as a set of interacting programs, each handling a different part of the rendering process. This general type of rendering architecture was first described by Duff (<a href="#cite:Duff85">1985</a>). </p>
+
+[introread-u8] <p>Glassner&rsquo;s (<a href="#cite:Glassner93">1993</a>) <em>Spectrum</em> rendering architecture also focuses on physically based rendering, approached through a signal-processing-based formulation of the problem. It is an extensible system built with a plug-in architecture; <tt>pbrt</tt>&rsquo;s approach of using parameter/value lists for initializing implementations of the main abstract interfaces is similar to <em>Spectrum</em>&rsquo;s. One notable feature of <em>Spectrum</em> is that all parameters that describe the scene can be functions of time. </p>
+
+[introread-u9] <p>Slusallek and Seidel (<a href="#cite:Slusallek95">1995</a>, <a href="#cite:Slusallek96">1996</a>; Slusallek <a href="#cite:SlusallekThesis">1996</a>) described the <em>Vision</em> rendering system, which is also physically based and designed to support a wide variety of light transport algorithms. In particular, it had the ambitious goal of supporting both Monte Carlo and finite-element-based light transport algorithms. </p>
+
+[introread-u10] <p>Many papers have been written that describe the design and implementation of other rendering systems, including renderers for entertainment and artistic applications. The Reyes architecture, which forms the basis for Pixar&rsquo;s <em>RenderMan</em> renderer, was first described by Cook et al. (<a href="#cite:Cook87">1987</a>), and a number of improvements to the original algorithm have been summarized by Apodaca and Gritz (<a href="#cite:Apodaca00">2000</a>). Gritz and Hahn (<a href="#cite:Gritz96">1996</a>) described the <em>BMRT</em> ray tracer. The renderer in the <em>Maya</em> modeling and animation system was described by Sung et al. (<a href="#cite:Sung98">1998</a>), and some of the internal structure of the <em>mental ray</em> renderer is described in Driemeyer and Herken&rsquo;s book on its API (<a href="#cite:Driemeyer02">Driemeyer and Herken 2002</a>). The design of the high-performance <em>Manta</em> interactive ray tracer was described by Bigler et&nbsp;al. (<a href="#cite:Bigler2006">2006</a>). </p>
+
+[introread-u11] <p><em>OptiX</em> introduced a particularly interesting design approach for high-performance ray tracing: it is based on doing JIT compilation at runtime to generate a specialized version of the ray tracer, intermingling user-provided code (such as for material evaluation and sampling) and renderer-provided code (such as high-performance ray&ndash;object intersection). It was described by Parker et al. (<a href="#cite:Parker2010">2010</a>). </p>
+
+[introread-u12] <p>More recently, Eisenacher et&nbsp;al. discussed the ray sorting architecture of Disney&rsquo;s <em>Hyperion</em> renderer (<a href="#cite:Eisenacher2013">Eisenacher et al. 2013</a>), and Lee et&nbsp;al. have written about the implementation of the <em>MoonRay</em> rendering system at DreamWorks (<a href="#cite:Lee2017">Lee et al. 2017</a>). The implementation of the <em>Iray</em> ray tracer was described by Keller et al. (<a href="#cite:Keller2017">2017</a>). </p>
+
+[introread-u13] <p>In 2018, a special issue of <em>ACM Transactions on Graphics</em> included papers describing the implementations of five rendering systems that are used for feature film production. These papers are full of details about the various renderers; reading them is time well spent. They include Burley et al.&rsquo;s description of Disney&rsquo;s <em>Hyperion</em> renderer (<a href="#cite:Burley2018">2018</a>), Christensen et al. on Pixar&rsquo;s modern <em>RenderMan</em> (<a href="#cite:Christensen2018:renderman">2018</a>), Fascione et al. describing Weta Digital&rsquo;s <em>Manuka</em> (<a href="#cite:Fascione2018">2018</a>), Georgiev et al. on Solid Angle&rsquo;s version of <em>Arnold</em> (<a href="#cite:Georgiev2018">2018</a>) and Kulla et al. on the version of <em>Arnold</em> used at Sony Pictures Imageworks (<a href="#cite:Kulla2018">2018</a>). </p>
+
+[introread-u14] <p>Whereas standard rendering algorithms generate images from a 3D scene description, the <em>Mitsuba 2</em> system is engineered around the corresponding inverse problem. It computes derivatives with respect to scene parameters using JIT-compiled kernels that efficiently run on GPUs and CPUs. These kernels are then used in the inner loop of an optimization algorithm to reconstruct 3D scenes that are consistent with user-provided input images. This topic is further discussed in Section&nbsp;<a href="../Retrospective_and_the_Future/Emerging_Topics.html#sec:differentiable-rendering">16.3.1</a>. The system&rsquo;s design and implementation was described by Nimier-David et&nbsp;al. (<a href="#cite:NimierDavid2019">2019</a>). </p>
+
+[introread-u15] <h3>References</h3>
+
+[introread-u16] <li class="bibitem" id="cite:Apodaca00">Apodaca, A.&nbsp;A., and L.&nbsp;Gritz. 2000. <em>Advanced RenderMan: Creating CGI for Motion Pictures.</em> San Francisco: Morgan Kaufmann. </li>
+
+[introread-u17] <li class="bibitem" id="cite:Appel68">Appel, A. 1968. Some techniques for shading machine renderings of solids. In <em>AFIPS 1968 Spring Joint Computer Conference</em> <em>32</em>, 37&ndash;45. </li>
+
+[introread-u18] <li class="bibitem" id="cite:Arvo90pt">Arvo, J., and D.&nbsp;Kirk. 1990. Particle transport and image synthesis. <em>Computer Graphics (SIGGRAPH &rsquo;90 Proceedings)</em>&nbsp;<em>24</em>&thinsp;(4), 63&ndash;66. </li>
+
+[introread-u19] <li class="bibitem" id="cite:Ashdown94-RPP">Ashdown, I. 1994. <em>Radiosity: A Programmer&rsquo;s Perspective</em>. New York: John Wiley &amp; Sons. </li>
+
+[introread-u20] <li class="bibitem" id="cite:Bigler2006">Bigler, J., A.&nbsp;Stephens, and S.&nbsp;Parker. 2006. Design for parallel interactive ray tracing systems. <em>IEEE Symposium on Interactive Ray Tracing</em>, 187&ndash;95. </li>
+
+[introread-u21] <li class="bibitem" id="cite:Burley2018">Burley, B., D.&nbsp;Adler, M.&nbsp;J-Y.&nbsp;Chiang, H.&nbsp;Driskill, R.&nbsp;Habel, P.&nbsp;Kelly, P.&nbsp;Kutz, Y.&nbsp;K.&nbsp;Li, and D.&nbsp;Teece. 2018. The design and evolution of Disney&rsquo;s Hyperion renderer. <em>ACM Transactions on Graphics</em>&nbsp;<em>37</em>&thinsp;(3), 33:1&ndash;22. </li>
+
+[introread-u22] <li class="bibitem" id="cite:Christensen2015">Christensen, P. 2015. The path-tracing revolution in the movie industry. <em>ACM SIGGRAPH 2015 Course</em>, 24:1&ndash;7. </li>
+
+[introread-u23] <li class="bibitem" id="cite:Christensen2018:renderman">Christensen, P., J.&nbsp;Fong, J.&nbsp;Shade, W.&nbsp;Wooten, B.&nbsp;Schubert, A.&nbsp;Kensler, S.&nbsp;Friedman, C.&nbsp;Kilpatrick, C.&nbsp;Ramshaw, M.&nbsp;Bannister, B.&nbsp;Rayner, J.&nbsp;Brouillat, and M.&nbsp;Liani. 2018. RenderMan: An advanced path-tracing architecture for movie rendering. <em>ACM Transactions on Graphics</em>&nbsp;<em>37</em>&thinsp;(3), 30:1&ndash;21. </li>
+
+[introread-u24] <li class="bibitem" id="cite:Cohen1985">Cohen, M., and D.&nbsp;P.&nbsp; Greenberg. 1985. The hemi-cube: A radiosity solution for complex environments. <em>SIGGRAPH Computer Graphics</em>&nbsp;<em>19</em>&thinsp;(3), 31&ndash;40. </li>
+
+[introread-u25] <li class="bibitem" id="cite:Cohen93">Cohen, M., and J.&nbsp;Wallace. 1993. <em>Radiosity and Realistic Image Synthesis</em>. San Diego: Academic Press Professional. </li>
+
+[introread-u26] <li class="bibitem" id="cite:Cook81">Cook, R.&nbsp;L., and K.&nbsp;E. Torrance. 1981. A reflectance model for computer graphics. <em>Computer Graphics (SIGGRAPH &rsquo;81 Proceedings)</em> <em>15</em>, 307&ndash;16. </li>
+
+[introread-u27] <li class="bibitem" id="cite:Cook82">Cook, R.&nbsp;L., and K.&nbsp;E. Torrance. 1982. A reflectance model for computer graphics. <em>ACM Transactions on Graphics</em>&nbsp;<em>1</em>&thinsp;(1), 7&ndash;24. </li>
+
+[introread-u28] <li class="bibitem" id="cite:Cook87">Cook, R.&nbsp;L., L.&nbsp;Carpenter, and E.&nbsp;Catmull. 1987. The Reyes image rendering architecture. <em>Computer Graphics (Proceedings of SIGGRAPH &rsquo;87)</em> <em>21</em>&thinsp;(4), 95&ndash;102. </li>
+
+[introread-u29] <li class="bibitem" id="cite:Cook84">Cook, R.&nbsp;L., T.&nbsp;Porter, and L.&nbsp;Carpenter. 1984. Distributed ray tracing. <em>Computer Graphics (SIGGRAPH &rsquo;84 Proceedings)</em> <em>18</em>, 137&ndash;45. </li>
+
+[introread-u30] <li class="bibitem" id="cite:Driemeyer02">Driemeyer, T., and R.&nbsp;Herken. 2002. <em>Programming mental ray</em>. Wien: Springer-Verlag. </li>
+
+[introread-u31] <li class="bibitem" id="cite:Duff85">Duff, T. 1985. Compositing 3-D rendered images. <em>Computer Graphics (Proceedings of SIGGRAPH &rsquo;85)</em> <em>19</em>, 41&ndash;44. </li>
+
+[introread-u32] <li class="bibitem" id="cite:Eisenacher2013">Eisenacher, C., G.&nbsp;Nichols, A.&nbsp;Selle, and B.&nbsp;Burley. 2013. Sorted deferred shading for production path tracing. <em>Computer Graphics Forum (Proceedings of the 2013 Eurographics Symposium on Rendering)</em>&nbsp;<em>32</em>&thinsp;(4), 125&ndash;32. </li>
+
+[introread-u33] <li class="bibitem" id="cite:Farmer1981">Farmer, D.&nbsp;F. 1981. Comparing the 4341 and M80/40. <em>Computerworld</em>&nbsp;<em>15</em>&thinsp;(6), 9&ndash;20. </li>
+
+[introread-u34] <li class="bibitem" id="cite:Fascione2018">Fascione, L., J.&nbsp;Hanika, M.&nbsp;Leone, M.&nbsp;Droske, J.&nbsp;Schwarzhaupt, T.&nbsp;Davidovi<span>&#269;</span>, A.&nbsp;Weidlich, and J.&nbsp;Meng. 2018. Manuka: A batch-shading architecture for spectral path tracing in movie production. <em>ACM Transactions on Graphics</em>&nbsp;<em>37</em>&thinsp;(3), 31:1&ndash;18. </li>
+
+[introread-u35] <li class="bibitem" id="cite:Georgiev2018">Georgiev, I., T.&nbsp;Ize, M.&nbsp;Farnsworth, R.&nbsp;Montoya-Vozmediano, A.&nbsp;King, B.&nbsp;Van Lommel, A.&nbsp;Jimenez, O.&nbsp;Anson, S.&nbsp;Ogaki, E.&nbsp;Johnston, A.&nbsp;Herubel, D.&nbsp;Russell, F.&nbsp;Servant, and M.&nbsp;Fajardo. 2018. Arnold: A brute-force production path tracer. <em>ACM Transactions on Graphics</em>&nbsp;<em>37</em>&thinsp;(3), 32:1&ndash;12. </li>
+
+[introread-u36] <li class="bibitem" id="cite:Glassner:IntroRayTracing">Glassner, A. (ed.) 1989a. <em>An Introduction to Ray Tracing</em>. San Diego: Academic Press. </li>
+
+[introread-u37] <li class="bibitem" id="cite:Glassner93">Glassner, A. 1993. Spectrum: An architecture for image synthesis, research, education, and practice. <em>Developing Large-Scale Graphics Software Toolkits, SIGGRAPH &rsquo;93 Course Notes</em>, <em>3</em>, 1:14&ndash;43. </li>
+
+[introread-u38] <li class="bibitem" id="cite:Glassner:PODIS">Glassner, A. 1995. <em>Principles of Digital Image Synthesis</em>. San Francisco: Morgan Kaufmann. </li>
+
+[introread-u39] <li class="bibitem" id="cite:Goldstein71">Goldstein, R.&nbsp;A., and R.&nbsp;Nagel. 1971. 3-D visual simulation. <em>Simulation</em>&nbsp;<em>16</em>&thinsp;(1), 25&ndash;31. </li>
+
+[introread-u40] <li class="bibitem" id="cite:Goral1984">Goral, C.&nbsp;M., K.&nbsp;E.&nbsp;Torrance, D.&nbsp;P.&nbsp;Greenberg, and B.&nbsp;Battaile. 1984. Modeling the interaction of light between diffuse surfaces. <em>Proceedings of the 11th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH &rsquo;84)</em> <em>18</em>&thinsp;(3), 213&ndash;22. </li>

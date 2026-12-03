@@ -1,0 +1,181 @@
+"""Tests for the translation toolchain.
+
+Run from the repository root:
+
+    python -m unittest discover -s zh_tools/tests -t zh_tools
+
+The tests target the parts that silently corrupt output when they break:
+tag scanning, attribute parsing with nested markup, and the round-trip.
+"""
+import os
+import sys
+import unittest
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if TOOLS not in sys.path:
+    sys.path.insert(0, TOOLS)
+
+from zhtrans import htmlscan as hs          # noqa: E402
+from zhtrans import marking                 # noqa: E402
+from zhtrans import verify                  # noqa: E402
+from zhtrans import validate                # noqa: E402
+from zhtrans import layout                  # noqa: E402
+
+
+class TestScanTags(unittest.TestCase):
+    def test_markup_inside_attribute_is_one_tag(self):
+        html = '<button title="see <tt>pbrt</tt> for details">x</button>'
+        tags = [html[a:b] for a, b in hs.scan_tags(html)]
+        self.assertEqual(tags[0], '<button title="see <tt>pbrt</tt> for details">')
+        self.assertEqual(tags[1], "</button>")
+
+    def test_nested_quotes_in_attribute(self):
+        # The inner <a href="…"> reopens and closes the quote, but it is
+        # inside the button's tag, so the whole thing is still one tag.
+        html = '<button title="see <a href="x.html">x</a> now">y</button>'
+        tags = [html[a:b] for a, b in hs.scan_tags(html)]
+        self.assertEqual(len(tags), 2)
+        self.assertEqual(tags[0],
+                         '<button title="see <a href="x.html">x</a> now">')
+        self.assertEqual(tags[1], "</button>")
+
+    def test_comment_is_one_span(self):
+        html = "a<!-- x > y -->b"
+        spans = hs.scan_tags(html)
+        self.assertEqual(html[spans[0][0]:spans[0][1]], "<!-- x > y -->")
+
+
+class TestAttributes(unittest.TestCase):
+    def test_attr_value_with_nested_markup(self):
+        tag = '<button title="see <tt>pbrt</tt> and <a href="x">y</a>">'
+        self.assertEqual(hs.get_attr(tag, "title"),
+                         'see <tt>pbrt</tt> and <a href="x">y</a>')
+
+    def test_replace_attr_is_lossless(self):
+        tag = '<button class="b" title="see <tt>pbrt</tt>">'
+        replaced = hs.tag_with_attr(tag, "title", "PLACEHOLDER")
+        self.assertEqual(replaced, '<button class="b" title="PLACEHOLDER">')
+
+    def test_roundtrip_identity(self):
+        tag = '<a href="a.html" title="x <b>y</b>">'
+        value = hs.get_attr(tag, "title")
+        self.assertEqual(hs.tag_with_attr(tag, "title", value), tag)
+
+    def test_missing_attribute(self):
+        self.assertIsNone(hs.get_attr('<a href="x">', "title"))
+        self.assertIsNone(hs.tag_with_attr('<a href="x">', "title", "y"))
+
+
+class TestMarking(unittest.TestCase):
+    def test_svg_becomes_one_placeholder(self):
+        marked, tags = marking.mark('<p>a<svg><title>x</title></svg>b</p>')
+        self.assertEqual(marked, '<p>a{0}b</p>')
+        self.assertEqual(len(tags), 1)
+
+    def test_decode_is_inverse_of_mark(self):
+        html = '<p>a<svg>x</svg>b <em>c</em></p>'
+        marked, tags = marking.mark(html)
+        self.assertEqual(marking.decode(marked, tags), html)
+
+    def test_plain_text_keeps_text_of_inline_payloads(self):
+        # A placeholder is transparent for word counting: an inline <tt>…</tt>
+        # contributes its text, so the heuristic sees the same words a reader
+        # would.  Only scripts are blanked.
+        marked, tags = marking.mark('<p>a<svg><title>x</title></svg>b</p>')
+        self.assertEqual(marking.plain_text(marked, tags), "<p>axb</p>")
+
+    def test_plain_text_blanks_scripts(self):
+        marked, tags = marking.mark('<p>a<script>var x = 1;</script>b</p>')
+        self.assertEqual(marking.plain_text(marked, tags), "<p>a b</p>")
+
+
+class TestValidation(unittest.TestCase):
+    tags = ["<svg>x</svg>"]
+
+    def test_accepts_faithful_translation(self):
+        en = "<p>See {0}.</p>"
+        zh = "<p>参见 {0}。</p>"
+        errors, _warnings = validate.validate(en, zh, self.tags, {"S1"})
+        self.assertEqual(errors, [])
+
+    def test_rejects_dropped_placeholder(self):
+        en = "<p>See {0}.</p>"
+        zh = "<p>参见。</p>"
+        errors, _ = validate.validate(en, zh, self.tags, {"S1"})
+        self.assertTrue(any("dropped" in e for e in errors))
+
+    def test_rejects_changed_structure(self):
+        en = "<p>See {0}.</p>"
+        zh = "<div>参见 {0}。</div>"
+        errors, _ = validate.validate(en, zh, self.tags, {"S1"})
+        self.assertTrue(any("element count" in e for e in errors))
+
+    def test_accepts_reordered_inline_elements(self):
+        # Chinese word order moves inline elements around; only counts matter.
+        en = '<p>see <a href="x">the docs</a> and <tt>Foo()</tt></p>'
+        zh = "<p>请参见 <tt>Foo()</tt>，详见 <a href=\"x\">文档</a></p>"
+        errors, _ = validate.validate(en, zh, [], set())
+        self.assertEqual(errors, [])
+
+    def test_rejects_unbalanced_tags(self):
+        en = "<p><em>x</em></p>"
+        zh = "<p><em>x</p>"
+        errors, _ = validate.validate(en, zh, [], set())
+        self.assertTrue(any("nest" in e or "count" in e for e in errors))
+
+    def test_rejects_unknown_string_ref(self):
+        en = "<p>See {0}.</p>"
+        zh = "<p>参见 {0} @@S9@@。</p>"
+        errors, _ = validate.validate(en, zh, self.tags, {"S1"})
+        self.assertTrue(any("string refs" in e for e in errors))
+
+    def test_rejects_empty(self):
+        errors, _ = validate.validate("<p>x</p>", "   ", [], set())
+        self.assertEqual(errors, ["empty translation"])
+
+    def test_code_identifiers_do_not_trigger_warnings(self):
+        en = "<p>Call <tt>SampleDiscrete()</tt> {0}.</p>"
+        zh = "<p>调用 <tt>SampleDiscrete()</tt> {0}。</p>"
+        errors, warnings = validate.validate(en, zh, self.tags, set())
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_accepts_reordered_placeholders(self):
+        # Chinese word order legitimately moves formulas around; the
+        # placeholder *set* must match, not their order.
+        en = "<p>the sphere {0} around {1} scaled by {2}</p>"
+        zh = "<p>围绕 {1} 的球面 {0} 再乘以 {2}</p>"
+        errors, _ = validate.validate(en, zh, ["a", "b", "c"], set())
+        self.assertEqual(errors, [])
+
+    def test_rejects_duplicated_placeholder(self):
+        # A formula appearing twice where the source has it once means the
+        # translator duplicated markup; the set check cannot see that, so
+        # counts are compared too.
+        en = "<p>see {0}</p>"
+        zh = "<p>见 {0}{0}</p>"
+        errors, _ = validate.validate(en, zh, ["a"], set())
+        self.assertTrue(any("count" in e or "duplicated" in e for e in errors))
+
+    def test_leftover_english_is_a_warning(self):
+        en = "<p>hello world there</p>"
+        zh = "<p>hello world there</p>"
+        errors, warnings = validate.validate(en, zh, [], set())
+        self.assertEqual(errors, [])
+        self.assertTrue(warnings)
+
+
+@unittest.skipUnless(os.path.isdir(layout.SRC), "English source not present")
+class TestRoundTrip(unittest.TestCase):
+    def test_every_page_round_trips(self):
+        for page, ok, detail in verify.roundtrip_all():
+            with self.subTest(page=page):
+                self.assertTrue(ok, detail)
+
+    def test_normalize_ignores_whitespace_only(self):
+        self.assertEqual(verify.normalize("<p>a  b</p>"), verify.normalize("<p>a b</p>"))
+        self.assertNotEqual(verify.normalize("<p>a</p>"), verify.normalize("<div>a</div>"))
+
+
+if __name__ == "__main__":
+    unittest.main()
